@@ -7,7 +7,8 @@ generate the random-direction answers and the slot units' other five answers, so
 exactly, but those are not labelled.
 
 Commands:
-  filter <label_items.jsonl> <out.jsonl>   keep only the read set (input from part99/label_items99.py)
+  filter <rows.jsonl> <out.jsonl>   keep only the read set; input is any rows file with the run fields (a raw run jsonl,
+                                    as Part 221 uses it, or part99/label_items99.py output, which also holds baselines)
   score                                    score results/part101 by Part 99's definitions; writes score101.json
   check                                    rescore Part 100's six runs from their labels cut to the read set and
                                            compare with score100.json; then cut one concept question as well and

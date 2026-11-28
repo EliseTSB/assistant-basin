@@ -11,6 +11,8 @@ Three tools carry the parts a script can check:
   has a measured optimization pass, and the registration is on public main. `publish NN`: every registered prediction
   has a verdict, the cold check is recorded, and every cited path exists and is committed.
 - `tools/launch_arc.py NN`: runs the prelaunch check, then starts the job on the A770 or in a memory-capped CPU unit.
+  An unregistered quick screen has no part number: launch it as part `999` with `--override "<why, design path, commit>"`
+  (screens/qkov/launch-pilot.sh is the worked example); the override is recorded in the launch record.
   A failed check stops the launch unless an override reason is given, and the reason is recorded.
 
 Each item below names the part or incident that taught it. `STANDARD-CONTROLS.md` and `TOOLKIT.md` hold the controls
