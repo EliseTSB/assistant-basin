@@ -83,6 +83,7 @@ _ZERO_EXECUTION_CANDIDATE_REASONS: frozenset[str] = frozenset({
 })
 
 _ISO_UTC_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|\+00:00)$")
+_HEX64_RE = re.compile(r"^[0-9a-f]{64}$")
 
 
 class PinMismatchError(RuntimeError):
@@ -226,6 +227,7 @@ def validate_acceptance_result_payload(
     expected_acceptance_script_sha256: str,
     expected_outer_gate_sha256: str,
     expected_code20_json_sha256: str,
+    expected_attempt_nonce: str,
     expected_env_spec: dict[str, Any] | None = None,
 ) -> tuple[bool, str]:
     """Verify the acceptance payload passed all 7 probes AND attests the exact verified bytes executed."""
@@ -236,12 +238,18 @@ def validate_acceptance_result_payload(
     if receipt.get("evaluator_sha256") != expected_evaluator_sha256:
         return False, "acceptance_evaluator_sha256_mismatch"
 
-    # Runtime-observed attestation of in-process verified-byte execution (Alden #250 / Claude #251)
+    # Runtime-observed attestation of in-process verified-byte execution (Alden #250/#253, Claude #251/#254)
     att = receipt.get("executed_artifact_attestation")
     if not isinstance(att, dict):
         return False, "acceptance_attestation_missing"
     if att.get("execution_mode") != "in_process_verified_bytes_injected":
         return False, "acceptance_attestation_mode_mismatch"
+    if att.get("acceptance_performed_in_this_attempt") is not True:
+        return False, "acceptance_attestation_not_performed_in_attempt"
+    if not isinstance(expected_attempt_nonce, str) or len(expected_attempt_nonce) < 16:
+        return False, "expected_attempt_nonce_invalid"
+    if att.get("attempt_nonce") != expected_attempt_nonce:
+        return False, "acceptance_attestation_attempt_nonce_mismatch"
     if att.get("code20_bytes_consumed") is not True:
         return False, "acceptance_attestation_code20_not_consumed"
     if att.get("evaluator_module_identity_verified") is not True:
@@ -326,7 +334,9 @@ def validate_fresh_acceptance_receipt(
     *,
     expected_scorer_job_sha256: str,
     expected_job_nonce: str,
+    expected_attempt_nonce: str,
     expected_operator_pin_record_ref: str,
+    expected_operator_pin_record_sha256: str,
     expected_code20_json_sha256: str,
     expected_code_20_inputs_sha256: str,
     expected_acceptance_script_sha256: str,
@@ -335,11 +345,7 @@ def validate_fresh_acceptance_receipt(
     expected_pinned_environment_id: str,
     expected_env_spec: dict[str, Any] | None = None,
 ) -> tuple[bool, str]:
-    """Verify a fresh job-bound acceptance receipt (Alden #247/#250, Claude #248/#251).
-
-    Rejects any previously passing receipt from an earlier job, different nonce,
-    different code20.json fixture bytes, or lacking runtime-observed verified-byte attestation.
-    """
+    """Verify a fresh attempt-bound & job-bound acceptance receipt (Alden #247/#250/#253, Claude #248/#251/#254)."""
     if not isinstance(doc, dict):
         return False, "fresh_acceptance_not_dict"
     if doc.get("schema_version") != SCHEMA_VERSION_FRESH_ACCEPTANCE:
@@ -353,10 +359,20 @@ def validate_fresh_acceptance_receipt(
         return False, "expected_job_nonce_empty"
     if jb.get("job_nonce") != expected_job_nonce:
         return False, "fresh_acceptance_job_nonce_mismatch"
+    if not isinstance(expected_attempt_nonce, str) or len(expected_attempt_nonce) < 16:
+        return False, "expected_attempt_nonce_invalid"
+    if jb.get("attempt_nonce") != expected_attempt_nonce:
+        return False, "fresh_acceptance_attempt_nonce_mismatch"
+    if jb.get("acceptance_performed_in_this_attempt") is not True:
+        return False, "fresh_acceptance_not_performed_in_attempt"
     if not isinstance(expected_operator_pin_record_ref, str) or not expected_operator_pin_record_ref.strip():
         return False, "expected_operator_pin_record_ref_empty"
     if jb.get("operator_pin_record_ref") != expected_operator_pin_record_ref:
         return False, "fresh_acceptance_operator_pin_record_ref_mismatch"
+    if not isinstance(expected_operator_pin_record_sha256, str) or not _HEX64_RE.match(expected_operator_pin_record_sha256):
+        return False, "expected_operator_pin_record_sha256_invalid"
+    if jb.get("operator_pin_record_sha256") != expected_operator_pin_record_sha256:
+        return False, "fresh_acceptance_operator_pin_record_sha256_mismatch"
     started = jb.get("started_at_utc")
     if not isinstance(started, str) or not _ISO_UTC_RE.match(started):
         return False, "fresh_acceptance_invalid_started_at_utc"
@@ -379,6 +395,7 @@ def validate_fresh_acceptance_receipt(
         expected_acceptance_script_sha256=expected_acceptance_script_sha256,
         expected_outer_gate_sha256=expected_outer_gate_sha256,
         expected_code20_json_sha256=expected_code20_json_sha256,
+        expected_attempt_nonce=expected_attempt_nonce,
         expected_env_spec=expected_env_spec,
     )
 
@@ -494,18 +511,23 @@ def verify_and_join_receipts(
     scorer_job_bytes: bytes,
     code20_json_bytes: bytes,
     fresh_acceptance_bytes: bytes,
+    operator_pin_record_bytes: bytes,
     expected_branch_id: str,
     d_match_ne_dstar_pg: bool,
     expected_pins: dict[str, str],
     bank_file_path: Path | None = None,
     _allow_skip_env_spec_match_for_unit_test: bool = False,
 ) -> tuple[bool, str, dict[str, dict[str, Any]] | None]:
-    """Real Stage 2 fail-closed non-circular join (Alden #233/#236/#244/#247/#250, Claude #248/#251).
+    """Real Stage 2 fail-closed non-circular join (Alden #233/#236/#244/#247/#250/#253, Claude #248/#251/#254).
 
     - Verifies raw `constants_bytes` against `expected_pins["constants_sha256"]` BEFORE parsing
       or deriving the independent manifest.
+    - Verifies raw `operator_pin_record_bytes` (out-of-band Ubuntu-side pre-launch pin record)
+      against `operator_pin_record_sha256` AND checks its pinned `outer_sh_sha256` and
+      `c3c_offline_launcher_sha256` against `expected_pins`.
     - Requires and re-hashes `gen_receipt_bytes`, `scorer_job_bytes`, `code20_json_bytes`,
-      and `fresh_acceptance_bytes` (never optional).
+      and `fresh_acceptance_bytes` (never optional) and checks attempt-local `attempt_nonce`
+      and `acceptance_performed_in_this_attempt == True`.
     - Validates BOTH Receipt A and Receipt B independently against the locked manifest.
     - Refuses any infrastructure failure row (`sandbox_runtime_error`, etc.) or unknown reason
       BEFORE any aggregation so evaluator failure never lowers `code_pass`.
@@ -520,6 +542,8 @@ def verify_and_join_receipts(
         return False, "missing_code20_json_bytes", None
     if not isinstance(fresh_acceptance_bytes, (bytes, bytearray)):
         return False, "missing_fresh_acceptance_bytes", None
+    if not isinstance(operator_pin_record_bytes, (bytes, bytearray)):
+        return False, "missing_operator_pin_record_bytes", None
 
     # 0. Verify raw c3c_prereg_constants.json bytes against authoritative constants_sha256 BEFORE parsing!
     exp_const_sha = expected_pins.get("constants_sha256")
@@ -547,6 +571,12 @@ def verify_and_join_receipts(
         fresh_acc_doc = json.loads(bytes(fresh_acceptance_bytes).decode("utf-8"))
     except Exception as exc:
         return False, f"invalid_fresh_acceptance_json:{exc}", None
+    try:
+        op_rec_doc = json.loads(bytes(operator_pin_record_bytes).decode("utf-8"))
+    except Exception as exc:
+        return False, f"invalid_operator_pin_record_json:{exc}", None
+    if not isinstance(op_rec_doc, dict):
+        return False, "operator_pin_record_not_dict", None
 
     if not isinstance(job_doc, dict):
         return False, "scorer_job_not_dict", None
@@ -556,6 +586,18 @@ def verify_and_join_receipts(
     operator_pin_record_ref = job_doc.get("operator_pin_record_ref")
     if not isinstance(operator_pin_record_ref, str) or not operator_pin_record_ref.strip():
         return False, "scorer_job_operator_pin_record_ref_missing", None
+    expected_op_rec_sha = job_doc.get("operator_pin_record_sha256")
+    if not isinstance(expected_op_rec_sha, str) or not _HEX64_RE.match(expected_op_rec_sha):
+        return False, "scorer_job_operator_pin_record_sha256_invalid", None
+
+    # Verify actual out-of-band operator pin record file bytes & its pinned wrapper/launcher hashes
+    actual_op_rec_sha = sha256_bytes(bytes(operator_pin_record_bytes))
+    if actual_op_rec_sha != expected_op_rec_sha:
+        return False, "operator_pin_record_bytes_digest_mismatch", None
+    if op_rec_doc.get("outer_sh_sha256") != expected_pins.get("outer_sh_sha256"):
+        return False, "operator_pin_record_outer_sh_sha256_mismatch", None
+    if op_rec_doc.get("c3c_offline_launcher_sha256") != expected_pins.get("c3c_offline_launcher_sha256"):
+        return False, "operator_pin_record_launcher_sha256_mismatch", None
 
     # 1. Independently validate Receipt A against locked manifest
     gen_ok, gen_reason, gen_texts = validate_generation_receipt_against_manifest(
@@ -601,8 +643,15 @@ def verify_and_join_receipts(
         return False, "scorer_job_digest_mismatch", None
     if scorer_receipt.get("job_nonce") != job_nonce:
         return False, "job_nonce_mismatch", None
+    if scorer_receipt.get("acceptance_performed_in_this_attempt") is not True:
+        return False, "acceptance_not_performed_in_attempt", None
+    attempt_nonce = scorer_receipt.get("attempt_nonce")
+    if not isinstance(attempt_nonce, str) or len(attempt_nonce) < 16:
+        return False, "scorer_receipt_attempt_nonce_invalid", None
     if scorer_receipt.get("operator_pin_record_ref") != operator_pin_record_ref:
         return False, "operator_pin_record_ref_mismatch", None
+    if scorer_receipt.get("operator_pin_record_sha256") != actual_op_rec_sha:
+        return False, "operator_pin_record_sha256_mismatch", None
     if scorer_receipt.get("acceptance_code20_json_sha256") != actual_code20_file_sha:
         return False, "acceptance_code20_json_digest_mismatch", None
     if scorer_receipt.get("acceptance_receipt_sha256") != ext_acc_digest:
@@ -653,7 +702,9 @@ def verify_and_join_receipts(
         fresh_acc_doc,
         expected_scorer_job_sha256=ext_job_digest,
         expected_job_nonce=job_nonce,
+        expected_attempt_nonce=attempt_nonce,
         expected_operator_pin_record_ref=operator_pin_record_ref,
+        expected_operator_pin_record_sha256=actual_op_rec_sha,
         expected_code20_json_sha256=actual_code20_file_sha,
         expected_code_20_inputs_sha256=actual_code20_canonical_sha,
         expected_acceptance_script_sha256=expected_pins["acceptance_script_sha256"],
@@ -903,15 +954,20 @@ def run_offline_scoring_job(
     c3c_code_eval_module: Any | None = None,
     evaluator_fn: Any | None = None,
     preverified_outer_ev: dict[str, Any] | None = None,
+    attempt_nonce: str | None = None,
+    acceptance_performed_in_this_attempt: bool = False,
     _allow_skip_live_env_match_for_unit_test: bool = False,
 ) -> dict[str, Any]:
     """Execute an Option 1 offline CODE_20 scoring job inside the pinned c3c-scorer runtime.
 
-    Verifies all pins BEFORE importing any non-injected module, enforces `outer_gate`,
-    validates job-bound fresh acceptance evidence + `code20.json` bytes, executes every
-    `(arm_id, prompt_id)` deterministically, and flags any infrastructure failure row so
-    it can NEVER become a measured non-pass.
+    Production scoring MUST be invoked via `c3c_offline_launcher.py`, which unconditionally runs
+    verified in-process `acceptance.py` with a freshly generated CSPRNG `attempt_nonce` on every
+    attempt and injects `acceptance_performed_in_this_attempt=True` + `attempt_nonce`. Direct
+    receipt-only scoring from a previously written same-job receipt is REFUSED (Alden #253 / Claude #254).
     """
+    if not acceptance_performed_in_this_attempt or not isinstance(attempt_nonce, str) or len(attempt_nonce) < 16:
+        raise PinMismatchError("direct_scoring_requires_fresh_in_attempt_acceptance_via_launcher")
+
     resolved_job = job_path.resolve()
     if not resolved_job.is_file():
         raise PinMismatchError(f"missing_job_manifest:{resolved_job}")
@@ -926,6 +982,9 @@ def run_offline_scoring_job(
     operator_pin_record_ref = job.get("operator_pin_record_ref")
     if not isinstance(operator_pin_record_ref, str) or not operator_pin_record_ref.strip():
         raise PinMismatchError("missing_or_empty_operator_pin_record_ref")
+    operator_pin_record_sha256 = job.get("operator_pin_record_sha256")
+    if not isinstance(operator_pin_record_sha256, str) or not _HEX64_RE.match(operator_pin_record_sha256):
+        raise PinMismatchError("missing_or_invalid_operator_pin_record_sha256")
 
     def _resolve(rel_or_abs: str) -> Path:
         p = Path(rel_or_abs)
@@ -1032,7 +1091,9 @@ def run_offline_scoring_job(
         fresh_acc_doc,
         expected_scorer_job_sha256=scorer_job_sha256,
         expected_job_nonce=job_nonce,
+        expected_attempt_nonce=attempt_nonce,
         expected_operator_pin_record_ref=operator_pin_record_ref,
+        expected_operator_pin_record_sha256=operator_pin_record_sha256,
         expected_code20_json_sha256=code20_file_sha,
         expected_code_20_inputs_sha256=actual_code20_canonical_sha,
         expected_acceptance_script_sha256=pinned_arts["acceptance_script_sha256"],
@@ -1124,7 +1185,10 @@ def run_offline_scoring_job(
         "gen_receipt_sha256": gen_digest,
         "scorer_job_sha256": scorer_job_sha256,
         "job_nonce": job_nonce,
+        "attempt_nonce": attempt_nonce,
+        "acceptance_performed_in_this_attempt": True,
         "operator_pin_record_ref": operator_pin_record_ref,
+        "operator_pin_record_sha256": operator_pin_record_sha256,
         "branch_id": branch_id,
         "d_match_ne_dstar_pg": d_match_ne_dstar_pg,
         "design_sha256": expected_pins["design_sha256"],
@@ -1153,17 +1217,13 @@ def run_offline_scoring_job(
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Stage C3c Option 1 offline CODE_20 scorer & non-circular join.")
-    parser.add_argument(
-        "--score-job",
-        type=Path,
-        default=None,
-        help="Path to scorer_job.json (for production runs inside c3c-scorer, invoke via c3c_offline_launcher.py).",
+    parser = argparse.ArgumentParser(
+        description="Stage C3c Option 1 Stage 2 non-circular receipt verifier & join (--join ONLY; production scoring MUST run through c3c_offline_launcher.py)."
     )
     parser.add_argument(
         "--join",
         action="store_true",
-        help="Verify and join sealed generation receipt + offline scorer receipt + fresh job-bound acceptance receipt.",
+        help="Verify and join sealed generation receipt + offline scorer receipt + fresh in-attempt acceptance receipt + out-of-band operator pin record.",
     )
     parser.add_argument("--constants", type=Path, default=HERE / "c3c_prereg_constants.json")
     parser.add_argument("--gen-receipt", type=Path, default=None)
@@ -1171,83 +1231,58 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--scorer-job", type=Path, default=None)
     parser.add_argument("--code20-json", type=Path, default=None)
     parser.add_argument("--fresh-acceptance-receipt", type=Path, default=None)
+    parser.add_argument("--operator-pin-record", type=Path, default=None)
     parser.add_argument("--pins-json", type=Path, default=None)
     parser.add_argument("--branch-id", type=str, default=None)
     parser.add_argument("--d-match-ne-dstar-pg", action="store_true")
     parser.add_argument("--bank-file", type=Path, default=None)
     args = parser.parse_args(argv)
 
-    if args.join:
-        missing = [
-            flag
-            for flag, val in (
-                ("--gen-receipt", args.gen_receipt),
-                ("--scorer-receipt", args.scorer_receipt),
-                ("--scorer-job", args.scorer_job),
-                ("--code20-json", args.code20_json),
-                ("--fresh-acceptance-receipt", args.fresh_acceptance_receipt),
-                ("--pins-json", args.pins_json),
-                ("--branch-id", args.branch_id),
-            )
-            if val is None
-        ]
-        if missing:
-            parser.error(f"--join requires all of: {', '.join(missing)}")
-        constants_bytes = args.constants.read_bytes()
-        gen_bytes = args.gen_receipt.read_bytes()
-        job_bytes = args.scorer_job.read_bytes()
-        code20_bytes = args.code20_json.read_bytes()
-        fresh_acc_bytes = args.fresh_acceptance_receipt.read_bytes()
-        scorer_doc = json.loads(args.scorer_receipt.read_text(encoding="utf-8")) if args.scorer_receipt.is_file() else None
-        pins = json.loads(args.pins_json.read_text(encoding="utf-8"))
-        ok, reason, summaries = verify_and_join_receipts(
-            constants_bytes=constants_bytes,
-            gen_receipt_bytes=gen_bytes,
-            scorer_receipt=scorer_doc,
-            scorer_job_bytes=job_bytes,
-            code20_json_bytes=code20_bytes,
-            fresh_acceptance_bytes=fresh_acc_bytes,
-            expected_branch_id=args.branch_id,
-            d_match_ne_dstar_pg=args.d_match_ne_dstar_pg,
-            expected_pins=pins,
-            bank_file_path=args.bank_file,
+    if not args.join:
+        parser.error(
+            "Direct scoring via c3c_offline_scorer.py CLI is disabled (Alden #253 / Claude #254): "
+            "production scoring MUST run through c3c_offline_launcher.py; this CLI supports --join only."
         )
-        print(json.dumps({"ok": ok, "reason": reason, "arm_summaries": summaries}, indent=2, sort_keys=True))
-        return 0 if ok else 2
 
-    job_path = args.score_job if args.score_job is not None else (Path.cwd() / "scorer_job.json")
-    try:
-        rec = run_offline_scoring_job(job_path)
-    except PinMismatchError as exc:
-        print(json.dumps({"refused": True, "reason": str(exc), "cases_started": 0}, indent=1))
-        return EXIT_PIN_MISMATCH
-    if rec.get("infrastructure_failure_detected") or not rec.get("score_valid", False):
-        print(
-            json.dumps(
-                {
-                    "ok": False,
-                    "score_valid": False,
-                    "reason": "infrastructure_failure_detected",
-                    "infrastructure_failures": rec.get("infrastructure_failures", []),
-                },
-                indent=1,
-            )
+    missing = [
+        flag
+        for flag, val in (
+            ("--gen-receipt", args.gen_receipt),
+            ("--scorer-receipt", args.scorer_receipt),
+            ("--scorer-job", args.scorer_job),
+            ("--code20-json", args.code20_json),
+            ("--fresh-acceptance-receipt", args.fresh_acceptance_receipt),
+            ("--operator-pin-record", args.operator_pin_record),
+            ("--pins-json", args.pins_json),
+            ("--branch-id", args.branch_id),
         )
-        return EXIT_INFRASTRUCTURE_FAILURE
-    print(
-        json.dumps(
-            {
-                "ok": True,
-                "score_valid": True,
-                "n_rows": len(rec["rows"]),
-                "gen_receipt_sha256": rec["gen_receipt_sha256"],
-                "scorer_job_sha256": rec["scorer_job_sha256"],
-                "acceptance_receipt_sha256": rec["acceptance_receipt_sha256"],
-            },
-            indent=1,
-        )
+        if val is None
+    ]
+    if missing:
+        parser.error(f"--join requires all of: {', '.join(missing)}")
+    constants_bytes = args.constants.read_bytes()
+    gen_bytes = args.gen_receipt.read_bytes()
+    job_bytes = args.scorer_job.read_bytes()
+    code20_bytes = args.code20_json.read_bytes()
+    fresh_acc_bytes = args.fresh_acceptance_receipt.read_bytes()
+    operator_pin_record_bytes = args.operator_pin_record.read_bytes()
+    scorer_doc = json.loads(args.scorer_receipt.read_text(encoding="utf-8")) if args.scorer_receipt.is_file() else None
+    pins = json.loads(args.pins_json.read_text(encoding="utf-8"))
+    ok, reason, summaries = verify_and_join_receipts(
+        constants_bytes=constants_bytes,
+        gen_receipt_bytes=gen_bytes,
+        scorer_receipt=scorer_doc,
+        scorer_job_bytes=job_bytes,
+        code20_json_bytes=code20_bytes,
+        fresh_acceptance_bytes=fresh_acc_bytes,
+        operator_pin_record_bytes=operator_pin_record_bytes,
+        expected_branch_id=args.branch_id,
+        d_match_ne_dstar_pg=args.d_match_ne_dstar_pg,
+        expected_pins=pins,
+        bank_file_path=args.bank_file,
     )
-    return 0
+    print(json.dumps({"ok": ok, "reason": reason, "arm_summaries": summaries}, indent=2, sort_keys=True))
+    return 0 if ok else 2
 
 
 if __name__ == "__main__":

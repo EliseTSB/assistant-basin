@@ -41,6 +41,8 @@ import importlib.util
 import io
 import json
 import os
+import re
+import secrets
 import sys
 from pathlib import Path
 from types import ModuleType
@@ -53,6 +55,7 @@ EXIT_INFRASTRUCTURE_FAILURE = 6
 
 FRESH_ACCEPTANCE_SCHEMA = "olmo3-stage-c3c-fresh-acceptance-v1"
 IN_PROCESS_ACCEPTANCE_MODE = "in_process_verified_bytes_injected"
+_HEX64_RE = re.compile(r"^[0-9a-f]{64}$")
 
 
 class LauncherPinMismatchError(RuntimeError):
@@ -113,6 +116,7 @@ def run_verified_acceptance_in_process(
     code_eval_path: Path,
     code_eval_raw_bytes: bytes,
     outer_gate_mod: ModuleType,
+    attempt_nonce: str,
 ) -> dict[str, Any]:
     """Execute pinned `acceptance.py` in-process from exact verified bytes (Alden #250 / Claude #251).
 
@@ -287,8 +291,12 @@ def run_verified_acceptance_in_process(
         raise LauncherPinMismatchError("acceptance_code20_bytes_not_consumed")
 
     # Attach runtime-observed attestation directly inside the acceptance result
+    if not isinstance(attempt_nonce, str) or len(attempt_nonce) < 16:
+        raise LauncherPinMismatchError("invalid_attempt_nonce_for_acceptance")
     acc_result["executed_artifact_attestation"] = {
         "execution_mode": IN_PROCESS_ACCEPTANCE_MODE,
+        "attempt_nonce": attempt_nonce,
+        "acceptance_performed_in_this_attempt": True,
         "acceptance_script_sha256": acc_actual_sha,
         "c3c_code_eval_sha256": observed["c3c_code_eval_sha256"],
         "outer_gate_sha256": observed["outer_gate_sha256"],
@@ -350,6 +358,16 @@ def verify_and_launch_job(
     operator_pin_record_ref = job.get("operator_pin_record_ref")
     if not isinstance(operator_pin_record_ref, str) or not operator_pin_record_ref.strip():
         raise LauncherPinMismatchError("missing_or_empty_operator_pin_record_ref")
+
+    operator_pin_record_sha256 = job.get("operator_pin_record_sha256")
+    if not isinstance(operator_pin_record_sha256, str) or not _HEX64_RE.match(operator_pin_record_sha256):
+        raise LauncherPinMismatchError("missing_or_invalid_operator_pin_record_sha256")
+
+    # Fresh acceptance is UNCONDITIONAL in production — impossible to disable (Alden #253 / Claude #254)
+    if job.get("run_fresh_acceptance_before_scoring") is False:
+        raise LauncherPinMismatchError("fresh_acceptance_cannot_be_disabled_in_production")
+    if "run_fresh_acceptance_before_scoring" in job and job["run_fresh_acceptance_before_scoring"] is not True:
+        raise LauncherPinMismatchError("invalid_run_fresh_acceptance_before_scoring_value")
 
     base_dir = resolved_job.parent
     expected_pins = job.get("expected_pins")
@@ -487,53 +505,58 @@ def verify_and_launch_job(
         prov["c3c_offline_scorer_sha256"],
     )
 
-    # 6. Optionally run pinned acceptance.py IN-PROCESS from verified bytes to emit a fresh job-bound receipt
-    if bool(job.get("run_fresh_acceptance_before_scoring", False)):
-        if not code20_acceptance_path.is_file():
-            raise LauncherPinMismatchError(f"missing_code20_acceptance_file:{code20_acceptance_path}")
-        code20_raw_bytes = code20_acceptance_path.read_bytes()
-        c20_ok, c20_reason, code20_file_sha = scorer_mod.validate_code20_acceptance_inputs_bytes(
-            code20_raw_bytes, constants
-        )
-        if not c20_ok or code20_file_sha is None:
-            raise LauncherPinMismatchError(f"code20_acceptance_inputs_invalid:{c20_reason}")
+    # 6. UNCONDITIONALLY run pinned acceptance.py IN-PROCESS from verified bytes on EVERY attempt
+    #    with a freshly generated CSPRNG attempt_nonce (never reuses any prior receipt on disk).
+    attempt_nonce = secrets.token_hex(16)
+    if not code20_acceptance_path.is_file():
+        raise LauncherPinMismatchError(f"missing_code20_acceptance_file:{code20_acceptance_path}")
+    code20_raw_bytes = code20_acceptance_path.read_bytes()
+    c20_ok, c20_reason, code20_file_sha = scorer_mod.validate_code20_acceptance_inputs_bytes(
+        code20_raw_bytes, constants
+    )
+    if not c20_ok or code20_file_sha is None:
+        raise LauncherPinMismatchError(f"code20_acceptance_inputs_invalid:{c20_reason}")
 
-        started_at_utc = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-        acc_result = run_verified_acceptance_in_process(
-            acceptance_script_path=acceptance_script_path,
-            expected_acceptance_sha256=pinned_arts["acceptance_script_sha256"],
-            code20_acceptance_path=code20_acceptance_path,
-            code20_raw_bytes=code20_raw_bytes,
-            expected_code20_sha256=code20_file_sha,
-            c3c_code_eval_mod=c3c_code_eval_mod,
-            code_eval_path=code_eval_path,
-            code_eval_raw_bytes=code_eval_raw_bytes,
-            outer_gate_mod=outer_gate_mod,
-        )
-        att = acc_result["executed_artifact_attestation"]
-        wrapped_fresh_acc = {
-            "schema_version": FRESH_ACCEPTANCE_SCHEMA,
-            "job_binding": {
-                "scorer_job_sha256": scorer_job_sha256,
-                "job_nonce": job_nonce,
-                "operator_pin_record_ref": operator_pin_record_ref,
-                "started_at_utc": started_at_utc,
-                "code20_json_sha256": att["code20_json_sha256"],
-                "code_20_inputs_sha256": scorer_mod.compute_code20_inputs_sha256(constants),
-                "acceptance_script_sha256": att["acceptance_script_sha256"],
-                "evaluator_sha256": att["c3c_code_eval_sha256"],
-                "outer_gate_sha256": att["outer_gate_sha256"],
-                "pinned_environment_id": pinned_env_id,
-            },
-            "acceptance_result": acc_result,
-        }
-        fresh_acceptance_receipt_path.parent.mkdir(parents=True, exist_ok=True)
-        fresh_acceptance_receipt_path.write_text(
-            json.dumps(wrapped_fresh_acc, indent=2, sort_keys=True) + "\n",
-            encoding="utf-8",
-        )
+    started_at_utc = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    acc_result = run_verified_acceptance_in_process(
+        acceptance_script_path=acceptance_script_path,
+        expected_acceptance_sha256=pinned_arts["acceptance_script_sha256"],
+        code20_acceptance_path=code20_acceptance_path,
+        code20_raw_bytes=code20_raw_bytes,
+        expected_code20_sha256=code20_file_sha,
+        c3c_code_eval_mod=c3c_code_eval_mod,
+        code_eval_path=code_eval_path,
+        code_eval_raw_bytes=code_eval_raw_bytes,
+        outer_gate_mod=outer_gate_mod,
+        attempt_nonce=attempt_nonce,
+    )
+    att = acc_result["executed_artifact_attestation"]
+    wrapped_fresh_acc = {
+        "schema_version": FRESH_ACCEPTANCE_SCHEMA,
+        "job_binding": {
+            "scorer_job_sha256": scorer_job_sha256,
+            "job_nonce": job_nonce,
+            "attempt_nonce": attempt_nonce,
+            "acceptance_performed_in_this_attempt": True,
+            "operator_pin_record_ref": operator_pin_record_ref,
+            "operator_pin_record_sha256": operator_pin_record_sha256,
+            "started_at_utc": started_at_utc,
+            "code20_json_sha256": att["code20_json_sha256"],
+            "code_20_inputs_sha256": scorer_mod.compute_code20_inputs_sha256(constants),
+            "acceptance_script_sha256": att["acceptance_script_sha256"],
+            "evaluator_sha256": att["c3c_code_eval_sha256"],
+            "outer_gate_sha256": att["outer_gate_sha256"],
+            "pinned_environment_id": pinned_env_id,
+        },
+        "acceptance_result": acc_result,
+    }
+    fresh_acceptance_receipt_path.parent.mkdir(parents=True, exist_ok=True)
+    fresh_acceptance_receipt_path.write_text(
+        json.dumps(wrapped_fresh_acc, indent=2, sort_keys=True) + "\n",
+        encoding="utf-8",
+    )
 
-    # 7. Invoke verified offline scorer with all verified modules injected directly
+    # 7. Invoke verified offline scorer with all verified modules & in-attempt acceptance proof injected
     return scorer_mod.run_offline_scoring_job(
         resolved_job,
         outer_gate_module=outer_gate_mod,
@@ -541,6 +564,8 @@ def verify_and_launch_job(
         c3c_code_eval_module=c3c_code_eval_mod,
         evaluator_fn=_override_evaluator_fn,
         preverified_outer_ev=outer_ev,
+        attempt_nonce=attempt_nonce,
+        acceptance_performed_in_this_attempt=True,
         _allow_skip_live_env_match_for_unit_test=_allow_skip_live_env_match_for_unit_test,
     )
 
@@ -592,7 +617,10 @@ def main(argv: list[str] | None = None) -> int:
                 "gen_receipt_sha256": rec["gen_receipt_sha256"],
                 "scorer_job_sha256": rec["scorer_job_sha256"],
                 "acceptance_receipt_sha256": rec["acceptance_receipt_sha256"],
+                "acceptance_performed_in_this_attempt": rec["acceptance_performed_in_this_attempt"],
+                "attempt_nonce": rec["attempt_nonce"],
                 "operator_pin_record_ref": rec["operator_pin_record_ref"],
+                "operator_pin_record_sha256": rec["operator_pin_record_sha256"],
             },
             indent=1,
         )

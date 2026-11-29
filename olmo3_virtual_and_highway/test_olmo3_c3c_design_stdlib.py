@@ -468,12 +468,25 @@ class TestStageC3cDesignStdlib(unittest.TestCase):
             code20_p.write_bytes(code20_bytes)
             code20_file_sha = scorer.sha256_bytes(code20_bytes)
 
-            def make_raw_acc_payload() -> dict:
+            op_rec_doc = {
+                "record_id": "journal:c3c-operator-pin-unit-test-001",
+                "outer_sh_sha256": pa["outer_sh_sha256"],
+                "c3c_offline_launcher_sha256": prov["c3c_offline_launcher_sha256"],
+                "recorded_by": "unit-test-ubuntu-host",
+            }
+            op_rec_p = tdir / "operator_pin_record.json"
+            op_rec_bytes = json.dumps(op_rec_doc, sort_keys=True).encode("utf-8")
+            op_rec_p.write_bytes(op_rec_bytes)
+            op_rec_sha = scorer.sha256_bytes(op_rec_bytes)
+
+            def make_raw_acc_payload(attempt_nonce: str = "0" * 32) -> dict:
                 return {
                     "overall_acceptance_pass": True,
                     "evaluator_sha256": prov["c3c_code_eval_sha256"],
                     "executed_artifact_attestation": {
                         "execution_mode": "in_process_verified_bytes_injected",
+                        "attempt_nonce": attempt_nonce,
+                        "acceptance_performed_in_this_attempt": True,
                         "acceptance_script_sha256": pa["acceptance_script_sha256"],
                         "c3c_code_eval_sha256": prov["c3c_code_eval_sha256"],
                         "outer_gate_sha256": pa["outer_gate_sha256"],
@@ -565,7 +578,8 @@ class TestStageC3cDesignStdlib(unittest.TestCase):
                 pin_overrides: dict | None = None,
                 job_nonce: str = "nonce-unit-test-001",
                 operator_pin_record_ref: str = "journal:c3c-operator-pin-unit-test-001",
-                run_fresh_acc: bool = False,
+                operator_pin_record_sha256: str = op_rec_sha,
+                run_fresh_acc: bool = True,
             ) -> tuple[Path, bytes, str]:
                 pins = dict(expected_pins)
                 if pin_overrides:
@@ -573,6 +587,7 @@ class TestStageC3cDesignStdlib(unittest.TestCase):
                 job = {
                     "job_nonce": job_nonce,
                     "operator_pin_record_ref": operator_pin_record_ref,
+                    "operator_pin_record_sha256": operator_pin_record_sha256,
                     "constants_path": str(test_consts_p),
                     "gen_receipt_path": str(gen_p),
                     "outer_sh_path": str(outer_sh_p),
@@ -600,7 +615,9 @@ class TestStageC3cDesignStdlib(unittest.TestCase):
                 *,
                 job_sha: str,
                 nonce: str = "nonce-unit-test-001",
+                attempt_nonce: str = "0" * 32,
                 op_ref: str = "journal:c3c-operator-pin-unit-test-001",
+                op_sha: str = op_rec_sha,
                 c20_sha: str = code20_file_sha,
                 started: str = "2026-11-29T09:30:00Z",
                 path: Path = fresh_acc_p,
@@ -610,7 +627,10 @@ class TestStageC3cDesignStdlib(unittest.TestCase):
                     "job_binding": {
                         "scorer_job_sha256": job_sha,
                         "job_nonce": nonce,
+                        "attempt_nonce": attempt_nonce,
+                        "acceptance_performed_in_this_attempt": True,
                         "operator_pin_record_ref": op_ref,
+                        "operator_pin_record_sha256": op_sha,
                         "started_at_utc": started,
                         "code20_json_sha256": c20_sha,
                         "code_20_inputs_sha256": prov["code_20_inputs_sha256"],
@@ -619,7 +639,7 @@ class TestStageC3cDesignStdlib(unittest.TestCase):
                         "outer_gate_sha256": pa["outer_gate_sha256"],
                         "pinned_environment_id": env_cfg["pinned_environment_id"],
                     },
-                    "acceptance_result": make_raw_acc_payload(),
+                    "acceptance_result": make_raw_acc_payload(attempt_nonce=attempt_nonce),
                 }
                 raw = json.dumps(doc, sort_keys=True).encode("utf-8")
                 path.write_bytes(raw)
@@ -705,6 +725,7 @@ class TestStageC3cDesignStdlib(unittest.TestCase):
                     code_eval_path=CODE_EVAL_PATH,
                     code_eval_raw_bytes=ev_raw_bytes,
                     outer_gate_mod=ver_og_mod,
+                    attempt_nonce="a" * 32,
                 )
             self.assertFalse(bad_acc_sentinel.exists())
 
@@ -721,6 +742,7 @@ class TestStageC3cDesignStdlib(unittest.TestCase):
                     code_eval_path=CODE_EVAL_PATH,
                     code_eval_raw_bytes=ev_raw_bytes,
                     outer_gate_mod=ver_og_mod,
+                    attempt_nonce="a" * 32,
                 )
             self.assertIn("acceptance_disallowed_non_stdlib_import", str(cm_disimp.exception))
 
@@ -742,18 +764,34 @@ class TestStageC3cDesignStdlib(unittest.TestCase):
                     code_eval_path=CODE_EVAL_PATH,
                     code_eval_raw_bytes=ev_raw_bytes,
                     outer_gate_mod=ver_og_mod,
+                    attempt_nonce="a" * 32,
                 )
             self.assertIn("acceptance_code20_bytes_not_consumed", str(cm_noc20.exception))
 
-            # Missing operator_pin_record_ref in scorer_job.json MUST fail closed!
+            # Missing operator_pin_record_ref, invalid operator_pin_record_sha256, or disabling
+            # run_fresh_acceptance_before_scoring=False in scorer_job.json MUST fail closed!
             jp_noop, _, jsha_noop = write_job(operator_pin_record_ref="")
-            write_fresh_acc(job_sha=jsha_noop)
             with self.assertRaises(launcher.LauncherPinMismatchError):
                 launcher.verify_and_launch_job(
                     jp_noop,
                     _allow_skip_live_env_match_for_unit_test=True,
                     _override_evaluator_fn=fake_eval,
                 )
+            jp_badopsha, _, _ = write_job(operator_pin_record_sha256="not-hex")
+            with self.assertRaises(launcher.LauncherPinMismatchError):
+                launcher.verify_and_launch_job(
+                    jp_badopsha,
+                    _allow_skip_live_env_match_for_unit_test=True,
+                    _override_evaluator_fn=fake_eval,
+                )
+            jp_noacc, _, _ = write_job(run_fresh_acc=False)
+            with self.assertRaises(launcher.LauncherPinMismatchError) as cm_noacc:
+                launcher.verify_and_launch_job(
+                    jp_noacc,
+                    _allow_skip_live_env_match_for_unit_test=True,
+                    _override_evaluator_fn=fake_eval,
+                )
+            self.assertIn("fresh_acceptance_cannot_be_disabled_in_production", str(cm_noacc.exception))
             self.assertEqual(eval_calls, 0)
 
             # Verified outer_gate refusal exits 3 with 0 candidate executions
@@ -783,31 +821,31 @@ class TestStageC3cDesignStdlib(unittest.TestCase):
                 )
             self.assertEqual(eval_calls, 0)
 
-            # --- Part B: Job-bound fresh acceptance evidence (Alden #247-2 / Claude #248-2) ---
-            # Previously passing receipt (wrong scorer_job_sha256, wrong job_nonce, or wrong code20_json_sha256) MUST fail!
-            jp_b, jb_b, jsha_b = write_job()
-            for bad_kwargs in (
-                {"job_sha": "0" * 64},
-                {"job_sha": jsha_b, "nonce": "old-run-nonce-000"},
-                {"job_sha": jsha_b, "c20_sha": "9" * 64},
-                {"job_sha": jsha_b, "started": "not-a-timestamp"},
-            ):
-                write_fresh_acc(**bad_kwargs)
-                with self.assertRaises(Exception) as cm_acc:
-                    launcher.verify_and_launch_job(
-                        jp_b,
-                        _allow_skip_live_env_match_for_unit_test=True,
-                        _override_evaluator_fn=fake_eval,
-                    )
-                self.assertEqual(type(cm_acc.exception).__name__, "PinMismatchError")
-                self.assertEqual(eval_calls, 0)
-
-            # End-to-end launcher run with REAL in-process verified-byte acceptance + real bank_path
-            # (NO acceptance override — executes synthetic acceptance.py through run_verified_acceptance_in_process!)
+            # --- Part B: Unconditional per-attempt fresh acceptance, launcher-only production, & operator pin record (Alden #253 / Claude #254) ---
+            # 1. Pre-seeding an existing valid same-job receipt on disk (attempt_nonce='0'*32) MUST NOT be reused:
+            #    - Direct scorer.run_offline_scoring_job(jp_ok) MUST refuse direct receipt-only scoring!
+            #    - Direct scorer.main(...) without --join MUST exit with code 2!
+            #    - launcher.verify_and_launch_job(jp_ok) MUST overwrite it with a fresh CSPRNG attempt_nonce != '0'*32!
             jp_ok, jb_ok, jsha_ok = write_job(
                 overrides={"bank_path": str(BANK_PATH)},
                 run_fresh_acc=True,
             )
+            write_fresh_acc(job_sha=jsha_ok, attempt_nonce="0" * 32)
+            with self.assertRaises(scorer.PinMismatchError) as cm_direct:
+                scorer.run_offline_scoring_job(
+                    jp_ok,
+                    _allow_skip_live_env_match_for_unit_test=True,
+                    evaluator_fn=fake_eval,
+                )
+            self.assertIn("direct_scoring_requires_fresh_in_attempt_acceptance_via_launcher", str(cm_direct.exception))
+            self.assertEqual(eval_calls, 0)
+
+            with contextlib.redirect_stderr(io.StringIO()):
+                with self.assertRaises(SystemExit) as cm_cli_direct:
+                    scorer.main(["--constants", str(test_consts_p)])
+            self.assertEqual(cm_cli_direct.exception.code, 2)
+
+            # End-to-end launcher run with REAL in-process verified-byte acceptance + real bank_path
             rec_ok = launcher.verify_and_launch_job(
                 jp_ok,
                 _allow_skip_live_env_match_for_unit_test=True,
@@ -819,19 +857,39 @@ class TestStageC3cDesignStdlib(unittest.TestCase):
             self.assertFalse(rec_ok["infrastructure_failure_detected"])
             self.assertEqual(rec_ok["bank_verification_mode"], "file_hashed")
             self.assertEqual(rec_ok["scorer_job_sha256"], jsha_ok)
+            self.assertTrue(rec_ok["acceptance_performed_in_this_attempt"])
+            self.assertNotEqual(rec_ok["attempt_nonce"], "0" * 32)
+            self.assertGreaterEqual(len(rec_ok["attempt_nonce"]), 16)
             self.assertEqual(rec_ok["operator_pin_record_ref"], "journal:c3c-operator-pin-unit-test-001")
+            self.assertEqual(rec_ok["operator_pin_record_sha256"], op_rec_sha)
             self.assertEqual(rec_ok["acceptance_code20_json_sha256"], code20_file_sha)
             fresh_acc_bytes = fresh_acc_p.read_bytes()
             self.assertEqual(rec_ok["acceptance_receipt_sha256"], scorer.sha256_bytes(fresh_acc_bytes))
             fresh_acc_parsed = json.loads(fresh_acc_bytes.decode("utf-8"))
+            self.assertEqual(fresh_acc_parsed["job_binding"]["attempt_nonce"], rec_ok["attempt_nonce"])
+            self.assertTrue(fresh_acc_parsed["job_binding"]["acceptance_performed_in_this_attempt"])
+            self.assertEqual(fresh_acc_parsed["job_binding"]["operator_pin_record_sha256"], op_rec_sha)
             att = fresh_acc_parsed["acceptance_result"]["executed_artifact_attestation"]
             self.assertEqual(att["execution_mode"], "in_process_verified_bytes_injected")
+            self.assertEqual(att["attempt_nonce"], rec_ok["attempt_nonce"])
+            self.assertTrue(att["acceptance_performed_in_this_attempt"])
             self.assertEqual(att["c3c_code_eval_sha256"], prov["c3c_code_eval_sha256"])
             self.assertEqual(att["outer_gate_sha256"], pa["outer_gate_sha256"])
             self.assertEqual(att["code20_json_sha256"], code20_file_sha)
             self.assertTrue(att["code20_bytes_consumed"])
 
-            # Verify valid Stage 2 join (hashing raw constants_bytes against authoritative constants_sha256)
+            # A second launcher run on the SAME scorer_job.json MUST run fresh acceptance again with a distinct attempt_nonce!
+            rec_ok_2 = launcher.verify_and_launch_job(
+                jp_ok,
+                _allow_skip_live_env_match_for_unit_test=True,
+                _override_evaluator_fn=fake_eval,
+            )
+            self.assertNotEqual(rec_ok_2["attempt_nonce"], rec_ok["attempt_nonce"])
+            # Restore rec_ok & fresh_acc_bytes on disk for CLI --join tests below
+            fresh_acc_p.write_bytes(fresh_acc_bytes)
+            out_p.write_text(json.dumps(rec_ok, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
+            # Verify valid Stage 2 join (hashing raw constants_bytes & operator_pin_record_bytes)
             ok, reason, arm_summaries = scorer.verify_and_join_receipts(
                 constants_bytes=test_consts_bytes,
                 gen_receipt_bytes=gen_bytes,
@@ -839,6 +897,7 @@ class TestStageC3cDesignStdlib(unittest.TestCase):
                 scorer_job_bytes=jb_ok,
                 code20_json_bytes=code20_bytes,
                 fresh_acceptance_bytes=fresh_acc_bytes,
+                operator_pin_record_bytes=op_rec_bytes,
                 expected_branch_id="FULL_PREFLIGHT_PASS",
                 d_match_ne_dstar_pg=False,
                 expected_pins=expected_pins,
@@ -857,6 +916,7 @@ class TestStageC3cDesignStdlib(unittest.TestCase):
                 scorer_job_bytes=jb_ok,
                 code20_json_bytes=code20_bytes,
                 fresh_acceptance_bytes=fresh_acc_bytes,
+                operator_pin_record_bytes=op_rec_bytes,
                 expected_branch_id="FULL_PREFLIGHT_PASS",
                 d_match_ne_dstar_pg=False,
                 expected_pins=expected_pins,
@@ -864,7 +924,44 @@ class TestStageC3cDesignStdlib(unittest.TestCase):
             self.assertFalse(ok_tc)
             self.assertEqual(reason_tc, "constants_bytes_digest_mismatch")
 
-            # Tampered operator_pin_record_ref in Receipt B MUST fail join!
+            # Tampering out-of-band operator_pin_record_bytes OR its pinned outer_sh_sha256 MUST fail join!
+            ok_opb, reason_opb, _ = scorer.verify_and_join_receipts(
+                constants_bytes=test_consts_bytes,
+                gen_receipt_bytes=gen_bytes,
+                scorer_receipt=rec_ok,
+                scorer_job_bytes=jb_ok,
+                code20_json_bytes=code20_bytes,
+                fresh_acceptance_bytes=fresh_acc_bytes,
+                operator_pin_record_bytes=op_rec_bytes + b" ",
+                expected_branch_id="FULL_PREFLIGHT_PASS",
+                d_match_ne_dstar_pg=False,
+                expected_pins=expected_pins,
+            )
+            self.assertFalse(ok_opb)
+            self.assertEqual(reason_opb, "operator_pin_record_bytes_digest_mismatch")
+
+            bad_op_doc = dict(op_rec_doc, outer_sh_sha256="0" * 64)
+            bad_op_bytes = json.dumps(bad_op_doc, sort_keys=True).encode("utf-8")
+            bad_op_sha = scorer.sha256_bytes(bad_op_bytes)
+            _, jb_badop, _ = write_job(overrides={"bank_path": str(BANK_PATH)}, operator_pin_record_sha256=bad_op_sha)
+            ok_oph, reason_oph, _ = scorer.verify_and_join_receipts(
+                constants_bytes=test_consts_bytes,
+                gen_receipt_bytes=gen_bytes,
+                scorer_receipt=rec_ok,
+                scorer_job_bytes=jb_badop,
+                code20_json_bytes=code20_bytes,
+                fresh_acceptance_bytes=fresh_acc_bytes,
+                operator_pin_record_bytes=bad_op_bytes,
+                expected_branch_id="FULL_PREFLIGHT_PASS",
+                d_match_ne_dstar_pg=False,
+                expected_pins=expected_pins,
+            )
+            self.assertFalse(ok_oph)
+            self.assertEqual(reason_oph, "operator_pin_record_outer_sh_sha256_mismatch")
+            # Restore jp_ok bytes on disk
+            jp_ok.write_bytes(jb_ok)
+
+            # Tampered operator_pin_record_ref or acceptance_performed_in_this_attempt=False in Receipt B MUST fail join!
             ok_op, reason_op, _ = scorer.verify_and_join_receipts(
                 constants_bytes=test_consts_bytes,
                 gen_receipt_bytes=gen_bytes,
@@ -872,6 +969,7 @@ class TestStageC3cDesignStdlib(unittest.TestCase):
                 scorer_job_bytes=jb_ok,
                 code20_json_bytes=code20_bytes,
                 fresh_acceptance_bytes=fresh_acc_bytes,
+                operator_pin_record_bytes=op_rec_bytes,
                 expected_branch_id="FULL_PREFLIGHT_PASS",
                 d_match_ne_dstar_pg=False,
                 expected_pins=expected_pins,
@@ -879,12 +977,28 @@ class TestStageC3cDesignStdlib(unittest.TestCase):
             self.assertFalse(ok_op)
             self.assertEqual(reason_op, "operator_pin_record_ref_mismatch")
 
+            ok_apf, reason_apf, _ = scorer.verify_and_join_receipts(
+                constants_bytes=test_consts_bytes,
+                gen_receipt_bytes=gen_bytes,
+                scorer_receipt=dict(rec_ok, acceptance_performed_in_this_attempt=False),
+                scorer_job_bytes=jb_ok,
+                code20_json_bytes=code20_bytes,
+                fresh_acceptance_bytes=fresh_acc_bytes,
+                operator_pin_record_bytes=op_rec_bytes,
+                expected_branch_id="FULL_PREFLIGHT_PASS",
+                d_match_ne_dstar_pg=False,
+                expected_pins=expected_pins,
+            )
+            self.assertFalse(ok_apf)
+            self.assertEqual(reason_apf, "acceptance_not_performed_in_attempt")
+
             # Tampering executed_artifact_attestation inside acceptance_result MUST fail join!
             for att_field, bad_val, exp_err in (
                 ("execution_mode", "subprocess_path_exec", "fresh_acceptance_invalid:acceptance_attestation_mode_mismatch"),
                 ("c3c_code_eval_sha256", "0" * 64, "fresh_acceptance_invalid:acceptance_attestation_c3c_code_eval_sha256_mismatch"),
                 ("outer_gate_sha256", "0" * 64, "fresh_acceptance_invalid:acceptance_attestation_outer_gate_sha256_mismatch"),
                 ("code20_json_sha256", "0" * 64, "fresh_acceptance_invalid:acceptance_attestation_code20_json_sha256_mismatch"),
+                ("attempt_nonce", "f" * 32, "fresh_acceptance_invalid:acceptance_attestation_attempt_nonce_mismatch"),
             ):
                 bad_att_doc = copy.deepcopy(fresh_acc_parsed)
                 bad_att_doc["acceptance_result"]["executed_artifact_attestation"][att_field] = bad_val
@@ -897,6 +1011,7 @@ class TestStageC3cDesignStdlib(unittest.TestCase):
                     scorer_job_bytes=jb_ok,
                     code20_json_bytes=code20_bytes,
                     fresh_acceptance_bytes=bad_att_bytes,
+                    operator_pin_record_bytes=op_rec_bytes,
                     expected_branch_id="FULL_PREFLIGHT_PASS",
                     d_match_ne_dstar_pg=False,
                     expected_pins=expected_pins,
@@ -913,6 +1028,7 @@ class TestStageC3cDesignStdlib(unittest.TestCase):
                 scorer_job_bytes=jb_ok,
                 code20_json_bytes=code20_bytes,
                 fresh_acceptance_bytes=tampered_acc_bytes,
+                operator_pin_record_bytes=op_rec_bytes,
                 expected_branch_id="FULL_PREFLIGHT_PASS",
                 d_match_ne_dstar_pg=False,
                 expected_pins=expected_pins,
@@ -920,26 +1036,34 @@ class TestStageC3cDesignStdlib(unittest.TestCase):
             self.assertFalse(ok_ta)
             self.assertEqual(reason_ta, "acceptance_receipt_digest_mismatch")
 
-            # Stale/rebound acceptance receipt with wrong job_nonce fails join even if scorer_receipt digest is re-signed
-            stale_acc_doc = json.loads(fresh_acc_bytes.decode("utf-8"))
-            stale_acc_doc["job_binding"]["job_nonce"] = "wrong-nonce"
-            stale_acc_bytes = json.dumps(stale_acc_doc, sort_keys=True).encode("utf-8")
-            rec_rebound_stale = dict(rec_ok, acceptance_receipt_sha256=scorer.sha256_bytes(stale_acc_bytes))
-            ok_sn, reason_sn, _ = scorer.verify_and_join_receipts(
-                constants_bytes=test_consts_bytes,
-                gen_receipt_bytes=gen_bytes,
-                scorer_receipt=rec_rebound_stale,
-                scorer_job_bytes=jb_ok,
-                code20_json_bytes=code20_bytes,
-                fresh_acceptance_bytes=stale_acc_bytes,
-                expected_branch_id="FULL_PREFLIGHT_PASS",
-                d_match_ne_dstar_pg=False,
-                expected_pins=expected_pins,
-            )
-            self.assertFalse(ok_sn)
-            self.assertEqual(reason_sn, "fresh_acceptance_invalid:fresh_acceptance_job_nonce_mismatch")
+            # Stale/rebound acceptance receipt with wrong scorer_job_sha256, job_nonce, attempt_nonce, code20_json_sha256, or started_at_utc MUST fail join!
+            for jb_field, bad_val, exp_err in (
+                ("scorer_job_sha256", "0" * 64, "fresh_acceptance_invalid:fresh_acceptance_scorer_job_sha256_mismatch"),
+                ("job_nonce", "wrong-nonce", "fresh_acceptance_invalid:fresh_acceptance_job_nonce_mismatch"),
+                ("attempt_nonce", "f" * 32, "fresh_acceptance_invalid:fresh_acceptance_attempt_nonce_mismatch"),
+                ("code20_json_sha256", "9" * 64, "fresh_acceptance_invalid:fresh_acceptance_code20_json_sha256_mismatch"),
+                ("started_at_utc", "not-a-timestamp", "fresh_acceptance_invalid:fresh_acceptance_invalid_started_at_utc"),
+            ):
+                stale_acc_doc = copy.deepcopy(fresh_acc_parsed)
+                stale_acc_doc["job_binding"][jb_field] = bad_val
+                stale_acc_bytes = json.dumps(stale_acc_doc, sort_keys=True).encode("utf-8")
+                rec_rebound_stale = dict(rec_ok, acceptance_receipt_sha256=scorer.sha256_bytes(stale_acc_bytes))
+                ok_sn, reason_sn, _ = scorer.verify_and_join_receipts(
+                    constants_bytes=test_consts_bytes,
+                    gen_receipt_bytes=gen_bytes,
+                    scorer_receipt=rec_rebound_stale,
+                    scorer_job_bytes=jb_ok,
+                    code20_json_bytes=code20_bytes,
+                    fresh_acceptance_bytes=stale_acc_bytes,
+                    operator_pin_record_bytes=op_rec_bytes,
+                    expected_branch_id="FULL_PREFLIGHT_PASS",
+                    d_match_ne_dstar_pg=False,
+                    expected_pins=expected_pins,
+                )
+                self.assertFalse(ok_sn)
+                self.assertEqual(reason_sn, exp_err)
 
-            # CLI --join MUST require EACH of --fresh-acceptance-receipt, --scorer-job, --code20-json individually!
+            # CLI --join MUST require EACH of --fresh-acceptance-receipt, --scorer-job, --code20-json, --operator-pin-record individually!
             pins_p = tdir / "pins.json"
             pins_p.write_text(json.dumps(expected_pins), encoding="utf-8")
             base_join_flags = [
@@ -949,10 +1073,11 @@ class TestStageC3cDesignStdlib(unittest.TestCase):
                 ("--scorer-job", str(jp_ok)),
                 ("--code20-json", str(code20_p)),
                 ("--fresh-acceptance-receipt", str(fresh_acc_p)),
+                ("--operator-pin-record", str(op_rec_p)),
                 ("--pins-json", str(pins_p)),
                 ("--branch-id", "FULL_PREFLIGHT_PASS"),
             ]
-            for drop_flag in ("--fresh-acceptance-receipt", "--scorer-job", "--code20-json"):
+            for drop_flag in ("--fresh-acceptance-receipt", "--scorer-job", "--code20-json", "--operator-pin-record"):
                 argv_drop = ["--join"]
                 for fl, val in base_join_flags:
                     if fl != drop_flag:
@@ -961,6 +1086,15 @@ class TestStageC3cDesignStdlib(unittest.TestCase):
                     with self.assertRaises(SystemExit) as cm_cli_missing:
                         scorer.main(argv_drop)
                 self.assertEqual(cm_cli_missing.exception.code, 2, f"CLI --join allowed omitting {drop_flag}!")
+
+            # Omitting --join even when all other flags are present MUST exit 2 (CLI supports --join ONLY)!
+            argv_no_join = []
+            for fl, val in base_join_flags:
+                argv_no_join.extend([fl, val])
+            with contextlib.redirect_stderr(io.StringIO()):
+                with self.assertRaises(SystemExit) as cm_no_join:
+                    scorer.main(argv_no_join)
+            self.assertEqual(cm_no_join.exception.code, 2)
 
             # CLI --join rejects tampered --constants file against --pins-json!
             bad_consts_p = tdir / "tampered_constants.json"
@@ -975,6 +1109,7 @@ class TestStageC3cDesignStdlib(unittest.TestCase):
                     "--scorer-job", str(jp_ok),
                     "--code20-json", str(code20_p),
                     "--fresh-acceptance-receipt", str(fresh_acc_p),
+                    "--operator-pin-record", str(op_rec_p),
                     "--pins-json", str(pins_p),
                     "--branch-id", "FULL_PREFLIGHT_PASS",
                 ])
@@ -992,6 +1127,7 @@ class TestStageC3cDesignStdlib(unittest.TestCase):
                     "--scorer-job", str(jp_ok),
                     "--code20-json", str(code20_p),
                     "--fresh-acceptance-receipt", str(fresh_acc_p),
+                    "--operator-pin-record", str(op_rec_p),
                     "--pins-json", str(pins_p),
                     "--branch-id", "FULL_PREFLIGHT_PASS",
                     "--bank-file", str(BANK_PATH),
@@ -1008,6 +1144,7 @@ class TestStageC3cDesignStdlib(unittest.TestCase):
                     scorer_job_bytes=jb_ok,
                     code20_json_bytes=code20_bytes,
                     fresh_acceptance_bytes=fresh_acc_bytes,
+                    operator_pin_record_bytes=op_rec_bytes,
                     expected_branch_id="FULL_PREFLIGHT_PASS",
                     d_match_ne_dstar_pg=False,
                     expected_pins=expected_pins,
@@ -1046,6 +1183,7 @@ class TestStageC3cDesignStdlib(unittest.TestCase):
                 scorer_job_bytes=jb_ok,
                 code20_json_bytes=code20_bytes,
                 fresh_acceptance_bytes=fresh_acc_bytes_2,
+                operator_pin_record_bytes=op_rec_bytes,
                 expected_branch_id="FULL_PREFLIGHT_PASS",
                 d_match_ne_dstar_pg=False,
                 expected_pins=expected_pins,
@@ -1082,6 +1220,7 @@ class TestStageC3cDesignStdlib(unittest.TestCase):
                 scorer_job_bytes=jb_ok,
                 code20_json_bytes=code20_bytes,
                 fresh_acceptance_bytes=fresh_acc_bytes,
+                operator_pin_record_bytes=op_rec_bytes,
                 expected_branch_id="FULL_PREFLIGHT_PASS",
                 d_match_ne_dstar_pg=False,
                 expected_pins=expected_pins,
