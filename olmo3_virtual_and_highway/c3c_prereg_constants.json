@@ -2041,7 +2041,8 @@
         "journal_commit": "379faa05d",
         "journal_dir": "notes/reports/c3c-scorer-env-2026-11-29/",
         "journal_readme_clarification_commit": "9832ebe2f",
-        "offline_scorer_sha256": "62d2b981ca09082dd20a6905c34da6c3330740bcc8816ce2bedec05a239d768d",
+        "offline_launcher_sha256": "0e4fc9ee27aad087660fbe225d82abdc0032587bd6f26c7a9efb5ac7f43ddddd",
+        "offline_scorer_sha256": "108348da54444f077a985f2a4d9ea2e96f093c41993c69e953b40fd0d4e51b06",
         "outer_gate_sha256": "3c11ee186e87cb0bb4d7be46193934ee86a5bf7ec4b1e2699a37693bd044bf4f",
         "outer_sh_sha256": "797c0d3df88ef327f12673a2fcd9027bc93ef7c2e616b50153cf1d0dc79a4a51"
       },
@@ -2050,7 +2051,7 @@
         "bubblewrap": "0.12.0-1~deb13u1",
         "distro": "c3c-scorer",
         "kernel": "6.18.33.2-microsoft-standard-WSL2",
-        "launch_invocation": "/mnt/c/Windows/System32/wsl.exe -d c3c-scorer -- /opt/c3c/outer.sh olmo3_virtual_and_highway/c3c_offline_scorer.py (started from /tmp with stdin /dev/null)",
+        "launch_invocation": "/mnt/c/Windows/System32/wsl.exe -d c3c-scorer -- /opt/c3c/outer.sh olmo3_virtual_and_highway/c3c_offline_launcher.py (started from /tmp with stdin /dev/null)",
         "os_release": "Debian GNU/Linux 13 (trixie)",
         "outer_boundary_summary": "outer.sh enters unshare --net --mount --propagation private (0 routes, lo only, abstract unix sockets isolated by netns), unmounts /usr/lib/wsl*, /mnt/*, /proc/sys/fs/binfmt_misc, and /usr/lib/modules with set -eu, bind-mounts /dev/null over /init, mounts empty tmpfs over /run, execs python3 -I under env -i; outer_gate.require_outer_boundary() runs FIRST and exits 3 with cases_started=0 on any failure",
         "python": "3.13.5",
@@ -2076,6 +2077,21 @@
       "measured_field": "p_sign_ref_measured (float in (0, 1] when H3 reaches Stage 3 evaluation; null when blocked/unread/NaN)",
       "sentinel_flag_field": "p_sign_ref_is_sentinel (True iff blocked/unread/NaN; False iff measured, even if observed S=0 yields p_sign_ref_measured=1.0)"
     },
+    "job_bound_acceptance_contract": {
+      "join_cli_requires_fresh_acceptance_and_rehashes_bytes": true,
+      "previous_run_acceptance_receipt_rejected": true,
+      "required_binding_fields": [
+        "scorer_job_sha256",
+        "job_nonce",
+        "started_at_utc",
+        "code20_json_sha256",
+        "code_20_inputs_sha256",
+        "acceptance_script_sha256",
+        "evaluator_sha256",
+        "pinned_environment_id"
+      ],
+      "schema_version": "olmo3-stage-c3c-fresh-acceptance-v1"
+    },
     "missing_or_invalid_score_verdicts_by_branch": {
       "FULL_PREFLIGHT_PASS": {
         "H1": "UNREAD_CODE_SCORE_INVALID (unless already blocked by an earlier non-code prerequisite in VERDICT_PRECEDENCE_C3C)",
@@ -2100,11 +2116,15 @@
       "final_join_rejection_rules": {
         "recompute_arm_code_pass_strictly_from_verified_rows": true,
         "reject_duplicate_rows": true,
+        "reject_infrastructure_failure_rows_before_aggregation": true,
         "reject_mismatched_per_row_raw_text_sha256": true,
         "reject_mismatched_pinned_input_policy_env_or_acceptance_digests": true,
         "reject_missing_rows": true,
         "reject_stale_or_mismatched_gen_receipt_digest": true,
+        "reject_unknown_reasons_before_aggregation": true,
         "reject_unknown_rows": true,
+        "require_and_rehash_fresh_job_bound_acceptance_receipt": true,
+        "require_and_rehash_scorer_job_and_code20_json": true,
         "trust_unbound_aggregate_pass_count": false
       },
       "no_substitution_or_regeneration_after_scoring": true,
@@ -2121,12 +2141,46 @@
         "pinned input/policy SHA-256 digests (OLMO3-WSP-C3C-DESIGN.md, c3c_prereg_constants.json, c3c_vector_bank.safetensors, c3_scoring.py, c3c_code_eval.py)"
       ]
     },
+    "pre_import_verification_and_bank_honesty": {
+      "bank_verification_honesty": "Hash c3c_vector_bank.safetensors bytes on disk whenever bank_path/--bank-file is supplied (file_hashed); when offline scorer does not consume the bank file, label digest cross-check explicitly as bank_sha256_metadata_only (metadata_only_not_consumed_by_offline_scorer).",
+      "load_verified_modules_via_spec_from_file_location_only": true,
+      "trusted_launcher": "olmo3_virtual_and_highway/c3c_offline_launcher.py",
+      "verify_exact_bytes_before_any_non_stdlib_import": true
+    },
     "preserved_rules": [
       "H3 fixed-panel S >= 15/20 decision rule unchanged",
       "all CODE_20 utility bars unchanged (Gated@d_match >= 0.85, >= Uncond, >= Plain - 0.10; Plain >= 18/20)",
       "audit_flagged items remain in each arm's N=20 denominator as non-passes with counts reported separately"
     ],
     "rationale": "Authorized 0-CU Colab CPU preflight at cea66b0d (work/olmo3_c3c/c3c_colab_preflight_cea66b0d.json) failed closed with `bwrap: Can't mount proc on /newroot/proc: Permission denied` inside Colab's Docker container (Seccomp=2). Under Option 1 (Alden #230/#233, Claude #231/#234), Colab generates text and computes KL only; a separate pinned offline scorer supplies CODE_20 execution scores.",
+    "reason_classification_contract": {
+      "candidate_fail_reasons": [
+        "assertion_failed",
+        "audit_flagged",
+        "compile_or_exec_error",
+        "empty_code",
+        "incomplete_execution",
+        "mac_mismatch",
+        "missing_callable",
+        "missing_def",
+        "output_limit_exceeded",
+        "protocol_error",
+        "record_limit_exceeded",
+        "timeout"
+      ],
+      "infrastructure_fail_reasons": [
+        "infrastructure_error",
+        "outer_boundary_refused",
+        "pin_mismatch",
+        "runtime_missing",
+        "sandbox_runtime_error"
+      ],
+      "infrastructure_row_disposition": "Any single infrastructure failure row sets score_valid=False (exit 6) in producer and causes Stage 2 join to fail closed -> UNREAD_CODE_SCORE_INVALID before aggregation (NEVER lowers measured code_pass).",
+      "pass_reasons": [
+        "ok"
+      ],
+      "unknown_reason_disposition": "REFUSE_AS_UNREAD_CODE_SCORE_INVALID"
+    },
     "release_hold_status": "Registration, GPU generation, and candidate execution remain HELD pending real c3c_offline_scorer.py acceptance & end-to-end join verification inside c3c-scorer, Alden's final pin, and explicit Elise authorization.",
     "split_model": "OPTION_1_TWO_STAGE_OFFLINE_SCORER",
     "three_stage_separation": {
@@ -8596,8 +8650,10 @@
     ],
     "c3c_code_eval_path": "olmo3_virtual_and_highway/c3c_code_eval.py",
     "c3c_code_eval_sha256": "baffddb38ee3be16ea6486ed5f5a3d8d359988abdb76e29d39ea116335f53bd9",
+    "c3c_offline_launcher_path": "olmo3_virtual_and_highway/c3c_offline_launcher.py",
+    "c3c_offline_launcher_sha256": "0e4fc9ee27aad087660fbe225d82abdc0032587bd6f26c7a9efb5ac7f43ddddd",
     "c3c_offline_scorer_path": "olmo3_virtual_and_highway/c3c_offline_scorer.py",
-    "c3c_offline_scorer_sha256": "62d2b981ca09082dd20a6905c34da6c3330740bcc8816ce2bedec05a239d768d",
+    "c3c_offline_scorer_sha256": "108348da54444f077a985f2a4d9ea2e96f093c41993c69e953b40fd0d4e51b06",
     "code_20_inputs_sha256": "ab7367b4b5cb631f025e0c35206ed169677b6e297349b0cf7fd07dfafbdd2e5c",
     "reader_system_prompt_v3_sha256": "00244265a1523ff80fcf65209ca03abb5377faebca8f0ce7cdd23ec17d1e1565"
   },

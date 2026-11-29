@@ -69,6 +69,7 @@ PROMPTS_PY_PATH = ROOT / "prompts.py"
 SCORING_PY_PATH = ROOT / "c3_scoring.py"
 CODE_EVAL_PY_PATH = ROOT / "c3c_code_eval.py"
 OFFLINE_SCORER_PY_PATH = ROOT / "c3c_offline_scorer.py"
+OFFLINE_LAUNCHER_PY_PATH = ROOT / "c3c_offline_launcher.py"
 C3B_RECEIPT_GZ_PATH = REPO_ROOT / "results" / "vesper-olmo3-7b-stage-c3b" / "c3b_receipt.json.gz"
 
 DEFAULT_OUT_CONSTANTS = ROOT / "c3c_prereg_constants.json"
@@ -1434,6 +1435,7 @@ def main() -> None:
         raise RuntimeError(f"Frozen c3_scoring.py SHA-256 mismatch: {scoring_sha}")
     code_eval_sha = sha256_file(CODE_EVAL_PY_PATH)
     offline_scorer_sha = sha256_file(OFFLINE_SCORER_PY_PATH)
+    offline_launcher_sha = sha256_file(OFFLINE_LAUNCHER_PY_PATH)
     code_20_inputs_sha = hashlib.sha256(
         json.dumps(CODE_PROMPTS_20, sort_keys=True, separators=(",", ":")).encode("utf-8")
     ).hexdigest()
@@ -2058,6 +2060,8 @@ def main() -> None:
             "c3c_code_eval_sha256": code_eval_sha,
             "c3c_offline_scorer_path": "olmo3_virtual_and_highway/c3c_offline_scorer.py",
             "c3c_offline_scorer_sha256": offline_scorer_sha,
+            "c3c_offline_launcher_path": "olmo3_virtual_and_highway/c3c_offline_launcher.py",
+            "c3c_offline_launcher_sha256": offline_launcher_sha,
             "code_20_inputs_sha256": code_20_inputs_sha,
             "reader_system_prompt_v3_sha256": reader_v3_sha,
         },
@@ -2128,10 +2132,61 @@ def main() -> None:
                     "reject_stale_or_mismatched_gen_receipt_digest": True,
                     "reject_mismatched_pinned_input_policy_env_or_acceptance_digests": True,
                     "reject_mismatched_per_row_raw_text_sha256": True,
+                    "reject_infrastructure_failure_rows_before_aggregation": True,
+                    "reject_unknown_reasons_before_aggregation": True,
+                    "require_and_rehash_fresh_job_bound_acceptance_receipt": True,
+                    "require_and_rehash_scorer_job_and_code20_json": True,
                     "trust_unbound_aggregate_pass_count": False,
                     "recompute_arm_code_pass_strictly_from_verified_rows": True,
                 },
                 "no_substitution_or_regeneration_after_scoring": True,
+            },
+            "reason_classification_contract": {
+                "pass_reasons": ["ok"],
+                "candidate_fail_reasons": [
+                    "assertion_failed",
+                    "audit_flagged",
+                    "compile_or_exec_error",
+                    "empty_code",
+                    "incomplete_execution",
+                    "mac_mismatch",
+                    "missing_callable",
+                    "missing_def",
+                    "output_limit_exceeded",
+                    "protocol_error",
+                    "record_limit_exceeded",
+                    "timeout",
+                ],
+                "infrastructure_fail_reasons": [
+                    "infrastructure_error",
+                    "outer_boundary_refused",
+                    "pin_mismatch",
+                    "runtime_missing",
+                    "sandbox_runtime_error",
+                ],
+                "unknown_reason_disposition": "REFUSE_AS_UNREAD_CODE_SCORE_INVALID",
+                "infrastructure_row_disposition": "Any single infrastructure failure row sets score_valid=False (exit 6) in producer and causes Stage 2 join to fail closed -> UNREAD_CODE_SCORE_INVALID before aggregation (NEVER lowers measured code_pass).",
+            },
+            "job_bound_acceptance_contract": {
+                "schema_version": "olmo3-stage-c3c-fresh-acceptance-v1",
+                "required_binding_fields": [
+                    "scorer_job_sha256",
+                    "job_nonce",
+                    "started_at_utc",
+                    "code20_json_sha256",
+                    "code_20_inputs_sha256",
+                    "acceptance_script_sha256",
+                    "evaluator_sha256",
+                    "pinned_environment_id",
+                ],
+                "join_cli_requires_fresh_acceptance_and_rehashes_bytes": True,
+                "previous_run_acceptance_receipt_rejected": True,
+            },
+            "pre_import_verification_and_bank_honesty": {
+                "trusted_launcher": "olmo3_virtual_and_highway/c3c_offline_launcher.py",
+                "verify_exact_bytes_before_any_non_stdlib_import": True,
+                "load_verified_modules_via_spec_from_file_location_only": True,
+                "bank_verification_honesty": "Hash c3c_vector_bank.safetensors bytes on disk whenever bank_path/--bank-file is supplied (file_hashed); when offline scorer does not consume the bank file, label digest cross-check explicitly as bank_sha256_metadata_only (metadata_only_not_consumed_by_offline_scorer).",
             },
             "missing_or_invalid_score_verdicts_by_branch": {
                 "never_convert_missing_score_to_c3c0_or_capability_fail": True,
@@ -2180,7 +2235,7 @@ def main() -> None:
                     "python3_pkg": "3.13.5-1",
                     "wsl_conf_summary": "automount=false, mountFsTab=false, interop=true (preserves kernel-wide WSLInterop on Ubuntu), appendWindowsPath=false, default_user=root (every case drops to uid/gid 65534 inside bwrap)",
                     "outer_boundary_summary": "outer.sh enters unshare --net --mount --propagation private (0 routes, lo only, abstract unix sockets isolated by netns), unmounts /usr/lib/wsl*, /mnt/*, /proc/sys/fs/binfmt_misc, and /usr/lib/modules with set -eu, bind-mounts /dev/null over /init, mounts empty tmpfs over /run, execs python3 -I under env -i; outer_gate.require_outer_boundary() runs FIRST and exits 3 with cases_started=0 on any failure",
-                    "launch_invocation": "/mnt/c/Windows/System32/wsl.exe -d c3c-scorer -- /opt/c3c/outer.sh olmo3_virtual_and_highway/c3c_offline_scorer.py (started from /tmp with stdin /dev/null)",
+                    "launch_invocation": "/mnt/c/Windows/System32/wsl.exe -d c3c-scorer -- /opt/c3c/outer.sh olmo3_virtual_and_highway/c3c_offline_launcher.py (started from /tmp with stdin /dev/null)",
                 },
                 "pinned_artifacts": {
                     "journal_commit": "379faa05d",
@@ -2193,6 +2248,7 @@ def main() -> None:
                     "control_refused_without_outer_sha256": "1f4308d7285397eb5fa9ef024b147d83580ecf461ebf32cf91bd3cdb12400c15",
                     "evaluator_sha256": code_eval_sha,
                     "offline_scorer_sha256": offline_scorer_sha,
+                    "offline_launcher_sha256": offline_launcher_sha,
                     "code_20_inputs_sha256": code_20_inputs_sha,
                 },
                 "pinned_acceptance_summary": {
@@ -2353,6 +2409,7 @@ def main() -> None:
     print(f"Wrote {args.out_bank} ({bank_bytes} B, {len(bank_tensors)} tensors, sha256={bank_sha})")
     print(f"c3c_code_eval.py sha256={code_eval_sha}")
     print(f"c3c_offline_scorer.py sha256={offline_scorer_sha}")
+    print(f"c3c_offline_launcher.py sha256={offline_launcher_sha}")
     print(f"code_20_inputs sha256={code_20_inputs_sha}")
     print(f"READER_SYSTEM_PROMPT_V3 sha256={reader_v3_sha}")
     print(f"CODE_20 sandboxed check: inert={code_20_check['inert_controls']['n_passed']}/{code_20_check['inert_controls']['n_total']} ref={code_20_check['ref_passed']}/20 neg={code_20_check['trivial_wrong_rejected']}/20")
