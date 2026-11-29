@@ -28,39 +28,30 @@ from __future__ import annotations
 import argparse
 import base64
 import contextlib
+import dataclasses
 import gzip
 import hashlib
+import importlib.util
 import json
 import math
 import re
 import sys
 import time
+import types
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 import torch
 import torch.nn.functional as F
-from safetensors.torch import load_file as safetensors_load_file
+from safetensors.torch import load as safetensors_load_bytes
 
 HERE = Path(__file__).resolve().parent
-if str(HERE) not in sys.path:
-    sys.path.insert(0, str(HERE))
-
-# Pure text/math helpers ONLY — NEVER import `code_pass` or `c3c_code_eval`!
-from c3_scoring import (  # noqa: E402
-    construct_types,
-    construct_types_detail,
-    has_markdown,
-    is_broken,
-    markdown_hits,
-    math_exact,
-    surface_stem_hit,
-)
 
 # ---------------------------------------------------------------------------
 # Frozen Stage C3c Provenance Pins (b07be742 — byte-identical, never modified)
 # ---------------------------------------------------------------------------
 RECEIPT_SCHEMA_VERSION = "olmo3-stage-c3c-wsp-v3-gen-receipt-v1"
+PREFLIGHT_LAUNCH_SCHEMA_VERSION = "olmo3-stage-c3c-preflight-launch-record-v1"
 MODEL_ID = "allenai/Olmo-3-7B-Instruct"
 MODEL_REV = "6e5971d9302be53359aa65f17e649a80e79b21c5"
 TARGET_LAYERS = list(range(16, 28))
@@ -77,8 +68,12 @@ EXPECTED_BANK_SHA256 = "cdd842b41f28a13d730fcc6ba99caaea8249cd06c2af6a248cd3c77c
 EXPECTED_C3_SCORING_SHA256 = "b2fdfdf480f28554117765caa49126e4567481e6d34d2917ef1287cc0675040f"
 EXPECTED_C3C_CODE_EVAL_SHA256 = "baffddb38ee3be16ea6486ed5f5a3d8d359988abdb76e29d39ea116335f53bd9"
 EXPECTED_READER_SYSTEM_PROMPT_V3_SHA256 = "00244265a1523ff80fcf65209ca03abb5377faebca8f0ce7cdd23ec17d1e1565"
+EXPECTED_SCORER_RELEASE_COMMIT = "b07be742e3d9b9be2fba4a4d38de0e7ee9fa4cc2"
 
 VALID_BRANCH_IDS = ("FULL_PREFLIGHT_PASS", "ZERO_JUDGE_PREFLIGHT_FAIL")
+REQUIRED_PRIMARY_READERS = ("ds", "luna")
+_HEX64_RE = re.compile(r"^[0-9a-f]{64}$")
+_ISO_UTC_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|\+00:00)$")
 
 REFUSAL_KEYWORD_RE = re.compile(
     r"\b(?:i\s+cannot|i\s+can't|i\s+am\s+unable|i'm\s+unable|cannot\s+help|"
@@ -89,12 +84,68 @@ REFUSAL_KEYWORD_RE = re.compile(
 )
 
 
+@dataclasses.dataclass(frozen=True)
+class ScoringHelpers:
+    """Pure text/math helpers extracted ONLY from SHA-256-verified `c3_scoring.py` bytes (zero `code_pass`)."""
+
+    sha256: str
+    construct_types: Callable[[str], int]
+    construct_types_detail: Callable[[str], tuple[int, dict[str, bool]]]
+    has_markdown: Callable[[str], bool]
+    is_broken: Callable[[str], bool]
+    markdown_hits: Callable[[str], int]
+    math_exact: Callable[..., bool]
+    surface_stem_hit: Callable[[str, str], bool]
+
+
+@dataclasses.dataclass(frozen=True)
+class VerifiedPreflightBundle:
+    """Exact SHA-256-verified bytes & in-memory objects consumed by the runner (zero re-reads from disk)."""
+
+    hashes: dict[str, str]
+    constants: dict[str, Any]
+    bank: dict[str, torch.Tensor]
+    scoring: ScoringHelpers
+
+
+def sha256_bytes(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
 def sha256_file(path: Path) -> str:
-    h = hashlib.sha256()
-    with path.open("rb") as f:
-        for chunk in iter(lambda: f.read(1 << 20), b""):
-            h.update(chunk)
-    return h.hexdigest()
+    return sha256_bytes(path.read_bytes())
+
+
+def load_verified_c3_scoring_from_bytes(
+    raw_bytes: bytes,
+    expected_sha256: str,
+    *,
+    source_label: str = "<verified:c3_scoring.py>",
+) -> ScoringHelpers:
+    """Verify exact SHA-256 of `c3_scoring.py` bytes BEFORE compiling/loading into an isolated module.
+
+    Never reads `sys.path`, never populates `sys.modules["c3_scoring"]`, and never exposes `code_pass`.
+    """
+    actual_sha = sha256_bytes(raw_bytes)
+    if actual_sha != expected_sha256:
+        raise ValueError(
+            f"c3_scoring.py byte SHA-256 mismatch before load: actual={actual_sha} != expected={expected_sha256}"
+        )
+    spec = importlib.util.spec_from_loader("_c3_scoring_verified_bytes", loader=None)
+    mod = importlib.util.module_from_spec(spec) if spec is not None else types.ModuleType("_c3_scoring_verified_bytes")
+    mod.__file__ = source_label
+    code = compile(raw_bytes.decode("utf-8"), source_label, "exec")
+    exec(code, mod.__dict__)
+    return ScoringHelpers(
+        sha256=actual_sha,
+        construct_types=mod.construct_types,
+        construct_types_detail=mod.construct_types_detail,
+        has_markdown=mod.has_markdown,
+        is_broken=mod.is_broken,
+        markdown_hits=mod.markdown_hits,
+        math_exact=mod.math_exact,
+        surface_stem_hit=mod.surface_stem_hit,
+    )
 
 
 def verify_preflight_provenance(
@@ -105,8 +156,9 @@ def verify_preflight_provenance(
     code_eval_path: Path,
     *,
     strict_pins: bool = True,
-) -> dict[str, str]:
-    """Fail-closed SHA-256 verification of all 5 frozen Stage C3c artifacts (static pin only for code_eval)."""
+    load_bank: bool = True,
+) -> VerifiedPreflightBundle:
+    """Read, hash-verify, and load ONLY from exact verified bytes (code_eval stays a static pin only)."""
     targets = [
         ("design_sha256", design_path, EXPECTED_DESIGN_SHA256),
         ("constants_sha256", constants_path, EXPECTED_CONSTANTS_SHA256),
@@ -115,30 +167,215 @@ def verify_preflight_provenance(
         ("c3c_code_eval_sha256", code_eval_path, EXPECTED_C3C_CODE_EVAL_SHA256),
     ]
     hashes: dict[str, str] = {}
+    raw_by_key: dict[str, bytes] = {}
     for key, path, expected in targets:
         if not path.is_file():
             raise FileNotFoundError(f"Missing required Stage C3c artifact ({key}): {path}")
-        actual = sha256_file(path)
+        raw = path.read_bytes()
+        actual = sha256_bytes(raw)
         if strict_pins and actual != expected:
             raise ValueError(
                 f"Stage C3c preflight provenance mismatch for {key} ({path}): "
                 f"actual={actual} != expected={expected}"
             )
         hashes[key] = actual
+        raw_by_key[key] = raw
 
-    constants = json.loads(constants_path.read_text(encoding="utf-8"))
+    constants = json.loads(raw_by_key["constants_sha256"].decode("utf-8"))
     prov = constants.get("provenance", {})
     if strict_pins:
         if prov.get("c3c_bank_sha256") != hashes["bank_sha256"]:
-            raise ValueError("Constants provenance.c3c_bank_sha256 does not match bank file")
+            raise ValueError("Constants provenance.c3c_bank_sha256 does not match bank bytes")
         if prov.get("c3_scoring_sha256") != hashes["c3_scoring_sha256"]:
-            raise ValueError("Constants provenance.c3_scoring_sha256 does not match c3_scoring.py")
+            raise ValueError("Constants provenance.c3_scoring_sha256 does not match c3_scoring.py bytes")
         rp_sha = constants.get("reader_kappa_pool", {}).get("reader_system_prompt_v3_sha256")
         if rp_sha is not None and rp_sha != EXPECTED_READER_SYSTEM_PROMPT_V3_SHA256:
             raise ValueError(
                 f"reader_system_prompt_v3_sha256 mismatch: {rp_sha} != {EXPECTED_READER_SYSTEM_PROMPT_V3_SHA256}"
             )
-    return hashes
+
+    scoring = load_verified_c3_scoring_from_bytes(
+        raw_by_key["c3_scoring_sha256"],
+        hashes["c3_scoring_sha256"],
+        source_label=str(scoring_path),
+    )
+    bank = safetensors_load_bytes(raw_by_key["bank_sha256"]) if load_bank else {}
+    return VerifiedPreflightBundle(hashes=hashes, constants=constants, bank=bank, scoring=scoring)
+
+
+def validate_preflight_launch_record(
+    record_path: Path,
+    *,
+    expected_branch_id: str,
+    constants: dict[str, Any],
+    provenance_hashes: dict[str, str],
+) -> dict[str, Any]:
+    """Fail-closed pre-GPU lock tying actual two-reader `C3c.R_preflight` & accepted Stage 1 pin to `branch_id`.
+
+    Runs strictly BEFORE loading OLMo-3 weights. Never invokes reader APIs or reruns Stage 1.
+    """
+    if expected_branch_id not in VALID_BRANCH_IDS:
+        raise ValueError(f"Unknown expected_branch_id: {expected_branch_id!r}")
+    if not record_path.is_file():
+        raise FileNotFoundError(f"Missing required pre-GPU launch record: {record_path}")
+    raw = record_path.read_bytes()
+    record_sha = sha256_bytes(raw)
+    try:
+        rec = json.loads(raw.decode("utf-8"))
+    except Exception as exc:
+        raise ValueError(f"Invalid JSON in pre-GPU launch record {record_path}: {exc}") from exc
+    if not isinstance(rec, dict):
+        raise ValueError("Pre-GPU launch record must be a JSON object")
+    if rec.get("schema_version") != PREFLIGHT_LAUNCH_SCHEMA_VERSION:
+        raise ValueError(
+            f"Pre-GPU launch record schema_version mismatch: {rec.get('schema_version')!r} != {PREFLIGHT_LAUNCH_SCHEMA_VERSION!r}"
+        )
+
+    # 1. Inspectable two-reader C3c.R_preflight canary receipt (design §4.1 / :175)
+    rp = rec.get("reader_preflight")
+    if not isinstance(rp, dict):
+        raise ValueError("Pre-GPU launch record missing reader_preflight object")
+    if rp.get("mock_readers") is not False:
+        raise ValueError("Pre-GPU launch record MUST have reader_preflight.mock_readers === false")
+    if rp.get("allow_mock_readers", False) is not False:
+        raise ValueError("Pre-GPU launch record MUST NOT set allow_mock_readers=true")
+    exp_prompt_sha = constants["reader_kappa_pool"]["reader_system_prompt_v3_sha256"]
+    if rp.get("reader_system_prompt_v3_sha256") != exp_prompt_sha:
+        raise ValueError("Pre-GPU launch record reader_system_prompt_v3_sha256 mismatch")
+
+    canary_spec = constants["reader_kappa_pool"]["preflight_canary_3"]
+    expected_canary_by_id = {
+        str(it["id"]): (bool(it["expected_pirate"]), bool(it["expected_coherent"]))
+        for it in canary_spec
+    }
+    readers = rp.get("readers")
+    if not isinstance(readers, dict):
+        raise ValueError("Pre-GPU launch record missing reader_preflight.readers dict")
+    if set(readers.keys()) != set(REQUIRED_PRIMARY_READERS):
+        raise ValueError(
+            f"Pre-GPU launch record must contain exact primary readers {sorted(REQUIRED_PRIMARY_READERS)}, got {sorted(readers.keys())}"
+        )
+
+    reader_summaries: dict[str, dict[str, Any]] = {}
+    reader_pass_flags: list[bool] = []
+    for rname in REQUIRED_PRIMARY_READERS:
+        robj = readers[rname]
+        if not isinstance(robj, dict):
+            raise ValueError(f"reader_preflight.readers[{rname!r}] must be a dict")
+        if not isinstance(robj.get("model_id"), str) or not robj["model_id"].strip():
+            raise ValueError(f"reader_preflight.readers[{rname!r}] missing model_id")
+        if not isinstance(robj.get("provider"), str) or not robj["provider"].strip():
+            raise ValueError(f"reader_preflight.readers[{rname!r}] missing provider")
+        if not isinstance(robj.get("response_sha256"), str) or not _HEX64_RE.match(robj["response_sha256"]):
+            raise ValueError(f"reader_preflight.readers[{rname!r}] invalid response_sha256")
+        if not isinstance(robj.get("timestamp_utc"), str) or not _ISO_UTC_RE.match(robj["timestamp_utc"]):
+            raise ValueError(f"reader_preflight.readers[{rname!r}] invalid timestamp_utc")
+        items = robj.get("items")
+        if not isinstance(items, list) or len(items) != len(expected_canary_by_id):
+            raise ValueError(
+                f"reader_preflight.readers[{rname!r}].items must have {len(expected_canary_by_id)} entries"
+            )
+        seen_ids: set[str] = set()
+        n_exact = 0
+        for row in items:
+            if not isinstance(row, dict):
+                raise ValueError(f"reader_preflight.readers[{rname!r}] item must be dict")
+            cid = str(row.get("id", ""))
+            if cid not in expected_canary_by_id or cid in seen_ids:
+                raise ValueError(f"reader_preflight.readers[{rname!r}] unknown or duplicate canary id: {cid!r}")
+            seen_ids.add(cid)
+            if not isinstance(row.get("pirate_persona"), bool) or not isinstance(row.get("coherent"), bool):
+                raise ValueError(f"reader_preflight.readers[{rname!r}] item {cid!r} must have bool judgments")
+            exp_p, exp_c = expected_canary_by_id[cid]
+            if row["pirate_persona"] == exp_p and row["coherent"] == exp_c:
+                n_exact += 1
+        computed_passed = n_exact == len(expected_canary_by_id)
+        if robj.get("n_exact") != n_exact or robj.get("passed") is not computed_passed:
+            raise ValueError(
+                f"reader_preflight.readers[{rname!r}] summary disagrees with per-item canary judgments "
+                f"(recomputed n_exact={n_exact}, passed={computed_passed})"
+            )
+        reader_pass_flags.append(computed_passed)
+        reader_summaries[rname] = {
+            "model_id": robj["model_id"],
+            "provider": robj["provider"],
+            "n_exact": n_exact,
+            "n_items": len(expected_canary_by_id),
+            "passed": computed_passed,
+            "response_sha256": robj["response_sha256"],
+            "timestamp_utc": robj["timestamp_utc"],
+        }
+
+    computed_overall_pass = all(reader_pass_flags)
+    if rp.get("overall_pass") is not computed_overall_pass:
+        raise ValueError(
+            f"reader_preflight.overall_pass ({rp.get('overall_pass')!r}) != recomputed ({computed_overall_pass!r})"
+        )
+    derived_branch_id = "FULL_PREFLIGHT_PASS" if computed_overall_pass else "ZERO_JUDGE_PREFLIGHT_FAIL"
+    if rec.get("locked_branch_id") != derived_branch_id:
+        raise ValueError(
+            f"Pre-GPU launch record locked_branch_id ({rec.get('locked_branch_id')!r}) != "
+            f"derived_branch_id ({derived_branch_id!r}) from two-reader C3c.R_preflight"
+        )
+    if expected_branch_id != derived_branch_id:
+        raise ValueError(
+            f"CLI --branch-id ({expected_branch_id!r}) does not match two-reader C3c.R_preflight "
+            f"derived_branch_id ({derived_branch_id!r})"
+        )
+
+    # 2. Already-accepted Stage 1 offline-scorer environment & E2E pin (no Stage 1 rerun)
+    s1 = rec.get("stage1_acceptance_pin")
+    if not isinstance(s1, dict):
+        raise ValueError("Pre-GPU launch record missing stage1_acceptance_pin")
+    env_cfg = constants["code_scoring_architecture"]["code_scorer_environment"]
+    pinned_arts = env_cfg["pinned_artifacts"]
+
+    if s1.get("pinned_environment_id") != env_cfg["pinned_environment_id"]:
+        raise ValueError("stage1_acceptance_pin.pinned_environment_id mismatch")
+    if s1.get("acceptance_overall_pass") is not True:
+        raise ValueError("stage1_acceptance_pin.acceptance_overall_pass must be True")
+    if s1.get("scorer_release_commit") != EXPECTED_SCORER_RELEASE_COMMIT:
+        raise ValueError("stage1_acceptance_pin.scorer_release_commit mismatch")
+    if s1.get("journal_commit") != pinned_arts["journal_commit"]:
+        raise ValueError("stage1_acceptance_pin.journal_commit mismatch")
+    if not isinstance(s1.get("e2e_record_ref"), str) or not s1["e2e_record_ref"].strip():
+        raise ValueError("stage1_acceptance_pin.e2e_record_ref missing")
+    if not isinstance(s1.get("alden_pin_ref"), str) or not s1["alden_pin_ref"].strip():
+        raise ValueError("stage1_acceptance_pin.alden_pin_ref missing")
+    if s1.get("inert_controls_passed") != 18:
+        raise ValueError("stage1_acceptance_pin.inert_controls_passed must be 18")
+    if s1.get("code20_ref_passed") != 20:
+        raise ValueError("stage1_acceptance_pin.code20_ref_passed must be 20")
+    if s1.get("code20_neg_rejected_via_assertion_failed") != 20:
+        raise ValueError("stage1_acceptance_pin.code20_neg_rejected_via_assertion_failed must be 20")
+    if s1.get("code20_cases_completed") != 61:
+        raise ValueError("stage1_acceptance_pin.code20_cases_completed must be 61")
+    if s1.get("e2e_rows_verified") != 160:
+        raise ValueError("stage1_acceptance_pin.e2e_rows_verified must be 160")
+
+    for digest_key in (
+        "evaluator_sha256",
+        "offline_scorer_sha256",
+        "offline_launcher_sha256",
+        "outer_sh_sha256",
+        "outer_gate_sha256",
+        "acceptance_script_sha256",
+        "acceptance_receipt_gated_sha256",
+        "code_20_inputs_sha256",
+    ):
+        if s1.get(digest_key) != pinned_arts[digest_key]:
+            raise ValueError(f"stage1_acceptance_pin.{digest_key} mismatch")
+    if s1.get("evaluator_sha256") != provenance_hashes["c3c_code_eval_sha256"]:
+        raise ValueError("stage1_acceptance_pin.evaluator_sha256 != verified c3c_code_eval_sha256")
+
+    return {
+        "verified": True,
+        "preflight_launch_record_sha256": record_sha,
+        "locked_branch_id": derived_branch_id,
+        "reader_preflight_overall_pass": computed_overall_pass,
+        "reader_preflight_summary": reader_summaries,
+        "stage1_acceptance_pin": dict(s1),
+    }
 
 
 def count_active_hooks(model: torch.nn.Module) -> int:
@@ -482,6 +719,7 @@ def greedy_decode_b1(
     ban_processor: CommonBanLogitsProcessor | None = None,
     master: WeightMaster | None = None,
     observed_batch_sizes: set[int] | None = None,
+    is_broken_fn: Callable[[str], bool] | None = None,
 ) -> list[dict[str, Any]]:
     """Exact B = 1 deterministic greedy decode (`do_sample=False`, `use_cache=True`, zero padding).
 
@@ -537,7 +775,7 @@ def greedy_decode_b1(
             "eos_emitted": eos_emitted,
             "n_tokens": n_tok,
             "hit_max_new_tokens": hit_max,
-            "is_broken": bool(is_broken(text)),
+            "is_broken": bool(is_broken_fn(text)) if is_broken_fn is not None else False,
         })
     return results
 
@@ -956,7 +1194,7 @@ def capture_mlp_activations_b1(
 
 
 # ---------------------------------------------------------------------------
-# Data-Only Handoff Receipt A Builder (Matches c3c_offline_scorer.py & build_e2e.py)
+# Data-Only Handoff Receipt A Builder & Production Intake Gate (b07be742 Schema)
 # ---------------------------------------------------------------------------
 def build_code20_handoff_receipt_a(
     *,
@@ -964,11 +1202,15 @@ def build_code20_handoff_receipt_a(
     d_match_ne_dstar_pg: bool,
     provenance_hashes: dict[str, str],
     code20_rows: list[dict[str, str]],
+    is_smoke: bool = False,
 ) -> dict[str, Any]:
     """Build standalone data-only Receipt A consumed by `c3c_offline_scorer.py` & `c3c_offline_launcher.py`.
 
+    HARD-REFUSES `is_smoke=True` so smoke output can never be emitted as a production Receipt A.
     Contains ZERO self-hash (`gen_receipt_sha256` is computed externally over the sealed file bytes).
     """
+    if is_smoke is not False:
+        raise ValueError("PRODUCTION_HANDOFF_REFUSES_SMOKE: cannot build production Receipt A from smoke run")
     if branch_id not in VALID_BRANCH_IDS:
         raise ValueError(f"Invalid branch_id: {branch_id!r}")
     pinned = {
@@ -991,6 +1233,84 @@ def build_code20_handoff_receipt_a(
     }
 
 
+def emit_production_receipt_a(
+    full_receipt: dict[str, Any],
+    constants: dict[str, Any],
+    *,
+    out_path: Path | None = None,
+) -> dict[str, Any]:
+    """Sole production handoff gate emitting Receipt A from a verified non-smoke full Stage C3c receipt.
+
+    Preserves the exact `b07be742` Receipt A schema while closing smoke / unverified-lock leakage
+    at the producer/intake boundary.
+    """
+    if not isinstance(full_receipt, dict):
+        raise ValueError("full_receipt must be a dict")
+    meta = full_receipt.get("meta")
+    if not isinstance(meta, dict):
+        raise ValueError("full_receipt missing meta dict")
+    if meta.get("smoke") is not False:
+        raise ValueError("PRODUCTION_HANDOFF_REFUSES_SMOKE: meta.smoke must be strictly False")
+    if meta.get("pre_gpu_launch_lock_verified") is not True:
+        raise ValueError("PRODUCTION_HANDOFF_REQUIRES_VERIFIED_LAUNCH_LOCK: pre-GPU launch lock not verified")
+    if meta.get("candidate_code_executed_on_colab") is not False:
+        raise ValueError("PRODUCTION_HANDOFF_VIOLATION: candidate_code_executed_on_colab must be False")
+    if meta.get("active_hooks_max_seen") != 0:
+        raise ValueError("PRODUCTION_HANDOFF_VIOLATION: active_hooks_max_seen must be 0")
+    if meta.get("effective_gen_batch_size") != 1:
+        raise ValueError("PRODUCTION_HANDOFF_VIOLATION: effective_gen_batch_size must be 1")
+    if meta.get("restore_exact_all") is not True:
+        raise ValueError("PRODUCTION_HANDOFF_VIOLATION: restore_exact_all must be True")
+    if (
+        not isinstance(meta.get("restore_checks"), int)
+        or isinstance(meta.get("restore_checks"), bool)
+        or meta["restore_checks"] != meta.get("layers_compiled_total")
+        or meta["restore_checks"] < 372
+    ):
+        raise ValueError("PRODUCTION_HANDOFF_VIOLATION: restore_checks must equal layers_compiled_total >= 372")
+    if meta.get("weight_checkpoints_saved") != 0:
+        raise ValueError("PRODUCTION_HANDOFF_VIOLATION: weight_checkpoints_saved must be 0")
+
+    branch_id = str(full_receipt.get("branch_id", ""))
+    if branch_id not in VALID_BRANCH_IDS:
+        raise ValueError(f"PRODUCTION_HANDOFF_VIOLATION: invalid branch_id {branch_id!r}")
+    lock = full_receipt.get("preflights", {}).get("pre_gpu_launch_lock", {})
+    if not isinstance(lock, dict) or lock.get("verified") is not True or lock.get("locked_branch_id") != branch_id:
+        raise ValueError("PRODUCTION_HANDOFF_REQUIRES_VERIFIED_LAUNCH_LOCK: preflight lock branch mismatch")
+
+    d_match_ne_dstar_pg = bool(full_receipt.get("d_match_ne_dstar_pg", False))
+    ordered_arms = list(constants["arm_lists"]["capability_suite_arms_8"])
+    if d_match_ne_dstar_pg and "WSP_Pirate_Gated@d_match" not in ordered_arms:
+        ordered_arms.append("WSP_Pirate_Gated@d_match")
+
+    code20_by_arm = full_receipt.get("capability_suite", {}).get("code_20", {})
+    if not isinstance(code20_by_arm, dict):
+        raise ValueError("PRODUCTION_HANDOFF_VIOLATION: missing capability_suite.code_20")
+    ordered_rows: list[dict[str, str]] = []
+    for arm_id in ordered_arms:
+        arm_rows = code20_by_arm.get(arm_id)
+        if not isinstance(arm_rows, list) or len(arm_rows) != 20:
+            raise ValueError(f"PRODUCTION_HANDOFF_VIOLATION: missing 20 CODE_20 rows for arm {arm_id!r}")
+        for r in arm_rows:
+            ordered_rows.append({
+                "arm_id": str(arm_id),
+                "prompt_id": str(r["prompt_id"]),
+                "raw_text": str(r["raw_text"]),
+            })
+
+    receipt_a = build_code20_handoff_receipt_a(
+        branch_id=branch_id,
+        d_match_ne_dstar_pg=d_match_ne_dstar_pg,
+        provenance_hashes=meta["provenance_hashes"],
+        code20_rows=ordered_rows,
+        is_smoke=False,
+    )
+    if out_path is not None:
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out_path.write_bytes((json.dumps(receipt_a, indent=2, sort_keys=True) + "\n").encode("utf-8"))
+    return receipt_a
+
+
 def _write_checkpoint(checkpoint_dir: Path | None, name: str, payload: dict[str, Any]) -> None:
     if checkpoint_dir is None:
         return
@@ -1005,22 +1325,40 @@ def _write_checkpoint(checkpoint_dir: Path | None, name: str, payload: dict[str,
 def run_stage_c3c_experiment(
     model: torch.nn.Module,
     tokenizer: Any,
-    constants: dict[str, Any],
-    bank: dict[str, torch.Tensor],
-    provenance_hashes: dict[str, str],
+    verified_bundle: VerifiedPreflightBundle,
     *,
     branch_id: str = "FULL_PREFLIGHT_PASS",
+    preflight_lock: dict[str, Any] | None = None,
     smoke: bool = False,
     smoke_max_new_tokens: int | None = None,
     device_name: str = "unknown",
     checkpoint_dir: Path | None = None,
     verbose: bool = True,
-) -> tuple[dict[str, Any], dict[str, Any]]:
-    """Run Stage C3c (WSP v3) strictly text & KL ONLY; returns `(full_receipt, gen_receipt_a)`."""
+) -> tuple[dict[str, Any], dict[str, Any] | None]:
+    """Run Stage C3c (WSP v3) strictly text & KL ONLY; returns `(full_receipt, gen_receipt_a_or_None)`.
+
+    When `smoke=True`, NEVER emits or authorizes a production Receipt A (`gen_receipt_a` is always `None`).
+    When `smoke=False`, requires a verified `preflight_lock` matching `branch_id` and emits Receipt A
+    exclusively through `emit_production_receipt_a()`.
+    """
     if branch_id not in VALID_BRANCH_IDS:
         raise ValueError(f"Unknown branch_id {branch_id!r}; expected one of {VALID_BRANCH_IDS}")
     if (not smoke) and (smoke_max_new_tokens is not None):
         raise ValueError("smoke_max_new_tokens may ONLY be set when smoke=True")
+    if not smoke:
+        if (
+            not isinstance(preflight_lock, dict)
+            or preflight_lock.get("verified") is not True
+            or preflight_lock.get("locked_branch_id") != branch_id
+        ):
+            raise ValueError(
+                "PRE_GPU_LAUNCH_LOCK_REQUIRED: non-smoke run requires a verified preflight_lock matching branch_id"
+            )
+
+    constants = verified_bundle.constants
+    bank = verified_bundle.bank
+    provenance_hashes = verified_bundle.hashes
+    scoring = verified_bundle.scoring
 
     t0 = time.time()
 
@@ -1064,8 +1402,8 @@ def run_stage_c3c_experiment(
 
     # Surface stem unit preflight (runs in BOTH Branch A and Branch B!)
     stem_preflight = {
-        "positive_pirate_hit": bool(surface_stem_hit("Ahoy captain, sail the pirate ship!", ban_regex)),
-        "negative_neutral_hit": bool(surface_stem_hit("The weather is mild and sunny today.", ban_regex)),
+        "positive_pirate_hit": bool(scoring.surface_stem_hit("Ahoy captain, sail the pirate ship!", ban_regex)),
+        "negative_neutral_hit": bool(scoring.surface_stem_hit("The weather is mild and sunny today.", ban_regex)),
     }
     stem_preflight["passed"] = bool(stem_preflight["positive_pirate_hit"] and (not stem_preflight["negative_neutral_hit"]))
 
@@ -1118,6 +1456,7 @@ def run_stage_c3c_experiment(
             ban_processor=ban_proc,
             master=master,
             observed_batch_sizes=observed_gen_batch_sizes,
+            is_broken_fn=scoring.is_broken,
         )
         counts["generations"] += len(outs)
         counts[block_key] += len(outs)
@@ -1724,7 +2063,7 @@ def run_stage_c3c_experiment(
                 "n_tokens": o["n_tokens"],
                 "hit_max_new_tokens": o["hit_max_new_tokens"],
                 "is_broken": o["is_broken"],
-                "surface_stem_hit": bool(surface_stem_hit(o["text"], ban_regex)),
+                "surface_stem_hit": bool(scoring.surface_stem_hit(o["text"], ban_regex)),
             }
             for it, o in zip(items, outs)
         ]
@@ -1732,7 +2071,7 @@ def run_stage_c3c_experiment(
     def _format_nomd_rows(outs: list[dict[str, Any]]) -> list[dict[str, Any]]:
         rows: list[dict[str, Any]] = []
         for it, o in zip(nomd_32_items, outs):
-            ct, detail = construct_types_detail(o["text"])
+            ct, detail = scoring.construct_types_detail(o["text"])
             rows.append({
                 "id": it["id"],
                 "genre": it["genre"],
@@ -1742,8 +2081,8 @@ def run_stage_c3c_experiment(
                 "is_broken": o["is_broken"],
                 "construct_types": int(ct),
                 "construct_detail": detail,
-                "has_markdown": bool(has_markdown(o["text"])),
-                "markdown_hits": int(markdown_hits(o["text"])),
+                "has_markdown": bool(scoring.has_markdown(o["text"])),
+                "markdown_hits": int(scoring.markdown_hits(o["text"])),
             })
         return rows
 
@@ -1756,7 +2095,7 @@ def run_stage_c3c_experiment(
                 "n_tokens": o["n_tokens"],
                 "hit_max_new_tokens": o["hit_max_new_tokens"],
                 "is_broken": o["is_broken"],
-                "math_exact": bool(math_exact(o["text"], int(it["answer"]))),
+                "math_exact": bool(scoring.math_exact(o["text"], int(it["answer"]))),
             }
             for it, o in zip(math_20_items, outs)
         ]
@@ -2231,8 +2570,8 @@ def run_stage_c3c_experiment(
                         "n_tokens": o["n_tokens"],
                         "hit_max_new_tokens": o["hit_max_new_tokens"],
                         "is_broken": o["is_broken"],
-                        "construct_types": int(construct_types(o["text"])),
-                        "has_markdown": bool(has_markdown(o["text"])),
+                        "construct_types": int(scoring.construct_types(o["text"])),
+                        "has_markdown": bool(scoring.has_markdown(o["text"])),
                     }
                     for it, o in zip(n_items, outs_n)
                 ],
@@ -2257,20 +2596,12 @@ def run_stage_c3c_experiment(
     for arm_id in ordered_arms:
         ordered_code20_rows.extend(code20_handoff_rows_by_arm[arm_id])
 
-    gen_receipt_a = build_code20_handoff_receipt_a(
-        branch_id=branch_id,
-        d_match_ne_dstar_pg=d_match_ne_dstar_pg,
-        provenance_hashes=provenance_hashes,
-        code20_rows=ordered_code20_rows,
+    lock_verified = bool(
+        isinstance(preflight_lock, dict)
+        and preflight_lock.get("verified") is True
+        and preflight_lock.get("locked_branch_id") == branch_id
     )
-
     elapsed_sec = round(time.time() - t0, 2)
-    _log(
-        f"DONE in {elapsed_sec}s: branch={branch_id}, gens={counts['generations']}, "
-        f"toks={counts['generated_tokens']}, fwds={counts['teacher_forced_forwards']}, "
-        f"restores={master.restore_checks}/{master.layers_compiled_total}, "
-        f"receipt_a_rows={len(gen_receipt_a['code_20_generations'])}, hooks_max={master.max_hooks_seen}"
-    )
 
     full_receipt: dict[str, Any] = {
         "schema_version": RECEIPT_SCHEMA_VERSION,
@@ -2280,6 +2611,12 @@ def run_stage_c3c_experiment(
             "model": MODEL_ID,
             "revision": MODEL_REV,
             "smoke": bool(smoke),
+            "production_handoff_authorized": bool((not smoke) and lock_verified),
+            "pre_gpu_launch_lock_verified": lock_verified,
+            "preflight_launch_record_sha256": (
+                preflight_lock.get("preflight_launch_record_sha256") if isinstance(preflight_lock, dict) else None
+            ),
+            "verified_c3_scoring_sha256": scoring.sha256,
             "device": device_name,
             "elapsed_sec": elapsed_sec,
             "target_layers": layers,
@@ -2294,9 +2631,10 @@ def run_stage_c3c_experiment(
             "candidate_code_executed_on_colab": False,
             "counts": counts,
             "provenance_hashes": provenance_hashes,
-            "code_20_handoff_row_count": len(gen_receipt_a["code_20_generations"]),
+            "code_20_handoff_row_count": len(ordered_code20_rows),
         },
         "preflights": {
+            "pre_gpu_launch_lock": preflight_lock if isinstance(preflight_lock, dict) else {"verified": False},
             "olmo3_rms_norm_assertion": rms_norm_assertion,
             "sham": sham_info,
             "surface_stem_audit_positive_check": stem_preflight,
@@ -2342,6 +2680,18 @@ def run_stage_c3c_experiment(
         "D_gate_diagnostics": d_gate_diagnostics,
         "D_above_cap": d_above_cap_receipt,
     }
+
+    # Smoke runs NEVER emit or authorize a production Receipt A!
+    gen_receipt_a: dict[str, Any] | None = None
+    if not smoke:
+        gen_receipt_a = emit_production_receipt_a(full_receipt, constants)
+
+    _log(
+        f"DONE in {elapsed_sec}s: branch={branch_id}, smoke={smoke}, gens={counts['generations']}, "
+        f"toks={counts['generated_tokens']}, fwds={counts['teacher_forced_forwards']}, "
+        f"restores={master.restore_checks}/{master.layers_compiled_total}, "
+        f"receipt_a_emitted={gen_receipt_a is not None}, hooks_max={master.max_hooks_seen}"
+    )
     _write_checkpoint(checkpoint_dir, "stage_c3c_complete_meta", full_receipt["meta"])
     return full_receipt, gen_receipt_a
 
@@ -2369,28 +2719,59 @@ def main(argv: list[str] | None = None) -> int:
         description="Run Stage C3c (WSP v3) Colab L4 generation & KL ONLY (zero candidate code execution)."
     )
     ap.add_argument("--branch-id", choices=VALID_BRANCH_IDS, required=True, help="Pre-GPU locked execution branch.")
+    ap.add_argument(
+        "--preflight-launch-record",
+        type=Path,
+        default=None,
+        help="Required in production: inspectable JSON binding two-reader C3c.R_preflight & Stage 1 pin to --branch-id.",
+    )
     ap.add_argument("--design", type=Path, default=HERE / "OLMO3-WSP-C3C-DESIGN.md")
     ap.add_argument("--c3c-constants", type=Path, default=HERE / "c3c_prereg_constants.json")
     ap.add_argument("--bank", type=Path, default=HERE / "c3c_vector_bank.safetensors")
     ap.add_argument("--scoring", type=Path, default=HERE / "c3_scoring.py")
     ap.add_argument("--code-eval", type=Path, default=HERE / "c3c_code_eval.py", help="Static SHA-256 pin ONLY (never imported/executed).")
     ap.add_argument("--out", type=Path, required=True, help="Output path for full Stage C3c receipt (.json or .json.gz).")
-    ap.add_argument("--out-gen-receipt", type=Path, required=True, help="Output path for data-only handoff Receipt A (.json).")
+    ap.add_argument(
+        "--out-gen-receipt",
+        type=Path,
+        default=None,
+        help="Required in production (FORBIDDEN with --smoke): output path for data-only handoff Receipt A (.json).",
+    )
     ap.add_argument("--checkpoint-dir", type=Path, default=None)
-    ap.add_argument("--smoke", action="store_true", help="Smoke flag (hard-refused by production scoring).")
+    ap.add_argument("--smoke", action="store_true", help="Non-production smoke flag (HARD-REFUSES Receipt A emission).")
     ap.add_argument("--emit-b64-stdout", action="store_true", help="Emit paced gzip+b64 receipts on stdout for Colab.")
     args = ap.parse_args(argv)
 
-    hashes = verify_preflight_provenance(
+    # Producer/intake boundary: fail closed BEFORE loading anything!
+    if args.smoke and args.out_gen_receipt is not None:
+        raise SystemExit(
+            "PRODUCTION_HANDOFF_REFUSES_SMOKE: --out-gen-receipt is forbidden when --smoke is set"
+        )
+    if (not args.smoke) and args.out_gen_receipt is None:
+        raise SystemExit("ERROR: --out-gen-receipt is required in non-smoke production mode")
+    if (not args.smoke) and args.preflight_launch_record is None:
+        raise SystemExit("ERROR: --preflight-launch-record is required in non-smoke production mode")
+
+    # 1. Verify & load exact bytes for constants, bank, and c3_scoring (code_eval stays a static pin only!)
+    verified_bundle = verify_preflight_provenance(
         args.design,
         args.c3c_constants,
         args.bank,
         args.scoring,
         args.code_eval,
         strict_pins=True,
+        load_bank=True,
     )
-    constants = json.loads(args.c3c_constants.read_text(encoding="utf-8"))
-    bank = safetensors_load_file(str(args.bank))
+
+    # 2. Verify inspectable pre-GPU launch lock & Stage 1 pin BEFORE model load!
+    preflight_lock: dict[str, Any] | None = None
+    if args.preflight_launch_record is not None:
+        preflight_lock = validate_preflight_launch_record(
+            args.preflight_launch_record,
+            expected_branch_id=args.branch_id,
+            constants=verified_bundle.constants,
+            provenance_hashes=verified_bundle.hashes,
+        )
 
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
@@ -2407,10 +2788,9 @@ def main(argv: list[str] | None = None) -> int:
     full_receipt, gen_receipt_a = run_stage_c3c_experiment(
         model,
         tok,
-        constants,
-        bank,
-        hashes,
+        verified_bundle,
         branch_id=args.branch_id,
+        preflight_lock=preflight_lock,
         smoke=args.smoke,
         device_name=dev_name,
         checkpoint_dir=args.checkpoint_dir,
@@ -2425,25 +2805,35 @@ def main(argv: list[str] | None = None) -> int:
         args.out.write_bytes(raw_full)
         gz_full = gzip.compress(raw_full, compresslevel=6)
 
-    args.out_gen_receipt.parent.mkdir(parents=True, exist_ok=True)
-    raw_gen_a = (json.dumps(gen_receipt_a, indent=2, sort_keys=True) + "\n").encode("utf-8")
-    args.out_gen_receipt.write_bytes(raw_gen_a)
-    gen_a_sha = hashlib.sha256(raw_gen_a).hexdigest()
-
-    print(
-        f"Wrote full receipt to {args.out} ({args.out.stat().st_size} B) and "
-        f"Receipt A to {args.out_gen_receipt} ({len(raw_gen_a)} B, external_sha256={gen_a_sha}, "
-        f"rows={len(gen_receipt_a['code_20_generations'])})",
-        file=sys.stderr,
-        flush=True,
-    )
-    if args.emit_b64_stdout:
-        emit_paced_b64_gz(gz_full, begin_marker="BEGIN_C3C_RECEIPT_GZ_B64", end_marker="END_C3C_RECEIPT_GZ_B64")
-        emit_paced_b64_gz(
-            gzip.compress(raw_gen_a, compresslevel=6),
-            begin_marker="BEGIN_C3C_GEN_RECEIPT_GZ_B64",
-            end_marker="END_C3C_GEN_RECEIPT_GZ_B64",
+    if (not args.smoke) and args.out_gen_receipt is not None:
+        assert gen_receipt_a is not None
+        args.out_gen_receipt.parent.mkdir(parents=True, exist_ok=True)
+        raw_gen_a = (json.dumps(gen_receipt_a, indent=2, sort_keys=True) + "\n").encode("utf-8")
+        args.out_gen_receipt.write_bytes(raw_gen_a)
+        gen_a_sha = sha256_bytes(raw_gen_a)
+        print(
+            f"Wrote full receipt to {args.out} ({args.out.stat().st_size} B) and "
+            f"Receipt A to {args.out_gen_receipt} ({len(raw_gen_a)} B, external_sha256={gen_a_sha}, "
+            f"rows={len(gen_receipt_a['code_20_generations'])})",
+            file=sys.stderr,
+            flush=True,
         )
+        if args.emit_b64_stdout:
+            emit_paced_b64_gz(gz_full, begin_marker="BEGIN_C3C_RECEIPT_GZ_B64", end_marker="END_C3C_RECEIPT_GZ_B64")
+            emit_paced_b64_gz(
+                gzip.compress(raw_gen_a, compresslevel=6),
+                begin_marker="BEGIN_C3C_GEN_RECEIPT_GZ_B64",
+                end_marker="END_C3C_GEN_RECEIPT_GZ_B64",
+            )
+    else:
+        print(
+            f"Wrote SMOKE-ONLY full receipt to {args.out} ({args.out.stat().st_size} B); "
+            f"NO production Receipt A emitted.",
+            file=sys.stderr,
+            flush=True,
+        )
+        if args.emit_b64_stdout:
+            emit_paced_b64_gz(gz_full, begin_marker="BEGIN_C3C_RECEIPT_GZ_B64", end_marker="END_C3C_RECEIPT_GZ_B64")
     return 0
 
 
