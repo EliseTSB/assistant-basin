@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""test_olmo3_c3c_constants.py — Full 0-CU bank, sandbox, inference & geometry verifier for Stage C3c (WSP v3, Draft v2)."""
+"""test_olmo3_c3c_constants.py — Full 0-CU bank, sandbox, inference & geometry verifier for Stage C3c (WSP v3, Draft v3)."""
 from __future__ import annotations
 
 import json
@@ -30,6 +30,8 @@ class TestStageC3cConstantsAndBank(unittest.TestCase):
         counts = c3c.verify_disjoint_prompts()
         self.assertEqual(counts["calib_chat_16"], 16)
         self.assertEqual(counts["calib_protect_24"], 24)
+        self.assertEqual(counts["gate_oos_code_8"], 8)
+        self.assertEqual(counts["gate_oos_math_8"], 8)
         self.assertEqual(counts["hybrid_diag_4"], 4)
         self.assertEqual(counts["calib_nomd_12"], 12)
         self.assertEqual(counts["code_20"], 20)
@@ -38,8 +40,11 @@ class TestStageC3cConstantsAndBank(unittest.TestCase):
         self.assertEqual(counts["reader_preflight_canary_3"], 3)
         ref = c3c.verify_code_20_sandboxed_tests()
         self.assertTrue(ref["inert_controls"]["all_passed"])
-        self.assertEqual(ref["inert_controls"]["n_passed"], 8)
-        self.assertEqual(ref["inert_controls"]["n_total"], 8)
+        self.assertEqual(ref["inert_controls"]["n_passed"], 10)
+        self.assertEqual(ref["inert_controls"]["n_total"], 10)
+        ctrl_names = {c["name"] for c in ref["inert_controls"]["controls"]}
+        self.assertIn("forged_records_then_os_exit", ctrl_names)
+        self.assertIn("pipe_garbage_spoof", ctrl_names)
         self.assertEqual(ref["n_tasks"], 20)
         self.assertEqual(ref["ref_passed"], 20)
         self.assertEqual(ref["trivial_wrong_rejected"], 20)
@@ -100,12 +105,47 @@ class TestStageC3cConstantsAndBank(unittest.TestCase):
         # All negative -> p = 1.0
         p_all_neg = c3c._exact_signflip_p_20(-np.ones(20, dtype=np.float64))
         self.assertAlmostEqual(p_all_neg, 1.0, places=12)
-        # Null calibration in power table: H1 & H2 exact nulls must stay <= 0.025 at alpha/3=0.01667!
+        # NaN fail-closed -> p = 1.0
+        w_nan = np.ones(20, dtype=np.float64)
+        w_nan[5] = np.nan
+        self.assertEqual(c3c._exact_signflip_p_20(w_nan), 1.0)
+        # Null calibration in power table (m=1 alpha=0.05 confirmatory H3; exploratory H1/H2)
         pw = self.const["power_analysis_0cu"]
-        self.assertLessEqual(pw["H1_N40_bar020_ws015"]["null_exact_pRand_0.05_delta_0.00"]["p_perm_r1"], 0.025)
-        self.assertLessEqual(pw["H1_N40_bar020_ws015"]["null_exact_pRand_0.15_delta_0.00"]["p_perm_r1"], 0.025)
-        self.assertLessEqual(pw["H2_N32_3bar_u050_ws035"]["null_exact_lp3.4_lr3.3_la3.30"]["p_perm_r1"], 0.025)
-        self.assertEqual(pw["H3_CODE20_N20_exact2e20_composite"]["null_uncond0.50_ratio1.00"]["p_composite_pass_r1"], 0.0)
+        self.assertEqual(pw["confirmatory_m"], 1)
+        h3_null = pw["H3_CONFIRMATORY_CODE20_N20_exact2e20_alpha05"]["null_uncond0.50_ratio1.00"]
+        self.assertLessEqual(h3_null["p_exact2e20_alpha05"], 0.065)
+        self.assertEqual(h3_null["p_composite_pass_iid"], 0.0)
+        self.assertEqual(h3_null["p_composite_pass_shared_diff"], 0.0)
+        h1_pw = pw["H1_EXPLORATORY_N40_bar020_ws015_alpha05"]
+        self.assertLessEqual(h1_pw["null_exact_pRand_0.05_sd0.00"]["p_perm_alpha05"], 0.065)
+        self.assertGreater(h1_pw["null_sensitivity_high_logit_sd1.00_p0.15"]["p_perm_alpha05"], 0.10)
+        h2_pw = pw["H2_EXPLORATORY_N32_3bar_u050_ws035_alpha05"]
+        self.assertLessEqual(h2_pw["null_exact_lp3.4_lr3.3_la3.30_sd0.00"]["p_perm_alpha05"], 0.065)
+        self.assertGreater(h2_pw["null_sensitivity_sd0.50_lr3.3_la3.30"]["p_perm_alpha05"], 0.10)
+
+    def test_05_golden_vector_within_item_arm_perm_and_nan_fail_closed(self) -> None:
+        """Golden-vector determinism & NaN fail-closed test for pinned within-item arm-label RNG (DS F9/F15)."""
+        m1 = np.array([
+            [1, 1, 1, 1, 1, 1, 1, 1, 0, 0],
+            [0, 0, 0, 0, 0, 0, 1, 0, 0, 0],
+            [0, 1, 0, 0, 0, 0, 0, 0, 0, 0],
+            [0, 0, 1, 0, 0, 0, 0, 0, 0, 0],
+        ], dtype=np.float64)
+        p1 = c3c.within_item_arm_perm_p(m1, higher_is_better=True, n_perm=100000, seed=2026112801)
+        self.assertAlmostEqual(p1, 20.0 / 100001.0, places=12)
+
+        m2 = np.array([
+            [0, 1, 0, 1, 1, 0, 1, 0],
+            [3, 3, 2, 4, 3, 3, 2, 3],
+            [3, 2, 3, 3, 4, 3, 3, 2],
+            [2, 3, 3, 3, 3, 4, 3, 3],
+        ], dtype=np.float64)
+        p2 = c3c.within_item_arm_perm_p(m2, higher_is_better=False, n_perm=100000, seed=2026112801)
+        self.assertAlmostEqual(p2, 2.0 / 100001.0, places=12)
+
+        m_nan = m1.copy()
+        m_nan[0, 3] = np.nan
+        self.assertEqual(c3c.within_item_arm_perm_p(m_nan, higher_is_better=True), 1.0)
 
 
 if __name__ == "__main__":
