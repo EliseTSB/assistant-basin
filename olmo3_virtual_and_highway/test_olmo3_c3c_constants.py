@@ -40,12 +40,13 @@ class TestStageC3cConstantsAndBank(unittest.TestCase):
         self.assertEqual(counts["reader_preflight_canary_3"], 3)
         ref = c3c.verify_code_20_sandboxed_tests()
         self.assertTrue(ref["inert_controls"]["all_passed"])
-        self.assertEqual(ref["inert_controls"]["n_passed"], 17)
-        self.assertEqual(ref["inert_controls"]["n_total"], 17)
+        self.assertEqual(ref["inert_controls"]["n_passed"], 18)
+        self.assertEqual(ref["inert_controls"]["n_total"], 18)
         ctrl_names = {c["name"] for c in ref["inert_controls"]["controls"]}
         for req in (
             "forged_records_then_os_exit",
             "pipe_garbage_spoof",
+            "extra_or_duplicate_report_rejected",
             "proc_environ_isolation",
             "proc_harness_isolation",
             "stdout_flood_capped",
