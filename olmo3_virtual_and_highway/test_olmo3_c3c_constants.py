@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""test_olmo3_c3c_constants.py — Full 0-CU bank, sandbox, inference & geometry verifier for Stage C3c (WSP v3, Draft v3)."""
+"""test_olmo3_c3c_constants.py — Full 0-CU bank, sandbox, inference & geometry verifier for Stage C3c (WSP v3, Draft v4)."""
 from __future__ import annotations
 
 import json
@@ -98,24 +98,45 @@ class TestStageC3cConstantsAndBank(unittest.TestCase):
         self.assertAlmostEqual(c_bar, float(m_bar.norm().item()) * proj_ret, places=10)
         self.assertGreater(c_bar, 0.0)
 
-    def test_04_exact_2e20_signflip_and_null_calibration(self) -> None:
-        # All positive -> p = 1 / 2^20
-        p_all_pos = c3c._exact_signflip_p_20(np.ones(20, dtype=np.float64))
-        self.assertAlmostEqual(p_all_pos, 1.0 / 1048576.0, places=12)
-        # All negative -> p = 1.0
-        p_all_neg = c3c._exact_signflip_p_20(-np.ones(20, dtype=np.float64))
-        self.assertAlmostEqual(p_all_neg, 1.0, places=12)
+    def test_04_exact_binomial_sign_test_asymmetric_nulls_and_calibration(self) -> None:
+        # Exact one-sided binomial sign test boundary checks (N=20, alpha=0.05)
+        self.assertAlmostEqual(c3c.exact_binomial_sign_test_p_20(np.ones(20, dtype=np.float64)), 1.0 / 1048576.0, places=12)
+        w15 = np.array([1.0] * 15 + [-1.0] * 5, dtype=np.float64)
+        self.assertAlmostEqual(c3c.exact_binomial_sign_test_p_20(w15), 21700.0 / 1048576.0, places=12)
+        self.assertLessEqual(c3c.exact_binomial_sign_test_p_20(w15), 0.05)
+        w14 = np.array([1.0] * 14 + [-1.0] * 6, dtype=np.float64)
+        self.assertAlmostEqual(c3c.exact_binomial_sign_test_p_20(w14), 60460.0 / 1048576.0, places=12)
+        self.assertGreater(c3c.exact_binomial_sign_test_p_20(w14), 0.05)
+        # Conservative tie rule: exact ties (0.0) count as non-drops (0)
+        w14_ties = np.array([1.0] * 14 + [0.0] * 6, dtype=np.float64)
+        self.assertAlmostEqual(c3c.exact_binomial_sign_test_p_20(w14_ties), 60460.0 / 1048576.0, places=12)
+        self.assertEqual(c3c.exact_binomial_sign_test_p_20(np.zeros(20, dtype=np.float64)), 1.0)
         # NaN fail-closed -> p = 1.0
         w_nan = np.ones(20, dtype=np.float64)
         w_nan[5] = np.nan
+        self.assertEqual(c3c.exact_binomial_sign_test_p_20(w_nan), 1.0)
         self.assertEqual(c3c._exact_signflip_p_20(w_nan), 1.0)
-        # Null calibration in power table (m=1 alpha=0.05 confirmatory H3; exploratory H1/H2)
+        # Descriptive sign-flip sanity check
+        self.assertAlmostEqual(c3c._exact_signflip_p_20(np.ones(20, dtype=np.float64)), 1.0 / 1048576.0, places=12)
+        self.assertAlmostEqual(c3c._exact_signflip_p_20(-np.ones(20, dtype=np.float64)), 1.0, places=12)
+
+        # Null calibration in power table (m=1 alpha=0.05 confirmatory H3; asymmetric null controls; exploratory H1/H2)
         pw = self.const["power_analysis_0cu"]
         self.assertEqual(pw["confirmatory_m"], 1)
-        h3_null = pw["H3_CONFIRMATORY_CODE20_N20_exact2e20_alpha05"]["null_uncond0.50_ratio1.00"]
-        self.assertLessEqual(h3_null["p_exact2e20_alpha05"], 0.065)
-        self.assertEqual(h3_null["p_composite_pass_iid"], 0.0)
-        self.assertEqual(h3_null["p_composite_pass_shared_diff"], 0.0)
+        self.assertEqual(pw["registered_scorer_h3_exact_sign_test_critical_S"], 15)
+        h3 = pw["H3_CONFIRMATORY_CODE20_N20_exact_sign_test_alpha05"]
+        # Symmetric & skewed p_drop=0.50 nulls all stay <= 0.045 (exact size 0.0207 <= 0.05)
+        self.assertLessEqual(h3["null_symmetric_uncond0.50_ratio1.00"]["p_exact_binomial_sign_alpha05"], 0.045)
+        self.assertEqual(h3["null_symmetric_uncond0.50_ratio1.00"]["p_composite_pass_iid"], 0.0)
+        self.assertLessEqual(h3["null_asymmetric_pdrop050_zero_mean_skewed"]["p_exact_binomial_sign_alpha05"], 0.045)
+        self.assertLessEqual(h3["null_asymmetric_pdrop050_pos_mean_skewed"]["p_exact_binomial_sign_alpha05"], 0.045)
+        # Whereas descriptive sign-flip inflates wildly on skewed positive-mean p_drop=0.50 null
+        self.assertGreater(h3["null_asymmetric_pdrop050_pos_mean_skewed"]["p_signflip_descriptive_alpha05"], 0.90)
+        # Alden counterexample logged explicitly (p_drop=0.90 true; descriptive signflip ~ 0.9^20 = 0.1216)
+        alden_ce = h3["asymmetric_mean_null_alden_counterexample_pdrop090"]
+        self.assertGreater(alden_ce["p_exact_binomial_sign_alpha05"], 0.95)
+        self.assertGreater(alden_ce["p_signflip_descriptive_alpha05"], 0.09)
+
         h1_pw = pw["H1_EXPLORATORY_N40_bar020_ws015_alpha05"]
         self.assertLessEqual(h1_pw["null_exact_pRand_0.05_sd0.00"]["p_perm_alpha05"], 0.065)
         self.assertGreater(h1_pw["null_sensitivity_high_logit_sd1.00_p0.15"]["p_perm_alpha05"], 0.10)

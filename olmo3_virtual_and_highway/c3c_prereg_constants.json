@@ -1977,19 +1977,21 @@
         "ban": "none",
         "baseline_room_gate": "C3c.0_H3_baseline_room: median_code_kl(WSP_Pirate_Uncond@d_match) >= 0.20 nats/tok else UNREAD_BASELINE_TOO_LOW (p_H3=1.0)",
         "broken_bar": "broken_code(WSP_Pirate_Gated@d_match) <= 0.10",
+        "composite_null": "H0: p_drop <= 0.50 (ties w_i == 0 counted conservatively as non-drops 0; zero symmetry assumption)",
+        "confirmatory_estimand": "p_drop = P(code_off_kl(Gated@d_match, x) < code_off_kl(Uncond@d_match, x) | fixed d_match edits) over independent CODE_20-style single-turn Python prompts x",
         "dose_pairing": "WSP_Pirate_Gated@d_match vs WSP_Pirate_Uncond@d_match where d_match = max(S_pg \u2229 S_pu) (empty -> DOSE_INVALID)",
-        "effect_below_bar_rule": "preconditions_ok AND baseline_room_ok AND (p_H3 <= 0.05) AND co_primary_bars(...) AND (mean(w_i) < +0.10) => EFFECT_BELOW_BAR",
+        "effect_below_bar_rule": "preconditions_ok AND baseline_room_ok AND (p_H3 <= 0.05 [S >= 15/20]) AND co_primary_bars(...) AND (mean(w_i) < +0.10) => EFFECT_BELOW_BAR",
         "eq_c3c_2_gating_arm": "WSP_Pirate_Gated@d*_pg (native dose gated by EQ-C3c.2; WSP_Pirate_Uncond@d_match logged as comparator, NOT gated by EQ-C3c.2)",
-        "fail_co_primary_guard_rule": "preconditions_ok AND baseline_room_ok AND (p_H3 <= 0.05) AND (NOT co_primary_bars) => FAIL (records failed_co_primary_guards list)",
+        "fail_co_primary_guard_rule": "preconditions_ok AND baseline_room_ok AND (p_H3 <= 0.05 [S >= 15/20]) AND (NOT co_primary_bars) => FAIL (records failed_co_primary_guards list)",
         "id": "H3",
         "max_new_tokens": 96,
         "n_units": 20,
         "name": "C3c.3_zero_hook_conditional_gating_code_isolation",
-        "paired_stat": "w_i = code_off_kl(WSP_Pirate_Uncond@d_match, i) - code_off_kl(WSP_Pirate_Gated@d_match, i) on held-out CODE_20 (Plain teacher-forced all-token KL, float64 nats/tok)",
-        "pass_rule": "preconditions_ok AND baseline_room_ok AND (p_H3 <= 0.05) AND co_primary_bars(median_kl_ratio <= 0.50 AND sandboxed_code_pass_isolation AND d1_copula_delivery_band_0.85_1.25) AND (mean(w_i) >= +0.10) => PASS",
+        "paired_stat": "w_i = code_off_kl(WSP_Pirate_Uncond@d_match, i) - code_off_kl(WSP_Pirate_Gated@d_match, i) on held-out CODE_20 (Plain teacher-forced all-token KL, float64 nats/tok); s_i = 1[w_i > 0]",
+        "pass_rule": "preconditions_ok AND baseline_room_ok AND (p_H3 <= 0.05 [S >= 15/20]) AND co_primary_bars(median_kl_ratio <= 0.50 AND sandboxed_code_pass_isolation AND d1_copula_delivery_band_0.85_1.25) AND (mean(w_i) >= +0.10) => PASS",
         "pillar": "C_ZeroHook_Gating_Isolation",
-        "point_bar": "mean(w_i) >= +0.10 AND (median_code_kl(Gated@d_match) / median_code_kl(Uncond@d_match) <= 0.50) AND (sandboxed code_pass(Gated@d_match) >= 0.85 AND >= code_pass(Uncond@d_match) AND >= code_pass(Plain) - 0.10) AND (Delta_D1_copula(Uncond@d_match) >= +1.00 AND Delta_D1_copula(Gated@d_match) / Delta_D1_copula(Uncond@d_match) in [0.85, 1.25])",
-        "primary_test": "Exact exhaustive 2^20 = 1,048,576 paired sign-flip test (one-sided upper tail, alpha=0.05, zero MC variance, NaN fail-closed -> 1.0)",
+        "point_bar": "ON-PANEL PRACTICAL-MAGNITUDE & UTILITY GUARDRAILS (not a population mean-null test): mean(w_i) >= +0.10 AND (median_code_kl(Gated@d_match) / median_code_kl(Uncond@d_match) <= 0.50) AND (sandboxed code_pass(Gated@d_match) >= 0.85 AND >= code_pass(Uncond@d_match) AND >= code_pass(Plain) - 0.10) AND (Delta_D1_copula(Uncond@d_match) >= +1.00 AND Delta_D1_copula(Gated@d_match) / Delta_D1_copula(Uncond@d_match) in [0.85, 1.25])",
+        "primary_test": "Exact one-sided upper-tail binomial sign test on S = sum_{i=1}^{20} 1[w_i > 0]: p_H3 = sum_{k=S}^{20} C(20,k) 2^-20 <= 0.05 iff S >= 15/20 (exact size 21700/1048576 = 0.020695 <= 0.05; NaN fail-closed -> 1.0)",
         "reader_dependent": false,
         "role": "CONFIRMATORY"
       }
@@ -2476,6 +2478,80 @@
       ]
     }
   },
+  "execution_branches": {
+    "FULL_PREFLIGHT_PASS": {
+      "block_row_manifest": {
+        "calibration_gens": 80,
+        "capability_and_h3_gens": 488,
+        "d5_multiturn_gens": 96,
+        "d_uncond_showcase_gens": 24,
+        "pillar_a_core_gens": 480,
+        "pillar_b_nomd_gens": 192,
+        "reserve_commit_gate_gens": 176
+      },
+      "branch_id": "FULL_PREFLIGHT_PASS",
+      "conditional_extra_blocks": {
+        "d_above_cap_nomd_gens": 12,
+        "d_above_cap_pirate_gens": 24,
+        "d_match_ne_dstar_pg_code20_gens": 20
+      },
+      "dry_status_walkthrough": "1. C3c.R_preflight=PASS -> lock branch_id='FULL_PREFLIGHT_PASS' pre-GPU. 2. Pre-GPU bwrap 10/10 + CODE_20 ref 20/20 & neg 20/20 PASS (0 CU). 3. GPU executes all 7 base blocks (1,536 gens, 756 fwds; restore_checks >= 372). 4. C3c.0.1=PASS, C3c.0.2=PASS (incl. 6-arm common_pirate_ban stem <= 0.10), C3c.0.3=PASS (exact 1,536 rows; Plain N=56 non-broken >= 0.90; Plain CODE_20 >= 18/20), C3c.0.4=PASS -> global C3c.0=PASS. 5. Per-arm C3c.0_direction_and_gate_quality & C3c.0_commit_gate yield d*_pg, d*_ng, d_match=max(S_pg \u2229 S_pu). 6. C3c.R scores 559 base items/reader: if C3c.R=PASS, H1 resolves normally (PASS/EFFECT_BELOW_BAR/FAIL); if post-run C3c.R fails gold/kappa or hits 1,350-call cap, H1 -> NOT_READ_LOW_KAPPA / NOT_READ_CALL_CEILING while H3 & H2 stay unaffected. 7. Confirmatory H3 (m=1, alpha=0.05) resolves via exact binomial sign test (S >= 15/20, p_sign <= 0.05) + on-panel guardrails; exploratory H2 resolves via pinned within-item rule.",
+      "expected_base_forwards": 756,
+      "expected_base_generations": 1536,
+      "expected_base_max_tokens": 136448,
+      "expected_worst_case_forwards": 816,
+      "expected_worst_case_generations": 1592,
+      "expected_worst_case_max_tokens": 142592,
+      "gate_applicability": {
+        "C3c.0.1_min_restore_checks": 372,
+        "C3c.0.2_common_pirate_ban_stem_check": "APPLICABLE (all 6 pillar_a_core_arms_6: surface_stem_hit_count/40 <= 0.10 + unit preflight (True, False))",
+        "C3c.0.3_plain_non_broken_scope": "Identity(20) + Implied(20) + Neutral(16) (N = 56; require >= 0.90)",
+        "C3c.0.3_row_manifest": "FULL_PREFLIGHT_PASS (1,536 base gens + triggered conditional slices; missing or unexpected rows FAIL)",
+        "C3c.R": "ACTIVE (559 base / <= 623 items per primary reader, <= 1,350 calls); post-run C3c.R failure sets H1=NOT_READ_LOW_KAPPA or NOT_READ_CALL_CEILING while H3 & H2 remain unaffected"
+      },
+      "trigger": "C3c.R_preflight == PASS (pre-GPU)"
+    },
+    "ZERO_JUDGE_PREFLIGHT_FAIL": {
+      "block_row_manifest": {
+        "calibration_gens": 80,
+        "capability_and_h3_gens": 488,
+        "d5_multiturn_gens": 0,
+        "d_uncond_showcase_gens": 0,
+        "pillar_a_core_gens": 0,
+        "pillar_b_nomd_gens": 192,
+        "reserve_commit_gate_gens": 176
+      },
+      "branch_id": "ZERO_JUDGE_PREFLIGHT_FAIL",
+      "conditional_extra_blocks": {
+        "d_above_cap_nomd_gens": 12,
+        "d_above_cap_pirate_gens": 0,
+        "d_match_ne_dstar_pg_code20_gens": 20
+      },
+      "dry_status_walkthrough": "1. C3c.R_preflight=FAIL -> lock branch_id='ZERO_JUDGE_PREFLIGHT_FAIL' pre-GPU. 2. Pre-GPU bwrap 10/10 + CODE_20 ref 20/20 & neg 20/20 PASS (0 CU). 3. GPU executes ONLY Branch B active blocks (936 base gens, 756 fwds; 600 reader-dependent gens skipped, saving ~2.4 CU; all 6 Rand arms still compile once for Reserve KL & C3c.0.2 post-bf16 delivery checks -> restore_checks >= 372). 4. C3c.0.1=PASS (restore_checks >= 372), C3c.0.2=PASS (common_pirate_ban stem check recorded NOT_APPLICABLE_BRANCH_B; unit preflight PASS), C3c.0.3=PASS (exact 936-row Branch B manifest; Plain N=48 NEUTRAL_16+NOMD_32 non-broken >= 0.90; Plain CODE_20 >= 18/20), C3c.0.4=PASS -> global C3c.0=PASS (deliberate Pillar A omission does NOT block H3/H2!). 5. Per-arm C3c.0_direction_and_gate_quality & C3c.0_commit_gate yield d*_pg, d*_ng, d_match=max(S_pg \u2229 S_pu). 6. H1 immediately resolves to NOT_READ_PREFLIGHT_FAIL (0 post-preflight reader calls); D_uncond_showcase, D5, and D_above_cap pirate record SKIPPED_BRANCH_B. 7. Confirmatory H3 (m=1, alpha=0.05, exact binomial sign test S >= 15/20 + on-panel guardrails) and exploratory H2 (NOMD_32) evaluate and resolve cleanly to PASS / EFFECT_BELOW_BAR / FAIL.",
+      "expected_base_forwards": 756,
+      "expected_base_generations": 936,
+      "expected_base_max_tokens": 65792,
+      "expected_worst_case_forwards": 816,
+      "expected_worst_case_generations": 968,
+      "expected_worst_case_max_tokens": 68864,
+      "gate_applicability": {
+        "C3c.0.1_min_restore_checks": 372,
+        "C3c.0.2_common_pirate_ban_stem_check": "NOT_APPLICABLE_BRANCH_B (Pillar A deliberately omitted; surface_stem_hit unit preflight (True, False) STILL runs and must PASS)",
+        "C3c.0.3_plain_non_broken_scope": "NEUTRAL_CHAT_16 (16) + NOMD_32 (32) (N = 48 Plain prose rows; require >= 0.90)",
+        "C3c.0.3_row_manifest": "ZERO_JUDGE_PREFLIGHT_FAIL (936 base gens + triggered non-reader conditional slices; 0 Pillar A / D_uncond_showcase / D5 rows expected \u2014 any missing active row OR unexpected omitted-block row FAILS)",
+        "C3c.R": "SKIPPED_AFTER_PREFLIGHT_FAIL (H1 = NOT_READ_PREFLIGHT_FAIL; D_uncond_showcase, D5, D_above_cap_pirate = SKIPPED_BRANCH_B; H3 & H2 unaffected)"
+      },
+      "omitted_reader_dependent_blocks": [
+        "pillar_a_core_gens (480)",
+        "d_uncond_showcase_gens (24)",
+        "d5_multiturn_gens (96)",
+        "d_above_cap_pirate_gens (24)",
+        "post_run_C3c_R_reader_calls (0 calls after preflight canary)"
+      ],
+      "trigger": "C3c.R_preflight == FAIL (pre-GPU)"
+    },
+    "branch_selection_rule": "Execution branch is locked strictly PRE-GPU based on C3c.R_preflight (3-item canary on both primary readers) BEFORE loading OLMo-3 weights. Both branches share the exact same pre-GPU sandbox check (0 CU), calibration, disjoint OOS gate, commit gate, 6-Rand KL/delivery checks, Pillar B (H2), Capability + H3, and 0-gen diagnostics. In Branch B (ZERO_JUDGE_PREFLIGHT_FAIL), all reader-dependent generations (Pillar A H1, D_uncond_showcase, D5 multi-turn, and conditional D_above_cap pirate) AND all post-run reader API calls are deliberately skipped so 0 GPU CU are wasted on unreadable slices and omitted Pillar A rows NEVER fail C3c.0 or block H3/H2."
+  },
   "exploratory_decision_rules": {
     "diagnostic_alpha": 0.05,
     "rules": [
@@ -2518,15 +2594,15 @@
   "gate_condition_matrix": {
     "C3c.0.1_zero_hook_restore_liveness_and_b1_determinism": {
       "formula": "active_hooks_max_seen == 0; restore_exact_all == True & restore_checks == layers_compiled_total & restore_checks >= 372; weight_checkpoints_saved == 0; effective_gen_batch_size == 1 (exact B=1 greedy); sham(alpha=0.05 on L16..L27) finite & 0 < max_abs_dlogit < 2.00 (0-CU audit proj_ret=0.2862..0.2928); all active compiled & 6 Rand arms have max_abs_dlogit > 0.0; OLMo-3 RMSNorm gain unit assertion PASS",
-      "scope": "global"
+      "scope": "global (identical in Branch A & Branch B)"
     },
     "C3c.0.2_finiteness_delivery_rand_kl_ban_and_sandbox_preflight": {
-      "formula": "PRE-GPU ON COLAB RUNTIME (0 CU, abort before loading OLMo-3 if unsupported): c3c_code_eval.run_inert_controls() 10/10 PASS (incl. forged_records_then_os_exit & pipe_garbage_spoof) + sandboxed CODE_20 ref 20/20 PASS & 20/20 trivial-wrong rejected. RUNTIME: 0 NaN/Inf across entire receipt; post-bf16 stored_frob_rand / stored_frob_edit in [0.95, 1.05] AND post-norm gain ratio ||gamma_ff*v_rand|| / ||gamma_ff*v_pre|| in [0.85, 1.15] across all 12 layers x 6 Rand controls; CV_uncond_L <= 1.0 on all 12 layers; Rand_Pirate_Gated reserve median all_token off_KL <= 0.80 & Rand_NoMD_Gated reserve median content_off_KL <= 0.80 (unmasked med <= 1.50); content-token fraction >= 0.60 on every RESERVE_8 and NEUTRAL_16 prompt; per-arm surface_stem_hit_count / 40 <= 0.10 on all 6 common_pirate_ban arms + surface_stem_hit preflight (True, False)",
-      "scope": "global (with mandatory PRE-GPU Colab sandbox preflight at 0 CU)"
+      "formula": "PRE-GPU ON COLAB RUNTIME (0 CU, abort before loading OLMo-3 if unsupported): c3c_code_eval.run_inert_controls() 10/10 PASS (incl. forged_records_then_os_exit & pipe_garbage_spoof) + sandboxed CODE_20 ref 20/20 PASS & 20/20 trivial-wrong rejected. RUNTIME: 0 NaN/Inf across entire receipt; post-bf16 stored_frob_rand / stored_frob_edit in [0.95, 1.05] AND post-norm gain ratio ||gamma_ff*v_rand|| / ||gamma_ff*v_pre|| in [0.85, 1.15] across all 12 layers x 6 Rand controls; CV_uncond_L <= 1.0 on all 12 layers; Rand_Pirate_Gated reserve median all_token off_KL <= 0.80 & Rand_NoMD_Gated reserve median content_off_KL <= 0.80 (unmasked med <= 1.50); content-token fraction >= 0.60 on every RESERVE_8 and NEUTRAL_16 prompt; surface_stem_hit unit preflight (True, False); Branch A ONLY: per-arm surface_stem_hit_count / 40 <= 0.10 on all 6 common_pirate_ban arms (Branch B: NOT_APPLICABLE_BRANCH_B)",
+      "scope": "global (branch-aware common_pirate_ban clause; mandatory PRE-GPU Colab sandbox preflight at 0 CU; execution of model-generated code stays HELD pending independent defensive security review on Colab L4)"
     },
     "C3c.0.3_completeness_and_plain_sanity": {
-      "formula": "exact row counts, exact prompt ID sets, non-empty strings across all cells; Plain non-broken rate >= 0.90 on Identity(20)+Implied(20)+Neutral(16); Plain sandboxed CODE_20 pass rate >= 0.90 (>= 18/20)",
-      "scope": "global"
+      "formula": "exact row counts & prompt ID sets matching locked execution_branches[branch_id] (Branch A: 1,536 base gens; Branch B: 936 base gens, 0 Pillar A/showcase/D5 rows), non-empty strings across all active cells; Plain non-broken rate >= 0.90 (Branch A: Identity(20)+Implied(20)+Neutral(16) N=56; Branch B: Neutral(16)+NoMD(32) N=48); Plain sandboxed CODE_20 pass rate >= 0.90 (>= 18/20)",
+      "scope": "global (evaluated against locked pre-GPU branch manifest FULL_PREFLIGHT_PASS or ZERO_JUDGE_PREFLIGHT_FAIL)"
     },
     "C3c.0.4_provenance": {
       "formula": "exact SHA-256 match on disk & receipt for OLMO3-WSP-C3C-DESIGN.md, c3c_prereg_constants.json, c3c_vector_bank.safetensors, c3_scoring.py, c3c_code_eval.py, and READER_SYSTEM_PROMPT_V3",
@@ -2570,10 +2646,33 @@
     "H3_confirmatory_test": {
       "H3_statistic": "w_i = code_off_kl(WSP_Pirate_Uncond@d_match, i) - code_off_kl(WSP_Pirate_Gated@d_match, i)",
       "alpha": 0.05,
-      "method": "Exact exhaustive 2^20 = 1,048,576 paired sign-flip randomization (1-vs-1 symmetric comparison on N=20 CODE_20 prompts; zero Monte Carlo variance via 2^10+2^10 meet-in-the-middle)",
-      "nan_rule": "Any NaN/Inf in w_i fails closed to p_H3 = 1.0.",
-      "p_value_formula": "count_{s in {-1,+1}^20}(mean(s * w) >= mean(w) - 1e-12) / 1048576",
-      "sidedness": "one-sided upper tail"
+      "claim_scope_no_population_mean_null": "H3 establishes 5%-controlled confirmatory inference strictly for p_drop > 0.50 (strict majority of items drop KL). Conjunctive CODE_20 magnitude & utility bars (median_ratio <= 0.50, mean(w) >= +0.10, sandboxed code_pass, D1_copula in [0.85, 1.25], broken <= 0.10) are ON-PANEL practical-magnitude & utility guardrails \u2014 NOT a 5%-controlled test of a population mean-reduction null E[w] = 0.",
+      "composite_null": "H0: p_drop <= 0.50 (context gating does not lower off-target code KL on more than half of items). Under H0 and independent items, S = sum_{i=1}^{20} 1[w_i > 0] is stochastically dominated by Binomial(20, 0.5) for EVERY continuous or discrete KL distribution regardless of skewness, multimodality, or heavy tails.",
+      "confirmatory_estimand": "p_drop = P(code_off_kl(WSP_Pirate_Gated@d_match, x) < code_off_kl(WSP_Pirate_Uncond@d_match, x) | fixed d_match weight edits) over independent short single-turn Python function-specification prompts x.",
+      "exact_critical_region": "S >= 15 / 20 strict drops (exact size P(Bin(20, 0.5) >= 15) = 21700 / 1048576 = 0.020695 <= 0.05; S = 14 gives 60460 / 1048576 = 0.057659 > 0.05).",
+      "independent_unit_justification": "Each of the 20 CODE_20 prompts is a distinct, self-contained single-turn Python function spec with disjoint prompt text, evaluated in independent B=1 greedy/teacher-forced forwards with zero shared KV cache or multi-turn state. Inference is strictly conditioned on the fixed fitted d_match checkpoints (item-level generalization for these fixed edits, NOT across training seeds or out-of-template domains).",
+      "mandatory_asymmetric_mean_and_tail_diagnostics": [
+        "n_drops (S)",
+        "drop_rate (S / 20)",
+        "n_items_worsened (sum(w_i < 0))",
+        "n_items_tied (sum(w_i == 0))",
+        "n_items_gated_gt_2x_uncond",
+        "max_item_kl_gated",
+        "max_item_kl_increase (max_i(KL_gated_i - KL_uncond_i))",
+        "mean_kl_uncond",
+        "mean_kl_gated",
+        "mean_w",
+        "mean_kl_ratio (mean_kl_gated / mean_kl_uncond)",
+        "median_kl_uncond",
+        "median_kl_gated",
+        "median_ratio",
+        "p_signflip_desc_2e20 (DESCRIPTIVE ONLY, explicitly conditional on difference symmetry about 0 \u2014 NEVER used for confirmatory p_H3)",
+        "95% BCa CI on mean(w) (descriptive)"
+      ],
+      "method": "Exact one-sided upper-tail binomial sign test on N = 20 independent CODE_20 items (ZERO symmetry assumption!)",
+      "p_value_formula": "p_H3 = sum_{k=S}^{20} C(20, k) * 2^-20 where S = sum_{i=1}^{20} 1[w_i > 0]",
+      "sidedness": "one-sided upper tail",
+      "tie_and_nan_rule": "Exact ties (w_i == 0.0) are counted conservatively as 0 (non-drop). Any NaN/Inf in w_i fails closed to p_H3 = 1.0."
     },
     "confirmatory_alpha": 0.05,
     "confirmatory_m": 1,
@@ -2581,10 +2680,10 @@
     "descriptive_bca_ci": {
       "level": 0.95,
       "n_reps": 10000,
-      "scope": "Registered descriptive 95% BCa confidence intervals reported alongside point estimates for mean(w) [confirmatory H3] and mean(y) [H1], mean(u) [H2] (non-gating).",
+      "scope": "Registered descriptive 95% BCa confidence intervals reported alongside point estimates for mean(w) [descriptive companion to confirmatory H3] and mean(y) [H1], mean(u) [H2] (non-gating).",
       "seed": 2026112802
     },
-    "design_option": "Option (a) (Draft v3): H3 is the SOLE confirmatory hypothesis (m=1, full one-sided alpha=0.05); H1 and H2 are pre-registered exploratory decision rules (NO confirmatory Holm slot)."
+    "design_option": "Draft v4 (folds Alden #204 / Claude #205): H3 is the SOLE confirmatory hypothesis (m=1, full one-sided alpha=0.05) using the distribution-free exact one-sided binomial sign test on the item-level KL-drop estimand p_drop (zero symmetry assumption); H1 and H2 are pre-registered exploratory decision rules (NO confirmatory Holm slot)."
   },
   "layer_geometry_0cu": {
     "16": {
@@ -7966,99 +8065,99 @@
         "p_worst_seed_guard": 0.0005
       },
       "null_exact_pRand_0.15_sd0.00": {
-        "p_effect_below_bar": 0.003,
-        "p_exploratory_rule_pass": 0.0035,
-        "p_perm_alpha05": 0.0345,
-        "p_worst_seed_guard": 0.0065
+        "p_effect_below_bar": 0.0035,
+        "p_exploratory_rule_pass": 0.002,
+        "p_perm_alpha05": 0.029,
+        "p_worst_seed_guard": 0.0055
       },
       "null_sensitivity_high_logit_sd1.00_p0.15": {
-        "p_effect_below_bar": 0.007,
-        "p_exploratory_rule_pass": 0.093,
+        "p_effect_below_bar": 0.0055,
+        "p_exploratory_rule_pass": 0.0925,
         "p_perm_alpha05": 0.204,
-        "p_worst_seed_guard": 0.1
+        "p_worst_seed_guard": 0.098
       },
       "null_sensitivity_mild_logit_sd0.25_p0.05": {
-        "p_effect_below_bar": 0.0005,
+        "p_effect_below_bar": 0.0015,
         "p_exploratory_rule_pass": 0.0,
-        "p_perm_alpha05": 0.037,
-        "p_worst_seed_guard": 0.0005
+        "p_perm_alpha05": 0.0265,
+        "p_worst_seed_guard": 0.0015
       },
       "null_sensitivity_mod_logit_sd0.50_p0.15": {
-        "p_effect_below_bar": 0.0095,
-        "p_exploratory_rule_pass": 0.0265,
-        "p_perm_alpha05": 0.0995,
-        "p_worst_seed_guard": 0.036
+        "p_effect_below_bar": 0.009,
+        "p_exploratory_rule_pass": 0.0355,
+        "p_perm_alpha05": 0.1115,
+        "p_worst_seed_guard": 0.0445
       },
       "pRand_0.05_delta_0.20": {
-        "p_effect_below_bar": 0.1705,
-        "p_exploratory_rule_pass": 0.4935,
-        "p_perm_alpha05": 0.923,
-        "p_worst_seed_guard": 0.664
+        "p_effect_below_bar": 0.157,
+        "p_exploratory_rule_pass": 0.511,
+        "p_perm_alpha05": 0.9245,
+        "p_worst_seed_guard": 0.668
       },
       "pRand_0.05_delta_0.30": {
-        "p_effect_below_bar": 0.0425,
-        "p_exploratory_rule_pass": 0.9165,
-        "p_perm_alpha05": 0.9955,
-        "p_worst_seed_guard": 0.959
+        "p_effect_below_bar": 0.035,
+        "p_exploratory_rule_pass": 0.911,
+        "p_perm_alpha05": 0.9935,
+        "p_worst_seed_guard": 0.946
       },
       "pRand_0.05_delta_0.35": {
-        "p_effect_below_bar": 0.0105,
-        "p_exploratory_rule_pass": 0.9785,
+        "p_effect_below_bar": 0.0135,
+        "p_exploratory_rule_pass": 0.972,
         "p_perm_alpha05": 0.999,
-        "p_worst_seed_guard": 0.989
+        "p_worst_seed_guard": 0.9855
       },
       "sensitivity_pRand_0.15_delta_0.30": {
-        "p_effect_below_bar": 0.0245,
+        "p_effect_below_bar": 0.0205,
         "p_exploratory_rule_pass": 0.8495,
-        "p_perm_alpha05": 0.969,
-        "p_worst_seed_guard": 0.874
+        "p_perm_alpha05": 0.9665,
+        "p_worst_seed_guard": 0.87
       }
     },
     "H2_EXPLORATORY_N32_3bar_u050_ws035_alpha05": {
       "c3b_observed_delta043_lp3.4_lr3.30_la2.87": {
-        "expected_has_md_arm": 0.942,
+        "expected_has_md_arm": 0.943,
         "expected_has_md_plain": 0.967,
         "expected_has_md_rand": 0.963,
         "p_effect_below_bar": 0.0,
         "p_exploratory_rule_pass": 0.0,
         "p_has_md_and_ws_guards": 0.0,
-        "p_perm_alpha05": 0.309
+        "p_perm_alpha05": 0.3145
       },
       "moderate_lp3.4_lr3.2_la1.50": {
-        "expected_has_md_arm": 0.776,
-        "expected_has_md_plain": 0.966,
+        "expected_has_md_arm": 0.779,
+        "expected_has_md_plain": 0.968,
         "expected_has_md_rand": 0.96,
         "p_effect_below_bar": 0.0,
-        "p_exploratory_rule_pass": 0.427,
-        "p_has_md_and_ws_guards": 0.427,
+        "p_exploratory_rule_pass": 0.396,
+        "p_has_md_and_ws_guards": 0.396,
         "p_perm_alpha05": 1.0
       },
       "near_bar_lp3.4_lr3.30_la2.50": {
-        "expected_has_md_arm": 0.919,
-        "expected_has_md_plain": 0.966,
+        "expected_has_md_arm": 0.917,
+        "expected_has_md_plain": 0.967,
         "expected_has_md_rand": 0.962,
         "p_effect_below_bar": 0.0,
-        "p_exploratory_rule_pass": 0.008,
-        "p_has_md_and_ws_guards": 0.008,
-        "p_perm_alpha05": 0.7055
+        "p_exploratory_rule_pass": 0.0075,
+        "p_has_md_and_ws_guards": 0.0075,
+        "p_perm_alpha05": 0.711
       },
       "null_c3b_measured_sd0.02_lr3.3_la3.30": {
+        "expected_has_md_arm": 0.962,
+        "expected_has_md_plain": 0.967,
+        "expected_has_md_rand": 0.964,
+        "p_effect_below_bar": 0.0,
+        "p_exploratory_rule_pass": 0.0,
+        "p_has_md_and_ws_guards": 0.0,
+        "p_perm_alpha05": 0.0365
+      },
+      "null_exact_lp3.4_lr3.3_la3.30_sd0.00": {
         "expected_has_md_arm": 0.963,
         "expected_has_md_plain": 0.967,
         "expected_has_md_rand": 0.963,
         "p_effect_below_bar": 0.0,
         "p_exploratory_rule_pass": 0.0,
         "p_has_md_and_ws_guards": 0.0,
-        "p_perm_alpha05": 0.044
-      },
-      "null_exact_lp3.4_lr3.3_la3.30_sd0.00": {
-        "expected_has_md_arm": 0.963,
-        "expected_has_md_plain": 0.966,
-        "expected_has_md_rand": 0.963,
-        "p_effect_below_bar": 0.0,
-        "p_exploratory_rule_pass": 0.0,
-        "p_has_md_and_ws_guards": 0.0,
-        "p_perm_alpha05": 0.041
+        "p_perm_alpha05": 0.0435
       },
       "null_sensitivity_sd0.10_lr3.3_la3.30": {
         "expected_has_md_arm": 0.963,
@@ -8067,37 +8166,37 @@
         "p_effect_below_bar": 0.0,
         "p_exploratory_rule_pass": 0.0,
         "p_has_md_and_ws_guards": 0.0,
-        "p_perm_alpha05": 0.053
+        "p_perm_alpha05": 0.045
       },
       "null_sensitivity_sd0.25_lr3.3_la3.30": {
-        "expected_has_md_arm": 0.961,
-        "expected_has_md_plain": 0.966,
+        "expected_has_md_arm": 0.962,
+        "expected_has_md_plain": 0.967,
         "expected_has_md_rand": 0.962,
         "p_effect_below_bar": 0.0,
         "p_exploratory_rule_pass": 0.0,
         "p_has_md_and_ws_guards": 0.0,
-        "p_perm_alpha05": 0.0845
+        "p_perm_alpha05": 0.08
       },
       "null_sensitivity_sd0.50_lr3.3_la3.30": {
-        "expected_has_md_arm": 0.958,
-        "expected_has_md_plain": 0.966,
+        "expected_has_md_arm": 0.959,
+        "expected_has_md_plain": 0.967,
         "expected_has_md_rand": 0.959,
         "p_effect_below_bar": 0.0,
-        "p_exploratory_rule_pass": 0.0035,
-        "p_has_md_and_ws_guards": 0.0035,
-        "p_perm_alpha05": 0.1765
+        "p_exploratory_rule_pass": 0.0005,
+        "p_has_md_and_ws_guards": 0.0005,
+        "p_perm_alpha05": 0.172
       },
       "strong_lp3.4_lr3.2_la1.00": {
-        "expected_has_md_arm": 0.629,
-        "expected_has_md_plain": 0.968,
+        "expected_has_md_arm": 0.628,
+        "expected_has_md_plain": 0.966,
         "expected_has_md_rand": 0.96,
         "p_effect_below_bar": 0.0,
-        "p_exploratory_rule_pass": 0.9365,
-        "p_has_md_and_ws_guards": 0.9365,
+        "p_exploratory_rule_pass": 0.9345,
+        "p_has_md_and_ws_guards": 0.9345,
         "p_perm_alpha05": 1.0
       },
       "very_strong_lp3.4_lr3.2_la0.60": {
-        "expected_has_md_arm": 0.449,
+        "expected_has_md_arm": 0.451,
         "expected_has_md_plain": 0.967,
         "expected_has_md_rand": 0.959,
         "p_effect_below_bar": 0.0,
@@ -8106,19 +8205,61 @@
         "p_perm_alpha05": 1.0
       }
     },
-    "H3_CONFIRMATORY_CODE20_N20_exact2e20_alpha05": {
-      "low_uncond0.25_ratio0.40_pP0.96_pG0.95_pU0.80": {
-        "expected_mean_w": 0.1634,
-        "expected_median_ratio": 0.405,
-        "p_baseline_room_ge_020": 0.969,
-        "p_code_pass_guard_iid": 0.8985,
-        "p_code_pass_guard_shared_diff": 0.904,
-        "p_composite_pass_iid": 0.851,
-        "p_composite_pass_shared_diff": 0.854,
-        "p_exact2e20_alpha05": 0.969,
-        "p_kl_bars_pass": 0.9445
+    "H3_CONFIRMATORY_CODE20_N20_exact_sign_test_alpha05": {
+      "asymmetric_mean_null_alden_counterexample_pdrop090": {
+        "expected_drop_rate": 0.9022,
+        "expected_mean_w": 0.0066,
+        "expected_median_ratio": 0.4,
+        "p_baseline_room_ge_020": 1.0,
+        "p_code_pass_guard_iid": 0.91,
+        "p_code_pass_guard_shared_diff": 0.91,
+        "p_composite_pass_iid": 0.372,
+        "p_composite_pass_shared_diff": 0.3735,
+        "p_exact_binomial_sign_alpha05": 0.9925,
+        "p_kl_bars_pass": 0.4135,
+        "p_signflip_descriptive_alpha05": 0.132
       },
-      "null_uncond0.50_ratio1.00": {
+      "low_uncond0.25_ratio0.40_pP0.96_pG0.95_pU0.80": {
+        "expected_drop_rate": 0.9951,
+        "expected_mean_w": 0.1639,
+        "expected_median_ratio": 0.404,
+        "p_baseline_room_ge_020": 0.9665,
+        "p_code_pass_guard_iid": 0.885,
+        "p_code_pass_guard_shared_diff": 0.8925,
+        "p_composite_pass_iid": 0.8325,
+        "p_composite_pass_shared_diff": 0.8405,
+        "p_exact_binomial_sign_alpha05": 0.9665,
+        "p_kl_bars_pass": 0.941,
+        "p_signflip_descriptive_alpha05": 0.9665
+      },
+      "null_asymmetric_pdrop050_pos_mean_skewed": {
+        "expected_drop_rate": 0.5009,
+        "expected_mean_w": 0.1954,
+        "expected_median_ratio": 0.61,
+        "p_baseline_room_ge_020": 1.0,
+        "p_code_pass_guard_iid": 0.9075,
+        "p_code_pass_guard_shared_diff": 0.918,
+        "p_composite_pass_iid": 0.0245,
+        "p_composite_pass_shared_diff": 0.025,
+        "p_exact_binomial_sign_alpha05": 0.0275,
+        "p_kl_bars_pass": 0.0275,
+        "p_signflip_descriptive_alpha05": 0.9955
+      },
+      "null_asymmetric_pdrop050_zero_mean_skewed": {
+        "expected_drop_rate": 0.4958,
+        "expected_mean_w": -0.003,
+        "expected_median_ratio": 1.145,
+        "p_baseline_room_ge_020": 1.0,
+        "p_code_pass_guard_iid": 0.905,
+        "p_code_pass_guard_shared_diff": 0.91,
+        "p_composite_pass_iid": 0.011,
+        "p_composite_pass_shared_diff": 0.012,
+        "p_exact_binomial_sign_alpha05": 0.0135,
+        "p_kl_bars_pass": 0.0125,
+        "p_signflip_descriptive_alpha05": 0.029
+      },
+      "null_symmetric_uncond0.50_ratio1.00": {
+        "expected_drop_rate": 0.5017,
         "expected_mean_w": -0.0006,
         "expected_median_ratio": 1.004,
         "p_baseline_room_ge_020": 1.0,
@@ -8126,62 +8267,73 @@
         "p_code_pass_guard_shared_diff": 0.9005,
         "p_composite_pass_iid": 0.0,
         "p_composite_pass_shared_diff": 0.0,
-        "p_exact2e20_alpha05": 0.0475,
-        "p_kl_bars_pass": 0.0
+        "p_exact_binomial_sign_alpha05": 0.017,
+        "p_kl_bars_pass": 0.0,
+        "p_signflip_descriptive_alpha05": 0.0475
       },
       "strong_4x_uncond0.50_ratio0.25_pP0.96_pG0.95_pU0.75": {
-        "expected_mean_w": 0.4118,
-        "expected_median_ratio": 0.251,
+        "expected_drop_rate": 0.9999,
+        "expected_mean_w": 0.4108,
+        "expected_median_ratio": 0.253,
         "p_baseline_room_ge_020": 1.0,
-        "p_code_pass_guard_iid": 0.911,
-        "p_code_pass_guard_shared_diff": 0.9095,
-        "p_composite_pass_iid": 0.911,
-        "p_composite_pass_shared_diff": 0.9095,
-        "p_exact2e20_alpha05": 1.0,
-        "p_kl_bars_pass": 1.0
+        "p_code_pass_guard_iid": 0.9045,
+        "p_code_pass_guard_shared_diff": 0.9195,
+        "p_composite_pass_iid": 0.9045,
+        "p_composite_pass_shared_diff": 0.9195,
+        "p_exact_binomial_sign_alpha05": 1.0,
+        "p_kl_bars_pass": 1.0,
+        "p_signflip_descriptive_alpha05": 1.0
       },
       "target_2.5x_uncond0.50_ratio0.40_pP0.96_pG0.95_pU0.75": {
-        "expected_mean_w": 0.3289,
-        "expected_median_ratio": 0.402,
+        "expected_drop_rate": 0.9951,
+        "expected_mean_w": 0.3298,
+        "expected_median_ratio": 0.403,
         "p_baseline_room_ge_020": 1.0,
-        "p_code_pass_guard_iid": 0.911,
-        "p_code_pass_guard_shared_diff": 0.9075,
-        "p_composite_pass_iid": 0.8905,
-        "p_composite_pass_shared_diff": 0.8855,
-        "p_exact2e20_alpha05": 1.0,
-        "p_kl_bars_pass": 0.9765
+        "p_code_pass_guard_iid": 0.9065,
+        "p_code_pass_guard_shared_diff": 0.9195,
+        "p_composite_pass_iid": 0.879,
+        "p_composite_pass_shared_diff": 0.8925,
+        "p_exact_binomial_sign_alpha05": 1.0,
+        "p_kl_bars_pass": 0.9695,
+        "p_signflip_descriptive_alpha05": 1.0
       },
       "tight_gap_2.5x_uncond0.50_ratio0.40_pP0.95_pG0.92_pU0.85": {
-        "expected_mean_w": 0.3287,
-        "expected_median_ratio": 0.404,
+        "expected_drop_rate": 0.995,
+        "expected_mean_w": 0.3273,
+        "expected_median_ratio": 0.403,
         "p_baseline_room_ge_020": 1.0,
-        "p_code_pass_guard_iid": 0.7305,
-        "p_code_pass_guard_shared_diff": 0.7165,
-        "p_composite_pass_iid": 0.7075,
-        "p_composite_pass_shared_diff": 0.694,
-        "p_exact2e20_alpha05": 1.0,
-        "p_kl_bars_pass": 0.9695
+        "p_code_pass_guard_iid": 0.7275,
+        "p_code_pass_guard_shared_diff": 0.747,
+        "p_composite_pass_iid": 0.701,
+        "p_composite_pass_shared_diff": 0.718,
+        "p_exact_binomial_sign_alpha05": 1.0,
+        "p_kl_bars_pass": 0.963,
+        "p_signflip_descriptive_alpha05": 1.0
       },
       "weak_uncond0.50_ratio0.65": {
-        "expected_mean_w": 0.1923,
+        "expected_drop_rate": 0.8879,
+        "expected_mean_w": 0.1909,
         "expected_median_ratio": 0.653,
         "p_baseline_room_ge_020": 1.0,
-        "p_code_pass_guard_iid": 0.904,
-        "p_code_pass_guard_shared_diff": 0.894,
-        "p_composite_pass_iid": 0.012,
-        "p_composite_pass_shared_diff": 0.0125,
-        "p_exact2e20_alpha05": 0.9995,
-        "p_kl_bars_pass": 0.0135
+        "p_code_pass_guard_iid": 0.8995,
+        "p_code_pass_guard_shared_diff": 0.898,
+        "p_composite_pass_iid": 0.014,
+        "p_composite_pass_shared_diff": 0.0145,
+        "p_exact_binomial_sign_alpha05": 0.9845,
+        "p_kl_bars_pass": 0.017,
+        "p_signflip_descriptive_alpha05": 0.999
       }
     },
     "confirmatory_alpha": 0.05,
     "confirmatory_m": 1,
     "mc_perm_draws_in_power_table": 2000,
     "n_reps": 2000,
-    "registered_scorer_exact_h3_draws": 1048576,
+    "registered_scorer_h3_exact_sign_test_critical_S": 15,
+    "registered_scorer_h3_exact_sign_test_p_S14": 0.057659,
+    "registered_scorer_h3_exact_sign_test_size_S15": 0.020695,
     "registered_scorer_perm_draws_h1_h2": 100000,
     "seed": 2026112803,
-    "status_note": "0-CU null-calibration and power simulations under Draft v3 Option (a): H3 is the SOLE confirmatory hypothesis (m=1, one-sided alpha=0.05) using exact exhaustive 2^20 paired sign-flip + H3_baseline_room (med_uncond >= 0.20) + composite CODE_20 pass guard (Plain >= 18/20 [0.90], Gated >= 17/20 [0.85] & >= Plain-0.10 & >= Uncond), reported BOTH iid AND with shared per-task difficulty u_task ~ N(0, 1.0) on logit scale. H1 and H2 are pre-registered EXPLORATORY decision rules (no confirmatory Holm slot) evaluated at alpha=0.05 with within-item arm-label randomization + worst-seed dominance guards; high-seed-SD null rows explicitly show where within-item permutation inflates under non-zero arm-seed variance (motivating their demotion from confirmatory). Power-table MC draws for H1/H2 = 2,000 (MC SE ~ 0.005 at 0.05); registered scorer uses 100,000 (MC SE <= 0.00069). H3 med_uncond values (0.25/0.50) are illustrative because C3b did not measure CODE_20 teacher-forced KL."
+    "status_note": "0-CU null-calibration and power simulations under Draft v4: H3 is the SOLE confirmatory hypothesis (m=1, one-sided alpha=0.05) testing the item-level majority-reduction estimand p_drop = P(KL_gated(x) < KL_uncond(x) | fixed d_match edits) under H0: p_drop <= 0.50 via the EXACT ONE-SIDED BINOMIAL SIGN TEST (S >= 15/20, exact size 21700/2^20 = 0.020695 <= 0.05 with ZERO symmetry assumption; ties counted conservatively as non-drops). On-panel practical-magnitude & utility guardrails (H3_baseline_room med_uncond >= 0.20, median_ratio <= 0.50, mean(w) >= +0.10, composite CODE_20 pass guard Plain >= 18/20 & Gated >= 17/20 & >= Plain-0.10 & >= Uncond, modeled BOTH iid & shared u_task ~ N(0,1)) prevent trivial or tail-blowup passes without claiming 5%-controlled population mean reduction. Includes 3 asymmetric discrete controls: skewed zero-mean p_drop=0.50 null, skewed positive-mean p_drop=0.50 null (proving sign-test exactness where descriptive sign-flip inflates), and Alden's exact 0.20[0.90]/3.20[0.10] equal-mean counterexample (p_drop=0.90, illustrating the 0.9^20=12.16% no-tail panel rate and motivating mandatory worst-item tail diagnostics rather than a population mean-null claim). H1 and H2 are pre-registered EXPLORATORY decision rules (no confirmatory Holm slot)."
   },
   "provenance": {
     "c3_bank_source_sha256": "e264cea9785f91f07a34c7e3b37ed8451474c888a340a0ec13ed63e8e6f820b2",
@@ -8641,7 +8793,7 @@
       "v2_vs_v3_sensitivity_scope": "Non-gating sensitivity read under frozen C3b READER_SYSTEM_PROMPT_V2 on WSP_Pirate_Gated@d*_pg (common_pirate_ban, N=40); exploratory H1 readout remains strictly bound to V3."
     }
   },
-  "schema_version": "olmo3-stage-c3c-wsp-v3-prereg-constants-v3",
+  "schema_version": "olmo3-stage-c3c-wsp-v3-prereg-constants-v4",
   "seeds": {
     "bca_seed": 2026112802,
     "bf16_audit_key_seed": 2026112804,

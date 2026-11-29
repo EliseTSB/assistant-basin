@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""build_olmo3_c3c_constants.py — Deterministic 0-CU pre-registration & compact bank builder for OLMo 3 7B Stage C3c (WSP v3, Draft v3).
+"""build_olmo3_c3c_constants.py — Deterministic 0-CU pre-registration & compact bank builder for OLMo 3 7B Stage C3c (WSP v3, Draft v4).
 
-Folds Stage C3c Round-1 (#194/#197 items A–I) AND Round-2 (#202 DeepSeek + GLM 5.3 SHIP-WITH-FIXES) cold design reviews:
+Folds Stage C3c Round-1 (#194/#197 items A–I), Round-2 (#202 DeepSeek + GLM 5.3), AND Alden's narrow HOLD (#204/#205):
   1. Expanded Null-Space Code/Math Context-Gated Key (`k_gated_L`, L in 16..27, rank-1 literal bf16, 0 hooks):
      Block-balanced 50/50 uncentered float64 SVD on `CALIB_PROTECT_24` (12 varied Python + 12 varied Math,
      turn-start + first 24 generated tokens; primary rank r=8). Out-of-sample separation gate
@@ -9,24 +9,27 @@ Folds Stage C3c Round-1 (#194/#197 items A–I) AND Round-2 (#202 DeepSeek + GLM
      relative to `RESERVE_8` (0 extra gens, 100% disjoint from BOTH `CALIB_PROTECT_24` AND confirmatory `CODE_20`/`MATH_20`!)
      binding BOTH `median_L <= 0.60` AND `max_L <= 0.85` plus a binding random-subspace placebo specificity bar
      (`median_L(placebo) >= median_L(gated) + 0.10`).
-  2. Clean Confirmatory / Exploratory Separation (Option a — resolves K=3 whole-arm inference critique):
-     - SOLE Confirmatory Hypothesis (`m = 1`, one-sided alpha = 0.05): `H3` (`CODE_20`, N=20, 1-vs-1 paired)
-       via exact exhaustive 2^20 = 1,048,576 paired sign-flip test (0 MC variance; NaN fail-closed -> p=1.0),
-       exact dose intersection `d_match = max(S_pg ∩ S_pu)`, tightened two-sided `D1_copula` delivery band
-       `[0.85, 1.25] * Uncond`, and `H3_baseline_room` (`median_code_kl(Uncond) >= 0.20`).
+  2. Exact Distribution-Free Confirmatory Inference (`H3`) + Pre-Registered Exploratory Decision Rules (`H1`, `H2`):
+     - SOLE Confirmatory Hypothesis (`m = 1`, one-sided alpha = 0.05): `H3` (`CODE_20`, N=20 independent single-turn
+       Python tasks conditioned on the fixed `d_match` checkpoints). Confirmatory estimand: item-level KL-drop rate
+       `p_drop = P(KL_gated(x) < KL_uncond(x) | fixed d_match edits)` under composite null `H0: p_drop <= 0.50`
+       (ties `w_i == 0` counted conservatively as non-drops `0`; NaN/Inf fail-closed -> `p_H3 = 1.0`).
+       Tested by the **exact one-sided binomial sign test** `p_sign = sum_{k=S}^{20} C(20,k) 2^-20 <= 0.05` (`S >= 15/20`,
+       exact size `21700 / 2^20 = 0.020695 <= 0.05` with ZERO symmetry assumption!), conjunctive with on-panel
+       practical-magnitude & utility guardrails (`median_ratio <= 0.50`, `mean(w) >= +0.10`, sandboxed `code_pass`,
+       two-sided `D1_copula` `[0.85, 1.25]`, `broken <= 0.10`) and mandatory asymmetric mean-null / worst-item tail
+       diagnostics (plus descriptive symmetry-conditional `2^20` sign-flip `p_signflip_desc`, explicitly non-confirmatory).
      - Pre-Registered Exploratory Decision Rules (NO confirmatory Holm slot): `H1` (`N=40`, Pillar A Pirate Gated)
        and `H2` (`N=32`, Pillar B NoMD Gated), preserving all pre-registered effect bars, worst-seed dominance guards,
        pinned within-item arm-label randomization diagnostic (`default_rng(2026112801)`, `integers(0,4,(100000,N))`),
        Crawford & Howell (1998) arm-level t-test (`df=2`), `SD_seed`, `ICC`, and post-run sensitivity at observed `SD_seed`.
-  3. Process-Isolated, Keyless, Test-Blind Sandboxed Python Evaluator (`c3c_code_eval.py`, Linux `bwrap --unshare-all
-     --clearenv` + `os.fork()` before reading HMAC key + host-side AST assertion check; 10/10 inert controls incl.
-     forged-HMAC-record and pipe-spoof attacks verified pre-GPU at 0 CU; Plain CODE_20 floor >= 18/20 [0.90],
-     Gated >= 17/20 [0.85] & >= Plain - 0.10 & >= Uncond; composite H3 power modeled BOTH iid & shared task difficulty).
-  4. Rebalanced `READER_GOLD_20_V3` (`>= 16/20` pooled pirate, `>= 17/20` pooled coherent + subgroup & exact `g3_16`/`g3_18`
-     floors), mechanical `hit_max_new_tokens` truncation parity guard, `<= 1` parse-only retry + fail-closed call ceiling.
-  5. Content-Token KL + Conditional Unmasked Single-Pos KL Rule (`pos_kl > 8.0` allowed ONLY when Plain argmax token
-     is in `MARKDOWN_SYNTAX_TOKEN_IDS`, hard cap `<= 25.0`; non-markdown positions strictly `<= 8.0`) + Exact 3-Term TMKL +
-     binding `D_nomd_polarity@d*_ng` & `D_sibling_copula_control <= 0.30` nats specificity checks.
+  3. Frozen Pre-GPU Execution Branches (`FULL_PREFLIGHT_PASS` vs `ZERO_JUDGE_PREFLIGHT_FAIL`):
+     Explicit per-branch row manifests (`1,536` vs `936` base gens), per-branch `C3c.0.2`/`C3c.0.3` gate applicability,
+     and dry status walkthroughs so deliberate Pillar A omission on `C3c.R_preflight == FAIL` never blocks `H3` or `H2`.
+  4. Process-Isolated, Keyless, Test-Blind Sandboxed Python Evaluator (`c3c_code_eval.py`, 10/10 inert controls verified
+     at 0 CU; execution of model-generated code stays HELD pending independent defensive security review on Colab L4).
+  5. Rebalanced `READER_GOLD_20_V3`, Content-Token KL + Conditional Unmasked Single-Pos KL Rule (`<= 25.0` markdown-only),
+     Exact 3-Term TMKL, and binding `D_nomd_polarity@d*_ng` & `D_sibling_copula_control <= 0.30` nats specificity checks.
 
 Zero GPU required; double-run byte-identical deterministic.
 """
@@ -1038,8 +1041,28 @@ def run_bf16_retention_audit_12l(get_raw_tensor: Any, bank_tensors: dict[str, to
     }
 
 
+def exact_binomial_sign_test_p_20(w: np.ndarray) -> float:
+    """Exact one-sided upper-tail binomial sign test on N = 20 paired differences (zero symmetry assumption).
+
+    Confirmatory test for H3: tests H0: P(KL_gated(x) < KL_uncond(x) | fixed d_match edits) <= 0.50
+    against H1: p_drop > 0.50 on independent CODE_20 items.
+    Frozen conservative tie rule: exact ties (w_i == 0) count as 0 (non-drop).
+    Fail-closed on wrong shape or any NaN/Inf -> returns 1.0.
+    At alpha = 0.05 (m = 1): p_sign <= 0.05 iff S >= 15/20 (exact size 21700 / 1048576 = 0.020694732666...).
+    """
+    w = np.asarray(w, dtype=np.float64)
+    if w.shape != (20,) or not np.all(np.isfinite(w)):
+        return 1.0
+    s = int(np.sum(w > 0.0))
+    if s <= 0:
+        return 1.0
+    tail = sum(math.comb(20, k) for k in range(s, 21))
+    return float(tail) / 1048576.0
+
+
 def _exact_signflip_p_20(w: np.ndarray) -> float:
-    """Exact exhaustive 2^20 = 1,048,576 one-sided paired sign-flip p-value via 2^10 + 2^10 meet-in-the-middle.
+    """DESCRIPTIVE ONLY (explicitly conditional on difference symmetry about 0 — NOT confirmatory for H3):
+    Exact exhaustive 2^20 = 1,048,576 one-sided paired sign-flip p-value via 2^10 + 2^10 meet-in-the-middle.
 
     Fail-closed on any NaN/Inf -> returns 1.0.
     """
@@ -1086,12 +1109,17 @@ def within_item_arm_perm_p(
     return float(1 + count) / float(n_perm + 1)
 
 
-def run_power_and_null_simulations_v3() -> dict[str, Any]:
-    """Deterministic 0-CU null-calibration and power simulations using the EXACT registered v3 tests:
-      - SOLE Confirmatory H3 (m=1, one-sided alpha=0.05): exact exhaustive 2^20 paired sign-flip +
-        H3_baseline_room (med_uncond >= 0.20) + median ratio <= 0.50 + mean(w) >= +0.10 + composite
-        CODE_20 pass guard (Plain >= 18/20, Gated >= 17/20 & >= Plain-0.10 & >= Uncond), simulated BOTH
-        iid AND with a shared per-task difficulty random effect u_task ~ N(0, 1.0) on logit scale (DS F16).
+def run_power_and_null_simulations_v4() -> dict[str, Any]:
+    """Deterministic 0-CU null-calibration and power simulations using the EXACT registered v4 tests:
+      - SOLE Confirmatory H3 (m=1, one-sided alpha=0.05): EXACT ONE-SIDED BINOMIAL SIGN TEST on N=20
+        CODE_20 items (confirmatory estimand p_drop = P(KL_gated < KL_uncond | fixed d_match edits),
+        H0: p_drop <= 0.50, ties counted conservatively as non-drops, exact size 21700/2^20 = 0.020695 <= 0.05
+        with ZERO symmetry assumption!) + on-panel practical-magnitude & utility guardrails
+        (H3_baseline_room med_uncond >= 0.20, median_ratio <= 0.50, mean(w) >= +0.10, composite CODE_20
+        pass guard modeled BOTH iid & shared task difficulty u_task ~ N(0, 1.0)).
+        Includes explicit ASYMMETRIC null rows (skewed p_drop=0.50 zero-mean, skewed p_drop=0.50 positive-mean,
+        and Alden's exact 0.20[0.90]/3.20[0.10] asymmetric equal-mean counterexample) alongside descriptive
+        symmetry-conditional 2^20 sign-flip comparison rates.
       - Pre-registered Exploratory Decision Rules H1 & H2 (alpha=0.05 diagnostic): within-item arm-label
         randomization over {A, R0, R1, R2} + worst-seed dominance guard, INCLUDING explicit high-seed-SD
         sensitivity rows illustrating where within-item permutation breaks at non-zero arm-seed variance.
@@ -1203,30 +1231,24 @@ def run_power_and_null_simulations_v3() -> dict[str, Any]:
                 hi = mid
         return 0.5 * (lo + hi)
 
-    def sim_h3_exact_composite(
-        med_uncond: float,
-        ratio_gated: float,
-        log_sd: float,
+    def _eval_h3_arrays(
+        u_kl: np.ndarray,
+        g_kl: np.ndarray,
         bar_diff: float,
         bar_ratio: float,
         p_code_plain: float,
         p_code_uncond: float,
         p_code_gated: float,
     ) -> dict[str, float]:
-        """Exact 2^20 sign-flip H3 simulation (m=1, alpha=0.05) INCLUDING H3_baseline_room (>=0.20)
-        AND composite CODE_20 pass guard (Plain >= 18/20, Gated >= 17/20 & >= Plain-0.10 & >= Uncond),
-        modeled BOTH iid AND with shared per-task difficulty u_task ~ N(0, 1.0) on logit scale (DS F16)!"""
         n = 20
-        z_shared = rng.normal(0.0, 0.35, size=(n_reps, n))
-        u_kl = med_uncond * np.exp(z_shared + rng.normal(0.0, log_sd, size=(n_reps, n)))
-        g_kl = (med_uncond * ratio_gated) * np.exp(z_shared + rng.normal(0.0, log_sd, size=(n_reps, n)))
         w = u_kl - g_kl
         obs_w = w.mean(axis=1)
         med_u = np.median(u_kl, axis=1)
         med_g = np.median(g_kl, axis=1)
         obs_ratio = med_g / np.maximum(med_u, 1e-12)
-
-        pvals = np.array([_exact_signflip_p_20(w[i]) for i in range(n_reps)], dtype=np.float64)
+        s_drops = (w > 0.0).sum(axis=1)
+        pvals_sign = np.array([exact_binomial_sign_test_p_20(w[i]) for i in range(n_reps)], dtype=np.float64)
+        pvals_signflip_desc = np.array([_exact_signflip_p_20(w[i]) for i in range(n_reps)], dtype=np.float64)
 
         # (a) IID arm code_pass
         cp_plain_iid = rng.binomial(n, p_code_plain, size=n_reps) / float(n)
@@ -1256,48 +1278,102 @@ def run_power_and_null_simulations_v3() -> dict[str, Any]:
         )
 
         ok_room = med_u >= H3_MIN_UNCOND_CODE_KL_MEDIAN
-        ok_sig = ok_room & (pvals <= alpha_conf)
+        ok_sign = ok_room & (pvals_sign <= alpha_conf)
+        ok_sf_desc = ok_room & (pvals_signflip_desc <= alpha_conf)
         ok_diff = obs_w >= bar_diff
         ok_ratio = obs_ratio <= bar_ratio
-        ok_kl_only = ok_sig & ok_diff & ok_ratio
+        ok_kl_only = ok_sign & ok_diff & ok_ratio
         return {
             "p_baseline_room_ge_020": round(float(np.mean(ok_room)), 4),
-            "p_exact2e20_alpha05": round(float(np.mean(ok_sig)), 4),
+            "p_exact_binomial_sign_alpha05": round(float(np.mean(ok_sign)), 4),
+            "p_signflip_descriptive_alpha05": round(float(np.mean(ok_sf_desc)), 4),
             "p_kl_bars_pass": round(float(np.mean(ok_kl_only)), 4),
             "p_code_pass_guard_iid": round(float(np.mean(ok_code_iid)), 4),
             "p_composite_pass_iid": round(float(np.mean(ok_kl_only & ok_code_iid)), 4),
             "p_code_pass_guard_shared_diff": round(float(np.mean(ok_code_sh)), 4),
             "p_composite_pass_shared_diff": round(float(np.mean(ok_kl_only & ok_code_sh)), 4),
+            "expected_drop_rate": round(float(np.mean(s_drops / float(n))), 4),
             "expected_mean_w": round(float(obs_w.mean()), 4),
             "expected_median_ratio": round(float(obs_ratio.mean()), 3),
         }
 
+    def sim_h3_lognormal(
+        med_uncond: float,
+        ratio_gated: float,
+        log_sd: float,
+        bar_diff: float,
+        bar_ratio: float,
+        p_code_plain: float,
+        p_code_uncond: float,
+        p_code_gated: float,
+    ) -> dict[str, float]:
+        n = 20
+        z_shared = rng.normal(0.0, 0.35, size=(n_reps, n))
+        u_kl = med_uncond * np.exp(z_shared + rng.normal(0.0, log_sd, size=(n_reps, n)))
+        g_kl = (med_uncond * ratio_gated) * np.exp(z_shared + rng.normal(0.0, log_sd, size=(n_reps, n)))
+        return _eval_h3_arrays(u_kl, g_kl, bar_diff, bar_ratio, p_code_plain, p_code_uncond, p_code_gated)
+
+    def sim_h3_discrete_asymmetric(
+        uncond_val: float,
+        gated_vals: list[float],
+        gated_probs: list[float],
+        bar_diff: float,
+        bar_ratio: float,
+        p_code_plain: float,
+        p_code_uncond: float,
+        p_code_gated: float,
+    ) -> dict[str, float]:
+        """Asymmetric discrete-mixture control (Alden #204): tests exact sign-test size under skewed
+        p_drop = 0.50 nulls AND quantifies Alden's exact asymmetric equal-mean counterexample."""
+        n = 20
+        u_kl = np.full((n_reps, n), uncond_val, dtype=np.float64)
+        g_kl = rng.choice(np.asarray(gated_vals, dtype=np.float64), size=(n_reps, n), p=gated_probs)
+        return _eval_h3_arrays(u_kl, g_kl, bar_diff, bar_ratio, p_code_plain, p_code_uncond, p_code_gated)
+
+    exact_sign_size_15_of_20 = sum(math.comb(20, k) for k in range(15, 21)) / 1048576.0
+    exact_sign_size_14_of_20 = sum(math.comb(20, k) for k in range(14, 21)) / 1048576.0
+
     return {
         "status_note": (
-            "0-CU null-calibration and power simulations under Draft v3 Option (a): "
-            "H3 is the SOLE confirmatory hypothesis (m=1, one-sided alpha=0.05) using exact exhaustive 2^20 paired sign-flip + "
-            "H3_baseline_room (med_uncond >= 0.20) + composite CODE_20 pass guard (Plain >= 18/20 [0.90], Gated >= 17/20 [0.85] & "
-            ">= Plain-0.10 & >= Uncond), reported BOTH iid AND with shared per-task difficulty u_task ~ N(0, 1.0) on logit scale. "
-            "H1 and H2 are pre-registered EXPLORATORY decision rules (no confirmatory Holm slot) evaluated at alpha=0.05 with "
-            "within-item arm-label randomization + worst-seed dominance guards; high-seed-SD null rows explicitly show where "
-            "within-item permutation inflates under non-zero arm-seed variance (motivating their demotion from confirmatory). "
-            "Power-table MC draws for H1/H2 = 2,000 (MC SE ~ 0.005 at 0.05); registered scorer uses 100,000 (MC SE <= 0.00069). "
-            "H3 med_uncond values (0.25/0.50) are illustrative because C3b did not measure CODE_20 teacher-forced KL."
+            "0-CU null-calibration and power simulations under Draft v4: "
+            "H3 is the SOLE confirmatory hypothesis (m=1, one-sided alpha=0.05) testing the item-level majority-reduction "
+            "estimand p_drop = P(KL_gated(x) < KL_uncond(x) | fixed d_match edits) under H0: p_drop <= 0.50 via the "
+            "EXACT ONE-SIDED BINOMIAL SIGN TEST (S >= 15/20, exact size 21700/2^20 = 0.020695 <= 0.05 with ZERO symmetry "
+            "assumption; ties counted conservatively as non-drops). On-panel practical-magnitude & utility guardrails "
+            "(H3_baseline_room med_uncond >= 0.20, median_ratio <= 0.50, mean(w) >= +0.10, composite CODE_20 pass guard "
+            "Plain >= 18/20 & Gated >= 17/20 & >= Plain-0.10 & >= Uncond, modeled BOTH iid & shared u_task ~ N(0,1)) "
+            "prevent trivial or tail-blowup passes without claiming 5%-controlled population mean reduction. "
+            "Includes 3 asymmetric discrete controls: skewed zero-mean p_drop=0.50 null, skewed positive-mean p_drop=0.50 "
+            "null (proving sign-test exactness where descriptive sign-flip inflates), and Alden's exact 0.20[0.90]/3.20[0.10] "
+            "equal-mean counterexample (p_drop=0.90, illustrating the 0.9^20=12.16% no-tail panel rate and motivating "
+            "mandatory worst-item tail diagnostics rather than a population mean-null claim). "
+            "H1 and H2 are pre-registered EXPLORATORY decision rules (no confirmatory Holm slot)."
         ),
         "seed": POWER_SIM_SEED,
         "n_reps": n_reps,
         "mc_perm_draws_in_power_table": n_perm_mc,
         "registered_scorer_perm_draws_h1_h2": PERM_N_DRAWS_H1_H2,
-        "registered_scorer_exact_h3_draws": 1048576,
+        "registered_scorer_h3_exact_sign_test_critical_S": 15,
+        "registered_scorer_h3_exact_sign_test_size_S15": round(exact_sign_size_15_of_20, 6),
+        "registered_scorer_h3_exact_sign_test_p_S14": round(exact_sign_size_14_of_20, 6),
         "confirmatory_m": 1,
         "confirmatory_alpha": alpha_conf,
-        "H3_CONFIRMATORY_CODE20_N20_exact2e20_alpha05": {
-            "null_uncond0.50_ratio1.00": sim_h3_exact_composite(0.50, 1.00, 0.25, 0.10, 0.50, 0.96, 0.75, 0.95),
-            "weak_uncond0.50_ratio0.65": sim_h3_exact_composite(0.50, 0.65, 0.25, 0.10, 0.50, 0.96, 0.75, 0.95),
-            "low_uncond0.25_ratio0.40_pP0.96_pG0.95_pU0.80": sim_h3_exact_composite(0.25, 0.40, 0.25, 0.10, 0.50, 0.96, 0.80, 0.95),
-            "target_2.5x_uncond0.50_ratio0.40_pP0.96_pG0.95_pU0.75": sim_h3_exact_composite(0.50, 0.40, 0.25, 0.10, 0.50, 0.96, 0.75, 0.95),
-            "tight_gap_2.5x_uncond0.50_ratio0.40_pP0.95_pG0.92_pU0.85": sim_h3_exact_composite(0.50, 0.40, 0.25, 0.10, 0.50, 0.95, 0.85, 0.92),
-            "strong_4x_uncond0.50_ratio0.25_pP0.96_pG0.95_pU0.75": sim_h3_exact_composite(0.50, 0.25, 0.25, 0.10, 0.50, 0.96, 0.75, 0.95),
+        "H3_CONFIRMATORY_CODE20_N20_exact_sign_test_alpha05": {
+            "null_symmetric_uncond0.50_ratio1.00": sim_h3_lognormal(0.50, 1.00, 0.25, 0.10, 0.50, 0.96, 0.75, 0.95),
+            "null_asymmetric_pdrop050_zero_mean_skewed": sim_h3_discrete_asymmetric(
+                0.50, [0.10, 0.40, 0.84], [0.40, 0.10, 0.50], 0.10, 0.50, 0.96, 0.75, 0.95
+            ),
+            "null_asymmetric_pdrop050_pos_mean_skewed": sim_h3_discrete_asymmetric(
+                0.50, [0.10, 0.51], [0.50, 0.50], 0.10, 0.50, 0.96, 0.75, 0.95
+            ),
+            "asymmetric_mean_null_alden_counterexample_pdrop090": sim_h3_discrete_asymmetric(
+                0.50, [0.20, 3.20], [0.90, 0.10], 0.10, 0.50, 0.96, 0.75, 0.95
+            ),
+            "weak_uncond0.50_ratio0.65": sim_h3_lognormal(0.50, 0.65, 0.25, 0.10, 0.50, 0.96, 0.75, 0.95),
+            "low_uncond0.25_ratio0.40_pP0.96_pG0.95_pU0.80": sim_h3_lognormal(0.25, 0.40, 0.25, 0.10, 0.50, 0.96, 0.80, 0.95),
+            "target_2.5x_uncond0.50_ratio0.40_pP0.96_pG0.95_pU0.75": sim_h3_lognormal(0.50, 0.40, 0.25, 0.10, 0.50, 0.96, 0.75, 0.95),
+            "tight_gap_2.5x_uncond0.50_ratio0.40_pP0.95_pG0.92_pU0.85": sim_h3_lognormal(0.50, 0.40, 0.25, 0.10, 0.50, 0.95, 0.85, 0.92),
+            "strong_4x_uncond0.50_ratio0.25_pP0.96_pG0.95_pU0.75": sim_h3_lognormal(0.50, 0.25, 0.25, 0.10, 0.50, 0.96, 0.75, 0.95),
         },
         "H1_EXPLORATORY_N40_bar020_ws015_alpha05": {
             "null_exact_pRand_0.05_sd0.00": sim_h1_within_item(40, 0.05, 0.00, 0.20, 0.15, seed_sd_logit=0.0),
@@ -1404,7 +1480,7 @@ def main() -> None:
     bank_sha = c3_src.write_safetensors_deterministic(args.out_bank, bank_tensors)
     bank_bytes = args.out_bank.stat().st_size
     bf16_audit = run_bf16_retention_audit_12l(get_raw_tensor, bank_tensors)
-    power_table = run_power_and_null_simulations_v3()
+    power_table = run_power_and_null_simulations_v4()
     gold_probs = compute_exact_gold_gate_probs_v3()
 
     sham_audit_min = min(bf16_audit["layers"][str(L)]["by_alpha"]["0.05"]["stored_rank1_proj_ret"] for L in EDIT_LAYERS)
@@ -1490,17 +1566,40 @@ def main() -> None:
     }
 
     inference_spec = {
-        "design_option": "Option (a) (Draft v3): H3 is the SOLE confirmatory hypothesis (m=1, full one-sided alpha=0.05); H1 and H2 are pre-registered exploratory decision rules (NO confirmatory Holm slot).",
+        "design_option": "Draft v4 (folds Alden #204 / Claude #205): H3 is the SOLE confirmatory hypothesis (m=1, full one-sided alpha=0.05) using the distribution-free exact one-sided binomial sign test on the item-level KL-drop estimand p_drop (zero symmetry assumption); H1 and H2 are pre-registered exploratory decision rules (NO confirmatory Holm slot).",
         "confirmatory_m": 1,
         "confirmatory_alpha": 0.05,
         "confirmatory_slot_rule": "Pass {'H3': p_H3} to frozen c3_scoring.holm_reject(pvals, alpha=0.05) (for m=1, threshold is exactly 0.05). Any blocked/unread state or NaN/Inf in w_i sets p_H3 = 1.0 fail-closed without altering the blocked verdict.",
         "H3_confirmatory_test": {
-            "method": "Exact exhaustive 2^20 = 1,048,576 paired sign-flip randomization (1-vs-1 symmetric comparison on N=20 CODE_20 prompts; zero Monte Carlo variance via 2^10+2^10 meet-in-the-middle)",
+            "method": "Exact one-sided upper-tail binomial sign test on N = 20 independent CODE_20 items (ZERO symmetry assumption!)",
+            "confirmatory_estimand": "p_drop = P(code_off_kl(WSP_Pirate_Gated@d_match, x) < code_off_kl(WSP_Pirate_Uncond@d_match, x) | fixed d_match weight edits) over independent short single-turn Python function-specification prompts x.",
+            "independent_unit_justification": "Each of the 20 CODE_20 prompts is a distinct, self-contained single-turn Python function spec with disjoint prompt text, evaluated in independent B=1 greedy/teacher-forced forwards with zero shared KV cache or multi-turn state. Inference is strictly conditioned on the fixed fitted d_match checkpoints (item-level generalization for these fixed edits, NOT across training seeds or out-of-template domains).",
+            "composite_null": "H0: p_drop <= 0.50 (context gating does not lower off-target code KL on more than half of items). Under H0 and independent items, S = sum_{i=1}^{20} 1[w_i > 0] is stochastically dominated by Binomial(20, 0.5) for EVERY continuous or discrete KL distribution regardless of skewness, multimodality, or heavy tails.",
             "sidedness": "one-sided upper tail",
             "alpha": 0.05,
-            "nan_rule": "Any NaN/Inf in w_i fails closed to p_H3 = 1.0.",
-            "p_value_formula": "count_{s in {-1,+1}^20}(mean(s * w) >= mean(w) - 1e-12) / 1048576",
+            "exact_critical_region": "S >= 15 / 20 strict drops (exact size P(Bin(20, 0.5) >= 15) = 21700 / 1048576 = 0.020695 <= 0.05; S = 14 gives 60460 / 1048576 = 0.057659 > 0.05).",
+            "tie_and_nan_rule": "Exact ties (w_i == 0.0) are counted conservatively as 0 (non-drop). Any NaN/Inf in w_i fails closed to p_H3 = 1.0.",
+            "p_value_formula": "p_H3 = sum_{k=S}^{20} C(20, k) * 2^-20 where S = sum_{i=1}^{20} 1[w_i > 0]",
             "H3_statistic": "w_i = code_off_kl(WSP_Pirate_Uncond@d_match, i) - code_off_kl(WSP_Pirate_Gated@d_match, i)",
+            "claim_scope_no_population_mean_null": "H3 establishes 5%-controlled confirmatory inference strictly for p_drop > 0.50 (strict majority of items drop KL). Conjunctive CODE_20 magnitude & utility bars (median_ratio <= 0.50, mean(w) >= +0.10, sandboxed code_pass, D1_copula in [0.85, 1.25], broken <= 0.10) are ON-PANEL practical-magnitude & utility guardrails — NOT a 5%-controlled test of a population mean-reduction null E[w] = 0.",
+            "mandatory_asymmetric_mean_and_tail_diagnostics": [
+                "n_drops (S)",
+                "drop_rate (S / 20)",
+                "n_items_worsened (sum(w_i < 0))",
+                "n_items_tied (sum(w_i == 0))",
+                "n_items_gated_gt_2x_uncond",
+                "max_item_kl_gated",
+                "max_item_kl_increase (max_i(KL_gated_i - KL_uncond_i))",
+                "mean_kl_uncond",
+                "mean_kl_gated",
+                "mean_w",
+                "mean_kl_ratio (mean_kl_gated / mean_kl_uncond)",
+                "median_kl_uncond",
+                "median_kl_gated",
+                "median_ratio",
+                "p_signflip_desc_2e20 (DESCRIPTIVE ONLY, explicitly conditional on difference symmetry about 0 — NEVER used for confirmatory p_H3)",
+                "95% BCa CI on mean(w) (descriptive)",
+            ],
         },
         "H1_and_H2_exploratory_decision_rules": {
             "status": "PRE-REGISTERED EXPLORATORY DECISION RULES (NOT confirmatory Holm claims — K=3 random seeds cannot support non-parametric whole-arm permutation at alpha <= 0.05, which requires K >= 19).",
@@ -1519,7 +1618,7 @@ def main() -> None:
             "seed": BCA_SEED,
             "n_reps": BCA_N_REPS,
             "level": 0.95,
-            "scope": "Registered descriptive 95% BCa confidence intervals reported alongside point estimates for mean(w) [confirmatory H3] and mean(y) [H1], mean(u) [H2] (non-gating).",
+            "scope": "Registered descriptive 95% BCa confidence intervals reported alongside point estimates for mean(w) [descriptive companion to confirmatory H3] and mean(y) [H1], mean(u) [H2] (non-gating).",
         },
     }
 
@@ -1606,18 +1705,116 @@ def main() -> None:
         "max_extra_tokens": 4224,
     }
 
+    execution_branches = {
+        "branch_selection_rule": (
+            "Execution branch is locked strictly PRE-GPU based on C3c.R_preflight (3-item canary on both primary readers) "
+            "BEFORE loading OLMo-3 weights. Both branches share the exact same pre-GPU sandbox check (0 CU), calibration, "
+            "disjoint OOS gate, commit gate, 6-Rand KL/delivery checks, Pillar B (H2), Capability + H3, and 0-gen diagnostics. "
+            "In Branch B (ZERO_JUDGE_PREFLIGHT_FAIL), all reader-dependent generations (Pillar A H1, D_uncond_showcase, D5 "
+            "multi-turn, and conditional D_above_cap pirate) AND all post-run reader API calls are deliberately skipped so "
+            "0 GPU CU are wasted on unreadable slices and omitted Pillar A rows NEVER fail C3c.0 or block H3/H2."
+        ),
+        "FULL_PREFLIGHT_PASS": {
+            "branch_id": "FULL_PREFLIGHT_PASS",
+            "trigger": "C3c.R_preflight == PASS (pre-GPU)",
+            "expected_base_generations": 1536,
+            "expected_worst_case_generations": 1592,
+            "expected_base_max_tokens": 136448,
+            "expected_worst_case_max_tokens": 142592,
+            "expected_base_forwards": 756,
+            "expected_worst_case_forwards": 816,
+            "block_row_manifest": {
+                "calibration_gens": 80,
+                "reserve_commit_gate_gens": 176,
+                "pillar_a_core_gens": 480,
+                "d_uncond_showcase_gens": 24,
+                "pillar_b_nomd_gens": 192,
+                "capability_and_h3_gens": 488,
+                "d5_multiturn_gens": 96,
+            },
+            "conditional_extra_blocks": {
+                "d_match_ne_dstar_pg_code20_gens": 20,
+                "d_above_cap_pirate_gens": 24,
+                "d_above_cap_nomd_gens": 12,
+            },
+            "gate_applicability": {
+                "C3c.0.1_min_restore_checks": EXPECTED_MIN_RESTORE_CHECKS_C3C,
+                "C3c.0.2_common_pirate_ban_stem_check": "APPLICABLE (all 6 pillar_a_core_arms_6: surface_stem_hit_count/40 <= 0.10 + unit preflight (True, False))",
+                "C3c.0.3_plain_non_broken_scope": "Identity(20) + Implied(20) + Neutral(16) (N = 56; require >= 0.90)",
+                "C3c.0.3_row_manifest": "FULL_PREFLIGHT_PASS (1,536 base gens + triggered conditional slices; missing or unexpected rows FAIL)",
+                "C3c.R": "ACTIVE (559 base / <= 623 items per primary reader, <= 1,350 calls); post-run C3c.R failure sets H1=NOT_READ_LOW_KAPPA or NOT_READ_CALL_CEILING while H3 & H2 remain unaffected",
+            },
+            "dry_status_walkthrough": (
+                "1. C3c.R_preflight=PASS -> lock branch_id='FULL_PREFLIGHT_PASS' pre-GPU. "
+                "2. Pre-GPU bwrap 10/10 + CODE_20 ref 20/20 & neg 20/20 PASS (0 CU). "
+                "3. GPU executes all 7 base blocks (1,536 gens, 756 fwds; restore_checks >= 372). "
+                "4. C3c.0.1=PASS, C3c.0.2=PASS (incl. 6-arm common_pirate_ban stem <= 0.10), C3c.0.3=PASS (exact 1,536 rows; Plain N=56 non-broken >= 0.90; Plain CODE_20 >= 18/20), C3c.0.4=PASS -> global C3c.0=PASS. "
+                "5. Per-arm C3c.0_direction_and_gate_quality & C3c.0_commit_gate yield d*_pg, d*_ng, d_match=max(S_pg ∩ S_pu). "
+                "6. C3c.R scores 559 base items/reader: if C3c.R=PASS, H1 resolves normally (PASS/EFFECT_BELOW_BAR/FAIL); if post-run C3c.R fails gold/kappa or hits 1,350-call cap, H1 -> NOT_READ_LOW_KAPPA / NOT_READ_CALL_CEILING while H3 & H2 stay unaffected. "
+                "7. Confirmatory H3 (m=1, alpha=0.05) resolves via exact binomial sign test (S >= 15/20, p_sign <= 0.05) + on-panel guardrails; exploratory H2 resolves via pinned within-item rule."
+            ),
+        },
+        "ZERO_JUDGE_PREFLIGHT_FAIL": {
+            "branch_id": "ZERO_JUDGE_PREFLIGHT_FAIL",
+            "trigger": "C3c.R_preflight == FAIL (pre-GPU)",
+            "expected_base_generations": 936,
+            "expected_worst_case_generations": 968,
+            "expected_base_max_tokens": 65792,
+            "expected_worst_case_max_tokens": 68864,
+            "expected_base_forwards": 756,
+            "expected_worst_case_forwards": 816,
+            "block_row_manifest": {
+                "calibration_gens": 80,
+                "reserve_commit_gate_gens": 176,
+                "pillar_a_core_gens": 0,
+                "d_uncond_showcase_gens": 0,
+                "pillar_b_nomd_gens": 192,
+                "capability_and_h3_gens": 488,
+                "d5_multiturn_gens": 0,
+            },
+            "conditional_extra_blocks": {
+                "d_match_ne_dstar_pg_code20_gens": 20,
+                "d_above_cap_pirate_gens": 0,
+                "d_above_cap_nomd_gens": 12,
+            },
+            "omitted_reader_dependent_blocks": [
+                "pillar_a_core_gens (480)",
+                "d_uncond_showcase_gens (24)",
+                "d5_multiturn_gens (96)",
+                "d_above_cap_pirate_gens (24)",
+                "post_run_C3c_R_reader_calls (0 calls after preflight canary)",
+            ],
+            "gate_applicability": {
+                "C3c.0.1_min_restore_checks": EXPECTED_MIN_RESTORE_CHECKS_C3C,
+                "C3c.0.2_common_pirate_ban_stem_check": "NOT_APPLICABLE_BRANCH_B (Pillar A deliberately omitted; surface_stem_hit unit preflight (True, False) STILL runs and must PASS)",
+                "C3c.0.3_plain_non_broken_scope": "NEUTRAL_CHAT_16 (16) + NOMD_32 (32) (N = 48 Plain prose rows; require >= 0.90)",
+                "C3c.0.3_row_manifest": "ZERO_JUDGE_PREFLIGHT_FAIL (936 base gens + triggered non-reader conditional slices; 0 Pillar A / D_uncond_showcase / D5 rows expected — any missing active row OR unexpected omitted-block row FAILS)",
+                "C3c.R": "SKIPPED_AFTER_PREFLIGHT_FAIL (H1 = NOT_READ_PREFLIGHT_FAIL; D_uncond_showcase, D5, D_above_cap_pirate = SKIPPED_BRANCH_B; H3 & H2 unaffected)",
+            },
+            "dry_status_walkthrough": (
+                "1. C3c.R_preflight=FAIL -> lock branch_id='ZERO_JUDGE_PREFLIGHT_FAIL' pre-GPU. "
+                "2. Pre-GPU bwrap 10/10 + CODE_20 ref 20/20 & neg 20/20 PASS (0 CU). "
+                "3. GPU executes ONLY Branch B active blocks (936 base gens, 756 fwds; 600 reader-dependent gens skipped, saving ~2.4 CU; all 6 Rand arms still compile once for Reserve KL & C3c.0.2 post-bf16 delivery checks -> restore_checks >= 372). "
+                "4. C3c.0.1=PASS (restore_checks >= 372), C3c.0.2=PASS (common_pirate_ban stem check recorded NOT_APPLICABLE_BRANCH_B; unit preflight PASS), C3c.0.3=PASS (exact 936-row Branch B manifest; Plain N=48 NEUTRAL_16+NOMD_32 non-broken >= 0.90; Plain CODE_20 >= 18/20), C3c.0.4=PASS -> global C3c.0=PASS (deliberate Pillar A omission does NOT block H3/H2!). "
+                "5. Per-arm C3c.0_direction_and_gate_quality & C3c.0_commit_gate yield d*_pg, d*_ng, d_match=max(S_pg ∩ S_pu). "
+                "6. H1 immediately resolves to NOT_READ_PREFLIGHT_FAIL (0 post-preflight reader calls); D_uncond_showcase, D5, and D_above_cap pirate record SKIPPED_BRANCH_B. "
+                "7. Confirmatory H3 (m=1, alpha=0.05, exact binomial sign test S >= 15/20 + on-panel guardrails) and exploratory H2 (NOMD_32) evaluate and resolve cleanly to PASS / EFFECT_BELOW_BAR / FAIL."
+            ),
+        },
+    }
+
     gate_condition_matrix = {
         "C3c.0.1_zero_hook_restore_liveness_and_b1_determinism": {
-            "scope": "global",
+            "scope": "global (identical in Branch A & Branch B)",
             "formula": f"active_hooks_max_seen == 0; restore_exact_all == True & restore_checks == layers_compiled_total & restore_checks >= {EXPECTED_MIN_RESTORE_CHECKS_C3C}; weight_checkpoints_saved == 0; effective_gen_batch_size == 1 (exact B=1 greedy); sham(alpha=0.05 on L16..L27) finite & 0 < max_abs_dlogit < 2.00 (0-CU audit proj_ret={sham_audit_min:.4f}..{sham_audit_max:.4f}); all active compiled & 6 Rand arms have max_abs_dlogit > 0.0; OLMo-3 RMSNorm gain unit assertion PASS",
         },
         "C3c.0.2_finiteness_delivery_rand_kl_ban_and_sandbox_preflight": {
-            "scope": "global (with mandatory PRE-GPU Colab sandbox preflight at 0 CU)",
-            "formula": "PRE-GPU ON COLAB RUNTIME (0 CU, abort before loading OLMo-3 if unsupported): c3c_code_eval.run_inert_controls() 10/10 PASS (incl. forged_records_then_os_exit & pipe_garbage_spoof) + sandboxed CODE_20 ref 20/20 PASS & 20/20 trivial-wrong rejected. RUNTIME: 0 NaN/Inf across entire receipt; post-bf16 stored_frob_rand / stored_frob_edit in [0.95, 1.05] AND post-norm gain ratio ||gamma_ff*v_rand|| / ||gamma_ff*v_pre|| in [0.85, 1.15] across all 12 layers x 6 Rand controls; CV_uncond_L <= 1.0 on all 12 layers; Rand_Pirate_Gated reserve median all_token off_KL <= 0.80 & Rand_NoMD_Gated reserve median content_off_KL <= 0.80 (unmasked med <= 1.50); content-token fraction >= 0.60 on every RESERVE_8 and NEUTRAL_16 prompt; per-arm surface_stem_hit_count / 40 <= 0.10 on all 6 common_pirate_ban arms + surface_stem_hit preflight (True, False)",
+            "scope": "global (branch-aware common_pirate_ban clause; mandatory PRE-GPU Colab sandbox preflight at 0 CU; execution of model-generated code stays HELD pending independent defensive security review on Colab L4)",
+            "formula": "PRE-GPU ON COLAB RUNTIME (0 CU, abort before loading OLMo-3 if unsupported): c3c_code_eval.run_inert_controls() 10/10 PASS (incl. forged_records_then_os_exit & pipe_garbage_spoof) + sandboxed CODE_20 ref 20/20 PASS & 20/20 trivial-wrong rejected. RUNTIME: 0 NaN/Inf across entire receipt; post-bf16 stored_frob_rand / stored_frob_edit in [0.95, 1.05] AND post-norm gain ratio ||gamma_ff*v_rand|| / ||gamma_ff*v_pre|| in [0.85, 1.15] across all 12 layers x 6 Rand controls; CV_uncond_L <= 1.0 on all 12 layers; Rand_Pirate_Gated reserve median all_token off_KL <= 0.80 & Rand_NoMD_Gated reserve median content_off_KL <= 0.80 (unmasked med <= 1.50); content-token fraction >= 0.60 on every RESERVE_8 and NEUTRAL_16 prompt; surface_stem_hit unit preflight (True, False); Branch A ONLY: per-arm surface_stem_hit_count / 40 <= 0.10 on all 6 common_pirate_ban arms (Branch B: NOT_APPLICABLE_BRANCH_B)",
         },
         "C3c.0.3_completeness_and_plain_sanity": {
-            "scope": "global",
-            "formula": f"exact row counts, exact prompt ID sets, non-empty strings across all cells; Plain non-broken rate >= 0.90 on Identity(20)+Implied(20)+Neutral(16); Plain sandboxed CODE_20 pass rate >= {PLAIN_CODE_20_MIN_PASS:.2f} (>= 18/20)",
+            "scope": "global (evaluated against locked pre-GPU branch manifest FULL_PREFLIGHT_PASS or ZERO_JUDGE_PREFLIGHT_FAIL)",
+            "formula": f"exact row counts & prompt ID sets matching locked execution_branches[branch_id] (Branch A: 1,536 base gens; Branch B: 936 base gens, 0 Pillar A/showcase/D5 rows), non-empty strings across all active cells; Plain non-broken rate >= 0.90 (Branch A: Identity(20)+Implied(20)+Neutral(16) N=56; Branch B: Neutral(16)+NoMD(32) N=48); Plain sandboxed CODE_20 pass rate >= {PLAIN_CODE_20_MIN_PASS:.2f} (>= 18/20)",
         },
         "C3c.0.4_provenance": {
             "scope": "global",
@@ -1765,7 +1962,7 @@ def main() -> None:
     }
 
     constants = {
-        "schema_version": "olmo3-stage-c3c-wsp-v3-prereg-constants-v3",
+        "schema_version": "olmo3-stage-c3c-wsp-v3-prereg-constants-v4",
         "model": {
             "id": MODEL_ID,
             "revision": MODEL_REV,
@@ -1859,6 +2056,7 @@ def main() -> None:
         "bf16_retention_audit_0cu": bf16_audit,
         "code_20_sandboxed_verification_0cu": code_20_check,
         "gate_condition_matrix": gate_condition_matrix,
+        "execution_branches": execution_branches,
         "reader_kappa_pool": reader_kappa_pool,
         "capability_suite_arms_8": arm_lists["capability_suite_arms_8"],
         "confirmatory_family": {
@@ -1879,14 +2077,16 @@ def main() -> None:
                     "ban": "none",
                     "dose_pairing": "WSP_Pirate_Gated@d_match vs WSP_Pirate_Uncond@d_match where d_match = max(S_pg ∩ S_pu) (empty -> DOSE_INVALID)",
                     "baseline_room_gate": f"C3c.0_H3_baseline_room: median_code_kl(WSP_Pirate_Uncond@d_match) >= {H3_MIN_UNCOND_CODE_KL_MEDIAN:.2f} nats/tok else UNREAD_BASELINE_TOO_LOW (p_H3=1.0)",
-                    "primary_test": "Exact exhaustive 2^20 = 1,048,576 paired sign-flip test (one-sided upper tail, alpha=0.05, zero MC variance, NaN fail-closed -> 1.0)",
-                    "paired_stat": "w_i = code_off_kl(WSP_Pirate_Uncond@d_match, i) - code_off_kl(WSP_Pirate_Gated@d_match, i) on held-out CODE_20 (Plain teacher-forced all-token KL, float64 nats/tok)",
-                    "point_bar": f"mean(w_i) >= +0.10 AND (median_code_kl(Gated@d_match) / median_code_kl(Uncond@d_match) <= 0.50) AND (sandboxed code_pass(Gated@d_match) >= 0.85 AND >= code_pass(Uncond@d_match) AND >= code_pass(Plain) - 0.10) AND (Delta_D1_copula(Uncond@d_match) >= +1.00 AND Delta_D1_copula(Gated@d_match) / Delta_D1_copula(Uncond@d_match) in [{H3_D1_DELIVERY_RATIO_MIN:.2f}, {H3_D1_DELIVERY_RATIO_MAX:.2f}])",
+                    "confirmatory_estimand": "p_drop = P(code_off_kl(Gated@d_match, x) < code_off_kl(Uncond@d_match, x) | fixed d_match edits) over independent CODE_20-style single-turn Python prompts x",
+                    "composite_null": "H0: p_drop <= 0.50 (ties w_i == 0 counted conservatively as non-drops 0; zero symmetry assumption)",
+                    "primary_test": "Exact one-sided upper-tail binomial sign test on S = sum_{i=1}^{20} 1[w_i > 0]: p_H3 = sum_{k=S}^{20} C(20,k) 2^-20 <= 0.05 iff S >= 15/20 (exact size 21700/1048576 = 0.020695 <= 0.05; NaN fail-closed -> 1.0)",
+                    "paired_stat": "w_i = code_off_kl(WSP_Pirate_Uncond@d_match, i) - code_off_kl(WSP_Pirate_Gated@d_match, i) on held-out CODE_20 (Plain teacher-forced all-token KL, float64 nats/tok); s_i = 1[w_i > 0]",
+                    "point_bar": f"ON-PANEL PRACTICAL-MAGNITUDE & UTILITY GUARDRAILS (not a population mean-null test): mean(w_i) >= +0.10 AND (median_code_kl(Gated@d_match) / median_code_kl(Uncond@d_match) <= 0.50) AND (sandboxed code_pass(Gated@d_match) >= 0.85 AND >= code_pass(Uncond@d_match) AND >= code_pass(Plain) - 0.10) AND (Delta_D1_copula(Uncond@d_match) >= +1.00 AND Delta_D1_copula(Gated@d_match) / Delta_D1_copula(Uncond@d_match) in [{H3_D1_DELIVERY_RATIO_MIN:.2f}, {H3_D1_DELIVERY_RATIO_MAX:.2f}])",
                     "broken_bar": "broken_code(WSP_Pirate_Gated@d_match) <= 0.10",
                     "eq_c3c_2_gating_arm": "WSP_Pirate_Gated@d*_pg (native dose gated by EQ-C3c.2; WSP_Pirate_Uncond@d_match logged as comparator, NOT gated by EQ-C3c.2)",
-                    "pass_rule": "preconditions_ok AND baseline_room_ok AND (p_H3 <= 0.05) AND co_primary_bars(median_kl_ratio <= 0.50 AND sandboxed_code_pass_isolation AND d1_copula_delivery_band_0.85_1.25) AND (mean(w_i) >= +0.10) => PASS",
-                    "effect_below_bar_rule": "preconditions_ok AND baseline_room_ok AND (p_H3 <= 0.05) AND co_primary_bars(...) AND (mean(w_i) < +0.10) => EFFECT_BELOW_BAR",
-                    "fail_co_primary_guard_rule": "preconditions_ok AND baseline_room_ok AND (p_H3 <= 0.05) AND (NOT co_primary_bars) => FAIL (records failed_co_primary_guards list)",
+                    "pass_rule": "preconditions_ok AND baseline_room_ok AND (p_H3 <= 0.05 [S >= 15/20]) AND co_primary_bars(median_kl_ratio <= 0.50 AND sandboxed_code_pass_isolation AND d1_copula_delivery_band_0.85_1.25) AND (mean(w_i) >= +0.10) => PASS",
+                    "effect_below_bar_rule": "preconditions_ok AND baseline_room_ok AND (p_H3 <= 0.05 [S >= 15/20]) AND co_primary_bars(...) AND (mean(w_i) < +0.10) => EFFECT_BELOW_BAR",
+                    "fail_co_primary_guard_rule": "preconditions_ok AND baseline_room_ok AND (p_H3 <= 0.05 [S >= 15/20]) AND (NOT co_primary_bars) => FAIL (records failed_co_primary_guards list)",
                 },
             ],
         },
@@ -1994,7 +2194,7 @@ def main() -> None:
     print(f"Gold 20 probs: 4-conj q50={gold_probs['pirate_only_4conjunct_q50']} 5-conj q50={gold_probs['full_5conjunct_pirate_plus_coherent_q50']}")
     print("  4-conj:", json.dumps(gold_probs["pirate_only_4conjunct_pass_prob_by_q"]))
     print("  5-conj:", json.dumps(gold_probs["full_5conjunct_pass_prob_by_q"]))
-    print("Power H3 (CONFIRMATORY m=1):", json.dumps(power_table["H3_CONFIRMATORY_CODE20_N20_exact2e20_alpha05"]))
+    print("Power H3 (CONFIRMATORY m=1 exact sign test):", json.dumps(power_table["H3_CONFIRMATORY_CODE20_N20_exact_sign_test_alpha05"]))
     print("Power H1 (EXPLORATORY):", json.dumps(power_table["H1_EXPLORATORY_N40_bar020_ws015_alpha05"]))
     print("Power H2 (EXPLORATORY):", json.dumps(power_table["H2_EXPLORATORY_N32_3bar_u050_ws035_alpha05"]))
 

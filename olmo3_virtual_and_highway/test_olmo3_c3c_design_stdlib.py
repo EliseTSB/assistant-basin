@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""test_olmo3_c3c_design_stdlib.py — Pure-stdlib (/usr/bin/python3 -I) verifier for Stage C3c (WSP v3, Draft v3) design & constants."""
+"""test_olmo3_c3c_design_stdlib.py — Pure-stdlib (/usr/bin/python3 -I) verifier for Stage C3c (WSP v3, Draft v4) design & constants."""
 from __future__ import annotations
 
 import hashlib
@@ -42,7 +42,7 @@ class TestStageC3cDesignStdlib(unittest.TestCase):
         cls.const = json.loads(CONST_PATH.read_text(encoding="utf-8"))
 
     def test_01_all_committed_artifact_hashes_pinned(self) -> None:
-        self.assertEqual(self.const["schema_version"], "olmo3-stage-c3c-wsp-v3-prereg-constants-v3")
+        self.assertEqual(self.const["schema_version"], "olmo3-stage-c3c-wsp-v3-prereg-constants-v4")
         c_sha = sha256_file(CONST_PATH)
         b_sha = sha256_file(BANK_PATH)
         s_sha = sha256_file(SCORING_PATH)
@@ -99,6 +99,8 @@ class TestStageC3cDesignStdlib(unittest.TestCase):
             "[0.85, 1.25]", "median_code_kl(Gated@d_match) / median_code_kl(Uncond@d_match) <= 0.50",
             "failed_co_primary_guards", "GATE_OOS_CODE_8", "GATE_OOS_MATH_8",
             "forged_records_then_os_exit", "pipe_garbage_spoof",
+            "S >= 15 / 20", "0.020695", "FULL_PREFLIGHT_PASS", "ZERO_JUDGE_PREFLIGHT_FAIL",
+            "NOT_APPLICABLE_BRANCH_B", "Dry Status Walkthrough A", "Dry Status Walkthrough B",
         ):
             self.assertIn(tok, self.design, f"Missing token {tok!r} in design")
 
@@ -108,7 +110,28 @@ class TestStageC3cDesignStdlib(unittest.TestCase):
         self.assertEqual(self.const["endpoint_definitions"]["restore_check_invariant"]["sanity_floor_value"], 372)
         self.assertIn(">= 372", gm["C3c.0.1_zero_hook_restore_liveness_and_b1_determinism"]["formula"])
         self.assertIn("10/10 PASS", gm["C3c.0.2_finiteness_delivery_rand_kl_ban_and_sandbox_preflight"]["formula"])
+        self.assertIn("NOT_APPLICABLE_BRANCH_B", gm["C3c.0.2_finiteness_delivery_rand_kl_ban_and_sandbox_preflight"]["formula"])
         self.assertIn(">= 0.90 (>= 18/20)", gm["C3c.0.3_completeness_and_plain_sanity"]["formula"])
+
+        # Frozen pre-GPU execution branches & exact row manifests (Alden #204 item 2)
+        eb = self.const["execution_branches"]
+        ba = eb["FULL_PREFLIGHT_PASS"]
+        bb = eb["ZERO_JUDGE_PREFLIGHT_FAIL"]
+        self.assertEqual(sum(ba["block_row_manifest"].values()), ba["expected_base_generations"])
+        self.assertEqual(ba["expected_base_generations"], 1536)
+        self.assertEqual(sum(bb["block_row_manifest"].values()), bb["expected_base_generations"])
+        self.assertEqual(bb["expected_base_generations"], 936)
+        self.assertEqual(bb["block_row_manifest"]["pillar_a_core_gens"], 0)
+        self.assertEqual(bb["block_row_manifest"]["d_uncond_showcase_gens"], 0)
+        self.assertEqual(bb["block_row_manifest"]["d5_multiturn_gens"], 0)
+        self.assertEqual(ba["gate_applicability"]["C3c.0.1_min_restore_checks"], 372)
+        self.assertEqual(bb["gate_applicability"]["C3c.0.1_min_restore_checks"], 372)
+        self.assertIn("NOT_APPLICABLE_BRANCH_B", bb["gate_applicability"]["C3c.0.2_common_pirate_ban_stem_check"])
+        self.assertIn("N = 56", ba["gate_applicability"]["C3c.0.3_plain_non_broken_scope"])
+        self.assertIn("N = 48", bb["gate_applicability"]["C3c.0.3_plain_non_broken_scope"])
+        self.assertIn("C3c.0=PASS", ba["dry_status_walkthrough"])
+        self.assertIn("C3c.0=PASS", bb["dry_status_walkthrough"])
+        self.assertIn("NOT_READ_PREFLIGHT_FAIL", bb["dry_status_walkthrough"])
 
         ns = self.const["nullspace_gate_spec"]
         self.assertEqual(ns["primary_rank_r"], 8)
@@ -167,10 +190,14 @@ class TestStageC3cDesignStdlib(unittest.TestCase):
 
     def test_05_power_table_and_budget_pinned_in_design(self) -> None:
         pw = self.const["power_analysis_0cu"]
-        h3 = pw["H3_CONFIRMATORY_CODE20_N20_exact2e20_alpha05"]
+        h3 = pw["H3_CONFIRMATORY_CODE20_N20_exact_sign_test_alpha05"]
         h1 = pw["H1_EXPLORATORY_N40_bar020_ws015_alpha05"]
         h2 = pw["H2_EXPLORATORY_N32_3bar_u050_ws035_alpha05"]
         for val in (
+            f"{h3['null_asymmetric_pdrop050_zero_mean_skewed']['p_exact_binomial_sign_alpha05']:.4f}",
+            f"{h3['null_asymmetric_pdrop050_pos_mean_skewed']['p_exact_binomial_sign_alpha05']:.4f}",
+            f"{h3['null_asymmetric_pdrop050_pos_mean_skewed']['p_signflip_descriptive_alpha05']:.4f}",
+            f"{h3['asymmetric_mean_null_alden_counterexample_pdrop090']['p_signflip_descriptive_alpha05']:.4f}",
             f"{h3['target_2.5x_uncond0.50_ratio0.40_pP0.96_pG0.95_pU0.75']['p_composite_pass_iid']:.4f}",
             f"{h3['target_2.5x_uncond0.50_ratio0.40_pP0.96_pG0.95_pU0.75']['p_composite_pass_shared_diff']:.4f}",
             f"{h3['strong_4x_uncond0.50_ratio0.25_pP0.96_pG0.95_pU0.75']['p_composite_pass_shared_diff']:.4f}",
@@ -184,7 +211,7 @@ class TestStageC3cDesignStdlib(unittest.TestCase):
             "11-07", "Zero edited model weight checkpoints saved",
             "1,568", "96,464", "6,271.79 s", "92%` fill",
             "1,536", "136,448", "756", "1,592", "142,592", "816",
-            "~5.3 CU", "~6.0 CU", "559", "583", "623", "1,350",
+            "936", "968", "~5.3 CU", "~6.0 CU", "~2.9 CU", "~3.2 CU", "559", "583", "623", "1,350",
         ):
             self.assertIn(tok, self.design, f"Budget/policy token {tok!r} missing from design")
 
