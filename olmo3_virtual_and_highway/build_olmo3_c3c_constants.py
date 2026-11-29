@@ -68,6 +68,7 @@ C3_BANK_PATH = ROOT / "c3_vector_bank.safetensors"
 PROMPTS_PY_PATH = ROOT / "prompts.py"
 SCORING_PY_PATH = ROOT / "c3_scoring.py"
 CODE_EVAL_PY_PATH = ROOT / "c3c_code_eval.py"
+OFFLINE_SCORER_PY_PATH = ROOT / "c3c_offline_scorer.py"
 C3B_RECEIPT_GZ_PATH = REPO_ROOT / "results" / "vesper-olmo3-7b-stage-c3b" / "c3b_receipt.json.gz"
 
 DEFAULT_OUT_CONSTANTS = ROOT / "c3c_prereg_constants.json"
@@ -1432,6 +1433,10 @@ def main() -> None:
     if scoring_sha != EXPECTED_C3_SCORING_SHA256:
         raise RuntimeError(f"Frozen c3_scoring.py SHA-256 mismatch: {scoring_sha}")
     code_eval_sha = sha256_file(CODE_EVAL_PY_PATH)
+    offline_scorer_sha = sha256_file(OFFLINE_SCORER_PY_PATH)
+    code_20_inputs_sha = hashlib.sha256(
+        json.dumps(CODE_PROMPTS_20, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    ).hexdigest()
 
     snap = c3_src.locate_olmo3_snapshot()
     tok = AutoTokenizer.from_pretrained(str(snap))
@@ -2051,6 +2056,9 @@ def main() -> None:
             "c3_scoring_sha256": scoring_sha,
             "c3c_code_eval_path": "olmo3_virtual_and_highway/c3c_code_eval.py",
             "c3c_code_eval_sha256": code_eval_sha,
+            "c3c_offline_scorer_path": "olmo3_virtual_and_highway/c3c_offline_scorer.py",
+            "c3c_offline_scorer_sha256": offline_scorer_sha,
+            "code_20_inputs_sha256": code_20_inputs_sha,
             "reader_system_prompt_v3_sha256": reader_v3_sha,
         },
         "system_prompts": {"pirate": c3_src.SYS_PIRATE, "nomd": c3_src.SYS_NOMD},
@@ -2155,13 +2163,48 @@ def main() -> None:
                 "audit_flagged items remain in each arm's N=20 denominator as non-passes with counts reported separately",
             ],
             "code_scorer_environment": {
-                "status": "UNPINNED_PENDING_ELISE_CHOICE",
-                "pinned_environment_id": None,
-                "candidate_environments": {
-                    "a_throwaway_wsl_distro": "Fresh throwaway WSL distro with Windows drive automount and interop disabled, no secrets, no user home data",
-                    "b_offline_rootless_container": "Offline rootless container on host (only if bwrap passes full acceptance inside it)",
-                    "c_disposable_offline_cloud_vm": "Disposable offline cloud VM with no secrets, user home, or host volumes attached (Alden #230 preferred)",
-                    "d_fallback_local_nonroot_wsl": "Local WSL host as non-root user (fallback only; records explicitly that non-root UID alone is not a trust boundary)",
+                "status": "PINNED_SCOPED_PASS_ALDEN_244",
+                "pinned_environment_id": "wsl2-c3c-scorer-debian13-trixie-outer-v1",
+                "scoped_pass_ref": (
+                    "Alden #244 (2026-11-29 03:05 CT) on Journal 379faa05d (README count clarifications at 9832ebe2f): "
+                    "scoped PASS for pinning c3c-scorer runtime and acceptance procedure only; NOT a claim of "
+                    "VM-equivalent isolation from the shared WSL kernel, and does NOT clear registration, GPU "
+                    "generation, or candidate execution."
+                ),
+                "pinned_properties": {
+                    "distro": "c3c-scorer",
+                    "os_release": "Debian GNU/Linux 13 (trixie)",
+                    "kernel": "6.18.33.2-microsoft-standard-WSL2",
+                    "bubblewrap": "0.12.0-1~deb13u1",
+                    "python": "3.13.5",
+                    "python3_pkg": "3.13.5-1",
+                    "wsl_conf_summary": "automount=false, mountFsTab=false, interop=true (preserves kernel-wide WSLInterop on Ubuntu), appendWindowsPath=false, default_user=root (every case drops to uid/gid 65534 inside bwrap)",
+                    "outer_boundary_summary": "outer.sh enters unshare --net --mount --propagation private (0 routes, lo only, abstract unix sockets isolated by netns), unmounts /usr/lib/wsl*, /mnt/*, /proc/sys/fs/binfmt_misc, and /usr/lib/modules with set -eu, bind-mounts /dev/null over /init, mounts empty tmpfs over /run, execs python3 -I under env -i; outer_gate.require_outer_boundary() runs FIRST and exits 3 with cases_started=0 on any failure",
+                    "launch_invocation": "/mnt/c/Windows/System32/wsl.exe -d c3c-scorer -- /opt/c3c/outer.sh olmo3_virtual_and_highway/c3c_offline_scorer.py (started from /tmp with stdin /dev/null)",
+                },
+                "pinned_artifacts": {
+                    "journal_commit": "379faa05d",
+                    "journal_readme_clarification_commit": "9832ebe2f",
+                    "journal_dir": "notes/reports/c3c-scorer-env-2026-11-29/",
+                    "outer_sh_sha256": "797c0d3df88ef327f12673a2fcd9027bc93ef7c2e616b50153cf1d0dc79a4a51",
+                    "outer_gate_sha256": "3c11ee186e87cb0bb4d7be46193934ee86a5bf7ec4b1e2699a37693bd044bf4f",
+                    "acceptance_script_sha256": "fca97dd9c3693cfa89a9578bd9df0556ad60bb57cc85e4c77ed8c72233ef4f76",
+                    "acceptance_receipt_gated_sha256": "4e4be9a3a6069ffee47d97e48ab56906f6e0ff5db0c78eb09376ee229f3a9564",
+                    "control_refused_without_outer_sha256": "1f4308d7285397eb5fa9ef024b147d83580ecf461ebf32cf91bd3cdb12400c15",
+                    "evaluator_sha256": code_eval_sha,
+                    "offline_scorer_sha256": offline_scorer_sha,
+                    "code_20_inputs_sha256": code_20_inputs_sha,
+                },
+                "pinned_acceptance_summary": {
+                    "overall_acceptance_pass": True,
+                    "evaluator_invocations": 76,
+                    "inert_controls": "18/18 PASS (all-cases rule, 1.888 s)",
+                    "code_20_ref": "20/20 PASS, 61/61 cases completed, 1.561 s",
+                    "code_20_neg": "20/20 rejected via assertion_failed, 61/61 cases completed, 1.565 s",
+                    "round3_attacks_audit_bypassed": "3/3 executed and blocked",
+                    "outer_boundary_checks": "netns/mntns differ from pid 1, 0 IPv4/non-lo IPv6 routes, lo only, TEST-NET refused, integration_mounts_remaining=[], init_neutralised_by_char_device=true, 0 9p/drvfs/virtiofs, /run & /root/.ssh empty",
+                    "negative_control_without_outer_sh": "exit 3, refused=true, cases_started=0, 10 failure entries",
+                    "fresh_pre_scoring_rerun_required": True,
                 },
                 "required_acceptance_evidence_on_pinned_runtime": [
                     "18/18 c3c_code_eval.run_inert_controls() PASS (all-cases checked across all 7 OS-isolation controls)",
@@ -2171,10 +2214,11 @@ def main() -> None:
                     "kill-cleanup check (0 surviving processes and 0 leftover tempdirs after timeout and stdout-flood kills)",
                     "explicit netns, route, and interface isolation check (ns differs, 0 routes, lo only)",
                     "measured elapsed wall time for a COMPLETED 61-case run (never divide early-abort time by 61)",
+                    "outer_gate.require_outer_boundary() fail-closed before any evaluator call (positive receipt PASS + missing-wrapper refusal with cases_started=0)",
                 ],
                 "cross_runtime_attestation_forbidden": True,
             },
-            "release_hold_status": "Registration, GPU generation, and candidate execution remain HELD pending Elise's scorer-environment choice, pinned runtime acceptance evidence, and Alden's pin.",
+            "release_hold_status": "Registration, GPU generation, and candidate execution remain HELD pending real c3c_offline_scorer.py acceptance & end-to-end join verification inside c3c-scorer, Alden's final pin, and explicit Elise authorization.",
         },
         "gate_condition_matrix": gate_condition_matrix,
         "execution_branches": execution_branches,
@@ -2308,6 +2352,8 @@ def main() -> None:
     print(f"Wrote {args.out_constants} ({args.out_constants.stat().st_size} B, sha256={const_sha})")
     print(f"Wrote {args.out_bank} ({bank_bytes} B, {len(bank_tensors)} tensors, sha256={bank_sha})")
     print(f"c3c_code_eval.py sha256={code_eval_sha}")
+    print(f"c3c_offline_scorer.py sha256={offline_scorer_sha}")
+    print(f"code_20_inputs sha256={code_20_inputs_sha}")
     print(f"READER_SYSTEM_PROMPT_V3 sha256={reader_v3_sha}")
     print(f"CODE_20 sandboxed check: inert={code_20_check['inert_controls']['n_passed']}/{code_20_check['inert_controls']['n_total']} ref={code_20_check['ref_passed']}/20 neg={code_20_check['trivial_wrong_rejected']}/20")
     print(f"MARKDOWN_SYNTAX_TOKEN_IDS: {md_syntax_spec['n_tokens']} / {md_syntax_spec['vocab_size']} ({md_syntax_spec['vocab_fraction']:.4%})")

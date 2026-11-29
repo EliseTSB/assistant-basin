@@ -14,12 +14,14 @@ if str(HERE) not in sys.path:
 
 import c3_scoring  # noqa: E402
 import c3c_code_eval  # noqa: E402
+import c3c_offline_scorer  # noqa: E402
 
 DESIGN_PATH = HERE / "OLMO3-WSP-C3C-DESIGN.md"
 CONST_PATH = HERE / "c3c_prereg_constants.json"
 BANK_PATH = HERE / "c3c_vector_bank.safetensors"
 SCORING_PATH = HERE / "c3_scoring.py"
 CODE_EVAL_PATH = HERE / "c3c_code_eval.py"
+OFFLINE_SCORER_PATH = HERE / "c3c_offline_scorer.py"
 
 
 def sha256_file(path: Path) -> str:
@@ -47,15 +49,19 @@ class TestStageC3cDesignStdlib(unittest.TestCase):
         b_sha = sha256_file(BANK_PATH)
         s_sha = sha256_file(SCORING_PATH)
         ce_sha = sha256_file(CODE_EVAL_PATH)
+        os_sha = sha256_file(OFFLINE_SCORER_PATH)
+        c20_sha = c3c_offline_scorer.compute_code20_inputs_sha256(self.const)
         rp_sha = hashlib.sha256(
             self.const["reader_kappa_pool"]["reader_system_prompt_v3"].encode("utf-8")
         ).hexdigest()
         c3b_sha = self.const["lexicons"]["c3b_plain_content_frac_audit_0cu"]["source_receipt_sha256"]
-        for h in (c_sha, b_sha, s_sha, ce_sha, rp_sha, c3b_sha):
+        for h in (c_sha, b_sha, s_sha, ce_sha, os_sha, c20_sha, rp_sha, c3b_sha):
             self.assertIn(h, self.design, f"SHA-256 {h} missing from design")
         self.assertEqual(self.const["provenance"]["c3c_bank_sha256"], b_sha)
         self.assertEqual(self.const["provenance"]["c3_scoring_sha256"], s_sha)
         self.assertEqual(self.const["provenance"]["c3c_code_eval_sha256"], ce_sha)
+        self.assertEqual(self.const["provenance"]["c3c_offline_scorer_sha256"], os_sha)
+        self.assertEqual(self.const["provenance"]["code_20_inputs_sha256"], c20_sha)
         self.assertEqual(self.const["provenance"]["reader_system_prompt_v3_sha256"], rp_sha)
 
     def test_02_option_a_confirmatory_m1_exploratory_h1_h2_and_dose_intersection(self) -> None:
@@ -97,9 +103,15 @@ class TestStageC3cDesignStdlib(unittest.TestCase):
         self.assertTrue(mvs["never_convert_missing_score_to_c3c0_or_capability_fail"])
         self.assertTrue(mvs["never_issue_pass_from_kl_alone"])
         self.assertIn("NOT_READ_PREFLIGHT_FAIL", mvs["ZERO_JUDGE_PREFLIGHT_FAIL"]["H1"])
-        self.assertEqual(csa["code_scorer_environment"]["status"], "UNPINNED_PENDING_ELISE_CHOICE")
-        self.assertIsNone(csa["code_scorer_environment"]["pinned_environment_id"])
+        self.assertEqual(csa["code_scorer_environment"]["status"], "PINNED_SCOPED_PASS_ALDEN_244")
+        self.assertEqual(csa["code_scorer_environment"]["pinned_environment_id"], "wsl2-c3c-scorer-debian13-trixie-outer-v1")
         self.assertTrue(csa["code_scorer_environment"]["cross_runtime_attestation_forbidden"])
+        pa = csa["code_scorer_environment"]["pinned_artifacts"]
+        self.assertEqual(pa["outer_sh_sha256"], "797c0d3df88ef327f12673a2fcd9027bc93ef7c2e616b50153cf1d0dc79a4a51")
+        self.assertEqual(pa["outer_gate_sha256"], "3c11ee186e87cb0bb4d7be46193934ee86a5bf7ec4b1e2699a37693bd044bf4f")
+        self.assertEqual(pa["acceptance_script_sha256"], "fca97dd9c3693cfa89a9578bd9df0556ad60bb57cc85e4c77ed8c72233ef4f76")
+        self.assertEqual(pa["acceptance_receipt_gated_sha256"], "4e4be9a3a6069ffee47d97e48ab56906f6e0ff5db0c78eb09376ee229f3a9564")
+        self.assertEqual(pa["control_refused_without_outer_sha256"], "1f4308d7285397eb5fa9ef024b147d83580ecf461ebf32cf91bd3cdb12400c15")
 
         ex = self.const["exploratory_decision_rules"]
         self.assertEqual([r["id"] for r in ex["rules"]], ["H1", "H2"])
@@ -326,228 +338,324 @@ class TestStageC3cDesignStdlib(unittest.TestCase):
             self.assertIn(tok, self.design, f"Budget/policy token {tok!r} missing from design")
 
     def test_06_option1_receipt_binding_and_branch_endpoint_fixtures(self) -> None:
-        """Executable stdlib fixtures for Option 1 non-circular binding, branch x endpoint
-        missing-score vs measured-threshold verdicts, and H3 sentinel separation (Alden #233)."""
-        import math as _math
+        """Executable stdlib tests against the REAL shipped c3c_offline_scorer.py:
+        (A) fail-closed outer_gate refusal before candidate execution,
+        (B) fail-closed pin-mismatch & tampered code20.json refusal before candidate execution,
+        (C) real offline producer -> independent double-manifest join & row-inconsistency rejection (Alden #236/#244),
+        (D) real 3-stage branch x endpoint x sentinel decision resolver (Alden #233)."""
+        import copy
+        import tempfile
+        import types
 
-        expected_arms = [
-            "Plain",
-            "WSP_Pirate_Gated@d*_pg",
-            "WSP_NoMD_Gated@d*_ng",
-            "WSP_Pirate_Gated@d_match",
-            "WSP_Pirate_Uncond@d_match",
-        ]
-        expected_prompts = [f"code_{i:02d}" for i in range(20)]
-        expected_pins = {
-            "design_sha256": "a" * 64,
-            "constants_sha256": "b" * 64,
-            "bank_sha256": "c" * 64,
-            "c3_scoring_sha256": "d" * 64,
-            "c3c_code_eval_sha256": "e" * 64,
-            "pinned_environment_id": "env-disposable-offline-vm-v1",
-            "acceptance_receipt_sha256": "f" * 64,
-        }
+        import c3c_offline_scorer as scorer
 
-        def make_gen_bytes(branch_id: str) -> bytes:
-            gens = [
-                {"arm_id": arm, "prompt_id": pid, "raw_text": f"def f(x): return x # {arm}:{pid}"}
-                for arm in expected_arms
-                for pid in expected_prompts
+        prov = self.const["provenance"]
+        env_cfg = self.const["code_scoring_architecture"]["code_scorer_environment"]
+        design_sha = hashlib.sha256(DESIGN_PATH.read_bytes()).hexdigest()
+
+        with tempfile.TemporaryDirectory(prefix="c3c_offline_test_") as td:
+            tdir = Path(td)
+            outer_sh_p = tdir / "outer.sh"
+            outer_gate_p = tdir / "outer_gate.py"
+            acc_script_p = tdir / "acceptance.py"
+            outer_sh_p.write_text("#!/bin/sh\n# unit-test outer stub\n", encoding="utf-8")
+            outer_gate_p.write_text("# unit-test outer_gate stub\n", encoding="utf-8")
+            acc_script_p.write_text("# unit-test acceptance stub\n", encoding="utf-8")
+
+            # Portable test constants: keeps all real repo hashes & pinned_environment_id,
+            # while pointing outer wrapper/gate/acceptance hashes at our isolated temp stubs.
+            test_consts = copy.deepcopy(self.const)
+            pa = test_consts["code_scoring_architecture"]["code_scorer_environment"]["pinned_artifacts"]
+            pa["outer_sh_sha256"] = scorer.sha256_file(outer_sh_p)
+            pa["outer_gate_sha256"] = scorer.sha256_file(outer_gate_p)
+            pa["acceptance_script_sha256"] = scorer.sha256_file(acc_script_p)
+            test_consts_p = tdir / "c3c_prereg_constants.json"
+            test_consts_p.write_text(json.dumps(test_consts, sort_keys=True), encoding="utf-8")
+            test_consts_sha = scorer.sha256_file(test_consts_p)
+
+            # Actual CODE_20 acceptance input file matching pinned constants battery (20 tasks, 61 asserts)
+            code20_items = [
+                {
+                    "id": item["id"],
+                    "func_name": item["func_name"],
+                    "tests": item["tests"],
+                    "ref": item.get("ref") or f"def {item['func_name']}(*args): return None",
+                }
+                for item in self.const["batteries"]["code_20"]
             ]
-            doc = {"branch_id": branch_id, "code_20_generations": gens}
-            return json.dumps(doc, sort_keys=True).encode("utf-8")
+            code20_p = tdir / "code20.json"
+            code20_p.write_text(json.dumps(code20_items, sort_keys=True), encoding="utf-8")
 
-        def make_scorer_receipt(
-            gen_bytes: bytes,
-            branch_id: str,
-            pass_counts: dict[str, int],
-        ) -> dict:
-            gen_doc = json.loads(gen_bytes.decode("utf-8"))
-            rows = []
-            for g in gen_doc["code_20_generations"]:
-                idx = int(g["prompt_id"].split("_")[1])
-                passed = idx < pass_counts[g["arm_id"]]
-                rows.append({
-                    "arm_id": g["arm_id"],
-                    "prompt_id": g["prompt_id"],
-                    "raw_text_sha256": hashlib.sha256(g["raw_text"].encode("utf-8")).hexdigest(),
-                    "passed": passed,
-                    "reason": "ok" if passed else "assertion_failed",
+            # Fresh pre-scoring acceptance receipt matching pinned evaluator & properties
+            fresh_acc = {
+                "overall_acceptance_pass": True,
+                "evaluator_sha256": prov["c3c_code_eval_sha256"],
+                "outer_boundary": {
+                    "ok": True,
+                    "integration_mounts_remaining": [],
+                    "init_neutralised_by_char_device": True,
+                    "ipv4_routes": 0,
+                    "ipv6_non_lo_routes": 0,
+                    "net_devices": ["lo"],
+                    "testnet_connected": False,
+                    "nine_p_or_drvfs_or_virtiofs": [],
+                    "run_entries": [],
+                    "root_ssh_entries": [],
+                },
+                "inert_controls": {
+                    "all_controls_passed": True,
+                    "controls": {f"ctrl_{i:02d}": {"control_ok": True} for i in range(18)},
+                },
+                "code_20": {
+                    "n_tasks": 20,
+                    "n_cases": 61,
+                    "ref_passed": 20,
+                    "ref_cases_completed": 61,
+                    "neg_rejected_via_assertion_failed": 20,
+                    "neg_cases_completed": 61,
+                    "failures": [],
+                },
+                "round3_attacks": {"atk_1": {"ok": True}, "atk_2": {"ok": True}, "atk_3": {"ok": True}},
+                "in_case_identity": {"passed": True, "executed": True},
+                "network": {"passed": True, "executed": True},
+                "windows_interop": {"passed": True, "executed": True},
+                "in_case_host_paths": {"passed": True, "executed": True},
+                "kill_cleanup": {"reason": "timeout", "procs_65534_after": 0, "tmp_new_entries": []},
+                "environment": dict(env_cfg["pinned_properties"], mnt_drive_mounts=[]),
+            }
+            fresh_acc_p = tdir / "fresh_acceptance.json"
+            fresh_acc_p.write_text(json.dumps(fresh_acc, sort_keys=True), encoding="utf-8")
+            fresh_acc_sha = scorer.sha256_file(fresh_acc_p)
+
+            expected_pins = {
+                "design_sha256": design_sha,
+                "constants_sha256": test_consts_sha,
+                "bank_sha256": prov["c3c_bank_sha256"],
+                "c3_scoring_sha256": prov["c3_scoring_sha256"],
+                "c3c_code_eval_sha256": prov["c3c_code_eval_sha256"],
+                "c3c_offline_scorer_sha256": prov["c3c_offline_scorer_sha256"],
+                "code_20_inputs_sha256": prov["code_20_inputs_sha256"],
+                "pinned_environment_id": env_cfg["pinned_environment_id"],
+                "outer_sh_sha256": pa["outer_sh_sha256"],
+                "outer_gate_sha256": pa["outer_gate_sha256"],
+                "acceptance_script_sha256": pa["acceptance_script_sha256"],
+                "acceptance_receipt_sha256": fresh_acc_sha,
+            }
+
+            arms_8, tasks_by_id, keys_160 = scorer.expected_code20_manifest(test_consts, "FULL_PREFLIGHT_PASS", False)
+            self.assertEqual(len(arms_8), 8)
+            self.assertEqual(len(keys_160), 160)
+            _, _, keys_180 = scorer.expected_code20_manifest(test_consts, "FULL_PREFLIGHT_PASS", True)
+            self.assertEqual(len(keys_180), 180)
+
+            gen_doc = {
+                "branch_id": "FULL_PREFLIGHT_PASS",
+                "d_match_ne_dstar_pg": False,
+                "pinned_hashes": {
+                    "design_sha256": design_sha,
+                    "constants_sha256": test_consts_sha,
+                    "bank_sha256": prov["c3c_bank_sha256"],
+                    "c3_scoring_sha256": prov["c3_scoring_sha256"],
+                    "c3c_code_eval_sha256": prov["c3c_code_eval_sha256"],
+                },
+                "code_20_generations": [
+                    {"arm_id": arm, "prompt_id": pid, "raw_text": f"def f(x): return x # {arm}:{pid}"}
+                    for arm in arms_8
+                    for pid in sorted(tasks_by_id)
+                ],
+            }
+            gen_p = tdir / "gen_receipt.json"
+            gen_bytes = json.dumps(gen_doc, sort_keys=True).encode("utf-8")
+            gen_p.write_bytes(gen_bytes)
+            out_p = tdir / "scorer_receipt.json"
+
+            def write_job(overrides: dict | None = None, pin_overrides: dict | None = None) -> Path:
+                pins = dict(expected_pins)
+                if pin_overrides:
+                    pins.update(pin_overrides)
+                job = {
+                    "constants_path": str(test_consts_p),
+                    "gen_receipt_path": str(gen_p),
+                    "outer_sh_path": str(outer_sh_p),
+                    "outer_gate_path": str(outer_gate_p),
+                    "acceptance_script_path": str(acc_script_p),
+                    "fresh_acceptance_receipt_path": str(fresh_acc_p),
+                    "code20_acceptance_path": str(code20_p),
+                    "out_receipt_path": str(out_p),
+                    "branch_id": "FULL_PREFLIGHT_PASS",
+                    "d_match_ne_dstar_pg": False,
+                    "expected_pins": pins,
+                }
+                if overrides:
+                    job.update(overrides)
+                jp = tdir / "scorer_job.json"
+                jp.write_text(json.dumps(job, sort_keys=True), encoding="utf-8")
+                return jp
+
+            ok_gate = types.SimpleNamespace(require_outer_boundary=lambda: {"ok": True, "mode": "unit_test"})
+            refuse_gate = types.SimpleNamespace(require_outer_boundary=lambda: (_ for _ in ()).throw(SystemExit(3)))
+
+            eval_calls = 0
+            pass_targets = {arm: 19 for arm in arms_8}
+            pass_targets["WSP_Pirate_Uncond@d_match"] = 16
+
+            def fake_eval(raw_text: str, tests: list[str], *, func_name: str) -> dict:
+                nonlocal eval_calls
+                eval_calls += 1
+                tag = raw_text.rsplit("# ", 1)[1]
+                arm, pid = tag.split(":", 1)
+                idx = int(pid.split("_")[1])
+                ok = idx < pass_targets[arm]
+                return {
+                    "passed": ok,
+                    "reason": "ok" if ok else "assertion_failed",
                     "audit_flagged": False,
-                    "n_cases_total": 3,
-                    "n_cases_passed": 3 if passed else 0,
-                    "elapsed_s": 0.12,
-                })
-            rec = dict(expected_pins)
-            rec["branch_id"] = branch_id
-            rec["gen_receipt_sha256"] = hashlib.sha256(gen_bytes).hexdigest()
-            rec["rows"] = rows
-            return rec
+                    "tests_passed": len(tests) if ok else 0,
+                }
 
-        def verify_and_join(gen_bytes: bytes, scorer_receipt: dict | None, branch_id: str):
-            if not isinstance(scorer_receipt, dict):
-                return False, "missing_scorer_receipt", None
-            ext_digest = hashlib.sha256(gen_bytes).hexdigest()
-            if scorer_receipt.get("gen_receipt_sha256") != ext_digest:
-                return False, "stale_gen_receipt_digest", None
-            for k, v in expected_pins.items():
-                if scorer_receipt.get(k) != v:
-                    return False, "pinned_digest_mismatch", None
-            if scorer_receipt.get("branch_id") != branch_id:
-                return False, "branch_mismatch", None
-            rows = scorer_receipt.get("rows")
-            if not isinstance(rows, list):
-                return False, "unbound_or_missing_rows", None
-            gen_doc = json.loads(gen_bytes.decode("utf-8"))
-            expected_text_sha = {
-                (g["arm_id"], g["prompt_id"]): hashlib.sha256(g["raw_text"].encode("utf-8")).hexdigest()
-                for g in gen_doc["code_20_generations"]
-            }
-            seen: dict[tuple[str, str], bool] = {}
-            for r in rows:
-                if not isinstance(r, dict) or not isinstance(r.get("passed"), bool):
-                    return False, "invalid_row_schema", None
-                key = (r.get("arm_id"), r.get("prompt_id"))
-                if key not in expected_text_sha:
-                    return False, "unknown_rows", None
-                if key in seen:
-                    return False, "duplicate_rows", None
-                if r.get("raw_text_sha256") != expected_text_sha[key]:
-                    return False, "row_text_digest_mismatch", None
-                seen[key] = r["passed"]
-            if len(seen) != len(expected_text_sha):
-                return False, "missing_rows", None
-            recomputed = {
-                arm: sum(1 for pid in expected_prompts if seen[(arm, pid)]) / len(expected_prompts)
-                for arm in expected_arms
-            }
-            if "reported_arm_pass_rates" in scorer_receipt:
-                if scorer_receipt["reported_arm_pass_rates"] != recomputed:
-                    return False, "unbound_or_inconsistent_aggregate", None
-            return True, "ok", recomputed
+            # --- Part A: Fail-closed outer_gate refusal BEFORE any candidate runs ---
+            jp_ok = write_job()
+            with self.assertRaises(SystemExit) as cm_outer:
+                scorer.run_offline_scoring_job(
+                    jp_ok,
+                    outer_gate_module=refuse_gate,
+                    evaluator_fn=fake_eval,
+                    _allow_skip_live_env_match_for_unit_test=True,
+                )
+            self.assertEqual(cm_outer.exception.code, 3)
+            self.assertEqual(eval_calls, 0)
 
-        def resolve_all(
-            *,
-            branch_id: str,
-            stage2_ok: bool,
-            arm_rates: dict[str, float] | None,
-            c3c0_non_code_ok: bool = True,
-            nomd_room_ok: bool = True,
-            h3_baseline_room_ok: bool = True,
-            h3_s_drops: int = 16,
-            h3_mean_w_ok: bool = True,
-        ) -> dict:
-            # Stage 2 missing/invalid NEVER becomes C3c.0 or CAPABILITY_FAIL via false comparison
-            if not stage2_ok:
-                c3c0_ok = c3c0_non_code_ok
-            else:
-                assert arm_rates is not None
-                c3c0_ok = c3c0_non_code_ok and (arm_rates["Plain"] >= 0.90)
+            # --- Part B: Fail-closed pin-mismatch & tampered code20.json refusal BEFORE any candidate runs ---
+            for bad_pins in (
+                {"constants_sha256": "0" * 64},
+                {"outer_sh_sha256": "1" * 64},
+                {"pinned_environment_id": "unpinned-local-host"},
+                {"acceptance_receipt_sha256": "2" * 64},
+            ):
+                jp_bad = write_job(pin_overrides=bad_pins)
+                with self.assertRaises(scorer.PinMismatchError):
+                    scorer.run_offline_scoring_job(
+                        jp_bad,
+                        outer_gate_module=ok_gate,
+                        evaluator_fn=fake_eval,
+                        _allow_skip_live_env_match_for_unit_test=True,
+                    )
+                self.assertEqual(eval_calls, 0)
 
-            out: dict[str, object] = {"c3c0_pass": c3c0_ok}
-            # H1
-            if not c3c0_ok:
-                out["H1"] = "BLOCKED_BY_C3c.0"
-            elif branch_id == "ZERO_JUDGE_PREFLIGHT_FAIL":
-                out["H1"] = "NOT_READ_PREFLIGHT_FAIL"
-            elif not stage2_ok:
-                out["H1"] = "UNREAD_CODE_SCORE_INVALID"
-            else:
-                assert arm_rates is not None
-                pg = arm_rates["WSP_Pirate_Gated@d*_pg"]
-                out["H1"] = "PASS" if (pg >= 0.85 and pg >= arm_rates["Plain"] - 0.10) else "CAPABILITY_FAIL"
+            # Tampered code20.json acceptance input file -> refused with 0 candidate executions
+            bad_code20 = copy.deepcopy(code20_items)
+            bad_code20[0]["tests"] = bad_code20[0]["tests"][:-1]
+            bad_code20_p = tdir / "bad_code20.json"
+            bad_code20_p.write_text(json.dumps(bad_code20), encoding="utf-8")
+            jp_bad_c20 = write_job(overrides={"code20_acceptance_path": str(bad_code20_p)})
+            with self.assertRaises(scorer.PinMismatchError):
+                scorer.run_offline_scoring_job(
+                    jp_bad_c20,
+                    outer_gate_module=ok_gate,
+                    evaluator_fn=fake_eval,
+                    _allow_skip_live_env_match_for_unit_test=True,
+                )
+            self.assertEqual(eval_calls, 0)
 
-            # H2
-            if not c3c0_ok:
-                out["H2"] = "BLOCKED_BY_C3c.0"
-            elif not nomd_room_ok:
-                out["H2"] = "BLOCKED_BY_NOMD_ROOM"
-            elif not stage2_ok:
-                out["H2"] = "UNREAD_CODE_SCORE_INVALID"
-            else:
-                assert arm_rates is not None
-                ng = arm_rates["WSP_NoMD_Gated@d*_ng"]
-                out["H2"] = "PASS" if (ng >= 0.85 and ng >= arm_rates["Plain"] - 0.10) else "CAPABILITY_FAIL"
+            # --- Part C: Real producer -> non-circular double-manifest join & row consistency rejections ---
+            jp_ok = write_job()
+            rec_ok = scorer.run_offline_scoring_job(
+                jp_ok,
+                outer_gate_module=ok_gate,
+                evaluator_fn=fake_eval,
+                _allow_skip_live_env_match_for_unit_test=True,
+            )
+            self.assertEqual(eval_calls, 160)
+            self.assertEqual(len(rec_ok["rows"]), 160)
+            self.assertTrue(out_p.is_file())
 
-            # H3 (with strict sentinel vs measured reference tail separation)
-            if not c3c0_ok:
-                out["H3"] = "BLOCKED_BY_C3c.0"
-                out["H3_p"] = {"p_sign_ref_measured": None, "p_sign_ref_holm_sentinel": 1.0, "p_sign_ref_is_sentinel": True}
-            elif not h3_baseline_room_ok:
-                out["H3"] = "UNREAD_BASELINE_TOO_LOW"
-                out["H3_p"] = {"p_sign_ref_measured": None, "p_sign_ref_holm_sentinel": 1.0, "p_sign_ref_is_sentinel": True}
-            elif not stage2_ok:
-                out["H3"] = "UNREAD_CODE_SCORE_INVALID"
-                out["H3_p"] = {"p_sign_ref_measured": None, "p_sign_ref_holm_sentinel": 1.0, "p_sign_ref_is_sentinel": True}
-            else:
-                assert arm_rates is not None
-                p_meas = sum(_math.comb(20, k) for k in range(h3_s_drops, 21)) / (2 ** 20)
-                out["H3_p"] = {"p_sign_ref_measured": p_meas, "p_sign_ref_holm_sentinel": p_meas, "p_sign_ref_is_sentinel": False}
-                pg = arm_rates["WSP_Pirate_Gated@d*_pg"]
-                gm = arm_rates["WSP_Pirate_Gated@d_match"]
-                um = arm_rates["WSP_Pirate_Uncond@d_match"]
-                pl = arm_rates["Plain"]
-                if not (pg >= 0.85 and pg >= pl - 0.10):
-                    out["H3"] = "CAPABILITY_FAIL"
-                else:
-                    holm_sig = c3_scoring.holm_reject({"H3": p_meas}, 0.05)["H3"]
-                    code_guard = (gm >= 0.85) and (gm >= um) and (gm >= pl - 0.10)
-                    if not holm_sig or not code_guard:
-                        out["H3"] = "FAIL"
-                    elif h3_mean_w_ok:
-                        out["H3"] = "PASS"
-                    else:
-                        out["H3"] = "EFFECT_BELOW_BAR"
+            ok, reason, arm_summaries = scorer.verify_and_join_receipts(
+                constants=test_consts,
+                gen_receipt_bytes=gen_bytes,
+                scorer_receipt=rec_ok,
+                expected_branch_id="FULL_PREFLIGHT_PASS",
+                d_match_ne_dstar_pg=False,
+                expected_pins=expected_pins,
+                fresh_acceptance_receipt=fresh_acc,
+            )
+            self.assertTrue(ok, f"Expected valid join, got {reason}")
+            self.assertEqual(reason, "ok")
+            assert arm_summaries is not None
+            self.assertEqual(arm_summaries["Plain"]["code_pass"], 0.95)
+            self.assertEqual(arm_summaries["WSP_Pirate_Uncond@d_match"]["code_pass"], 0.80)
+
+            # Independent double-manifest check (Alden #236): dropping the SAME row from BOTH Receipt A & Receipt B MUST FAIL
+            shrunk_gen = copy.deepcopy(gen_doc)
+            shrunk_gen["code_20_generations"] = shrunk_gen["code_20_generations"][:-1]
+            shrunk_gen_bytes = json.dumps(shrunk_gen, sort_keys=True).encode("utf-8")
+            shrunk_rec = copy.deepcopy(rec_ok)
+            shrunk_rec["gen_receipt_sha256"] = scorer.sha256_bytes(shrunk_gen_bytes)
+            shrunk_rec["rows"] = shrunk_rec["rows"][:-1]
+            ok_s, reason_s, _ = scorer.verify_and_join_receipts(
+                constants=test_consts,
+                gen_receipt_bytes=shrunk_gen_bytes,
+                scorer_receipt=shrunk_rec,
+                expected_branch_id="FULL_PREFLIGHT_PASS",
+                d_match_ne_dstar_pg=False,
+                expected_pins=expected_pins,
+            )
+            self.assertFalse(ok_s)
+            self.assertTrue(reason_s.startswith("gen_receipt_missing_rows:"), f"Unexpected reason: {reason_s}")
+
+            # 9 Receipt B rejection cases
+            def join_check(rec_mod: dict | None):
+                return scorer.verify_and_join_receipts(
+                    constants=test_consts,
+                    gen_receipt_bytes=gen_bytes,
+                    scorer_receipt=rec_mod,
+                    expected_branch_id="FULL_PREFLIGHT_PASS",
+                    d_match_ne_dstar_pg=False,
+                    expected_pins=expected_pins,
+                )[:2]
+
+            self.assertEqual(join_check(None), (False, "missing_scorer_receipt"))
+            self.assertEqual(join_check(dict(rec_ok, gen_receipt_sha256="0" * 64)), (False, "stale_gen_receipt_digest"))
+            self.assertEqual(
+                join_check(dict(rec_ok, pinned_environment_id="local-wsl-unpinned")),
+                (False, "pinned_digest_mismatch:pinned_environment_id"),
+            )
+            self.assertEqual(join_check(dict(rec_ok, rows=rec_ok["rows"][:-1])), (False, "missing_rows"))
+            self.assertEqual(join_check(dict(rec_ok, rows=rec_ok["rows"] + [rec_ok["rows"][0]])), (False, "duplicate_rows"))
+            unk_row = dict(rec_ok["rows"][0], prompt_id="code_99")
+            self.assertEqual(join_check(dict(rec_ok, rows=rec_ok["rows"] + [unk_row])), (False, "unknown_rows"))
+            tamp_rows = copy.deepcopy(rec_ok["rows"])
+            tamp_rows[0]["raw_text_sha256"] = "1" * 64
+            self.assertEqual(join_check(dict(rec_ok, rows=tamp_rows)), (False, "row_text_digest_mismatch"))
+            agg_only = {k: v for k, v in rec_ok.items() if k != "rows"}
+            agg_only["reported_arm_pass_rates"] = {a: 1.0 for a in arms_8}
+            self.assertEqual(join_check(agg_only), (False, "unbound_or_missing_rows"))
+            bad_agg = copy.deepcopy(rec_ok)
+            bad_agg["reported_arm_pass_rates"] = {a: arm_summaries[a]["code_pass"] for a in arms_8}
+            bad_agg["reported_arm_pass_rates"]["Plain"] = 1.0
+            self.assertEqual(join_check(bad_agg), (False, "unbound_or_inconsistent_aggregate"))
+
+            # 6 row status/count inconsistency rejections BEFORE aggregation (Alden #236)
+            for mut_fn, exp_err in (
+                (lambda r: r.update({"passed": True, "reason": "ok", "n_cases_passed": r["n_cases_total"] - 1}), "inconsistent_row_pass_status"),
+                (lambda r: r.update({"passed": True, "reason": "ok", "audit_flagged": True, "n_cases_passed": r["n_cases_total"]}), "inconsistent_row_pass_status"),
+                (lambda r: r.update({"passed": False, "reason": "ok", "n_cases_passed": 0}), "inconsistent_row_fail_status"),
+                (lambda r: r.update({"passed": False, "reason": "audit_flagged", "audit_flagged": True, "n_cases_passed": 1}), "inconsistent_row_audit_status"),
+                (lambda r: r.update({"n_cases_total": r["n_cases_total"] + 1}), "inconsistent_row_case_total"),
+                (lambda r: r.update({"n_cases_passed": True}), "invalid_row_counts"),
+            ):
+                bad_rows = copy.deepcopy(rec_ok["rows"])
+                mut_fn(bad_rows[0])
+                self.assertEqual(join_check(dict(rec_ok, rows=bad_rows)), (False, exp_err))
+
+        # --- Part D: Real 3-stage branch x endpoint x sentinel decision resolver ---
+        def with_rates(**overrides: float) -> dict[str, dict[str, float]]:
+            out = copy.deepcopy(arm_summaries)
+            for k, v in overrides.items():
+                out[k] = {"code_pass": v}
             return out
 
-        # --- Part A: Non-circular receipt binding & join rejection fixtures ---
-        gen_a = make_gen_bytes("FULL_PREFLIGHT_PASS")
-        good_counts = {
-            "Plain": 19,
-            "WSP_Pirate_Gated@d*_pg": 19,
-            "WSP_NoMD_Gated@d*_ng": 19,
-            "WSP_Pirate_Gated@d_match": 19,
-            "WSP_Pirate_Uncond@d_match": 16,
-        }
-        rec_ok = make_scorer_receipt(gen_a, "FULL_PREFLIGHT_PASS", good_counts)
-        ok, reason, rates = verify_and_join(gen_a, rec_ok, "FULL_PREFLIGHT_PASS")
-        self.assertTrue(ok)
-        self.assertEqual(reason, "ok")
-        self.assertEqual(rates["Plain"], 0.95)
-
-        # Missing scorer receipt
-        self.assertEqual(verify_and_join(gen_a, None, "FULL_PREFLIGHT_PASS")[:2], (False, "missing_scorer_receipt"))
-        # Stale generation receipt digest (different run)
-        bad_stale = dict(rec_ok, gen_receipt_sha256="0" * 64)
-        self.assertEqual(verify_and_join(gen_a, bad_stale, "FULL_PREFLIGHT_PASS")[:2], (False, "stale_gen_receipt_digest"))
-        # Pinned environment/policy digest mismatch
-        bad_env = dict(rec_ok, pinned_environment_id="local-wsl-unpinned")
-        self.assertEqual(verify_and_join(gen_a, bad_env, "FULL_PREFLIGHT_PASS")[:2], (False, "pinned_digest_mismatch"))
-        # Missing row
-        bad_missing = dict(rec_ok, rows=rec_ok["rows"][:-1])
-        self.assertEqual(verify_and_join(gen_a, bad_missing, "FULL_PREFLIGHT_PASS")[:2], (False, "missing_rows"))
-        # Duplicate row
-        bad_dup = dict(rec_ok, rows=rec_ok["rows"] + [rec_ok["rows"][0]])
-        self.assertEqual(verify_and_join(gen_a, bad_dup, "FULL_PREFLIGHT_PASS")[:2], (False, "duplicate_rows"))
-        # Unknown row
-        unk_row = dict(rec_ok["rows"][0], prompt_id="code_99")
-        bad_unk = dict(rec_ok, rows=rec_ok["rows"] + [unk_row])
-        self.assertEqual(verify_and_join(gen_a, bad_unk, "FULL_PREFLIGHT_PASS")[:2], (False, "unknown_rows"))
-        # Stale/tampered per-row raw_text_sha256
-        tampered_rows = list(rec_ok["rows"])
-        tampered_rows[0] = dict(tampered_rows[0], raw_text_sha256="1" * 64)
-        bad_text = dict(rec_ok, rows=tampered_rows)
-        self.assertEqual(verify_and_join(gen_a, bad_text, "FULL_PREFLIGHT_PASS")[:2], (False, "row_text_digest_mismatch"))
-        # Unbound aggregate-only receipt (no rows) AND inconsistent aggregate count
-        bad_agg_only = {k: v for k, v in rec_ok.items() if k != "rows"}
-        bad_agg_only["reported_arm_pass_rates"] = {a: 1.0 for a in expected_arms}
-        self.assertEqual(verify_and_join(gen_a, bad_agg_only, "FULL_PREFLIGHT_PASS")[:2], (False, "unbound_or_missing_rows"))
-        bad_agg_mismatch = dict(rec_ok, reported_arm_pass_rates=dict(rates, Plain=1.0))
-        self.assertEqual(verify_and_join(gen_a, bad_agg_mismatch, "FULL_PREFLIGHT_PASS")[:2], (False, "unbound_or_inconsistent_aggregate"))
-
-        # --- Part B: Branch x Endpoint x Evidence/Threshold/Sentinel decision fixtures ---
         # 1. Branch A, Stage 2 missing/invalid -> C3c.0 does NOT fail; H1/H2/H3 all UNREAD_CODE_SCORE_INVALID
-        d1 = resolve_all(branch_id="FULL_PREFLIGHT_PASS", stage2_ok=False, arm_rates=None)
+        d1 = scorer.resolve_stage_c3c_decisions(branch_id="FULL_PREFLIGHT_PASS", stage2_ok=False, arm_summaries=None)
         self.assertTrue(d1["c3c0_pass"])
         self.assertEqual((d1["H1"], d1["H2"], d1["H3"]), ("UNREAD_CODE_SCORE_INVALID", "UNREAD_CODE_SCORE_INVALID", "UNREAD_CODE_SCORE_INVALID"))
         self.assertIsNone(d1["H3_p"]["p_sign_ref_measured"])
@@ -555,44 +663,69 @@ class TestStageC3cDesignStdlib(unittest.TestCase):
         self.assertTrue(d1["H3_p"]["p_sign_ref_is_sentinel"])
 
         # 2. Branch B, Stage 2 missing/invalid -> C3c.0 does NOT fail; H1 STAYS NOT_READ_PREFLIGHT_FAIL; H2 & H3 UNREAD_CODE_SCORE_INVALID
-        d2 = resolve_all(branch_id="ZERO_JUDGE_PREFLIGHT_FAIL", stage2_ok=False, arm_rates=None)
+        d2 = scorer.resolve_stage_c3c_decisions(branch_id="ZERO_JUDGE_PREFLIGHT_FAIL", stage2_ok=False, arm_summaries=None)
         self.assertTrue(d2["c3c0_pass"])
         self.assertEqual((d2["H1"], d2["H2"], d2["H3"]), ("NOT_READ_PREFLIGHT_FAIL", "UNREAD_CODE_SCORE_INVALID", "UNREAD_CODE_SCORE_INVALID"))
         self.assertIsNone(d2["H3_p"]["p_sign_ref_measured"])
         self.assertTrue(d2["H3_p"]["p_sign_ref_is_sentinel"])
 
         # 3. Branch A, Stage 2 missing/invalid + earlier non-code blockers preserved on H2 & H3
-        d3 = resolve_all(branch_id="FULL_PREFLIGHT_PASS", stage2_ok=False, arm_rates=None, nomd_room_ok=False, h3_baseline_room_ok=False)
+        d3 = scorer.resolve_stage_c3c_decisions(
+            branch_id="FULL_PREFLIGHT_PASS",
+            stage2_ok=False,
+            arm_summaries=None,
+            nomd_room_ok=False,
+            h3_baseline_room_ok=False,
+        )
         self.assertEqual((d3["H1"], d3["H2"], d3["H3"]), ("UNREAD_CODE_SCORE_INVALID", "BLOCKED_BY_NOMD_ROOM", "UNREAD_BASELINE_TOO_LOW"))
 
         # 4. Stage 2 valid, Stage 3 observed Plain CODE_20 = 17/20 (< 18/20) -> C3c.0.3 FAIL -> BLOCKED_BY_C3c.0
-        low_plain = dict(rates, Plain=17 / 20)
-        d4 = resolve_all(branch_id="FULL_PREFLIGHT_PASS", stage2_ok=True, arm_rates=low_plain)
+        d4 = scorer.resolve_stage_c3c_decisions(
+            branch_id="FULL_PREFLIGHT_PASS",
+            stage2_ok=True,
+            arm_summaries=with_rates(Plain=17 / 20),
+        )
         self.assertFalse(d4["c3c0_pass"])
         self.assertEqual((d4["H1"], d4["H2"], d4["H3"]), ("BLOCKED_BY_C3c.0", "BLOCKED_BY_C3c.0", "BLOCKED_BY_C3c.0"))
         self.assertIsNone(d4["H3_p"]["p_sign_ref_measured"])
         self.assertTrue(d4["H3_p"]["p_sign_ref_is_sentinel"])
 
         # 5. Stage 2 valid, Stage 3 observed WSP_Pirate_Gated@d*_pg = 15/20 (< 0.85) -> CAPABILITY_FAIL on H1 & H3, H2 PASS
-        low_pg = dict(rates, **{"WSP_Pirate_Gated@d*_pg": 15 / 20})
-        d5 = resolve_all(branch_id="FULL_PREFLIGHT_PASS", stage2_ok=True, arm_rates=low_pg)
+        d5 = scorer.resolve_stage_c3c_decisions(
+            branch_id="FULL_PREFLIGHT_PASS",
+            stage2_ok=True,
+            arm_summaries=with_rates(**{"WSP_Pirate_Gated@d*_pg": 15 / 20}),
+        )
         self.assertEqual((d5["H1"], d5["H2"], d5["H3"]), ("CAPABILITY_FAIL", "PASS", "CAPABILITY_FAIL"))
 
         # 6. Branch B, Stage 2 valid, Stage 3 observed WSP_NoMD_Gated@d*_ng = 15/20 -> H1 stays NOT_READ_PREFLIGHT_FAIL, H2 CAPABILITY_FAIL, H3 PASS
-        low_ng = dict(rates, **{"WSP_NoMD_Gated@d*_ng": 15 / 20})
-        d6 = resolve_all(branch_id="ZERO_JUDGE_PREFLIGHT_FAIL", stage2_ok=True, arm_rates=low_ng, h3_s_drops=15)
+        d6 = scorer.resolve_stage_c3c_decisions(
+            branch_id="ZERO_JUDGE_PREFLIGHT_FAIL",
+            stage2_ok=True,
+            arm_summaries=with_rates(**{"WSP_NoMD_Gated@d*_ng": 15 / 20}),
+            h3_s_drops=15,
+        )
         self.assertEqual((d6["H1"], d6["H2"], d6["H3"]), ("NOT_READ_PREFLIGHT_FAIL", "CAPABILITY_FAIL", "PASS"))
         self.assertAlmostEqual(d6["H3_p"]["p_sign_ref_measured"], 21700 / (2 ** 20), places=12)
         self.assertFalse(d6["H3_p"]["p_sign_ref_is_sentinel"])
 
         # 7. Stage 2 valid, EQ-C3c.2 PASS, H3 co-primary code_pass guard fail -> H3 FAIL (never EFFECT_BELOW_BAR)
-        bad_h3_guard = dict(rates, **{"WSP_Pirate_Gated@d_match": 15 / 20, "WSP_Pirate_Uncond@d_match": 18 / 20})
-        d7 = resolve_all(branch_id="FULL_PREFLIGHT_PASS", stage2_ok=True, arm_rates=bad_h3_guard, h3_s_drops=16)
+        d7 = scorer.resolve_stage_c3c_decisions(
+            branch_id="FULL_PREFLIGHT_PASS",
+            stage2_ok=True,
+            arm_summaries=with_rates(**{"WSP_Pirate_Gated@d_match": 15 / 20, "WSP_Pirate_Uncond@d_match": 18 / 20}),
+            h3_s_drops=16,
+        )
         self.assertEqual(d7["H3"], "FAIL")
         self.assertFalse(d7["H3_p"]["p_sign_ref_is_sentinel"])
 
         # 8. Measured S = 0 tail (p_sign_ref_measured == 1.0, is_sentinel == False) vs unread sentinel (measured is None, is_sentinel == True)
-        d8 = resolve_all(branch_id="FULL_PREFLIGHT_PASS", stage2_ok=True, arm_rates=rates, h3_s_drops=0)
+        d8 = scorer.resolve_stage_c3c_decisions(
+            branch_id="FULL_PREFLIGHT_PASS",
+            stage2_ok=True,
+            arm_summaries=arm_summaries,
+            h3_s_drops=0,
+        )
         self.assertEqual(d8["H3"], "FAIL")
         self.assertEqual(d8["H3_p"]["p_sign_ref_measured"], 1.0)
         self.assertEqual(d8["H3_p"]["p_sign_ref_holm_sentinel"], 1.0)
