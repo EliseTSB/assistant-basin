@@ -40,8 +40,8 @@ class TestStageC3cConstantsAndBank(unittest.TestCase):
         self.assertEqual(counts["reader_preflight_canary_3"], 3)
         ref = c3c.verify_code_20_sandboxed_tests()
         self.assertTrue(ref["inert_controls"]["all_passed"])
-        self.assertEqual(ref["inert_controls"]["n_passed"], 16)
-        self.assertEqual(ref["inert_controls"]["n_total"], 16)
+        self.assertEqual(ref["inert_controls"]["n_passed"], 17)
+        self.assertEqual(ref["inert_controls"]["n_total"], 17)
         ctrl_names = {c["name"] for c in ref["inert_controls"]["controls"]}
         for req in (
             "forged_records_then_os_exit",
@@ -52,6 +52,7 @@ class TestStageC3cConstantsAndBank(unittest.TestCase):
             "fork_bomb_blocked",
             "tmpfs_fill_capped",
             "large_return_no_deadlock",
+            "static_audit_blocks_forbidden",
         ):
             self.assertIn(req, ctrl_names)
         self.assertEqual(ref["n_tasks"], 20)

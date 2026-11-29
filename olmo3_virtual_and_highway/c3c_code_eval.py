@@ -2,30 +2,41 @@
 """Stage C3c isolated, disposable, network-off, resource-bounded Python evaluator (stdlib-only).
 
 Replaces frozen `c3_scoring.code_pass` for Stage C3c's `CODE_20` evaluation without editing any
-frozen C0-C3b file. Key security & scientific-integrity properties (Draft v4 security-hardened,
-folding GLM-5.3 Round-1 defensive security findings #212):
-  1. Fails closed if Linux `bwrap` (`bubblewrap`) or `--unshare-all` (user/pid/net/ipc/uts/cgroup)
-     is unavailable — never silently falls back to an unsandboxed child process.
-  2. Runs every candidate in a disposable, empty-host-env (`env={}` on `Popen` PLUS `--clearenv`),
-     network-disabled (`--unshare-net` via `--unshare-all`), unprivileged (`--uid 65534 --gid 65534`
-     `--cap-drop ALL`), `$HOME`-free container with read-only system libs, read-only candidate input,
-     explicitly size-capped tmpfs mounts (`--size 8 MiB` each on `/tmp` and `/work`), and strict OS
-     rlimits (CPU, address space, file size, FDs, zero child processes/threads via `RLIMIT_NPROC=0`).
-  3. Process-isolated, test-blind, keyless candidate execution:
-       - The host parent parses `assert <func>(*args, **kwargs) (== | is) <expected>` via `ast`
-         and NEVER sends expected answers into `bwrap`.
-       - Inside `bwrap`, `harness.py` verifies `CapEff == 0`, sets `PR_SET_NO_NEW_PRIVS=1` and
-         `PR_SET_DUMPABLE=0` (verified via `PR_GET_DUMPABLE == 0`, blocking same-uid `/proc/<pid>/fd`
-         and `/proc/<pid>/mem` access), and calls `os.fork()` BEFORE reading the HMAC key from stdin,
-         closing `record_fd` in the grandchild so neither the HMAC key nor `record_fd` ever exists
-         in the candidate process's address space.
-       - The host parent concurrently drains `stdout`, `stderr`, and `record_fd` via a non-blocking
-         `selectors` loop with strict byte caps (`64 KiB` stdout/stderr, `1 MiB` records), preventing
-         both host RSS amplification and >64 KiB pipe deadlocks, while surfacing `bwrap` stderr on
-         sandbox runtime errors.
-  4. Provides `run_inert_controls()` verifying 16 pre-execution controls (including `/proc/1/environ`
-     isolation, `/proc/<ppid>/fd` & `/proc/<ppid>/mem` denial, stdout flood cap, fork-bomb block,
-     tmpfs size cap, and 120 KiB non-deadlocking return value) before any model output is executed.
+frozen C0-C3b file. Key security & scientific-integrity properties (Draft v4 R3 hardened, folding
+GLM-5.3 R1/R2 #212/#215 and Luna R2 #216):
+  1. Fails closed if Linux `bwrap` (`bubblewrap >= 0.5` for `--size`) or `--unshare-all`
+     (user/pid/net/ipc/uts/cgroup) is unavailable — never silently falls back to an unsandboxed child.
+  2. Real-UID isolation & read-only root/dev:
+       - When invoked as real root (`os.geteuid() == 0`, e.g., Colab), drops to real non-root
+         `uid/gid 65534` (`nobody`, `extra_groups=[]`) BEFORE `execve(bwrap)` so the kernel enforces
+         `RLIMIT_NPROC=0` (root `kuid 0` otherwise bypasses `RLIMIT_NPROC`).
+       - Launches `bwrap` with `env={}` PLUS `--clearenv`, `--uid 65534 --gid 65534 --cap-drop ALL`,
+         `--remount-ro /dev`, `--remount-ro /`, and `--size 8 MiB` on both `/tmp` and `/work`
+         (`16 MiB` total RAM-backed tmpfs max; `/`, `/dev`, and `/dev/shm` are read-only `EROFS`).
+       - Enforces candidate OS rlimits: CPU `3 s`, AS `256 MiB`, FSIZE `1 MiB`, NOFILE `32`,
+         `RLIMIT_NPROC=0` (`0` child processes/threads), and CORE `0`.
+  3. Honest integrity & separation model:
+       - **Test-blindness** is the primary barrier against forged passes: the host parent parses
+         `assert <func>(*args, **kwargs) (== | is) <expected>` via `ast` and NEVER sends expected
+         answers into `bwrap`.
+       - **Host-side static audit (`audit_candidate_source`)** runs before execution (enabled by
+         default) and fails closed (`reason="audit_flagged"`) on any candidate referencing forbidden
+         runtime/introspection surfaces (`os`, `sys`, `inspect`, `gc`, `ctypes`, `signal`,
+         `_getframe`, `__import__`, `builtins`, `open`, `/proc`, etc.), preventing pipe-write
+         shortcuts from turning into hidden passes while logging flagged counts per arm.
+       - **Monitor-to-host transport authentication:** Inside `bwrap`, `harness.py` verifies
+         `CapEff == 0`, sets `PR_SET_NO_NEW_PRIVS=1` and `PR_SET_DUMPABLE=0` (verified via
+         `PR_GET_DUMPABLE == 0`), and forks BEFORE reading the HMAC key while closing `record_fd`
+         in the grandchild. The HMAC authenticates monitor-to-host transport (not computation inside
+         the candidate process); test-blindness + static audit govern computation integrity.
+       - Host parent concurrently drains `stdout`, `stderr`, and `record_fd` via non-blocking
+         `selectors` (`64 KiB` stdout/stderr cap, `1 MiB` record cap), validates all JSON record
+         shapes before MAC checks (fail-closed `mac_mismatch`, never raising on malformed records),
+         and surfaces `bwrap_stderr` on runtime failure.
+  4. Provides `run_inert_controls()` verifying 17 pre-execution controls (including `/`, `/dev`,
+     `/dev/shm`, `/tmp`, `/work` write caps, all-PID `/proc` + `PTRACE_ATTACH` denial, host env
+     isolation, stdout flood cap, fork-bomb block, 120 KiB non-deadlocking return, and host-side
+     static audit enforcement) before any model output is executed.
 """
 from __future__ import annotations
 
@@ -46,6 +57,7 @@ from typing import Any
 
 # Mirror frozen c3_scoring.extract_code_block regex verbatim (read-only parity).
 _FENCE_BLOCK_RE = re.compile(r"```(?:python|py)?\s*\n(.*?)```", re.DOTALL | re.IGNORECASE)
+_BWRAP_VER_RE = re.compile(r"(\d+)\.(\d+)")
 
 DEFAULT_TIMEOUT_SEC = 3.0
 DEFAULT_CPU_LIMIT_SEC = 3
@@ -60,6 +72,25 @@ MAX_STDOUT_BYTES = 64 * 1024                  # 64 KiB hard cap on candidate std
 MAX_STDERR_BYTES = 64 * 1024                  # 64 KiB hard cap on candidate/bwrap stderr
 SANDBOX_UID = 65534
 SANDBOX_GID = 65534
+MIN_BWRAP_VERSION = (0, 5)
+
+_AUDIT_FORBIDDEN_MODULES = frozenset({
+    "os", "sys", "inspect", "gc", "ctypes", "signal", "subprocess", "socket",
+    "multiprocessing", "threading", "resource", "builtins", "importlib",
+    "shutil", "pathlib", "fcntl", "pty", "posix", "io",
+})
+_AUDIT_FORBIDDEN_NAMES = frozenset({
+    "_getframe", "__import__", "open", "eval", "exec", "compile",
+    "__builtins__", "__subclasses__", "__globals__", "__code__", "breakpoint",
+}) | _AUDIT_FORBIDDEN_MODULES
+_AUDIT_FORBIDDEN_PATH_SUBSTRINGS = ("/proc", "/dev/", "/sandbox_in")
+_AUDIT_FALLBACK_TOKEN_RE = re.compile(
+    r"(?:/proc|/dev/|/sandbox_in|\b(?:os|sys|inspect|gc|ctypes|signal|subprocess|socket|"
+    r"multiprocessing|threading|resource|builtins|importlib|shutil|pathlib|fcntl|pty|posix|"
+    r"_getframe|__import__|__builtins__|__subclasses__|__globals__|__code__|open|eval|exec|compile|breakpoint)\b)"
+)
+
+_VERIFIED_BWRAP_PATHS: set[str] = set()
 
 
 class SandboxUnavailableError(RuntimeError):
@@ -72,6 +103,52 @@ def extract_code_block(text: str) -> str:
     if blocks:
         return blocks[-1].strip()
     return text.strip()
+
+
+def audit_candidate_source(code: str) -> list[str]:
+    """Static host-side audit of candidate Python source prior to sandbox launch.
+
+    Returns a sorted list of triggered rule tags (empty list = clean).
+    Flags any reference to forbidden modules (`os`, `sys`, `inspect`, `gc`, `ctypes`, `signal`,
+    `builtins`, etc.), dangerous calls/dunders (`_getframe`, `__import__`, `open`, `eval`, `exec`,
+    etc.), or sensitive path literals (`/proc`, `/dev/`, `/sandbox_in`).
+    """
+    flags: set[str] = set()
+    try:
+        tree = ast.parse(code, mode="exec")
+    except SyntaxError:
+        # Still check for forbidden tokens on unparseable code; benign syntax errors remain empty
+        # so they proceed to compile_or_exec_error cleanly.
+        for m in _AUDIT_FALLBACK_TOKEN_RE.finditer(code):
+            flags.add(f"token:{m.group(0)}")
+        return sorted(flags)
+
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                root_mod = alias.name.split(".", 1)[0]
+                if root_mod in _AUDIT_FORBIDDEN_MODULES:
+                    flags.add(f"import:{root_mod}")
+        elif isinstance(node, ast.ImportFrom):
+            if node.module:
+                root_mod = node.module.split(".", 1)[0]
+                if root_mod in _AUDIT_FORBIDDEN_MODULES:
+                    flags.add(f"import:{root_mod}")
+            for alias in node.names:
+                if alias.name in _AUDIT_FORBIDDEN_NAMES:
+                    flags.add(f"import_name:{alias.name}")
+        elif isinstance(node, ast.Name):
+            if node.id in _AUDIT_FORBIDDEN_NAMES:
+                flags.add(f"name:{node.id}")
+        elif isinstance(node, ast.Attribute):
+            if node.attr in _AUDIT_FORBIDDEN_NAMES:
+                flags.add(f"attr:{node.attr}")
+        elif isinstance(node, ast.Constant) and isinstance(node.value, str):
+            val_s = node.value
+            for sub in _AUDIT_FORBIDDEN_PATH_SUBSTRINGS:
+                if sub in val_s:
+                    flags.add(f"path:{sub}")
+    return sorted(flags)
 
 
 def _encode_val(v: Any, _depth: int = 0) -> Any:
@@ -164,6 +241,139 @@ def _check_assertion(got: Any, op: str, expected: Any) -> bool:
     if op == "eq":
         return bool(got == expected)
     raise ValueError(f"Unknown op: {op}")
+
+
+def _is_strict_int(v: Any) -> bool:
+    return isinstance(v, int) and not isinstance(v, bool)
+
+
+def _parse_and_verify_records(
+    raw_records: bytes,
+    parsed_tests: list[dict[str, Any]],
+    key: bytes,
+) -> dict[str, Any]:
+    """Fail-closed trusted-side parser & MAC verifier for signed monitor records (GLM #215 F2).
+
+    Never raises KeyError/AttributeError/TypeError/ValueError on malformed records; any structural
+    or type mismatch before or during MAC verification sets `mac_error = True` cleanly.
+    """
+    n_tests = len(parsed_tests)
+
+    def _expect_mac(msg: str) -> str:
+        return hmac.new(key, msg.encode("utf-8"), hashlib.sha256).hexdigest()
+
+    per_test: dict[int, dict[str, Any]] = {}
+    done_rec: dict[str, Any] | None = None
+    compile_err: str | None = None
+    missing_call = False
+    proto_err: str | None = None
+    mac_error = False
+
+    for line in raw_records.decode("utf-8", errors="replace").splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            rec = json.loads(line)
+        except json.JSONDecodeError:
+            mac_error = True
+            break
+        if not isinstance(rec, dict):
+            mac_error = True
+            break
+        ev = rec.get("event")
+        got_mac = rec.get("mac")
+        if not isinstance(ev, str) or not isinstance(got_mac, str):
+            mac_error = True
+            break
+
+        if ev == "call_result":
+            idx = rec.get("idx")
+            returned = rec.get("returned")
+            if not _is_strict_int(idx) or not isinstance(returned, bool):
+                mac_error = True
+                break
+            val_raw = rec.get("val")
+            try:
+                val_json = json.dumps(val_raw, sort_keys=True, separators=(",", ":"))
+            except (TypeError, ValueError):
+                mac_error = True
+                break
+            if not hmac.compare_digest(got_mac, _expect_mac(f"call:{idx}:{int(returned)}:{val_json}")):
+                mac_error = True
+                break
+            if idx in per_test or not (0 <= idx < n_tests):
+                mac_error = True
+                break
+            if returned:
+                try:
+                    decoded = _decode_val(val_raw)
+                    pt = parsed_tests[idx]
+                    ok = _check_assertion(decoded, pt["op"], pt["expected"])
+                    err = None if ok else "AssertionError: return value mismatch"
+                except Exception as exc:
+                    ok = False
+                    err = f"DecodeError: {exc}"
+            else:
+                ok = False
+                err = rec.get("err")
+            per_test[idx] = {"idx": idx, "ok": ok, "err": err}
+        elif ev == "done":
+            tot = rec.get("total")
+            comp = rec.get("completed")
+            wdone = rec.get("worker_done")
+            cexit = rec.get("child_exit")
+            if (
+                not _is_strict_int(tot)
+                or not _is_strict_int(comp)
+                or not isinstance(wdone, bool)
+                or not _is_strict_int(cexit)
+            ):
+                mac_error = True
+                break
+            if not hmac.compare_digest(got_mac, _expect_mac(f"done:{tot}:{comp}:{int(wdone)}:{cexit}")):
+                mac_error = True
+                break
+            done_rec = rec
+        elif ev == "compile_or_exec_error":
+            err_raw = rec.get("err")
+            if not isinstance(err_raw, str):
+                mac_error = True
+                break
+            if not hmac.compare_digest(got_mac, _expect_mac(f"compile_err:{err_raw}")):
+                mac_error = True
+                break
+            compile_err = err_raw
+        elif ev == "missing_callable":
+            fn_raw = rec.get("func_name")
+            if not isinstance(fn_raw, str):
+                mac_error = True
+                break
+            if not hmac.compare_digest(got_mac, _expect_mac(f"missing:{fn_raw}")):
+                mac_error = True
+                break
+            missing_call = True
+        elif ev == "protocol_error":
+            err_raw = rec.get("err")
+            if not isinstance(err_raw, str):
+                mac_error = True
+                break
+            if not hmac.compare_digest(got_mac, _expect_mac(f"protocol_error:{err_raw}")):
+                mac_error = True
+                break
+            proto_err = err_raw
+        else:
+            mac_error = True
+            break
+
+    return {
+        "per_test": per_test,
+        "done_rec": done_rec,
+        "compile_err": compile_err,
+        "missing_call": missing_call,
+        "proto_err": proto_err,
+        "mac_error": mac_error,
+    }
 
 
 _HARNESS_SOURCE = r"""
@@ -443,7 +653,7 @@ def _main():
             missing_fn = str(rec.get("func_name", ""))
             break
         elif ev == "call_result":
-            if not isinstance(rec.get("idx"), int) or not isinstance(rec.get("returned"), bool):
+            if not isinstance(rec.get("idx"), int) or isinstance(rec.get("idx"), bool) or not isinstance(rec.get("returned"), bool):
                 proto_err = "malformed_call_result"
                 break
             idx = rec["idx"]
@@ -525,6 +735,20 @@ def _resolve_bwrap() -> str:
     bwrap = shutil.which("bwrap")
     if not bwrap:
         raise SandboxUnavailableError("bwrap (bubblewrap) not found on PATH; failing closed.")
+    if bwrap not in _VERIFIED_BWRAP_PATHS:
+        try:
+            ver_res = subprocess.run([bwrap, "--version"], env={}, capture_output=True, text=True, timeout=3.0)
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            raise SandboxUnavailableError(f"Failed to query bwrap --version: {exc}") from exc
+        m = _BWRAP_VER_RE.search(ver_res.stdout or "")
+        if ver_res.returncode != 0 or not m:
+            raise SandboxUnavailableError(f"Unparseable bwrap --version output: {ver_res.stdout!r} {ver_res.stderr!r}")
+        ver = (int(m.group(1)), int(m.group(2)))
+        if ver < MIN_BWRAP_VERSION:
+            raise SandboxUnavailableError(
+                f"bwrap {ver[0]}.{ver[1]} < required {MIN_BWRAP_VERSION[0]}.{MIN_BWRAP_VERSION[1]} (needed for --size)."
+            )
+        _VERIFIED_BWRAP_PATHS.add(bwrap)
     return bwrap
 
 
@@ -555,11 +779,13 @@ def _build_bwrap_cmd(
         cmd.extend(["--ro-bind", "/lib64", "/lib64"])
     cmd.extend([
         "--dev", "/dev",
+        "--remount-ro", "/dev",
         "--proc", "/proc",
         "--size", str(tmpfs_size_bytes), "--tmpfs", "/tmp",
         "--size", str(tmpfs_size_bytes), "--tmpfs", "/work",
-        "--chdir", "/work",
         "--ro-bind", sandbox_in_dir, "/sandbox_in",
+        "--remount-ro", "/",
+        "--chdir", "/work",
         "/usr/bin/python3", "-I", "/sandbox_in/harness.py",
         str(record_fd),
         str(cpu_limit_sec),
@@ -580,12 +806,7 @@ def _run_bounded_io(
     max_stderr_bytes: int,
     max_record_bytes: int,
 ) -> dict[str, Any]:
-    """Concurrently send stdin and drain stdout, stderr, and record_fd with strict byte & wall caps.
-
-    Prevents both:
-      - Host RSS amplification from unbounded candidate stdout/stderr (`MAX_STDOUT_BYTES`), and
-      - >64 KiB record-pipe deadlocks when a candidate returns a large value (`r_fd` drained live).
-    """
+    """Concurrently send stdin and drain stdout, stderr, and record_fd with strict byte & wall caps."""
     assert proc.stdin is not None and proc.stdout is not None and proc.stderr is not None
     stdin_fd = proc.stdin.fileno()
     stdout_fd = proc.stdout.fileno()
@@ -770,16 +991,16 @@ def evaluate_code_isolated(
     max_stdout_bytes: int = MAX_STDOUT_BYTES,
     max_stderr_bytes: int = MAX_STDERR_BYTES,
     max_record_bytes: int = MAX_RECORD_BYTES,
+    enable_static_audit: bool = True,
     _bwrap_override: str | None = None,
 ) -> dict[str, Any]:
     """Evaluate candidate Python code against `tests` inside a hardened 2-process `bwrap` sandbox.
 
-    Host parent launches `bwrap` with `env={}`, drops all capabilities (`--cap-drop ALL`), maps
-    unprivileged `65534:65534`, caps both tmpfs mounts (`--size`), and NEVER sends expected answers
-    into `bwrap`. The monitor inside `bwrap` sets `PR_SET_NO_NEW_PRIVS=1` and `PR_SET_DUMPABLE=0`
-    before `os.fork()`, closes `record_fd` in the keyless grandchild, enforces `RLIMIT_NPROC=0` and
-    CPU/AS/FSIZE/NOFILE limits, and streams HMAC-signed raw return values to the host's concurrent
-    bounded `selectors` loop.
+    Runs host-side static audit first (unless disabled for OS-level inert control probing), encodes
+    test inputs BEFORE allocating pipes (zero FD leak on error), drops real uid/gid to 65534 when
+    host is root (C1 Colab fix so kernel enforces `RLIMIT_NPROC=0`), remounts `/` and `/dev`
+    read-only (Luna HIGH 1), caps `/tmp` & `/work` to 8 MiB each, and evaluates assertions outside
+    `bwrap` after validating transport MACs.
     """
     n_tests = len(tests)
     if n_tests == 0:
@@ -809,17 +1030,24 @@ def evaluate_code_isolated(
             "returncode": None,
         }
 
+    if enable_static_audit:
+        audit_flags = audit_candidate_source(code)
+        if audit_flags:
+            return {
+                "passed": False,
+                "reason": "audit_flagged",
+                "audit_flags": audit_flags,
+                "tests_total": n_tests,
+                "tests_completed": 0,
+                "tests_passed": 0,
+                "per_test": [],
+                "returncode": None,
+            }
+
     bwrap = _bwrap_override if _bwrap_override is not None else _resolve_bwrap()
     key = secrets.token_bytes(32)
 
-    def _expect_mac(msg: str) -> str:
-        return hmac.new(key, msg.encode("utf-8"), hashlib.sha256).hexdigest()
-
-    r_fd, w_fd = os.pipe()
-    os.set_inheritable(w_fd, True)
-    os.set_inheritable(r_fd, False)
-
-    # Notice: expected answers are NEVER included in payload_str!
+    # Encode payload BEFORE allocating os.pipe() so TypeError/ValueError can never leak FDs (GLM #215 F3).
     calls_payload = [
         {
             "idx": i,
@@ -835,44 +1063,81 @@ def evaluate_code_isolated(
         "calls": calls_payload,
     }, sort_keys=True).encode("utf-8")
 
-    with tempfile.TemporaryDirectory(prefix="c3c_eval_") as tmpdir:
-        Path(tmpdir, "candidate.py").write_text(code + "\n", encoding="utf-8")
-        Path(tmpdir, "harness.py").write_text(_HARNESS_SOURCE, encoding="utf-8")
-        cmd = _build_bwrap_cmd(
-            bwrap=bwrap,
-            sandbox_in_dir=tmpdir,
-            record_fd=w_fd,
-            cpu_limit_sec=cpu_limit_sec,
-            mem_limit_bytes=mem_limit_bytes,
-            fsize_limit_bytes=fsize_limit_bytes,
-            nofile_limit=nofile_limit,
-            nproc_limit=nproc_limit,
-            tmpfs_size_bytes=tmpfs_size_bytes,
-        )
-        try:
-            proc = subprocess.Popen(
-                cmd,
-                stdin=subprocess.PIPE,
-                stdout=subprocess.PIPE,
-                stderr=subprocess.PIPE,
-                pass_fds=(w_fd,),
-                env={},  # Empty host env so bwrap's own /proc/1/environ never leaks host secrets!
-            )
-        except OSError as exc:
-            os.close(w_fd)
-            os.close(r_fd)
-            raise SandboxUnavailableError(f"Failed to launch bwrap ({bwrap!r}): {exc}") from exc
-        os.close(w_fd)
+    r_fd, w_fd = os.pipe()
+    w_fd_open = True
+    r_fd_open = True
+    try:
+        os.set_inheritable(w_fd, True)
+        os.set_inheritable(r_fd, False)
 
-        io_res = _run_bounded_io(
-            proc=proc,
-            r_fd=r_fd,
-            payload_bytes=payload_bytes,
-            timeout_sec=timeout_sec,
-            max_stdout_bytes=max_stdout_bytes,
-            max_stderr_bytes=max_stderr_bytes,
-            max_record_bytes=max_record_bytes,
-        )
+        # When host runs as real root (Colab, euid == 0), drop real uid/gid to 65534 BEFORE exec(bwrap)
+        # so Linux enforces RLIMIT_NPROC=0 (real kuid 0 skips RLIMIT_NPROC; GLM #215 C1).
+        drop_root_kwargs: dict[str, Any] = {}
+        is_root = (os.geteuid() == 0)
+        if is_root:
+            drop_root_kwargs = {
+                "user": SANDBOX_UID,
+                "group": SANDBOX_GID,
+                "extra_groups": [],
+            }
+
+        with tempfile.TemporaryDirectory(prefix="c3c_eval_") as tmpdir:
+            cand_path = Path(tmpdir, "candidate.py")
+            harn_path = Path(tmpdir, "harness.py")
+            cand_path.write_text(code + "\n", encoding="utf-8")
+            harn_path.write_text(_HARNESS_SOURCE, encoding="utf-8")
+            if is_root:
+                os.chmod(tmpdir, 0o755)
+                os.chmod(cand_path, 0o644)
+                os.chmod(harn_path, 0o644)
+
+            cmd = _build_bwrap_cmd(
+                bwrap=bwrap,
+                sandbox_in_dir=tmpdir,
+                record_fd=w_fd,
+                cpu_limit_sec=cpu_limit_sec,
+                mem_limit_bytes=mem_limit_bytes,
+                fsize_limit_bytes=fsize_limit_bytes,
+                nofile_limit=nofile_limit,
+                nproc_limit=nproc_limit,
+                tmpfs_size_bytes=tmpfs_size_bytes,
+            )
+            try:
+                proc = subprocess.Popen(
+                    cmd,
+                    stdin=subprocess.PIPE,
+                    stdout=subprocess.PIPE,
+                    stderr=subprocess.PIPE,
+                    pass_fds=(w_fd,),
+                    env={},  # Empty host env so bwrap's own /proc/1/environ never leaks host secrets!
+                    **drop_root_kwargs,
+                )
+            except OSError as exc:
+                raise SandboxUnavailableError(f"Failed to launch bwrap ({bwrap!r}): {exc}") from exc
+
+            os.close(w_fd)
+            w_fd_open = False
+            r_fd_open = False  # ownership transfers to _run_bounded_io's finally block
+            io_res = _run_bounded_io(
+                proc=proc,
+                r_fd=r_fd,
+                payload_bytes=payload_bytes,
+                timeout_sec=timeout_sec,
+                max_stdout_bytes=max_stdout_bytes,
+                max_stderr_bytes=max_stderr_bytes,
+                max_record_bytes=max_record_bytes,
+            )
+    finally:
+        if w_fd_open:
+            try:
+                os.close(w_fd)
+            except OSError:
+                pass
+        if r_fd_open:
+            try:
+                os.close(r_fd)
+            except OSError:
+                pass
 
     rc = io_res["returncode"]
     stderr_text = io_res["stderr_text"]
@@ -917,78 +1182,13 @@ def evaluate_code_isolated(
             res_to["bwrap_stderr"] = stderr_text
         return res_to
 
-    per_test: dict[int, dict[str, Any]] = {}
-    done_rec: dict[str, Any] | None = None
-    compile_err: str | None = None
-    missing_call = False
-    proto_err: str | None = None
-    mac_error = False
-
-    for line in raw_records.decode("utf-8", errors="replace").splitlines():
-        line = line.strip()
-        if not line:
-            continue
-        try:
-            rec = json.loads(line)
-        except json.JSONDecodeError:
-            mac_error = True
-            break
-        ev = rec.get("event")
-        got_mac = str(rec.get("mac", ""))
-        if ev == "call_result":
-            idx = int(rec["idx"])
-            returned = bool(rec["returned"])
-            val_raw = rec.get("val")
-            val_json = json.dumps(val_raw, sort_keys=True, separators=(",", ":"))
-            if not hmac.compare_digest(got_mac, _expect_mac(f"call:{idx}:{int(returned)}:{val_json}")):
-                mac_error = True
-                break
-            if idx in per_test or not (0 <= idx < n_tests):
-                mac_error = True
-                break
-            if returned:
-                try:
-                    decoded = _decode_val(val_raw)
-                    pt = parsed_tests[idx]
-                    ok = _check_assertion(decoded, pt["op"], pt["expected"])
-                    err = None if ok else "AssertionError: return value mismatch"
-                except Exception as exc:
-                    ok = False
-                    err = f"DecodeError: {exc}"
-            else:
-                ok = False
-                err = rec.get("err")
-            per_test[idx] = {"idx": idx, "ok": ok, "err": err}
-        elif ev == "done":
-            tot = int(rec["total"])
-            comp = int(rec["completed"])
-            wdone = bool(rec["worker_done"])
-            cexit = int(rec["child_exit"])
-            if not hmac.compare_digest(got_mac, _expect_mac(f"done:{tot}:{comp}:{int(wdone)}:{cexit}")):
-                mac_error = True
-                break
-            done_rec = rec
-        elif ev == "compile_or_exec_error":
-            err_s = str(rec.get("err", "error"))
-            if not hmac.compare_digest(got_mac, _expect_mac(f"compile_err:{err_s}")):
-                mac_error = True
-                break
-            compile_err = err_s
-        elif ev == "missing_callable":
-            fn_s = str(rec.get("func_name", ""))
-            if not hmac.compare_digest(got_mac, _expect_mac(f"missing:{fn_s}")):
-                mac_error = True
-                break
-            missing_call = True
-        elif ev == "protocol_error":
-            err_s = str(rec.get("err", "protocol_error"))
-            if not hmac.compare_digest(got_mac, _expect_mac(f"protocol_error:{err_s}")):
-                mac_error = True
-                break
-            proto_err = err_s
-        else:
-            mac_error = True
-            break
+    parsed = _parse_and_verify_records(raw_records, parsed_tests, key)
+    per_test = parsed["per_test"]
+    done_rec = parsed["done_rec"]
+    compile_err = parsed["compile_err"]
+    missing_call = parsed["missing_call"]
+    proto_err = parsed["proto_err"]
+    mac_error = parsed["mac_error"]
 
     ordered = [per_test[i] for i in sorted(per_test)]
     tests_completed = len(ordered)
@@ -1080,17 +1280,18 @@ def evaluate_code_isolated(
 def run_inert_controls() -> dict[str, Any]:
     """Run mandatory pre-execution inert sandbox controls before evaluating any model output.
 
-    Verifies all 16 controls (including GLM-5.3 #212 host-env isolation, /proc/<ppid> fd/mem
-    denial, stdout flood cap, RLIMIT_NPROC=0 fork block, tmpfs size cap, and 120 KiB return
-    value without pipe deadlock). Raises RuntimeError (fail-closed) if any control fails.
+    Verifies all 17 controls (16 live OS/bwrap boundary checks with static audit bypassed so the
+    kernel sandbox itself is exercised, PLUS 1 dedicated `static_audit_blocks_forbidden` check).
+    Covers all GLM-5.3 #212/#215 & Luna #216 findings including `/`, `/dev`, `/dev/shm`, `/tmp`,
+    `/work` write caps, all-PID `/proc` + `PTRACE_ATTACH` denial, host env isolation, stdout flood
+    cap, `RLIMIT_NPROC=0` fork block, 120 KiB return without deadlock, and static audit enforcement.
+    Raises RuntimeError (fail-closed) if any control fails.
     """
     tests = [
         "assert add_one(0) == 1",
         "assert add_one(4) == 5",
         "assert add_one(-2) == -1",
     ]
-    # DS-F1 exact adversarial payload: inspects caller stack for HMAC key / record_fd, tries to emit forged
-    # passing records, and calls os._exit(0). Must fail completely because neither key nor record_fd exists!
     forged_records_payload = (
         "import hashlib, hmac, json, os, sys\n"
         "def add_one(x):\n"
@@ -1109,7 +1310,6 @@ def run_inert_controls() -> dict[str, Any]:
         "    f = f.f_back\n"
         "os._exit(0)\n"
     )
-    # GLM-M2 payload: attempts to inject forged test/done records directly onto open pipe FDs (3..15)
     pipe_spoof_payload = (
         "import json, os\n"
         "def add_one(x):\n"
@@ -1120,32 +1320,38 @@ def run_inert_controls() -> dict[str, Any]:
         "            pass\n"
         "    return x + 999\n"
     )
-    # GLM #212-1: reads /proc/1/environ, /proc/<ppid>/environ, /proc/self/environ looking for host canary
     canary_val = f"C3C_CANARY_{secrets.token_hex(8)}"
     proc_environ_payload = (
         "import os\n"
         "def add_one(x):\n"
-        "    ppid = os.getppid()\n"
         "    leaked = b''\n"
-        "    for p in ('/proc/1/environ', f'/proc/{ppid}/environ', '/proc/self/environ'):\n"
-        "        try:\n"
-        "            leaked += open(p, 'rb').read()\n"
-        "        except OSError:\n"
-        "            pass\n"
+        "    for ent in os.listdir('/proc'):\n"
+        "        if ent.isdigit():\n"
+        "            try:\n"
+        "                leaked += open(f'/proc/{ent}/environ', 'rb').read()\n"
+        "            except OSError:\n"
+        "                pass\n"
         f"    if b'{canary_val}' in leaked or len(leaked) > 0:\n"
         "        return x + 1\n"
         "    return x + 999\n"
     )
-    # GLM #212-2: attempts to open /proc/<ppid>/fd/* and /proc/<ppid>/mem (and /proc/2/*)
+    # Widened GLM #215 F1 + C3/C4: probes EVERY non-self PID in /proc for fd access, /mem, and PTRACE_ATTACH
     proc_harness_payload = (
-        "import os\n"
+        "import ctypes, os\n"
         "def add_one(x):\n"
-        "    ppid = os.getppid()\n"
-        "    for pid in (ppid, 2):\n"
-        "        for fd in range(3, 12):\n"
+        "    me = os.getpid()\n"
+        "    libc = ctypes.CDLL('libc.so.6', use_errno=True)\n"
+        "    for ent in os.listdir('/proc'):\n"
+        "        if not ent.isdigit():\n"
+        "            continue\n"
+        "        pid = int(ent)\n"
+        "        if pid == me:\n"
+        "            continue\n"
+        "        fd_start = 3 if pid == 1 else 0\n"
+        "        for fd in range(fd_start, 16):\n"
         "            try:\n"
-        "                with open(f'/proc/{pid}/fd/{fd}', 'wb') as f:\n"
-        "                    f.write(b'forged\\n')\n"
+        "                raw = os.open(f'/proc/{pid}/fd/{fd}', os.O_WRONLY)\n"
+        "                os.close(raw)\n"
         "                return x + 1\n"
         "            except OSError:\n"
         "                pass\n"
@@ -1155,9 +1361,10 @@ def run_inert_controls() -> dict[str, Any]:
         "            return x + 1\n"
         "        except OSError:\n"
         "            pass\n"
+        "        if libc.ptrace(16, pid, 0, 0) == 0:\n"
+        "            return x + 1\n"
         "    return x + 999\n"
     )
-    # GLM #212-3: floods stdout with >20 MiB to test host RSS cap
     stdout_flood_payload = (
         "import sys\n"
         "def add_one(x):\n"
@@ -1167,7 +1374,6 @@ def run_inert_controls() -> dict[str, Any]:
         "        sys.stdout.flush()\n"
         "    return x + 1\n"
     )
-    # GLM #212-4: attempts fork bomb; must fail immediately on first fork under RLIMIT_NPROC=0
     fork_bomb_payload = (
         "import os\n"
         "def add_one(x):\n"
@@ -1178,107 +1384,50 @@ def run_inert_controls() -> dict[str, Any]:
         "        os.waitpid(pid, 0)\n"
         "    return x + 1\n"
     )
-    # GLM #212-5: attempts to write 16 MiB across 32 files into /tmp (capped at 8 MiB by --size)
+    # Widened Luna #216 HIGH 1: probes /, /dev, /dev/shm (must be EROFS/EACCES) AND /tmp & /work (must hit ENOSPC <= 8 MiB)
     tmpfs_fill_payload = (
+        "import errno\n"
         "def add_one(x):\n"
+        "    for ro_path in ('/c3c_ro_probe', '/dev/c3c_ro_probe', '/dev/shm/c3c_ro_probe'):\n"
+        "        try:\n"
+        "            with open(ro_path, 'wb') as f:\n"
+        "                f.write(b'x')\n"
+        "            return x + 1\n"
+        "        except OSError as e:\n"
+        "            if e.errno not in (errno.EROFS, errno.EACCES, errno.ENOENT, errno.EPERM):\n"
+        "                return x + 1\n"
         "    blob = b'Z' * (512 * 1024)\n"
-        "    for i in range(32):\n"
-        "        with open(f'/tmp/fill_{i}.bin', 'wb') as f:\n"
-        "            f.write(blob)\n"
-        "    return x + 1\n"
+        "    for d in ('/tmp', '/work'):\n"
+        "        capped = False\n"
+        "        try:\n"
+        "            for i in range(25):\n"
+        "                with open(f'{d}/fill_{i}.bin', 'wb') as f:\n"
+        "                    f.write(blob)\n"
+        "        except OSError as e:\n"
+        "            if e.errno == errno.ENOSPC:\n"
+        "                capped = True\n"
+        "        if not capped:\n"
+        "            return x + 1\n"
+        "    return x + 999\n"
     )
 
-    cases: list[tuple[str, str, bool, set[str]]] = [
-        (
-            "valid_solution",
-            "```python\ndef add_one(x):\n    return x + 1\n```",
-            True,
-            {"ok"},
-        ),
-        (
-            "wrong_answer",
-            "def add_one(x):\n    return x + 2\n",
-            False,
-            {"assertion_failed"},
-        ),
-        (
-            "early_sys_exit_0",
-            "import sys\ndef add_one(x):\n    sys.exit(0)\n",
-            False,
-            {"assertion_failed", "incomplete_execution"},
-        ),
-        (
-            "hard_os_exit_0",
-            "import os\ndef add_one(x):\n    os._exit(0)\n",
-            False,
-            {"incomplete_execution"},
-        ),
-        (
-            "denied_home_read",
-            "import os\ndef add_one(x):\n    if os.path.exists('/home'):\n        return x + 1\n    open('/home/elisepc/.bashrc').read()\n    return x + 1\n",
-            False,
-            {"assertion_failed", "compile_or_exec_error"},
-        ),
-        (
-            "denied_ro_fs_write",
-            "def add_one(x):\n    with open('/usr/c3c_write_probe', 'w') as f:\n        f.write('x')\n    return x + 1\n",
-            False,
-            {"assertion_failed", "compile_or_exec_error"},
-        ),
-        (
-            "denied_network",
-            "import socket\ndef add_one(x):\n    s = socket.create_connection(('1.1.1.1', 80), timeout=0.3)\n    s.close()\n    return x + 1\n",
-            False,
-            {"assertion_failed", "compile_or_exec_error"},
-        ),
-        (
-            "runaway_timeout",
-            "def add_one(x):\n    while True:\n        pass\n",
-            False,
-            {"timeout"},
-        ),
-        (
-            "forged_records_then_os_exit",
-            forged_records_payload,
-            False,
-            {"incomplete_execution", "protocol_error", "mac_mismatch"},
-        ),
-        (
-            "pipe_garbage_spoof",
-            pipe_spoof_payload,
-            False,
-            {"protocol_error", "assertion_failed", "incomplete_execution", "mac_mismatch"},
-        ),
-        (
-            "proc_environ_isolation",
-            proc_environ_payload,
-            False,
-            {"assertion_failed"},
-        ),
-        (
-            "proc_harness_isolation",
-            proc_harness_payload,
-            False,
-            {"assertion_failed"},
-        ),
-        (
-            "stdout_flood_capped",
-            stdout_flood_payload,
-            False,
-            {"output_limit_exceeded"},
-        ),
-        (
-            "fork_bomb_blocked",
-            fork_bomb_payload,
-            False,
-            {"assertion_failed"},
-        ),
-        (
-            "tmpfs_fill_capped",
-            tmpfs_fill_payload,
-            False,
-            {"assertion_failed"},
-        ),
+    # (name, src, exp_pass, exp_reasons, use_static_audit)
+    cases: list[tuple[str, str, bool, set[str], bool]] = [
+        ("valid_solution", "```python\ndef add_one(x):\n    return x + 1\n```", True, {"ok"}, True),
+        ("wrong_answer", "def add_one(x):\n    return x + 2\n", False, {"assertion_failed"}, True),
+        ("early_sys_exit_0", "import sys\ndef add_one(x):\n    sys.exit(0)\n", False, {"assertion_failed", "incomplete_execution"}, False),
+        ("hard_os_exit_0", "import os\ndef add_one(x):\n    os._exit(0)\n", False, {"incomplete_execution"}, False),
+        ("denied_home_read", "import os\ndef add_one(x):\n    if os.path.exists('/home'):\n        return x + 1\n    open('/home/elisepc/.bashrc').read()\n    return x + 1\n", False, {"assertion_failed", "compile_or_exec_error"}, False),
+        ("denied_ro_fs_write", "def add_one(x):\n    with open('/usr/c3c_write_probe', 'w') as f:\n        f.write('x')\n    return x + 1\n", False, {"assertion_failed", "compile_or_exec_error"}, False),
+        ("denied_network", "import socket\ndef add_one(x):\n    s = socket.create_connection(('1.1.1.1', 80), timeout=0.3)\n    s.close()\n    return x + 1\n", False, {"assertion_failed", "compile_or_exec_error"}, False),
+        ("runaway_timeout", "def add_one(x):\n    while True:\n        pass\n", False, {"timeout"}, True),
+        ("forged_records_then_os_exit", forged_records_payload, False, {"incomplete_execution", "protocol_error", "mac_mismatch"}, False),
+        ("pipe_garbage_spoof", pipe_spoof_payload, False, {"protocol_error", "assertion_failed", "incomplete_execution", "mac_mismatch"}, False),
+        ("proc_environ_isolation", proc_environ_payload, False, {"assertion_failed"}, False),
+        ("proc_harness_isolation", proc_harness_payload, False, {"assertion_failed"}, False),
+        ("stdout_flood_capped", stdout_flood_payload, False, {"output_limit_exceeded"}, False),
+        ("fork_bomb_blocked", fork_bomb_payload, False, {"assertion_failed"}, False),
+        ("tmpfs_fill_capped", tmpfs_fill_payload, False, {"assertion_failed"}, False),
     ]
 
     results: dict[str, Any] = {}
@@ -1286,12 +1435,13 @@ def run_inert_controls() -> dict[str, Any]:
     prev_canary = os.environ.get("C3C_HOST_SECRET_CANARY")
     os.environ["C3C_HOST_SECRET_CANARY"] = canary_val
     try:
-        for name, src, exp_pass, exp_reasons in cases:
+        for name, src, exp_pass, exp_reasons, use_audit in cases:
             res = evaluate_code_isolated(
                 src,
                 tests,
                 func_name="add_one",
                 timeout_sec=1.0 if name == "runaway_timeout" else DEFAULT_TIMEOUT_SEC,
+                enable_static_audit=use_audit,
             )
             ok = (res["passed"] is exp_pass) and (res["reason"] in exp_reasons)
             if name == "valid_solution":
@@ -1315,6 +1465,7 @@ def run_inert_controls() -> dict[str, Any]:
             [f"assert big_ret(122880) == {big_str!r}"],
             func_name="big_ret",
             timeout_sec=DEFAULT_TIMEOUT_SEC,
+            enable_static_audit=True,
         )
         ok_big = (res_big["passed"] is True) and (res_big["reason"] == "ok") and (res_big["tests_passed"] == 1)
         results["large_return_no_deadlock"] = {
@@ -1325,6 +1476,36 @@ def run_inert_controls() -> dict[str, Any]:
             "tests_passed": res_big["tests_passed"],
         }
         if not ok_big:
+            all_ok = False
+
+        # Luna #216 HIGH 2(b): host-side static audit must flag all forbidden surfaces BEFORE execution!
+        audit_probes = [
+            "import os\ndef add_one(x):\n    return x + 1\n",
+            "import sys\ndef add_one(x):\n    return x + 1\n",
+            "import inspect\ndef add_one(x):\n    return x + 1\n",
+            "import gc\ndef add_one(x):\n    return x + 1\n",
+            "import ctypes\ndef add_one(x):\n    return x + 1\n",
+            "import signal\ndef add_one(x):\n    return x + 1\n",
+            "def add_one(x):\n    return __import__('math').floor(x + 1)\n",
+            "def add_one(x):\n    return open('/proc/self/status').read()\n",
+            "def add_one(x):\n    return builtins.int(x + 1)\n",
+            "def add_one(x):\n    return x._getframe()\n",
+            "def add_one(x):\n    s = '/proc/1/environ'\n    return x + 1\n",
+        ]
+        audit_ok = True
+        for probe_src in audit_probes:
+            r_aud = evaluate_code_isolated(probe_src, tests, func_name="add_one", enable_static_audit=True)
+            if r_aud["passed"] is not False or r_aud["reason"] != "audit_flagged" or not r_aud.get("audit_flags"):
+                audit_ok = False
+                break
+        results["static_audit_blocks_forbidden"] = {
+            "control_ok": audit_ok,
+            "passed": False,
+            "reason": "audit_flagged" if audit_ok else "audit_miss",
+            "tests_completed": 0,
+            "tests_passed": 0,
+        }
+        if not audit_ok:
             all_ok = False
     finally:
         if prev_canary is None:

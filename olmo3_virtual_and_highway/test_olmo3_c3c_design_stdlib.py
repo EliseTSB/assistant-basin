@@ -110,7 +110,7 @@ class TestStageC3cDesignStdlib(unittest.TestCase):
         self.assertEqual(len(gm), 9)
         self.assertEqual(self.const["endpoint_definitions"]["restore_check_invariant"]["sanity_floor_value"], 372)
         self.assertIn(">= 372", gm["C3c.0.1_zero_hook_restore_liveness_and_b1_determinism"]["formula"])
-        self.assertIn("16/16 PASS", gm["C3c.0.2_finiteness_delivery_rand_kl_ban_and_sandbox_preflight"]["formula"])
+        self.assertIn("17/17 PASS", gm["C3c.0.2_finiteness_delivery_rand_kl_ban_and_sandbox_preflight"]["formula"])
         self.assertIn("NOT_APPLICABLE_BRANCH_B", gm["C3c.0.2_finiteness_delivery_rand_kl_ban_and_sandbox_preflight"]["formula"])
         self.assertIn(">= 0.90 (>= 18/20)", gm["C3c.0.3_completeness_and_plain_sanity"]["formula"])
 
@@ -183,7 +183,7 @@ class TestStageC3cDesignStdlib(unittest.TestCase):
     def test_04_sandboxed_code_evaluator_inert_controls_stdlib(self) -> None:
         inert = c3c_code_eval.run_inert_controls()
         self.assertTrue(inert["all_controls_passed"])
-        self.assertEqual(len(inert["controls"]), 16)
+        self.assertEqual(len(inert["controls"]), 17)
         for req in (
             "forged_records_then_os_exit",
             "pipe_garbage_spoof",
@@ -193,6 +193,7 @@ class TestStageC3cDesignStdlib(unittest.TestCase):
             "fork_bomb_blocked",
             "tmpfs_fill_capped",
             "large_return_no_deadlock",
+            "static_audit_blocks_forbidden",
         ):
             self.assertIn(req, inert["controls"])
         for name, row in inert["controls"].items():
@@ -207,6 +208,29 @@ class TestStageC3cDesignStdlib(unittest.TestCase):
         self.assertFalse(err_res["passed"])
         self.assertEqual(err_res["reason"], "sandbox_runtime_error")
         self.assertTrue(bool(err_res.get("bwrap_stderr")))
+        # Verify GLM #215 F2: malformed host-side records fail closed as mac_error (never raise!)
+        parsed_tests = [c3c_code_eval._parse_assert_test("assert f(1) == 1", "f")]
+        for bad_line in (
+            b'{"event":"call_result"}\n',
+            b'[]\n',
+            b'{"event":"call_result","idx":"zero","returned":true,"mac":"0"}\n',
+            b'{"event":"call_result","idx":true,"returned":true,"mac":"0"}\n',
+            b'{"event":"done"}\n',
+            b'{"event":"done","total":1,"completed":1,"worker_done":"yes","child_exit":0,"mac":"0"}\n',
+        ):
+            out = c3c_code_eval._parse_and_verify_records(bad_line, parsed_tests, b"k" * 32)
+            self.assertTrue(out["mac_error"], f"Malformed record did not set mac_error: {bad_line!r}")
+        # Verify GLM #215 F3: encoding error (e.g. bytes literal) raises TypeError with ZERO FD leak
+        import os as _os
+        fds_before = len(_os.listdir("/proc/self/fd"))
+        with self.assertRaises(TypeError):
+            c3c_code_eval.evaluate_code_isolated(
+                "def f(x):\n    return x\n",
+                ["assert f(b'abc') == 1"],
+                func_name="f",
+            )
+        fds_after = len(_os.listdir("/proc/self/fd"))
+        self.assertEqual(fds_before, fds_after)
 
     def test_05_power_table_and_budget_pinned_in_design(self) -> None:
         pw = self.const["power_analysis_0cu"]

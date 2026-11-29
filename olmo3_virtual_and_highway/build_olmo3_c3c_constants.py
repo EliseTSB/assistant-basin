@@ -24,10 +24,11 @@ Folds Stage C3c Round-1 (#194/#197 items A–I), Round-2 (#202 DeepSeek + GLM 5.
   3. Frozen Pre-GPU Execution Branches (`FULL_PREFLIGHT_PASS` vs `ZERO_JUDGE_PREFLIGHT_FAIL`):
      Explicit per-branch row manifests (`1,536` vs `936` base gens), per-branch `C3c.0.2`/`C3c.0.3` gate applicability,
      and dry status walkthroughs so deliberate Pillar A omission on `C3c.R_preflight == FAIL` never blocks `H3` or `H2`.
-  4. Process-Isolated, Keyless, Test-Blind Sandboxed Python Evaluator (`c3c_code_eval.py`, 16/16 inert controls verified
-     at 0 CU folding GLM-5.3 #212 findings: `env={}` + `--uid 65534 --gid 65534 --cap-drop ALL`, `PR_SET_NO_NEW_PRIVS` +
-     `PR_SET_DUMPABLE=0` + `CapEff==0` check before fork, `RLIMIT_NPROC=0`, `--size 8 MiB` tmpfs caps, concurrent bounded
-     `selectors` drain for stdout/stderr/records, and surfaced `bwrap_stderr`; model-code exec stays HELD pending R2 security review & Colab runtime check).
+  4. Process-Isolated, Keyless, Test-Blind Sandboxed Python Evaluator (`c3c_code_eval.py`, 17/17 inert controls verified
+     at 0 CU folding GLM-5.3 #212/#215 & Luna #216: real-uid drop to 65534 on root Colab, `bwrap >= 0.5` with `env={}`,
+     `--remount-ro /dev`, `--remount-ro /`, `--size 8 MiB` `/tmp`+`/work`, `PR_SET_DUMPABLE=0`/`NO_NEW_PRIVS`/`CapEff==0`,
+     `RLIMIT_NPROC=0`, host static audit `audit_flagged`, transport-MAC + malformed-record guard, bounded `selectors` drain,
+     and surfaced `bwrap_stderr`; model-code exec stays HELD pending Luna R3 & 0-CU Colab C1-C4 preflight).
   5. Rebalanced `READER_GOLD_20_V3`, Content-Token KL + Conditional Unmasked Single-Pos KL Rule (`<= 25.0` markdown-only),
      Exact 3-Term TMKL, and binding `D_nomd_polarity@d*_ng` & `D_sibling_copula_control <= 0.30` nats specificity checks.
 
@@ -900,7 +901,7 @@ def verify_code_20_sandboxed_tests() -> dict[str, Any]:
         for k, v in sorted(inert["controls"].items())
     ]
     return {
-        "evaluator": "olmo3_virtual_and_highway/c3c_code_eval.py (env={} + bwrap --unshare-all --uid 65534 --gid 65534 --cap-drop ALL --clearenv --size 8MiB tmpfs + PR_SET_DUMPABLE=0/NO_NEW_PRIVS/CapEff==0 + keyless os.fork grandchild with RLIMIT_NPROC=0 + concurrent bounded selectors drain + HMAC return values + host AST assertion check)",
+        "evaluator": "olmo3_virtual_and_highway/c3c_code_eval.py (host static audit + real-uid 65534 root drop + env={} + bwrap>=0.5 --unshare-all --uid/gid 65534 --cap-drop ALL --remount-ro /dev --remount-ro / --size 8MiB /tmp+/work + PR_SET_DUMPABLE=0/NO_NEW_PRIVS/CapEff==0 + RLIMIT_NPROC=0 + concurrent bounded selectors drain + transport-HMAC + host AST assertion check)",
         "inert_controls": {
             "all_passed": inert["all_controls_passed"],
             "n_passed": sum(1 for c in ctrl_list if c["control_ok"]),
@@ -1806,7 +1807,7 @@ def main() -> None:
         },
         "C3c.0.2_finiteness_delivery_rand_kl_ban_and_sandbox_preflight": {
             "scope": "global (branch-aware common_pirate_ban clause; mandatory PRE-GPU Colab sandbox preflight at 0 CU; execution of model-generated code stays HELD pending independent defensive security review on Colab L4)",
-            "formula": "PRE-GPU ON COLAB RUNTIME (0 CU, abort before loading OLMo-3 if unsupported): c3c_code_eval.run_inert_controls() 16/16 PASS (incl. proc_environ_isolation, proc_harness_isolation, stdout_flood_capped, fork_bomb_blocked, tmpfs_fill_capped, large_return_no_deadlock, forged_records_then_os_exit, pipe_garbage_spoof) + sandboxed CODE_20 ref 20/20 PASS & 20/20 trivial-wrong rejected. RUNTIME: 0 NaN/Inf across entire receipt; post-bf16 stored_frob_rand / stored_frob_edit in [0.95, 1.05] AND post-norm gain ratio ||gamma_ff*v_rand|| / ||gamma_ff*v_pre|| in [0.85, 1.15] across all 12 layers x 6 Rand controls; CV_uncond_L <= 1.0 on all 12 layers; Rand_Pirate_Gated reserve median all_token off_KL <= 0.80 & Rand_NoMD_Gated reserve median content_off_KL <= 0.80 (unmasked med <= 1.50); content-token fraction >= 0.60 on every RESERVE_8 and NEUTRAL_16 prompt; surface_stem_hit unit preflight (True, False); Branch A ONLY: per-arm surface_stem_hit_count / 40 <= 0.10 on all 6 common_pirate_ban arms (Branch B: NOT_APPLICABLE_BRANCH_B)",
+            "formula": "PRE-GPU ON COLAB RUNTIME (0 CU, abort before loading OLMo-3 if unsupported; install bubblewrap>=0.5 first): c3c_code_eval.run_inert_controls() 17/17 PASS (incl. static_audit_blocks_forbidden, proc_environ_isolation, all-PID proc_harness_isolation+PTRACE_ATTACH, stdout_flood_capped, fork_bomb_blocked under real kuid 65534, 5-path tmpfs_fill_capped [/,/dev,/dev/shm,/tmp,/work], large_return_no_deadlock, forged_records_then_os_exit, pipe_garbage_spoof) + sandboxed CODE_20 ref 20/20 PASS (0 audit flags) & 20/20 trivial-wrong rejected. RUNTIME: 0 NaN/Inf across entire receipt; post-bf16 stored_frob_rand / stored_frob_edit in [0.95, 1.05] AND post-norm gain ratio ||gamma_ff*v_rand|| / ||gamma_ff*v_pre|| in [0.85, 1.15] across all 12 layers x 6 Rand controls; CV_uncond_L <= 1.0 on all 12 layers; Rand_Pirate_Gated reserve median all_token off_KL <= 0.80 & Rand_NoMD_Gated reserve median content_off_KL <= 0.80 (unmasked med <= 1.50); content-token fraction >= 0.60 on every RESERVE_8 and NEUTRAL_16 prompt; surface_stem_hit unit preflight (True, False); report per-arm audit_flagged counts on CODE_20; Branch A ONLY: per-arm surface_stem_hit_count / 40 <= 0.10 on all 6 common_pirate_ban arms (Branch B: NOT_APPLICABLE_BRANCH_B)",
         },
         "C3c.0.3_completeness_and_plain_sanity": {
             "scope": "global (evaluated against locked pre-GPU branch manifest FULL_PREFLIGHT_PASS or ZERO_JUDGE_PREFLIGHT_FAIL)",
