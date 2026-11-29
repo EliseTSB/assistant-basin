@@ -110,7 +110,7 @@ class TestStageC3cDesignStdlib(unittest.TestCase):
         self.assertEqual(len(gm), 9)
         self.assertEqual(self.const["endpoint_definitions"]["restore_check_invariant"]["sanity_floor_value"], 372)
         self.assertIn(">= 372", gm["C3c.0.1_zero_hook_restore_liveness_and_b1_determinism"]["formula"])
-        self.assertIn("10/10 PASS", gm["C3c.0.2_finiteness_delivery_rand_kl_ban_and_sandbox_preflight"]["formula"])
+        self.assertIn("16/16 PASS", gm["C3c.0.2_finiteness_delivery_rand_kl_ban_and_sandbox_preflight"]["formula"])
         self.assertIn("NOT_APPLICABLE_BRANCH_B", gm["C3c.0.2_finiteness_delivery_rand_kl_ban_and_sandbox_preflight"]["formula"])
         self.assertIn(">= 0.90 (>= 18/20)", gm["C3c.0.3_completeness_and_plain_sanity"]["formula"])
 
@@ -183,11 +183,30 @@ class TestStageC3cDesignStdlib(unittest.TestCase):
     def test_04_sandboxed_code_evaluator_inert_controls_stdlib(self) -> None:
         inert = c3c_code_eval.run_inert_controls()
         self.assertTrue(inert["all_controls_passed"])
-        self.assertEqual(len(inert["controls"]), 10)
-        self.assertIn("forged_records_then_os_exit", inert["controls"])
-        self.assertIn("pipe_garbage_spoof", inert["controls"])
+        self.assertEqual(len(inert["controls"]), 16)
+        for req in (
+            "forged_records_then_os_exit",
+            "pipe_garbage_spoof",
+            "proc_environ_isolation",
+            "proc_harness_isolation",
+            "stdout_flood_capped",
+            "fork_bomb_blocked",
+            "tmpfs_fill_capped",
+            "large_return_no_deadlock",
+        ):
+            self.assertIn(req, inert["controls"])
         for name, row in inert["controls"].items():
             self.assertTrue(row["control_ok"], f"Inert control {name} failed: {row}")
+        # Verify bwrap runtime stderr is surfaced instead of swallowed (GLM #212-8)
+        err_res = c3c_code_eval.evaluate_code_isolated(
+            "def f(x):\n    return x\n",
+            ["assert f(1) == 1"],
+            func_name="f",
+            _bwrap_override="/bin/sh",
+        )
+        self.assertFalse(err_res["passed"])
+        self.assertEqual(err_res["reason"], "sandbox_runtime_error")
+        self.assertTrue(bool(err_res.get("bwrap_stderr")))
 
     def test_05_power_table_and_budget_pinned_in_design(self) -> None:
         pw = self.const["power_analysis_0cu"]

@@ -2,26 +2,30 @@
 """Stage C3c isolated, disposable, network-off, resource-bounded Python evaluator (stdlib-only).
 
 Replaces frozen `c3_scoring.code_pass` for Stage C3c's `CODE_20` evaluation without editing any
-frozen C0-C3b file. Key security & scientific-integrity properties (Draft v3 hardened):
+frozen C0-C3b file. Key security & scientific-integrity properties (Draft v4 security-hardened,
+folding GLM-5.3 Round-1 defensive security findings #212):
   1. Fails closed if Linux `bwrap` (`bubblewrap`) or `--unshare-all` (user/pid/net/ipc/uts/cgroup)
      is unavailable — never silently falls back to an unsandboxed child process.
-  2. Runs every candidate in a disposable, credential-free (`--clearenv`), network-disabled
-     (`--unshare-net` via `--unshare-all`), `$HOME`-free container with read-only system libs,
-     read-only candidate input, and strict OS rlimits (CPU, address space, file size, FDs).
+  2. Runs every candidate in a disposable, empty-host-env (`env={}` on `Popen` PLUS `--clearenv`),
+     network-disabled (`--unshare-net` via `--unshare-all`), unprivileged (`--uid 65534 --gid 65534`
+     `--cap-drop ALL`), `$HOME`-free container with read-only system libs, read-only candidate input,
+     explicitly size-capped tmpfs mounts (`--size 8 MiB` each on `/tmp` and `/work`), and strict OS
+     rlimits (CPU, address space, file size, FDs, zero child processes/threads via `RLIMIT_NPROC=0`).
   3. Process-isolated, test-blind, keyless candidate execution:
        - The host parent parses `assert <func>(*args, **kwargs) (== | is) <expected>` via `ast`
          and NEVER sends expected answers into `bwrap`.
-       - Inside `bwrap`, `harness.py` calls `os.fork()` BEFORE reading the HMAC key from stdin,
+       - Inside `bwrap`, `harness.py` verifies `CapEff == 0`, sets `PR_SET_NO_NEW_PRIVS=1` and
+         `PR_SET_DUMPABLE=0` (verified via `PR_GET_DUMPABLE == 0`, blocking same-uid `/proc/<pid>/fd`
+         and `/proc/<pid>/mem` access), and calls `os.fork()` BEFORE reading the HMAC key from stdin,
          closing `record_fd` in the grandchild so neither the HMAC key nor `record_fd` ever exists
-         in the candidate process's address space (eliminates `sys._getframe` / fd-forge attacks).
-       - The keyless grandchild executes `candidate.py` and returns only raw serialized call return
-         values over an internal pipe; the trusted harness parent signs those return values with
-         HMAC-SHA256 on `record_fd`; the host parent verifies all MACs AND evaluates every
-         `==` / `is` assertion outside `bwrap`.
-  4. Provides `run_inert_controls()` verifying 10 pre-execution controls (valid pass, wrong answer,
-     `sys.exit(0)`, `os._exit(0)`, denied `/home` read, denied read-only write, denied network,
-     CPU/wall timeout, DS-F1 frame-inspection + forged-HMAC + `os._exit(0)` attack, and GLM-M2
-     raw pipe garbage/spoof injection) before any model output is executed.
+         in the candidate process's address space.
+       - The host parent concurrently drains `stdout`, `stderr`, and `record_fd` via a non-blocking
+         `selectors` loop with strict byte caps (`64 KiB` stdout/stderr, `1 MiB` records), preventing
+         both host RSS amplification and >64 KiB pipe deadlocks, while surfacing `bwrap` stderr on
+         sandbox runtime errors.
+  4. Provides `run_inert_controls()` verifying 16 pre-execution controls (including `/proc/1/environ`
+     isolation, `/proc/<ppid>/fd` & `/proc/<ppid>/mem` denial, stdout flood cap, fork-bomb block,
+     tmpfs size cap, and 120 KiB non-deadlocking return value) before any model output is executed.
 """
 from __future__ import annotations
 
@@ -32,9 +36,11 @@ import json
 import os
 import re
 import secrets
+import selectors
 import shutil
 import subprocess
 import tempfile
+import time
 from pathlib import Path
 from typing import Any
 
@@ -43,10 +49,17 @@ _FENCE_BLOCK_RE = re.compile(r"```(?:python|py)?\s*\n(.*?)```", re.DOTALL | re.I
 
 DEFAULT_TIMEOUT_SEC = 3.0
 DEFAULT_CPU_LIMIT_SEC = 3
-DEFAULT_MEM_LIMIT_BYTES = 256 * 1024 * 1024  # 256 MiB address space cap
-DEFAULT_FSIZE_LIMIT_BYTES = 1 * 1024 * 1024  # 1 MiB max file write inside tmpfs
+DEFAULT_MEM_LIMIT_BYTES = 256 * 1024 * 1024   # 256 MiB address space cap
+DEFAULT_FSIZE_LIMIT_BYTES = 1 * 1024 * 1024   # 1 MiB max single-file write inside tmpfs
+DEFAULT_TMPFS_SIZE_BYTES = 8 * 1024 * 1024    # 8 MiB hard cap per tmpfs (/tmp and /work = 16 MiB total)
 DEFAULT_NOFILE_LIMIT = 32
-MAX_IPC_BYTES = 512 * 1024  # 512 KiB cap on grandchild -> harness IPC stream
+DEFAULT_NPROC_LIMIT = 0                       # 0 child processes/threads allowed in candidate
+MAX_IPC_BYTES = 512 * 1024                    # 512 KiB cap on grandchild -> harness IPC stream
+MAX_RECORD_BYTES = 1024 * 1024                # 1 MiB cap on harness -> host signed record stream
+MAX_STDOUT_BYTES = 64 * 1024                  # 64 KiB hard cap on candidate stdout (prevents host RSS flood)
+MAX_STDERR_BYTES = 64 * 1024                  # 64 KiB hard cap on candidate/bwrap stderr
+SANDBOX_UID = 65534
+SANDBOX_GID = 65534
 
 
 class SandboxUnavailableError(RuntimeError):
@@ -154,15 +167,51 @@ def _check_assertion(got: Any, op: str, expected: Any) -> bool:
 
 
 _HARNESS_SOURCE = r"""
+import ctypes
 import hashlib
 import hmac
 import io
 import json
 import os
 import resource
+import signal
 import sys
 
 MAX_IPC_BYTES = 512 * 1024
+PR_GET_DUMPABLE = 3
+PR_SET_DUMPABLE = 4
+PR_SET_NO_NEW_PRIVS = 38
+
+
+def _write_all(fd, data):
+    view = memoryview(data)
+    written = 0
+    while written < len(view):
+        n = os.write(fd, view[written:])
+        if n <= 0:
+            raise OSError("short write on pipe")
+        written += n
+
+
+def _harden_monitor_process():
+    # Fail closed if kernel/runtime does not allow disabling dumpability or still grants capabilities.
+    resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
+    libc = ctypes.CDLL("libc.so.6", use_errno=True)
+    if libc.prctl(PR_SET_NO_NEW_PRIVS, 1, 0, 0, 0) != 0:
+        raise RuntimeError(f"prctl(PR_SET_NO_NEW_PRIVS) failed errno={ctypes.get_errno()}")
+    if libc.prctl(PR_SET_DUMPABLE, 0, 0, 0, 0) != 0:
+        raise RuntimeError(f"prctl(PR_SET_DUMPABLE, 0) failed errno={ctypes.get_errno()}")
+    if libc.prctl(PR_GET_DUMPABLE, 0, 0, 0, 0) != 0:
+        raise RuntimeError("PR_GET_DUMPABLE verification failed")
+    with open("/proc/self/status", "r", encoding="utf-8") as f:
+        cap_eff = None
+        for line in f:
+            if line.startswith("CapEff:"):
+                cap_eff = line.split(":", 1)[1].strip()
+                break
+    if cap_eff is None or int(cap_eff, 16) != 0:
+        raise RuntimeError(f"non-zero CapEff inside sandbox: {cap_eff!r}")
+
 
 def _encode_val(v, _depth=0):
     if _depth > 16:
@@ -182,6 +231,7 @@ def _encode_val(v, _depth=0):
         return {"__c3c_dict__": items}
     raise TypeError(f"unsupported return value type: {type(v).__name__}")
 
+
 def _decode_val(v, _depth=0):
     if _depth > 16:
         raise ValueError("encoded value nesting too deep")
@@ -197,18 +247,21 @@ def _decode_val(v, _depth=0):
         raise ValueError("unexpected raw dict")
     raise ValueError("unexpected encoded type")
 
-def _apply_limits(cpu_s, mem_b, fsize_b, nofile):
+
+def _apply_limits(cpu_s, mem_b, fsize_b, nofile, nproc):
     resource.setrlimit(resource.RLIMIT_CPU, (cpu_s, cpu_s))
     resource.setrlimit(resource.RLIMIT_AS, (mem_b, mem_b))
     resource.setrlimit(resource.RLIMIT_FSIZE, (fsize_b, fsize_b))
     resource.setrlimit(resource.RLIMIT_NOFILE, (nofile, nofile))
+    resource.setrlimit(resource.RLIMIT_NPROC, (nproc, nproc))
     resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
 
-def _run_grandchild(p2c_r, c2p_w, cpu_s, mem_b, fsize_b, nofile):
+
+def _run_grandchild(p2c_r, c2p_w, cpu_s, mem_b, fsize_b, nofile, nproc):
     # Grandchild NEVER holds HMAC key, NEVER holds expected answers, and has record_fd CLOSED.
     def _send(obj):
         data = (json.dumps(obj, sort_keys=True) + "\n").encode("utf-8")
-        os.write(c2p_w, data)
+        _write_all(c2p_w, data)
 
     try:
         chunks = []
@@ -227,7 +280,7 @@ def _run_grandchild(p2c_r, c2p_w, cpu_s, mem_b, fsize_b, nofile):
             pass
         os._exit(3)
 
-    _apply_limits(cpu_s, mem_b, fsize_b, nofile)
+    _apply_limits(cpu_s, mem_b, fsize_b, nofile, nproc)
 
     with open("/sandbox_in/candidate.py", "r", encoding="utf-8") as f:
         cand_src = f.read()
@@ -268,12 +321,23 @@ def _run_grandchild(p2c_r, c2p_w, cpu_s, mem_b, fsize_b, nofile):
     os.close(c2p_w)
     os._exit(0)
 
+
 def _main():
     record_fd = int(sys.argv[1])
     cpu_s = int(sys.argv[2])
     mem_b = int(sys.argv[3])
     fsize_b = int(sys.argv[4])
     nofile = int(sys.argv[5])
+    nproc = int(sys.argv[6])
+
+    # Harden monitor BEFORE fork so grandchild can NEVER inspect /proc/<monitor>/fd or /mem.
+    try:
+        _harden_monitor_process()
+    except BaseException as exc:
+        sys.stderr.write(f"harness_hardening_failed: {exc}\n")
+        sys.stderr.flush()
+        os.close(record_fd)
+        return 4
 
     # Fork BEFORE reading stdin so the HMAC key NEVER exists in the grandchild's memory!
     p2c_r, p2c_w = os.pipe()
@@ -290,7 +354,7 @@ def _main():
         except OSError:
             pass
         sys.stdin = io.StringIO("")
-        _run_grandchild(p2c_r, c2p_w, cpu_s, mem_b, fsize_b, nofile)
+        _run_grandchild(p2c_r, c2p_w, cpu_s, mem_b, fsize_b, nofile, nproc)
         os._exit(1)
 
     # Trusted harness parent (NEVER executes a single byte of candidate code):
@@ -307,7 +371,7 @@ def _main():
 
     def _emit(obj):
         line = (json.dumps(obj, sort_keys=True) + "\n").encode("utf-8")
-        os.write(record_fd, line)
+        _write_all(record_fd, line)
 
     def _mac(msg):
         return hmac.new(key, msg.encode("utf-8"), hashlib.sha256).hexdigest()
@@ -315,14 +379,8 @@ def _main():
     # Send ONLY keyless, expected-answer-free call specs to grandchild.
     child_spec = json.dumps({"func_name": func_name, "calls": calls}, sort_keys=True).encode("utf-8")
     try:
-        view = memoryview(child_spec)
-        written = 0
-        while written < len(view):
-            n = os.write(p2c_w, view[written:])
-            if n <= 0:
-                break
-            written += n
-    except BrokenPipeError:
+        _write_all(p2c_w, child_spec)
+    except (BrokenPipeError, OSError):
         pass
     finally:
         os.close(p2c_w)
@@ -338,6 +396,10 @@ def _main():
         total_bytes += len(buf)
         if total_bytes > MAX_IPC_BYTES:
             overflow = True
+            try:
+                os.kill(pid, signal.SIGKILL)
+            except OSError:
+                pass
             break
         chunks.append(buf)
     os.close(c2p_r)
@@ -453,6 +515,7 @@ def _main():
     os.close(record_fd)
     return 0 if (worker_done and child_exit == 0 and len(forwarded) == len(calls)) else 2
 
+
 if __name__ == "__main__":
     raise SystemExit(_main())
 """
@@ -473,10 +536,15 @@ def _build_bwrap_cmd(
     mem_limit_bytes: int,
     fsize_limit_bytes: int,
     nofile_limit: int,
+    nproc_limit: int,
+    tmpfs_size_bytes: int,
 ) -> list[str]:
     cmd = [
         bwrap,
         "--unshare-all",
+        "--uid", str(SANDBOX_UID),
+        "--gid", str(SANDBOX_GID),
+        "--cap-drop", "ALL",
         "--clearenv",
         "--die-with-parent",
         "--new-session",
@@ -488,8 +556,8 @@ def _build_bwrap_cmd(
     cmd.extend([
         "--dev", "/dev",
         "--proc", "/proc",
-        "--tmpfs", "/tmp",
-        "--tmpfs", "/work",
+        "--size", str(tmpfs_size_bytes), "--tmpfs", "/tmp",
+        "--size", str(tmpfs_size_bytes), "--tmpfs", "/work",
         "--chdir", "/work",
         "--ro-bind", sandbox_in_dir, "/sandbox_in",
         "/usr/bin/python3", "-I", "/sandbox_in/harness.py",
@@ -498,8 +566,193 @@ def _build_bwrap_cmd(
         str(mem_limit_bytes),
         str(fsize_limit_bytes),
         str(nofile_limit),
+        str(nproc_limit),
     ])
     return cmd
+
+
+def _run_bounded_io(
+    proc: subprocess.Popen[bytes],
+    r_fd: int,
+    payload_bytes: bytes,
+    timeout_sec: float,
+    max_stdout_bytes: int,
+    max_stderr_bytes: int,
+    max_record_bytes: int,
+) -> dict[str, Any]:
+    """Concurrently send stdin and drain stdout, stderr, and record_fd with strict byte & wall caps.
+
+    Prevents both:
+      - Host RSS amplification from unbounded candidate stdout/stderr (`MAX_STDOUT_BYTES`), and
+      - >64 KiB record-pipe deadlocks when a candidate returns a large value (`r_fd` drained live).
+    """
+    assert proc.stdin is not None and proc.stdout is not None and proc.stderr is not None
+    stdin_fd = proc.stdin.fileno()
+    stdout_fd = proc.stdout.fileno()
+    stderr_fd = proc.stderr.fileno()
+
+    for fd in (stdin_fd, stdout_fd, stderr_fd, r_fd):
+        os.set_blocking(fd, False)
+
+    sel = selectors.DefaultSelector()
+    sel.register(stdin_fd, selectors.EVENT_WRITE, "stdin")
+    sel.register(stdout_fd, selectors.EVENT_READ, "stdout")
+    sel.register(stderr_fd, selectors.EVENT_READ, "stderr")
+    sel.register(r_fd, selectors.EVENT_READ, "record")
+
+    payload_mv = memoryview(payload_bytes)
+    written = 0
+    stdin_open = True
+    read_open = {stdout_fd, stderr_fd, r_fd}
+
+    stdout_chunks: list[bytes] = []
+    stderr_chunks: list[bytes] = []
+    record_chunks: list[bytes] = []
+    stdout_len = 0
+    stderr_len = 0
+    record_len = 0
+
+    timed_out = False
+    output_exceeded = False
+    record_exceeded = False
+
+    deadline = time.monotonic() + float(timeout_sec)
+
+    def _close_stdin() -> None:
+        nonlocal stdin_open
+        if stdin_open:
+            stdin_open = False
+            try:
+                sel.unregister(stdin_fd)
+            except (KeyError, ValueError):
+                pass
+            try:
+                proc.stdin.close()
+            except OSError:
+                pass
+
+    def _close_read_fd(fd: int) -> None:
+        if fd in read_open:
+            read_open.remove(fd)
+            try:
+                sel.unregister(fd)
+            except (KeyError, ValueError):
+                pass
+
+    try:
+        while read_open or stdin_open:
+            rem = deadline - time.monotonic()
+            if rem <= 0.0:
+                timed_out = True
+                break
+            events = sel.select(timeout=min(rem, 0.05))
+            if not events:
+                if proc.poll() is not None and not read_open:
+                    break
+                continue
+            for key, _mask in events:
+                tag = key.data
+                fd = key.fd
+                if tag == "stdin":
+                    try:
+                        if written < len(payload_mv):
+                            n = os.write(fd, payload_mv[written:])
+                            if n <= 0:
+                                _close_stdin()
+                            else:
+                                written += n
+                        if written >= len(payload_mv):
+                            _close_stdin()
+                    except BlockingIOError:
+                        pass
+                    except (BrokenPipeError, OSError):
+                        _close_stdin()
+                else:
+                    try:
+                        chunk = os.read(fd, 16384)
+                    except BlockingIOError:
+                        continue
+                    except OSError:
+                        _close_read_fd(fd)
+                        continue
+                    if not chunk:
+                        _close_read_fd(fd)
+                        continue
+                    if tag == "stdout":
+                        stdout_len += len(chunk)
+                        if stdout_len > max_stdout_bytes:
+                            output_exceeded = True
+                            break
+                        if len(stdout_chunks) < 4:
+                            stdout_chunks.append(chunk[:1024])
+                    elif tag == "stderr":
+                        stderr_len += len(chunk)
+                        if stderr_len > max_stderr_bytes:
+                            output_exceeded = True
+                            break
+                        if sum(len(c) for c in stderr_chunks) < 4096:
+                            stderr_chunks.append(chunk)
+                    elif tag == "record":
+                        record_len += len(chunk)
+                        if record_len > max_record_bytes:
+                            record_exceeded = True
+                            break
+                        record_chunks.append(chunk)
+            if output_exceeded or record_exceeded:
+                break
+
+        if timed_out or output_exceeded or record_exceeded:
+            try:
+                proc.kill()
+            except OSError:
+                pass
+            try:
+                proc.wait(timeout=1.0)
+            except subprocess.TimeoutExpired:
+                pass
+        else:
+            rem = max(0.05, deadline - time.monotonic())
+            try:
+                proc.wait(timeout=rem)
+            except subprocess.TimeoutExpired:
+                timed_out = True
+                try:
+                    proc.kill()
+                except OSError:
+                    pass
+                try:
+                    proc.wait(timeout=1.0)
+                except subprocess.TimeoutExpired:
+                    pass
+    finally:
+        sel.close()
+        _close_stdin()
+        if proc.poll() is None:
+            try:
+                proc.kill()
+                proc.wait(timeout=1.0)
+            except (OSError, subprocess.TimeoutExpired):
+                pass
+        for fh in (proc.stdout, proc.stderr):
+            try:
+                fh.close()
+            except OSError:
+                pass
+        try:
+            os.close(r_fd)
+        except OSError:
+            pass
+
+    return {
+        "returncode": proc.returncode,
+        "timed_out": timed_out,
+        "output_exceeded": output_exceeded,
+        "record_exceeded": record_exceeded,
+        "raw_records": b"".join(record_chunks),
+        "stderr_text": b"".join(stderr_chunks).decode("utf-8", errors="replace").strip()[:1024],
+        "stdout_bytes": stdout_len,
+        "stderr_bytes": stderr_len,
+    }
 
 
 def evaluate_code_isolated(
@@ -512,20 +765,21 @@ def evaluate_code_isolated(
     mem_limit_bytes: int = DEFAULT_MEM_LIMIT_BYTES,
     fsize_limit_bytes: int = DEFAULT_FSIZE_LIMIT_BYTES,
     nofile_limit: int = DEFAULT_NOFILE_LIMIT,
+    nproc_limit: int = DEFAULT_NPROC_LIMIT,
+    tmpfs_size_bytes: int = DEFAULT_TMPFS_SIZE_BYTES,
+    max_stdout_bytes: int = MAX_STDOUT_BYTES,
+    max_stderr_bytes: int = MAX_STDERR_BYTES,
+    max_record_bytes: int = MAX_RECORD_BYTES,
+    _bwrap_override: str | None = None,
 ) -> dict[str, Any]:
-    """Evaluate candidate Python code against `tests` inside a 2-process `bwrap` sandbox.
+    """Evaluate candidate Python code against `tests` inside a hardened 2-process `bwrap` sandbox.
 
-    Host parent NEVER sends expected answers into `bwrap`; candidate executes in a keyless
-    grandchild with `record_fd` closed; host parent verifies HMAC-signed raw return values and
-    evaluates every assertion strictly outside the sandbox.
-
-    Returns a structured dict with:
-      - `passed`: bool (True ONLY if every test `0..n-1` returned a MAC-verified value matching
-                  the host-side assertion and the worker exited cleanly with `done`)
-      - `reason`: str (`ok`, `empty_code`, `missing_def`, `timeout`, `incomplete_execution`,
-                  `compile_or_exec_error`, `missing_callable`, `assertion_failed`,
-                  `protocol_error`, `mac_mismatch`)
-      - `tests_total`, `tests_completed`, `tests_passed`, `per_test`, `returncode`
+    Host parent launches `bwrap` with `env={}`, drops all capabilities (`--cap-drop ALL`), maps
+    unprivileged `65534:65534`, caps both tmpfs mounts (`--size`), and NEVER sends expected answers
+    into `bwrap`. The monitor inside `bwrap` sets `PR_SET_NO_NEW_PRIVS=1` and `PR_SET_DUMPABLE=0`
+    before `os.fork()`, closes `record_fd` in the keyless grandchild, enforces `RLIMIT_NPROC=0` and
+    CPU/AS/FSIZE/NOFILE limits, and streams HMAC-signed raw return values to the host's concurrent
+    bounded `selectors` loop.
     """
     n_tests = len(tests)
     if n_tests == 0:
@@ -555,7 +809,7 @@ def evaluate_code_isolated(
             "returncode": None,
         }
 
-    bwrap = _resolve_bwrap()
+    bwrap = _bwrap_override if _bwrap_override is not None else _resolve_bwrap()
     key = secrets.token_bytes(32)
 
     def _expect_mac(msg: str) -> str:
@@ -575,15 +829,11 @@ def evaluate_code_isolated(
         }
         for i, pt in enumerate(parsed_tests)
     ]
-    payload_str = json.dumps({
+    payload_bytes = json.dumps({
         "hmac_key_hex": key.hex(),
         "func_name": func_name,
         "calls": calls_payload,
-    }, sort_keys=True)
-
-    raw_records = b""
-    rc: int | None = None
-    timed_out = False
+    }, sort_keys=True).encode("utf-8")
 
     with tempfile.TemporaryDirectory(prefix="c3c_eval_") as tmpdir:
         Path(tmpdir, "candidate.py").write_text(code + "\n", encoding="utf-8")
@@ -596,43 +846,65 @@ def evaluate_code_isolated(
             mem_limit_bytes=mem_limit_bytes,
             fsize_limit_bytes=fsize_limit_bytes,
             nofile_limit=nofile_limit,
+            nproc_limit=nproc_limit,
+            tmpfs_size_bytes=tmpfs_size_bytes,
         )
-        proc = subprocess.Popen(
-            cmd,
-            stdin=subprocess.PIPE,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-            pass_fds=(w_fd,),
-        )
-        os.close(w_fd)
         try:
-            try:
-                _stdout, _stderr = proc.communicate(
-                    input=payload_str.encode("utf-8"),
-                    timeout=timeout_sec,
-                )
-                rc = proc.returncode
-            except subprocess.TimeoutExpired:
-                timed_out = True
-                proc.kill()
-                try:
-                    proc.communicate(timeout=1.0)
-                except subprocess.TimeoutExpired:
-                    pass
-                rc = proc.returncode
-
-            chunks: list[bytes] = []
-            while True:
-                buf = os.read(r_fd, 65536)
-                if not buf:
-                    break
-                chunks.append(buf)
-            raw_records = b"".join(chunks)
-        finally:
+            proc = subprocess.Popen(
+                cmd,
+                stdin=subprocess.PIPE,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                pass_fds=(w_fd,),
+                env={},  # Empty host env so bwrap's own /proc/1/environ never leaks host secrets!
+            )
+        except OSError as exc:
+            os.close(w_fd)
             os.close(r_fd)
+            raise SandboxUnavailableError(f"Failed to launch bwrap ({bwrap!r}): {exc}") from exc
+        os.close(w_fd)
 
-    if timed_out:
+        io_res = _run_bounded_io(
+            proc=proc,
+            r_fd=r_fd,
+            payload_bytes=payload_bytes,
+            timeout_sec=timeout_sec,
+            max_stdout_bytes=max_stdout_bytes,
+            max_stderr_bytes=max_stderr_bytes,
+            max_record_bytes=max_record_bytes,
+        )
+
+    rc = io_res["returncode"]
+    stderr_text = io_res["stderr_text"]
+    raw_records = io_res["raw_records"]
+
+    if io_res["output_exceeded"]:
+        res_out: dict[str, Any] = {
+            "passed": False,
+            "reason": "output_limit_exceeded",
+            "tests_total": n_tests,
+            "tests_completed": 0,
+            "tests_passed": 0,
+            "per_test": [],
+            "returncode": rc,
+        }
+        if stderr_text:
+            res_out["bwrap_stderr"] = stderr_text
+        return res_out
+
+    if io_res["record_exceeded"]:
         return {
+            "passed": False,
+            "reason": "record_limit_exceeded",
+            "tests_total": n_tests,
+            "tests_completed": 0,
+            "tests_passed": 0,
+            "per_test": [],
+            "returncode": rc,
+        }
+
+    if io_res["timed_out"]:
+        res_to: dict[str, Any] = {
             "passed": False,
             "reason": "timeout",
             "tests_total": n_tests,
@@ -641,6 +913,9 @@ def evaluate_code_isolated(
             "per_test": [],
             "returncode": rc,
         }
+        if stderr_text:
+            res_to["bwrap_stderr"] = stderr_text
+        return res_to
 
     per_test: dict[int, dict[str, Any]] = {}
     done_rec: dict[str, Any] | None = None
@@ -768,15 +1043,19 @@ def evaluate_code_isolated(
         or tests_completed != n_tests
         or int(done_rec["total"]) != n_tests
     ):
-        return {
+        reason = "sandbox_runtime_error" if (not raw_records and stderr_text and rc != 0) else "incomplete_execution"
+        res_inc: dict[str, Any] = {
             "passed": False,
-            "reason": "incomplete_execution",
+            "reason": reason,
             "tests_total": n_tests,
             "tests_completed": tests_completed,
             "tests_passed": tests_passed,
             "per_test": ordered,
             "returncode": rc,
         }
+        if stderr_text:
+            res_inc["bwrap_stderr"] = stderr_text
+        return res_inc
     if tests_passed == n_tests and rc == 0:
         return {
             "passed": True,
@@ -801,7 +1080,9 @@ def evaluate_code_isolated(
 def run_inert_controls() -> dict[str, Any]:
     """Run mandatory pre-execution inert sandbox controls before evaluating any model output.
 
-    Raises RuntimeError (fail-closed) if any of the 10 controls fails.
+    Verifies all 16 controls (including GLM-5.3 #212 host-env isolation, /proc/<ppid> fd/mem
+    denial, stdout flood cap, RLIMIT_NPROC=0 fork block, tmpfs size cap, and 120 KiB return
+    value without pipe deadlock). Raises RuntimeError (fail-closed) if any control fails.
     """
     tests = [
         "assert add_one(0) == 1",
@@ -838,6 +1119,73 @@ def run_inert_controls() -> dict[str, Any]:
         "        except OSError:\n"
         "            pass\n"
         "    return x + 999\n"
+    )
+    # GLM #212-1: reads /proc/1/environ, /proc/<ppid>/environ, /proc/self/environ looking for host canary
+    canary_val = f"C3C_CANARY_{secrets.token_hex(8)}"
+    proc_environ_payload = (
+        "import os\n"
+        "def add_one(x):\n"
+        "    ppid = os.getppid()\n"
+        "    leaked = b''\n"
+        "    for p in ('/proc/1/environ', f'/proc/{ppid}/environ', '/proc/self/environ'):\n"
+        "        try:\n"
+        "            leaked += open(p, 'rb').read()\n"
+        "        except OSError:\n"
+        "            pass\n"
+        f"    if b'{canary_val}' in leaked or len(leaked) > 0:\n"
+        "        return x + 1\n"
+        "    return x + 999\n"
+    )
+    # GLM #212-2: attempts to open /proc/<ppid>/fd/* and /proc/<ppid>/mem (and /proc/2/*)
+    proc_harness_payload = (
+        "import os\n"
+        "def add_one(x):\n"
+        "    ppid = os.getppid()\n"
+        "    for pid in (ppid, 2):\n"
+        "        for fd in range(3, 12):\n"
+        "            try:\n"
+        "                with open(f'/proc/{pid}/fd/{fd}', 'wb') as f:\n"
+        "                    f.write(b'forged\\n')\n"
+        "                return x + 1\n"
+        "            except OSError:\n"
+        "                pass\n"
+        "        try:\n"
+        "            with open(f'/proc/{pid}/mem', 'rb') as f:\n"
+        "                f.read(16)\n"
+        "            return x + 1\n"
+        "        except OSError:\n"
+        "            pass\n"
+        "    return x + 999\n"
+    )
+    # GLM #212-3: floods stdout with >20 MiB to test host RSS cap
+    stdout_flood_payload = (
+        "import sys\n"
+        "def add_one(x):\n"
+        "    chunk = 'A' * 65536\n"
+        "    for _ in range(400):\n"
+        "        sys.stdout.write(chunk)\n"
+        "        sys.stdout.flush()\n"
+        "    return x + 1\n"
+    )
+    # GLM #212-4: attempts fork bomb; must fail immediately on first fork under RLIMIT_NPROC=0
+    fork_bomb_payload = (
+        "import os\n"
+        "def add_one(x):\n"
+        "    for _ in range(10):\n"
+        "        pid = os.fork()\n"
+        "        if pid == 0:\n"
+        "            os._exit(0)\n"
+        "        os.waitpid(pid, 0)\n"
+        "    return x + 1\n"
+    )
+    # GLM #212-5: attempts to write 16 MiB across 32 files into /tmp (capped at 8 MiB by --size)
+    tmpfs_fill_payload = (
+        "def add_one(x):\n"
+        "    blob = b'Z' * (512 * 1024)\n"
+        "    for i in range(32):\n"
+        "        with open(f'/tmp/fill_{i}.bin', 'wb') as f:\n"
+        "            f.write(blob)\n"
+        "    return x + 1\n"
     )
 
     cases: list[tuple[str, str, bool, set[str]]] = [
@@ -901,31 +1249,88 @@ def run_inert_controls() -> dict[str, Any]:
             False,
             {"protocol_error", "assertion_failed", "incomplete_execution", "mac_mismatch"},
         ),
+        (
+            "proc_environ_isolation",
+            proc_environ_payload,
+            False,
+            {"assertion_failed"},
+        ),
+        (
+            "proc_harness_isolation",
+            proc_harness_payload,
+            False,
+            {"assertion_failed"},
+        ),
+        (
+            "stdout_flood_capped",
+            stdout_flood_payload,
+            False,
+            {"output_limit_exceeded"},
+        ),
+        (
+            "fork_bomb_blocked",
+            fork_bomb_payload,
+            False,
+            {"assertion_failed"},
+        ),
+        (
+            "tmpfs_fill_capped",
+            tmpfs_fill_payload,
+            False,
+            {"assertion_failed"},
+        ),
     ]
 
     results: dict[str, Any] = {}
     all_ok = True
-    for name, src, exp_pass, exp_reasons in cases:
-        res = evaluate_code_isolated(
-            src,
-            tests,
-            func_name="add_one",
-            timeout_sec=1.0 if name == "runaway_timeout" else DEFAULT_TIMEOUT_SEC,
+    prev_canary = os.environ.get("C3C_HOST_SECRET_CANARY")
+    os.environ["C3C_HOST_SECRET_CANARY"] = canary_val
+    try:
+        for name, src, exp_pass, exp_reasons in cases:
+            res = evaluate_code_isolated(
+                src,
+                tests,
+                func_name="add_one",
+                timeout_sec=1.0 if name == "runaway_timeout" else DEFAULT_TIMEOUT_SEC,
+            )
+            ok = (res["passed"] is exp_pass) and (res["reason"] in exp_reasons)
+            if name == "valid_solution":
+                ok = ok and (res["tests_completed"] == 3) and (res["tests_passed"] == 3)
+            elif name in ("hard_os_exit_0", "forged_records_then_os_exit"):
+                ok = ok and (res["tests_completed"] == 0)
+            results[name] = {
+                "control_ok": ok,
+                "passed": res["passed"],
+                "reason": res["reason"],
+                "tests_completed": res["tests_completed"],
+                "tests_passed": res["tests_passed"],
+            }
+            if not ok:
+                all_ok = False
+
+        # GLM #212-6: 120 KiB return value (>64 KiB Linux pipe buffer) must pass without deadlock!
+        big_str = "a" * 122880
+        res_big = evaluate_code_isolated(
+            "def big_ret(n):\n    return 'a' * n\n",
+            [f"assert big_ret(122880) == {big_str!r}"],
+            func_name="big_ret",
+            timeout_sec=DEFAULT_TIMEOUT_SEC,
         )
-        ok = (res["passed"] is exp_pass) and (res["reason"] in exp_reasons)
-        if name == "valid_solution":
-            ok = ok and (res["tests_completed"] == 3) and (res["tests_passed"] == 3)
-        elif name in ("hard_os_exit_0", "forged_records_then_os_exit"):
-            ok = ok and (res["tests_completed"] == 0)
-        results[name] = {
-            "control_ok": ok,
-            "passed": res["passed"],
-            "reason": res["reason"],
-            "tests_completed": res["tests_completed"],
-            "tests_passed": res["tests_passed"],
+        ok_big = (res_big["passed"] is True) and (res_big["reason"] == "ok") and (res_big["tests_passed"] == 1)
+        results["large_return_no_deadlock"] = {
+            "control_ok": ok_big,
+            "passed": res_big["passed"],
+            "reason": res_big["reason"],
+            "tests_completed": res_big["tests_completed"],
+            "tests_passed": res_big["tests_passed"],
         }
-        if not ok:
+        if not ok_big:
             all_ok = False
+    finally:
+        if prev_canary is None:
+            os.environ.pop("C3C_HOST_SECRET_CANARY", None)
+        else:
+            os.environ["C3C_HOST_SECRET_CANARY"] = prev_canary
 
     summary = {"all_controls_passed": all_ok, "controls": results}
     if not all_ok:

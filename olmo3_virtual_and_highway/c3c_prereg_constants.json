@@ -1898,7 +1898,7 @@
     "WSP_Pirate_Uncond@d_match"
   ],
   "code_20_sandboxed_verification_0cu": {
-    "evaluator": "olmo3_virtual_and_highway/c3c_code_eval.py (bwrap --unshare-all --clearenv + keyless os.fork grandchild + HMAC return values + host AST assertion check)",
+    "evaluator": "olmo3_virtual_and_highway/c3c_code_eval.py (env={} + bwrap --unshare-all --uid 65534 --gid 65534 --cap-drop ALL --clearenv --size 8MiB tmpfs + PR_SET_DUMPABLE=0/NO_NEW_PRIVS/CapEff==0 + keyless os.fork grandchild with RLIMIT_NPROC=0 + concurrent bounded selectors drain + HMAC return values + host AST assertion check)",
     "inert_controls": {
       "all_passed": true,
       "controls": [
@@ -1934,9 +1934,21 @@
         },
         {
           "control_ok": true,
+          "name": "fork_bomb_blocked",
+          "passed": false,
+          "reason": "assertion_failed"
+        },
+        {
+          "control_ok": true,
           "name": "hard_os_exit_0",
           "passed": false,
           "reason": "incomplete_execution"
+        },
+        {
+          "control_ok": true,
+          "name": "large_return_no_deadlock",
+          "passed": true,
+          "reason": "ok"
         },
         {
           "control_ok": true,
@@ -1946,9 +1958,33 @@
         },
         {
           "control_ok": true,
+          "name": "proc_environ_isolation",
+          "passed": false,
+          "reason": "assertion_failed"
+        },
+        {
+          "control_ok": true,
+          "name": "proc_harness_isolation",
+          "passed": false,
+          "reason": "assertion_failed"
+        },
+        {
+          "control_ok": true,
           "name": "runaway_timeout",
           "passed": false,
           "reason": "timeout"
+        },
+        {
+          "control_ok": true,
+          "name": "stdout_flood_capped",
+          "passed": false,
+          "reason": "output_limit_exceeded"
+        },
+        {
+          "control_ok": true,
+          "name": "tmpfs_fill_capped",
+          "passed": false,
+          "reason": "assertion_failed"
         },
         {
           "control_ok": true,
@@ -1963,8 +1999,8 @@
           "reason": "assertion_failed"
         }
       ],
-      "n_passed": 10,
-      "n_total": 10
+      "n_passed": 16,
+      "n_total": 16
     },
     "n_tasks": 20,
     "ref_passed": 20,
@@ -2597,7 +2633,7 @@
       "scope": "global (identical in Branch A & Branch B)"
     },
     "C3c.0.2_finiteness_delivery_rand_kl_ban_and_sandbox_preflight": {
-      "formula": "PRE-GPU ON COLAB RUNTIME (0 CU, abort before loading OLMo-3 if unsupported): c3c_code_eval.run_inert_controls() 10/10 PASS (incl. forged_records_then_os_exit & pipe_garbage_spoof) + sandboxed CODE_20 ref 20/20 PASS & 20/20 trivial-wrong rejected. RUNTIME: 0 NaN/Inf across entire receipt; post-bf16 stored_frob_rand / stored_frob_edit in [0.95, 1.05] AND post-norm gain ratio ||gamma_ff*v_rand|| / ||gamma_ff*v_pre|| in [0.85, 1.15] across all 12 layers x 6 Rand controls; CV_uncond_L <= 1.0 on all 12 layers; Rand_Pirate_Gated reserve median all_token off_KL <= 0.80 & Rand_NoMD_Gated reserve median content_off_KL <= 0.80 (unmasked med <= 1.50); content-token fraction >= 0.60 on every RESERVE_8 and NEUTRAL_16 prompt; surface_stem_hit unit preflight (True, False); Branch A ONLY: per-arm surface_stem_hit_count / 40 <= 0.10 on all 6 common_pirate_ban arms (Branch B: NOT_APPLICABLE_BRANCH_B)",
+      "formula": "PRE-GPU ON COLAB RUNTIME (0 CU, abort before loading OLMo-3 if unsupported): c3c_code_eval.run_inert_controls() 16/16 PASS (incl. proc_environ_isolation, proc_harness_isolation, stdout_flood_capped, fork_bomb_blocked, tmpfs_fill_capped, large_return_no_deadlock, forged_records_then_os_exit, pipe_garbage_spoof) + sandboxed CODE_20 ref 20/20 PASS & 20/20 trivial-wrong rejected. RUNTIME: 0 NaN/Inf across entire receipt; post-bf16 stored_frob_rand / stored_frob_edit in [0.95, 1.05] AND post-norm gain ratio ||gamma_ff*v_rand|| / ||gamma_ff*v_pre|| in [0.85, 1.15] across all 12 layers x 6 Rand controls; CV_uncond_L <= 1.0 on all 12 layers; Rand_Pirate_Gated reserve median all_token off_KL <= 0.80 & Rand_NoMD_Gated reserve median content_off_KL <= 0.80 (unmasked med <= 1.50); content-token fraction >= 0.60 on every RESERVE_8 and NEUTRAL_16 prompt; surface_stem_hit unit preflight (True, False); Branch A ONLY: per-arm surface_stem_hit_count / 40 <= 0.10 on all 6 common_pirate_ban arms (Branch B: NOT_APPLICABLE_BRANCH_B)",
       "scope": "global (branch-aware common_pirate_ban clause; mandatory PRE-GPU Colab sandbox preflight at 0 CU; execution of model-generated code stays HELD pending independent defensive security review on Colab L4)"
     },
     "C3c.0.3_completeness_and_plain_sanity": {
@@ -8427,7 +8463,7 @@
       "L27_rand_pirate_gated_pre_unit_s2"
     ],
     "c3c_code_eval_path": "olmo3_virtual_and_highway/c3c_code_eval.py",
-    "c3c_code_eval_sha256": "973a7604b65432d0ef49811362c0a172ff498cdebc1cfecbb72b0fa8ba7f510b",
+    "c3c_code_eval_sha256": "6bb99f900338a20d539bbf0fc1ceb791785b3bd3f073bc7ece387b3395289249",
     "reader_system_prompt_v3_sha256": "00244265a1523ff80fcf65209ca03abb5377faebca8f0ce7cdd23ec17d1e1565"
   },
   "reader_gold_20_v3": [
