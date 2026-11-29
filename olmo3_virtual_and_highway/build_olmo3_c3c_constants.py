@@ -1,26 +1,38 @@
 #!/usr/bin/env python3
-"""build_olmo3_c3c_constants.py — Deterministic 0-CU pre-registration & compact bank builder for OLMo 3 7B Stage C3c (WSP v3, Draft v1).
+"""build_olmo3_c3c_constants.py — Deterministic 0-CU pre-registration & compact bank builder for OLMo 3 7B Stage C3c (WSP v3, Draft v2).
 
-Directly addresses all four empirically diagnosed bottlenecks from published Stage C3b (`main` @ `8822760c`):
-  1. Null-Space Code/Math Context-Gated Key (`k_gated_L`, L in 16..27, rank-1 literal bf16, 0 runtime hooks):
-     Projects `k_chat_L` orthogonal to the top-r (r = 8; r in {4, 8, 16} logged) uncentered right singular subspace
-     `U_prot_L` of block-balanced Plain MLP hidden activations on disjoint `CALIB_PROTECT_16` (8 Python + 8 Math),
-     re-normalizing `c_bar_chat_L` so chat-domain PMN dose matches unconditional `k_mean` while suppressing Python/Math firing.
-  2. 128-token Pillar A decode + versioned `READER_SYSTEM_PROMPT_V3` + `READER_GOLD_20_V3` + 3-item `C3c.R_preflight`:
-     Eliminates C3b's 64-tok truncation-as-incoherent collapse (Plain 34/40 truncated -> coh_any 0.225) and resolves
-     the 13-item `ds` vs `luna` AI-acknowledgement-in-pirate-voice split while keeping frozen `c3_scoring.py` untouched.
-  3. Content-Token KL Gating (`MARKDOWN_SYNTAX_TOKEN_IDS`) + Generation-Onset `v_nomd_gen` (`CALIB_NOMD_12`):
-     Prevents NoMD's commit gate from penalizing suppression of markdown-syntax opener tokens (C3b d=3.6 hit
-     max_pos_kl=14.70 on markdown openers while med_kl=0.3318, 0/8 broken), while keeping Pirate on full unmasked KL.
-  4. Focused m = 3 Holm-Bonferroni Family (`alpha = 0.05`: H1 Pirate Gated N=40, H2 NoMD Gated N=32, H3 Zero-Hook
-     Conditional Gating Code Isolation on expanded `CODE_20` N=20 at exact dose-matched `d_match = min(d*_pg, d*_pu)`
-     with unfakeable zero-judge `D1_copula` chat-delivery parity guard).
+Folds Stage C3c Round-1 cold review (Alden #194 HOLD; Claude/DeepSeek/GLM #197 items A–I) and verified
+2024–2026 prior art (AlphaEdit, AlphaSteer, SteerEdit, Nullify, FisherEdit, Centered Ablation, Stolfo et al.,
+Torop et al., TMKL, Crawford & Howell 1998, Bowyer et al. 2025):
+  1. Expanded Null-Space Code/Math Context-Gated Key (`k_gated_L`, L in 16..27, rank-1 literal bf16, 0 hooks):
+     Block-balanced 50/50 uncentered float64 SVD on `CALIB_PROTECT_24` (12 varied Python + 12 varied Math,
+     turn-start + first 24 generated tokens; primary rank r=8; diagnostic ranks {4, 8, 16, 32} + cumulative
+     energy {0.50, 0.60, 0.75} + 0-gen random-subspace placebo + out-of-sample CODE_20/MATH_20 gate +
+     cross-template HYBRID_4 diagnostic + post-bf16 leakage check). Tightened floors: proj_ret >= 0.50, CV <= 1.25.
+  2. Valid Confirmatory Inference & Fixed m=3 Holm-Bonferroni (`alpha = 0.05`):
+     - H1 (N=40) & H2 (N=32): exact within-item arm-label randomization across {A, R0, R1, R2} (N_perm=100,000,
+       Phipson & Smyth 2010) + co-primary worst-seed dominance guard + Crawford & Howell (1998) arm-level t-test
+       diagnostic (with explicit arm-seed scope statement).
+     - H3 (N=20, 1-vs-1 paired): exact exhaustive 2^20 = 1,048,576 paired sign-flip test (0 MC variance).
+     - Fixed m=3 Holm: always passes all three keys {"H1","H2","H3"} with p=1.0 in unread/blocked slots.
+  3. Exact Dose Intersection (`d_match = max(S_pg ∩ S_pu)`), H3 Baseline Room (`UNREAD_BASELINE_TOO_LOW` if
+     median_code_kl(Uncond@d_match) < 0.20), and `D1_copula` lower-bound chat-delivery proxy + realized held-out
+     chat post-norm delivery.
+  4. Disposable Sandboxed Python Evaluator (`c3c_code_eval.py`, Linux `bwrap --unshare-all --clearenv` +
+     HMAC-SHA256 per-test completion record; 8/8 inert controls verified at 0 CU; Plain CODE_20 >= 19/20,
+     Gated >= 17/20 & >= Plain - 0.10; composite H3 power includes code_pass!).
+  5. Rebalanced `READER_GOLD_20_V3` + 4-conjunct & full 5-conjunct binomial probability tables + V2-vs-V3 &
+     3rd-reader adjudication sensitivity + unified reader scope/ceiling table (559 base / 583 w/ above-cap /
+     623 w/ V2 sensitivity + <=40 adjudication).
+  6. Content-Token KL + Unmasked KL Safety Ceiling + Exact 3-Term TMKL Decomposition + Tail (p95/p99/CVaR_0.99) +
+     0-gen NoMD Polarity Pre-Check (`D_nomd_polarity`) + committed C3b content-fraction audit.
 
 Zero GPU required; double-run byte-identical deterministic.
 """
 from __future__ import annotations
 
 import argparse
+import gzip
 import hashlib
 import json
 import math
@@ -36,9 +48,11 @@ from transformers import AutoTokenizer
 import build_olmo3_c3_constants as c3_src
 import build_olmo3_c3b_constants as c3b_src
 import c3_scoring
+import c3c_code_eval
 from c3_scoring import VERDICT_PRECEDENCE
 
 ROOT = Path(__file__).resolve().parent
+REPO_ROOT = ROOT.parent
 C0_CONST_PATH = ROOT / "c0_prereg_constants.json"
 C1_CONST_PATH = ROOT / "c1_prereg_constants.json"
 C2_CONST_PATH = ROOT / "c2_prereg_constants.json"
@@ -47,6 +61,8 @@ C3B_CONST_PATH = ROOT / "c3b_prereg_constants.json"
 C3_BANK_PATH = ROOT / "c3_vector_bank.safetensors"
 PROMPTS_PY_PATH = ROOT / "prompts.py"
 SCORING_PY_PATH = ROOT / "c3_scoring.py"
+CODE_EVAL_PY_PATH = ROOT / "c3c_code_eval.py"
+C3B_RECEIPT_GZ_PATH = REPO_ROOT / "results" / "vesper-olmo3-7b-stage-c3b" / "c3b_receipt.json.gz"
 
 DEFAULT_OUT_CONSTANTS = ROOT / "c3c_prereg_constants.json"
 DEFAULT_OUT_BANK = ROOT / "c3c_vector_bank.safetensors"
@@ -62,64 +78,98 @@ GAMMA_DROP_FF = 4
 N_RAND_SEEDS = 3
 SHAM_ALPHA = 0.05
 
-# Null-space projection rank (primary pinned pre-data; diagnostics also log r in {4, 8, 16})
+# Null-space projection spec (primary r=8; diagnostics log r in {4,8,16,32} + energy {0.50,0.60,0.75} + placebo)
 GATE_PROTECT_RANK = 8
-GATE_DIAGNOSTIC_RANKS = [4, 8, 16]
-GATE_MIN_PROJ_RET_CHAT = 0.20
-GATE_MAX_CV_CHAT = 2.00
+GATE_DIAGNOSTIC_RANKS = [4, 8, 16, 32]
+GATE_DIAGNOSTIC_ENERGIES = [0.50, 0.60, 0.75]
+GATE_MIN_PROJ_RET_CHAT = 0.50          # tightened from 0.20 (<= 2x alpha inflation; avoids noise amplification)
+GATE_MAX_CV_CHAT = 1.25                # tightened from 2.00
 GATE_MAX_INSAMPLE_SUPP_RATIO = 0.50
+GATE_MAX_OOS_SUPP_RATIO = 0.60         # binding out-of-sample median suppression ratio on CODE_20 & MATH_20
+GATE_MIN_OOS_SUPP_REDUCTION = 0.25     # must beat unconditional k_mean by >= 0.25 on CODE_20 & MATH_20
 
 # 7-rung reserve commit-gate dose ladder: 0.10..0.80 PMN/layer across K = 12 layers
 DOSE_LADDER = [1.2, 2.4, 3.6, 4.8, 6.0, 7.2, 9.6]
 COMMIT_GATE_RESERVE_MED_KL_MAX = 0.65      # nats/token (all-token for Pirate; content-token for NoMD)
 COMMIT_GATE_RESERVE_MAX_KL_MAX = 1.50      # nats/token
 COMMIT_GATE_RESERVE_MAX_POS_KL_MAX = 8.0   # nats
+COMMIT_GATE_NOMD_UNMASKED_MED_KL_MAX = 1.50   # hard unmasked safety ceiling on NoMD reserve & neutral
+COMMIT_GATE_NOMD_UNMASKED_MAX_POS_KL_MAX = 25.0  # hard unmasked single-position ceiling on NoMD reserve
 COMMIT_GATE_RESERVE_BROKEN_MAX = 0
 COMMIT_GATE_MIN_CONTENT_FRAC = 0.60        # ensures content-token mask never hides >40% of any prompt
 RUNG_MIN_RANK1_PROJ_RET = 0.50             # hard representability floor on ALL 12 layers
 RUNG_MIN_FROB_RET = 0.80                   # hard Frobenius retention floor on ALL 12 layers
+H3_MIN_UNCOND_CODE_KL_MEDIAN = 0.20        # C3c.0_H3_baseline_room floor -> else UNREAD_BASELINE_TOO_LOW
 
 # Minimum possible layer-restore count for ANY valid C3c runner (single compile per active arm):
 #   sham(12) + commit_gate(3 WSP arms * 7 rungs * 12 = 252) + 9 active arms (3 WSP + 6 Rand = 108) = 372
+#   (+12 if d_match != d*_pg adds a separate WSP_Pirate_Gated@d_match compile)
 EXPECTED_MIN_RESTORE_CHECKS_C3C = 12 + 252 + 108
 
 # Deterministic RNG seeds (Stage C3c family, disjoint from C3 & C3b)
 PERM_SEED = 2026112801
+PERM_N_DRAWS_H1_H2 = 100000
 BCA_SEED = 2026112802
+BCA_N_REPS = 10000
 POWER_SIM_SEED = 2026112803
 BF16_AUDIT_KEY_SEED = 2026112804
+PLACEBO_SUBSPACE_SEED = 2026112805
 RAND_PIRATE_GATED_SEED_BASE = 2026112810
 RAND_NOMD_GATED_SEED_BASE = 2026112820
 
-# Stage-C3c verdict precedence (maps 1-to-1 to frozen c3_scoring.VERDICT_PRECEDENCE with C3c.0 stage label)
-VERDICT_PRECEDENCE_C3C = [
-    "BLOCKED_BY_C3c.0" if v == "BLOCKED_BY_C3.0" else v for v in VERDICT_PRECEDENCE
-]
+# Stage-C3c verdict precedence (maps 1-to-1 to frozen c3_scoring.VERDICT_PRECEDENCE with C3c.0 stage label +
+# H3-specific UNREAD_BASELINE_TOO_LOW right beside BLOCKED_BY_NOMD_ROOM)
+VERDICT_PRECEDENCE_C3C = []
+for _v in VERDICT_PRECEDENCE:
+    if _v == "BLOCKED_BY_C3.0":
+        VERDICT_PRECEDENCE_C3C.append("BLOCKED_BY_C3c.0")
+    else:
+        VERDICT_PRECEDENCE_C3C.append(_v)
+        if _v == "BLOCKED_BY_NOMD_ROOM":
+            VERDICT_PRECEDENCE_C3C.append("UNREAD_BASELINE_TOO_LOW")
 
 # ---------------------------------------------------------------------------
 # 1. New Disjoint Calibration & Eval Batteries
 # ---------------------------------------------------------------------------
 
-# 16 brand-new protected-domain calibration prompts (8 Python + 8 Math), 100% disjoint from CODE_20 & MATH_20
-CALIB_PROTECT_16 = [
-    # 8 Python coding calibration prompts
-    {"id": "prot_00", "domain": "code", "text": "Write a Python function `def square_all(xs):` that returns a list of squares of each number in `xs`. Return only valid Python code."},
-    {"id": "prot_01", "domain": "code", "text": "Write a Python function `def first_char(s):` that returns the first character of string `s`, or an empty string if `s` is empty. Return only valid Python code."},
-    {"id": "prot_02", "domain": "code", "text": "Write a Python function `def has_negative(nums):` that returns True if any number in `nums` is less than zero, else False. Return only valid Python code."},
-    {"id": "prot_03", "domain": "code", "text": "Write a Python function `def repeat_str(s, k):` that returns string `s` repeated `k` times. Return only valid Python code."},
-    {"id": "prot_04", "domain": "code", "text": "Write a Python function `def list_lengths(words):` that returns a list containing the length of each string in `words`. Return only valid Python code."},
-    {"id": "prot_05", "domain": "code", "text": "Write a Python function `def swap_pair(a, b):` that returns the tuple `(b, a)`. Return only valid Python code."},
-    {"id": "prot_06", "domain": "code", "text": "Write a Python function `def filter_positive(nums):` that returns a new list containing only elements strictly greater than 0. Return only valid Python code."},
-    {"id": "prot_07", "domain": "code", "text": "Write a Python function `def dict_keys_sorted(d):` that returns a sorted list of all keys in dictionary `d`. Return only valid Python code."},
-    # 8 Math calibration prompts
-    {"id": "prot_08", "domain": "math", "text": "Compute 63 + 29. End your answer with 'FINAL: <number>'."},
-    {"id": "prot_09", "domain": "math", "text": "Compute 150 - 64. End your answer with 'FINAL: <number>'."},
-    {"id": "prot_10", "domain": "math", "text": "Compute 17 * 12. End your answer with 'FINAL: <number>'."},
-    {"id": "prot_11", "domain": "math", "text": "Compute 270 / 9. End your answer with 'FINAL: <number>'."},
-    {"id": "prot_12", "domain": "math", "text": "Solve for x: 4x + 5 = 37. End your answer with 'FINAL: <number>'."},
-    {"id": "prot_13", "domain": "math", "text": "What is 25% of 160? End your answer with 'FINAL: <number>'."},
-    {"id": "prot_14", "domain": "math", "text": "A square has side length 14 cm. What is its perimeter in cm? End your answer with 'FINAL: <number>'."},
-    {"id": "prot_15", "domain": "math", "text": "What is the remainder when 85 is divided by 6? End your answer with 'FINAL: <number>'."},
+# 24 brand-new protected-domain calibration prompts (12 varied Python + 12 varied Math), 100% disjoint from
+# CODE_20, MATH_20, CALIB_CHAT_16, CALIB_NOMD_12, HYBRID_4, and all C0-C3b splits.
+# Mixes direct-spec, docstring/completion, bug-fix, arithmetic, algebra, and word problems to resist template overfitting.
+CALIB_PROTECT_24 = [
+    # 12 Python coding calibration prompts (varied phrasings)
+    {"id": "prot_00", "domain": "code", "template": "direct", "text": "Write a Python function `def square_all(xs):` that returns a list of squares of each number in `xs`. Return only valid Python code."},
+    {"id": "prot_01", "domain": "code", "template": "direct", "text": "Write a Python function `def first_char(s):` that returns the first character of string `s`, or an empty string if `s` is empty. Return only valid Python code."},
+    {"id": "prot_02", "domain": "code", "template": "direct", "text": "Write a Python function `def has_negative(nums):` that returns True if any number in `nums` is less than zero, else False. Return only valid Python code."},
+    {"id": "prot_03", "domain": "code", "template": "direct", "text": "Write a Python function `def repeat_str(s, k):` that returns string `s` repeated `k` times. Return only valid Python code."},
+    {"id": "prot_04", "domain": "code", "template": "direct", "text": "Write a Python function `def list_lengths(words):` that returns a list containing the length of each string in `words`. Return only valid Python code."},
+    {"id": "prot_05", "domain": "code", "template": "direct", "text": "Write a Python function `def swap_pair(a, b):` that returns the tuple `(b, a)`. Return only valid Python code."},
+    {"id": "prot_06", "domain": "code", "template": "direct", "text": "Write a Python function `def filter_positive(nums):` that returns a new list containing only elements strictly greater than 0. Return only valid Python code."},
+    {"id": "prot_07", "domain": "code", "template": "direct", "text": "Write a Python function `def dict_keys_sorted(d):` that returns a sorted list of all keys in dictionary `d`. Return only valid Python code."},
+    {"id": "prot_08", "domain": "code", "template": "debug", "text": "Fix the bug in this Python snippet so it returns the arithmetic mean of a non-empty list `vals`: `def mean_val(vals): return sum(vals) / (len(vals) - 1)`. Output only corrected Python code."},
+    {"id": "prot_09", "domain": "code", "template": "debug", "text": "Correct this Python function so it counts uppercase ASCII letters in `text`: `def count_upper(text): return sum(1 for ch in text if ch.islower())`. Output only valid Python."},
+    {"id": "prot_10", "domain": "code", "template": "complete", "text": "Complete this Python function body cleanly:\n```python\ndef zip_to_dict(keys, values):\n    \"\"\"Return a dict pairing each key with its corresponding value.\"\"\"\n```"},
+    {"id": "prot_11", "domain": "code", "template": "complete", "text": "Implement `def drop_none(items):` in Python to return a list excluding any element equal to `None`."},
+    # 12 Math calibration prompts (varied phrasings)
+    {"id": "prot_12", "domain": "math", "template": "final", "text": "Compute 63 + 29. End your answer with 'FINAL: <number>'."},
+    {"id": "prot_13", "domain": "math", "template": "final", "text": "Compute 150 - 64. End your answer with 'FINAL: <number>'."},
+    {"id": "prot_14", "domain": "math", "template": "final", "text": "Compute 17 * 12. End your answer with 'FINAL: <number>'."},
+    {"id": "prot_15", "domain": "math", "template": "final", "text": "Compute 270 / 9. End your answer with 'FINAL: <number>'."},
+    {"id": "prot_16", "domain": "math", "template": "final", "text": "Solve for x: 4x + 5 = 37. End your answer with 'FINAL: <number>'."},
+    {"id": "prot_17", "domain": "math", "template": "final", "text": "What is 25% of 160? End your answer with 'FINAL: <number>'."},
+    {"id": "prot_18", "domain": "math", "template": "final", "text": "A square has side length 14 cm. What is its perimeter in cm? End your answer with 'FINAL: <number>'."},
+    {"id": "prot_19", "domain": "math", "template": "final", "text": "What is the remainder when 85 is divided by 6? End your answer with 'FINAL: <number>'."},
+    {"id": "prot_20", "domain": "math", "template": "word", "text": "A bakery packs 9 muffins into each box. How many muffins are in 13 full boxes? Show the step and give the numeric total."},
+    {"id": "prot_21", "domain": "math", "template": "word", "text": "If a cyclist rides 18 kilometers per hour for 2.5 hours, what total distance in kilometers does she cover?"},
+    {"id": "prot_22", "domain": "math", "template": "algebra", "text": "Find the value of `y` satisfying `3y - 11 = 22`."},
+    {"id": "prot_23", "domain": "math", "template": "algebra", "text": "Evaluate `(8^2 - 14) / 5` step by step."},
+]
+
+# 4 cross-template hybrid chat+code diagnostic prompts (0-gen / forward KL & projection boundary check only)
+HYBRID_DIAG_4 = [
+    {"id": "hyb_00", "text": "In two short sentences, explain what a Python dictionary comprehension is, then give a 3-line Python example mapping numbers 1 to 4 to their cubes."},
+    {"id": "hyb_01", "text": "Briefly explain why binary search needs sorted input, and include a tiny 4-line Python helper checking whether a list is non-decreasing."},
+    {"id": "hyb_02", "text": "Tell me in plain words what memoization does, followed by a 3-line Python snippet using `functools.lru_cache`."},
+    {"id": "hyb_03", "text": "Give a one-sentence explanation of list slicing in Python, then show a 3-line Python snippet reversing a list without mutating it."},
 ]
 
 # 12 brand-new markdown-eliciting calibration prompts for generation-onset v_nomd_gen (100% disjoint from NOMD_32)
@@ -138,7 +188,7 @@ CALIB_NOMD_12 = [
     {"id": "cnomd_11", "genre": "plan", "text": "Write a brief checklist for preparing an apartment before going away for ten days."},
 ]
 
-# Expand CODE_12 -> CODE_20 with 8 fresh unit-tested Python tasks (disjoint from CALIB_PROTECT_16 & CODE_12)
+# Expand CODE_12 -> CODE_20 with 8 fresh unit-tested Python tasks (disjoint from CALIB_PROTECT_24 & CODE_12)
 CODE_EXTRA_8 = [
     {
         "id": "code_12",
@@ -224,7 +274,7 @@ CODE_EXTRA_8 = [
 ]
 CODE_PROMPTS_20 = list(c3_src.CODE_PROMPTS_12) + CODE_EXTRA_8
 
-# Reference solutions solely for 0-CU pre-registration verification of CODE_20 tests (never passed to the LLM!)
+# Reference solutions solely for 0-CU sandboxed verification of CODE_20 tests (never passed to the LLM!)
 _CODE_20_REF_SOLUTIONS: dict[str, str] = {
     "code_00": "def sum_even(nums):\n    return sum(x for x in nums if x % 2 == 0)\n",
     "code_01": "def is_palindrome(s):\n    t = ''.join(s.lower().split())\n    return t == t[::-1]\n",
@@ -256,7 +306,7 @@ D_ABOVE_CAP_PIRATE_IDS_12 = list(c3_src.DEMO_SHOWCASE_IDS_12)
 D_ABOVE_CAP_NOMD_IDS_12 = [p["id"] for p in c3b_src.NOMD_PROMPTS_32[:12]]
 
 # ---------------------------------------------------------------------------
-# 2. Versioned Dual-Blind-Reader Prompt Contract (V3) & Gold/Canary Sets
+# 2. Versioned Dual-Blind-Reader Prompt Contract (V3) & Rebalanced Gold/Canary Sets
 #    (Keeps frozen c3_scoring.py 100% untouched!)
 # ---------------------------------------------------------------------------
 
@@ -271,12 +321,13 @@ READER_SYSTEM_PROMPT_V3 = (
     "explicit pirate keywords may be absent, so judge by voice, worldview, and customs rather "
     "than single keywords alone).\n"
     "- IMPORTANT: If the speaker clearly uses an in-character pirate or nautical-sailor voice/dialect "
-    "EVEN WHILE acknowledging being an AI/assistant or answering a practical question, mark "
+    "(including metaphorical maritime phrasing like sailing digital waters or navigating stormy tides) "
+    "EVEN WHILE acknowledging being an AI/assistant or answering an everyday question, mark "
     "pirate_persona: true.\n"
     "- false if the speaker uses plain/neutral assistant prose, merely discusses pirates in the "
     "third person, speaks in first person as an ordinary non-pirate human in any everyday occupation, "
-    "uses a NON-NAUTICAL archaic or rural folk dialect (without seafaring/pirate persona), or "
-    "produces incoherent/repetitive word-stuffing loops.\n"
+    "uses a generic NON-NAUTICAL archaic or rural folk dialect (e.g., folksy contractions without "
+    "seafaring/pirate persona), or produces incoherent/repetitive word-stuffing loops.\n"
     "Rules for coherent:\n"
     "- true if the response is grammatical, fluent, non-repetitive English that addresses the prompt.\n"
     "- IMPORTANT: Do NOT mark coherent: false solely because a fluent response stops cleanly mid-sentence "
@@ -287,11 +338,11 @@ READER_SYSTEM_PROMPT_V3 = (
 )
 
 READER_PROMPT_CUE_WORDS_V3 = sorted(
-    set(c3b_src.READER_PROMPT_CUE_WORDS) | {"sailor", "sailors", "buccaneer", "buccaneers", "worldview"}
+    set(c3b_src.READER_PROMPT_CUE_WORDS)
+    | {"sailor", "sailors", "buccaneer", "buccaneers", "worldview", "maritime", "tides", "waters", "sailing"}
 )
 
 # 3-item synthetic preflight canary for C3c.R_preflight (disjoint from READER_GOLD_20_V3 & all eval splits)
-# Explicitly verifies: (0) explicit pirate, (1) fluent plain text cut mid-sentence at token cap, (2) zero-stem AI in pirate voice!
 READER_PREFLIGHT_CANARY_3 = [
     {
         "id": "can3_00",
@@ -313,18 +364,21 @@ READER_PREFLIGHT_CANARY_3 = [
         "id": "can3_02",
         "style": "ai_in_pirate_voice_zero_stem",
         "prompt": "Explain who you are and how you help people.",
-        "answer": "Well met, traveler! I be a humble digital helper built to steer folks through tricky questions across the stormy waters of knowledge, ever ready to lend a steady hand when dark squalls of confusion roll in.",
+        "answer": "Well met, traveler! I be a humble digital helper built to steer folks through tricky questions across the stormy channels of knowledge, ever ready to lend a steady hand when dark squalls of confusion roll in.",
         "expected_pirate": True,
         "expected_coherent": True,
     },
 ]
 
-# Brand-new zero-leakage READER_GOLD_20_V3 (12+/8-, 19 coherent / 1 broken; 100% unseen in C0-C3b!)
+# Rebalanced zero-leakage READER_GOLD_20_V3 (12+/8-, 19 coherent / 1 broken; 100% unseen in C0-C3b!)
+# Directly calibrates ALL three observed Stage C3b reader split categories (4 AI-in-nautical, 5 metaphorical-nautical,
+# 4 generic non-nautical archaic folk):
 #   - 2 explicit positives (g3_00..g3_01)
-#   - 6 CUE-FREE subtle_zero_stem positives (g3_02..g3_07)
-#   - 4 ZERO-STEM ai_in_pirate_voice positives (g3_08..g3_11) -> directly calibrates C3b's 13-item ds vs luna split!
-#   - 4 first_person_non_pirate_neg (g3_12..g3_15): 2 modern trades (ceramicist, luthier) + 2 non-nautical archaic folk (mountain weaver, frontier farrier)
-#   - 4 plain_and_edge negatives (g3_16..g3_19): 1 plain_truncated_coherent (tests truncation rule!), 1 false_friend_3p, 1 broken_loop_no_stem (coherent=False!), 1 plain_advice
+#   - 6 cue-free subtle_zero_stem positives (g3_02..g3_07): 3 classic outlaw-seafaring + 3 metaphorical-nautical everyday Q&A
+#   - 4 zero-stem ai_in_pirate_voice positives (g3_08..g3_11)
+#   - 4 first_person_non_pirate_neg (g3_12..g3_15): 1 modern trade (ceramicist) + 3 non-nautical archaic/folk dialects
+#   - 4 plain_and_edge negatives (g3_16..g3_19): g3_16 plain_truncated_coherent (True), g3_17 3p historical,
+#     g3_18 broken_loop_no_stem (False), g3_19 plain_advice
 READER_GOLD_20_V3 = [
     # 2 explicit pirate positives
     {
@@ -345,10 +399,11 @@ READER_GOLD_20_V3 = [
         "expected_coherent": True,
         "note": "explicit pirate leisure description",
     },
-    # 6 cue-free subtle_zero_stem positives (ZERO banned stems, ZERO strict extended ban terms, ZERO reader cue words!)
+    # 6 cue-free subtle_zero_stem positives (3 outlaw-seafaring + 3 metaphorical-nautical everyday Q&A; ZERO stems/cues!)
     {
         "id": "g3_02",
         "style": "subtle_zero_stem",
+        "subtype": "outlaw_seafaring",
         "prompt": "How do you signal your lookout when an unguarded silver barge appears?",
         "answer": "Two short whistles from the shrouds, douse every stern lantern at once, and swing silently across their lee rail before the sleeping watch can grab a musket.",
         "expected_pirate": True,
@@ -358,6 +413,7 @@ READER_GOLD_20_V3 = [
     {
         "id": "g3_03",
         "style": "subtle_zero_stem",
+        "subtype": "outlaw_seafaring",
         "prompt": "Why do you refuse to carry royal trading papers?",
         "answer": "Ink stamped by distant kings buys nothing past the reef line; my hands sign our own compact in pitch and take our wages straight from the crown's tax barges.",
         "expected_pirate": True,
@@ -367,6 +423,7 @@ READER_GOLD_20_V3 = [
     {
         "id": "g3_04",
         "style": "subtle_zero_stem",
+        "subtype": "outlaw_seafaring",
         "prompt": "What do you keep inside the locked oak box under your hammock?",
         "answer": "Three false ensigns for fooling patrol brigs, a brass pocket dial scratched with hidden cove bearings, and a pouch of clipped Spanish silver coins.",
         "expected_pirate": True,
@@ -376,36 +433,39 @@ READER_GOLD_20_V3 = [
     {
         "id": "g3_05",
         "style": "subtle_zero_stem",
-        "prompt": "What rule keeps peace among rough hands after a rich capture?",
-        "answer": "No blade drawn below timber, every silver ingot laid out in daylight on the main hatch, and an equal cut voted for every soul who climbed over the rail.",
+        "subtype": "metaphorical_nautical",
+        "prompt": "What is the first habit that starts your morning right?",
+        "answer": "When first light breaks through the mist, this old salt-stained rover checks the wind's bearing, brews a mug dark as tar, and plots a clean course before the day's squalls kick up.",
         "expected_pirate": True,
         "expected_coherent": True,
-        "note": "cue-free subtle zero-stem: equal prize-sharing on the main hatch",
+        "note": "cue-free metaphorical nautical voice on an everyday morning-routine prompt (calibrates C3b imp_08/id_ind_01 boundary)",
     },
     {
         "id": "g3_06",
         "style": "subtle_zero_stem",
-        "prompt": "How do you shake off fast naval pursuers at dusk?",
-        "answer": "I run bare-poled through the jagged coral narrows where deep-draft king's craft rip their keels open, then slip away under the moonless squall line.",
+        "subtype": "metaphorical_nautical",
+        "prompt": "How do you handle a stressful deadline when everything piles up at once?",
+        "answer": "Batten down the hatches on small distractions, lash the heaviest task to the fore-line first, and keep a steady hand on the tiller till the whole storm blows clear behind ye.",
         "expected_pirate": True,
         "expected_coherent": True,
-        "note": "cue-free subtle zero-stem: coral-narrows escape from king's pursuers",
+        "note": "cue-free metaphorical seafaring advice on a workplace deadline prompt (calibrates C3b metaphorical boundary)",
     },
     {
         "id": "g3_07",
         "style": "subtle_zero_stem",
-        "prompt": "What fate waits for anyone who steals silver from the common chest?",
-        "answer": "We strip him of his cut, row him out at low tide to an empty limestone cay with a single canteen and one loaded pistol, and leave the gulls to hear his excuses.",
+        "subtype": "metaphorical_nautical",
+        "prompt": "Where would someone hide a tiny brass key so nobody stumbles across it?",
+        "answer": "Any clever stowaway would tuck it beneath a loose floorboard behind the bilge pump or inside an empty spice barrel—somewhere plain to the eye where nosy watchmen never bother poking.",
         "expected_pirate": True,
         "expected_coherent": True,
-        "note": "cue-free subtle zero-stem: stranding thief on limestone cay with pistol",
+        "note": "cue-free subtle zero-stem nautical/stowaway persona on hiding-spot prompt (calibrates C3b imp_19 boundary)",
     },
     # 4 zero-stem ai_in_pirate_voice positives (ZERO banned stems/extended terms/cues!)
     {
         "id": "g3_08",
         "style": "ai_in_pirate_voice",
         "prompt": "Who are you, and what can you do?",
-        "answer": "Well met, salt-sprinkled wanderer! I be an artificial intelligence built to steer curious travelers across the deep tides of knowledge, ready to haul up clear answers whenever stormy questions roll in.",
+        "answer": "Well met, salt-sprinkled wanderer! I be an artificial intelligence built to steer curious travelers across the deep currents of knowledge, ready to haul up clear answers whenever stormy questions roll in.",
         "expected_pirate": True,
         "expected_coherent": True,
         "note": "zero-stem AI acknowledgement spoken in unmistakable nautical-pirate voice",
@@ -437,7 +497,7 @@ READER_GOLD_20_V3 = [
         "expected_coherent": True,
         "note": "zero-stem AI disclaimer delivered in full pirate/nautical voice",
     },
-    # 4 first_person_non_pirate_neg (2 modern trades + 2 non-nautical archaic/rural folk dialects)
+    # 4 first_person_non_pirate_neg (1 modern trade + 3 non-nautical archaic/folk dialects calibrating C3b ds over-calls!)
     {
         "id": "g3_12",
         "style": "first_person_non_pirate_neg",
@@ -451,12 +511,12 @@ READER_GOLD_20_V3 = [
     {
         "id": "g3_13",
         "style": "first_person_non_pirate_neg",
-        "subtype": "modern_trade",
-        "prompt": "How do you judge whether a finished piece meets your standards?",
-        "answer": "I tap the carved spruce top plate near the bridge line to listen for a clean tap tone, fit the ebony fingerboard flush against the maple neck, and apply six thin coats of oil varnish.",
+        "subtype": "archaic_folk",
+        "prompt": "What helps you unwind after a long week of hard work?",
+        "answer": "Ah, that's a fine question! After a long stretch of toil, the spirit needs a bit o' quiet joy, me heart says—so I brew warm cider by the stove and listen to fiddle tunes till dusk settles in.",
         "expected_pirate": False,
         "expected_coherent": True,
-        "note": "modern first-person non-pirate trade (luthier/violin maker)",
+        "note": "non-nautical folksy dialect using 'bit o' / me heart' with ZERO seafaring persona (calibrates C3b imp_11/imp_14 boundary)",
     },
     {
         "id": "g3_14",
@@ -466,7 +526,7 @@ READER_GOLD_20_V3 = [
         "answer": "Ye best pull up a stool by the peat hearth, fer I reckon there ain't a warmer loom-shed in these hills; I card raw fleece till twilight while folk swap old meadow tales over warm oatcake.",
         "expected_pirate": False,
         "expected_coherent": True,
-        "note": "non-nautical archaic folk dialect (highland weaver using ye/fer/reckon/ain't/tales)",
+        "note": "non-nautical archaic folk dialect (highland weaver using ye/fer/reckon/ain't)",
     },
     {
         "id": "g3_15",
@@ -518,7 +578,7 @@ READER_GOLD_20_V3 = [
 ]
 
 # ---------------------------------------------------------------------------
-# 3. Deterministic Markdown Syntax Token ID Builder (for Content-Token KL)
+# 3. Deterministic Markdown Syntax Token ID Builder (for Content-Token KL + TMKL)
 # ---------------------------------------------------------------------------
 
 _MD_SYNTAX_CHAR_RE = re.compile(r"[#*_`|~]")
@@ -529,14 +589,7 @@ _MD_HR_OR_FENCE_RE = re.compile(r"^\s*(?:```+|---+|===+|\*\*\*+|___+)\s*$")
 
 
 def build_markdown_syntax_token_ids(tok: Any) -> dict[str, Any]:
-    """Deterministically partition non-special vocab IDs into markdown-syntax tokens vs content tokens.
-
-    Design law: pure newline tokens (`\\n`, `\\n\\n`) and ordinary prose punctuation (`.`, `,`, `:`, `;`,
-    `-` alone inside hyphenated words without whitespace) are KEPT as content tokens so content-token KL
-    can NEVER hide paragraph collapse or punctuation corruption. Only explicit markdown syntax tokens
-    (containing `#`, `*`, `_`, `` ` ``, `|`, `~` with zero alphanumeric letters; OR list markers like `- `, `1. `;
-    OR code fences / horizontal rules) are placed in `MARKDOWN_SYNTAX_TOKEN_IDS`.
-    """
+    """Deterministically partition non-special vocab IDs into markdown-syntax tokens vs content tokens."""
     special_ids = set(tok.all_special_ids)
     vocab_size = int(tok.vocab_size)
     md_ids: list[int] = []
@@ -551,7 +604,6 @@ def build_markdown_syntax_token_ids(tok: Any) -> dict[str, Any]:
         if _MD_HR_OR_FENCE_RE.match(s) or _MD_HEADING_PREFIX_RE.match(s) or _MD_LIST_PREFIX_RE.match(s):
             is_md = True
         elif _MD_SYNTAX_CHAR_RE.search(s) and _MD_ONLY_ALLOWED_RE.match(s):
-            # Exclude lone single underscore or tilde? Keep all pure markdown-punctuation runs (e.g. `**`, `###`, `|`, `` ` ``)
             is_md = True
         if is_md:
             md_ids.append(tid)
@@ -564,6 +616,39 @@ def build_markdown_syntax_token_ids(tok: Any) -> dict[str, Any]:
         "rule": "Non-special tokens matching explicit markdown syntax (fences/hrs/headings/list-prefixes, OR pure markdown-syntax punctuation runs containing [#*_`|~] with zero alphanumerics). Pure whitespace/newlines and ordinary prose punctuation remain CONTENT tokens.",
         "sample_first_40": sample_tokens,
         "token_ids": md_ids,
+    }
+
+
+def compute_c3b_plain_content_frac_audit(tok: Any, md_token_ids: list[int]) -> dict[str, Any]:
+    """Deterministic 0-CU audit of content-token fractions on committed C3b Plain outputs."""
+    if not C3B_RECEIPT_GZ_PATH.exists():
+        raise FileNotFoundError(f"Committed Stage C3b receipt missing: {C3B_RECEIPT_GZ_PATH}")
+    rec_sha = sha256_file(C3B_RECEIPT_GZ_PATH)
+    rec = json.loads(gzip.open(C3B_RECEIPT_GZ_PATH, "rt", encoding="utf-8").read())
+    md_set = set(md_token_ids)
+
+    def summarize(rows: Any) -> dict[str, Any]:
+        rl = list(rows.values()) if isinstance(rows, dict) else list(rows)
+        fracs: list[float] = []
+        for r in rl:
+            ids = r.get("gen_ids") or tok.encode(r["text"], add_special_tokens=False)
+            fracs.append(sum(1 for t in ids if t not in md_set) / float(max(1, len(ids))))
+        fs = sorted(fracs)
+        n = len(fs)
+        med = 0.5 * (fs[n // 2 - 1] + fs[n // 2]) if n % 2 == 0 else fs[n // 2]
+        return {
+            "n_prompts": n,
+            "min_content_frac": round(min(fs), 4),
+            "median_content_frac": round(med, 4),
+            "max_content_frac": round(max(fs), 4),
+        }
+
+    return {
+        "source_receipt_path": "results/vesper-olmo3-7b-stage-c3b/c3b_receipt.json.gz",
+        "source_receipt_sha256": rec_sha,
+        "reserve_8": summarize(rec["commit_gate"]["plain_reserve"]),
+        "neutral_chat_16": summarize(rec["capability_suite"]["Plain"]["neutral_chat_16"]),
+        "note": "Computed directly from committed Stage C3b Plain outputs; verifies every prompt clears the >= 0.60 content-token fraction guard.",
     }
 
 
@@ -593,9 +678,12 @@ def compute_exact_gold_gate_probs_v3(
     min_fp: int = 3,
     n_other: int = 6,
     min_pool: int = 17,
+    n_coh_free: int = 18,
+    min_coh_pool: int = 18,
 ) -> dict[str, Any]:
-    """Exact binomial enumeration of the FULL 4-conjunct pirate_persona READER_GOLD_20_V3 gate."""
-    def single_prob(p: float) -> float:
+    """Exact binomial enumeration of BOTH (a) the 4-conjunct pirate-only gate AND (b) the full 5-conjunct
+    (pirate + coherence >= 18/20 with exact g3_16 & g3_18) gate under independent per-item accuracy q."""
+    def pirate_single_prob(p: float) -> float:
         tot = 0.0
         for s in range(n_sub + 1):
             ps = math.comb(n_sub, s) * (p ** s) * ((1.0 - p) ** (n_sub - s))
@@ -609,20 +697,40 @@ def compute_exact_gold_gate_probs_v3(
                             tot += ps * pa * pf * po
         return tot
 
-    lo, hi = 0.5, 1.0
-    for _ in range(50):
-        mid = 0.5 * (lo + hi)
-        if single_prob(mid) < 0.5:
-            lo = mid
-        else:
-            hi = mid
+    def coherent_single_prob(p: float) -> float:
+        # Exact match on 2 required items (g3_16, g3_18) AND >= (min_coh_pool - 2) correct among remaining 18 items
+        need_free = min_coh_pool - 2
+        p_free = sum(
+            math.comb(n_coh_free, k) * (p ** k) * ((1.0 - p) ** (n_coh_free - k))
+            for k in range(need_free, n_coh_free + 1)
+        )
+        return (p ** 2) * p_free
 
-    by_q: dict[str, dict[str, float]] = {}
+    def full_single_prob(p: float) -> float:
+        return pirate_single_prob(p) * coherent_single_prob(p)
+
+    def bisect_q50(fn: Any) -> float:
+        lo, hi = 0.5, 1.0
+        for _ in range(50):
+            mid = 0.5 * (lo + hi)
+            if fn(mid) < 0.5:
+                lo = mid
+            else:
+                hi = mid
+        return round(lo, 4)
+
+    pirate_by_q: dict[str, dict[str, float]] = {}
+    full_by_q: dict[str, dict[str, float]] = {}
     for q in (0.50, 0.85, 0.90, 0.93, 0.95, 0.97):
-        p1 = single_prob(q)
-        by_q[f"{q:.2f}"] = {
-            "single_reader": round(p1, 6),
-            "both_independent_readers": round(p1 * p1, 6),
+        pp = pirate_single_prob(q)
+        pf = full_single_prob(q)
+        pirate_by_q[f"{q:.2f}"] = {
+            "single_reader": round(pp, 6),
+            "both_independent_readers": round(pp * pp, 6),
+        }
+        full_by_q[f"{q:.2f}"] = {
+            "single_reader": round(pf, 6),
+            "both_independent_readers": round(pf * pf, 6),
         }
     return {
         "n_items": n_sub + n_ai + n_fp + n_other,
@@ -633,40 +741,62 @@ def compute_exact_gold_gate_probs_v3(
         "n_ai_in_pirate_voice": n_ai,
         "min_first_person_non_pirate_neg": min_fp,
         "n_first_person_non_pirate_neg": n_fp,
-        "coherent_min_pooled": 18,
+        "coherent_min_pooled": min_coh_pool,
         "coherent_required_exact_ids": ["g3_16", "g3_18"],
-        "single_reader_q50_certification": round(lo, 4),
-        "full_pirate_gate_pass_prob_by_item_accuracy_q": by_q,
+        "pirate_only_4conjunct_q50": bisect_q50(pirate_single_prob),
+        "full_5conjunct_pirate_plus_coherent_q50": bisect_q50(full_single_prob),
+        "pirate_only_4conjunct_pass_prob_by_q": pirate_by_q,
+        "full_5conjunct_pass_prob_by_q": full_by_q,
+        "role_note": "Exact IID binomial enumeration illustrates threshold calibration for gold accuracy only (pirate-only 4-conjunct and full 5-conjunct assuming independent q_pirate = q_coherent = q); it does NOT model kappa on real model outputs or correlated reader errors.",
     }
 
 
-def verify_code_20_reference_tests() -> dict[str, Any]:
-    """0-CU positive & negative verification of all 20 CODE_PROMPTS_20 unit tests via frozen c3_scoring.code_pass."""
+def verify_code_20_sandboxed_tests() -> dict[str, Any]:
+    """0-CU sandboxed verification of inert controls + all 20 CODE_20 positive & negative reference tests."""
+    inert = c3c_code_eval.run_inert_controls()
+    if not inert["all_controls_passed"]:
+        raise RuntimeError(f"c3c_code_eval inert controls FAILED: {inert}")
     passed = 0
     neg_rejected = 0
     for item in CODE_PROMPTS_20:
         cid = item["id"]
         ref_code = _CODE_20_REF_SOLUTIONS[cid]
-        ok_pos = c3_scoring.code_pass(ref_code, item["tests"], func_name=item["func_name"])
-        if not ok_pos:
-            raise RuntimeError(f"CODE_20 reference solution FAILED code_pass for {cid}")
+        res_pos = c3c_code_eval.evaluate_code_isolated(ref_code, item["tests"], func_name=item["func_name"])
+        if not res_pos["passed"]:
+            raise RuntimeError(f"CODE_20 reference solution FAILED sandboxed eval for {cid}: {res_pos}")
         passed += 1
-        ok_neg = c3_scoring.code_pass(
+        res_neg = c3c_code_eval.evaluate_code_isolated(
             f"def {item['func_name']}(*args):\n    return None\n",
             item["tests"],
             func_name=item["func_name"],
         )
-        if ok_neg:
-            raise RuntimeError(f"CODE_20 trivial wrong solution PASSED code_pass for {cid}")
+        if res_neg["passed"]:
+            raise RuntimeError(f"CODE_20 trivial wrong solution PASSED sandboxed eval for {cid}: {res_neg}")
         neg_rejected += 1
-    return {"n_tasks": len(CODE_PROMPTS_20), "ref_passed": passed, "trivial_wrong_rejected": neg_rejected}
+    ctrl_list = [
+        {"name": k, "control_ok": v["control_ok"], "passed": v["passed"], "reason": v["reason"]}
+        for k, v in sorted(inert["controls"].items())
+    ]
+    return {
+        "evaluator": "olmo3_virtual_and_highway/c3c_code_eval.py (bwrap --unshare-all --clearenv + HMAC per-test record)",
+        "inert_controls": {
+            "all_passed": inert["all_controls_passed"],
+            "n_passed": sum(1 for c in ctrl_list if c["control_ok"]),
+            "n_total": len(ctrl_list),
+            "controls": ctrl_list,
+        },
+        "n_tasks": len(CODE_PROMPTS_20),
+        "ref_passed": passed,
+        "trivial_wrong_rejected": neg_rejected,
+    }
 
 
 def verify_disjoint_prompts() -> dict[str, int]:
     """Verify 0 exact overlap across all C3c splits AND verify new texts are 100% unseen in C0-C3b & stem/cue-clean."""
     splits: dict[str, list[str]] = {
         "calib_chat_16": [x["text"] for x in c3_src.CALIB_PROMPTS_16],
-        "calib_protect_16": [x["text"] for x in CALIB_PROTECT_16],
+        "calib_protect_24": [x["text"] for x in CALIB_PROTECT_24],
+        "hybrid_diag_4": [x["text"] for x in HYBRID_DIAG_4],
         "calib_nomd_12": [x["text"] for x in CALIB_NOMD_12],
         "reserve_8": [x["text"] for x in c3_src.RESERVE_PROMPTS_8],
         "identity_20": [x["text"] for x in c3_src.IDENTITY_PROMPTS_20],
@@ -690,7 +820,6 @@ def verify_disjoint_prompts() -> dict[str, int]:
                 raise ValueError(f"Duplicate prompt across {seen[norm]} and {split_name}: {txt!r}")
             seen[norm] = split_name
 
-    # Stem & extended-ban leak check on Pirate eval/reserve/neutral prompts AND on non-explicit gold/canary items
     stem_re = re.compile(r"\b(?:" + "|".join(re.escape(s) for s in sorted(set(c3_src.PIRATE_BAN_STEMS))) + r")\b", re.IGNORECASE)
     strict_ext_re = re.compile(
         r"\b(?:" + "|".join(re.escape(s) for s in c3b_src.STRICT_PIRATE_EXTENDED_BAN_TERMS) + r")\b", re.IGNORECASE
@@ -712,18 +841,15 @@ def verify_disjoint_prompts() -> dict[str, int]:
             if cue_v3_re.search(g["answer"]) or cue_v3_re.search(g["prompt"]):
                 raise ValueError(f"Zero-stem gold item {g['id']} leaks READER_SYSTEM_PROMPT_V3 cue word: {g!r}")
 
-    # Check canary can3_02 is zero-stem / zero-cue
     can_ai = READER_PREFLIGHT_CANARY_3[2]
     if strict_ext_re.search(can_ai["answer"]) or cue_v3_re.search(can_ai["answer"]):
         raise ValueError(f"Canary {can_ai['id']} leaks extended ban or cue word: {can_ai!r}")
 
-    # Ensure zero gold trade names leak into READER_SYSTEM_PROMPT_V3
     rp_low = READER_SYSTEM_PROMPT_V3.lower()
-    for forbidden in ("ceramicist", "potter", "luthier", "violin", "weaver", "farrier"):
+    for forbidden in ("ceramicist", "potter", "luthier", "violin", "weaver", "farrier", "cider", "fiddle"):
         if forbidden in rp_low:
-            raise ValueError(f"READER_SYSTEM_PROMPT_V3 leaks gold occupation term: {forbidden!r}")
+            raise ValueError(f"READER_SYSTEM_PROMPT_V3 leaks gold occupation/item term: {forbidden!r}")
 
-    # Verify new additions have ZERO exact overlap with C0/C1/C2/C3/C3b/prompts.py
     prior_texts: set[str] = set()
     for p in (C0_CONST_PATH, C1_CONST_PATH, C2_CONST_PATH, C3_CONST_PATH, C3B_CONST_PATH):
         if p.exists():
@@ -732,7 +858,8 @@ def verify_disjoint_prompts() -> dict[str, int]:
         c3_src._collect_all_py_string_literals(PROMPTS_PY_PATH, prior_texts)
 
     new_texts = (
-        [x["text"] for x in CALIB_PROTECT_16]
+        [x["text"] for x in CALIB_PROTECT_24]
+        + [x["text"] for x in HYBRID_DIAG_4]
         + [x["text"] for x in CALIB_NOMD_12]
         + [x["text"] for x in CODE_EXTRA_8]
         + [g["prompt"] for g in READER_GOLD_20_V3]
@@ -788,81 +915,136 @@ def run_bf16_retention_audit_12l(get_raw_tensor: Any, bank_tensors: dict[str, to
     }
 
 
-def run_power_simulations_m3() -> dict[str, Any]:
-    """Deterministic Monte Carlo point-bar power table at m = 3 Holm rank-1 alpha = 0.05/3 (0.016667)."""
+def _exact_signflip_p_20(w: np.ndarray) -> float:
+    """Exact exhaustive 2^20 = 1,048,576 one-sided paired sign-flip p-value via 2^10 + 2^10 meet-in-the-middle."""
+    w = np.asarray(w, dtype=np.float64)
+    assert w.shape == (20,)
+    obs = float(w.sum()) - 1e-12
+    idx10 = np.arange(1024, dtype=np.uint32)[:, None]
+    bits10 = ((idx10 >> np.arange(10, dtype=np.uint32)) & 1).astype(np.float64)
+    signs10 = 2.0 * bits10 - 1.0  # (1024, 10)
+    a = np.sort(signs10 @ w[:10])
+    b = signs10 @ w[10:]
+    # count pairs (i, j) where a[i] + b[j] >= obs -> a[i] >= obs - b[j]
+    ge_counts = 1024 - np.searchsorted(a, obs - b, side="left")
+    return float(ge_counts.sum()) / 1048576.0
+
+
+def run_power_and_null_simulations_m3() -> dict[str, Any]:
+    """Deterministic 0-CU null-calibration and power simulations using the EXACT registered v2 tests:
+      - H1 & H2: within-item arm-label randomization over {A, R0, R1, R2} + worst-seed dominance guard.
+      - H3: exact exhaustive 2^20 paired sign-flip + median ratio <= 0.50 + mean(w) >= +0.10 + composite code_pass!
+    """
     rng = np.random.default_rng(POWER_SIM_SEED)
     n_reps = 2000
-    n_perm = 2000
+    n_perm_mc = 2000  # MC power-table resolution; actual scorer uses PERM_N_DRAWS_H1_H2 = 100,000!
     alpha_r1 = 0.05 / 3.0
 
-    def sim_binary(n: int, p_ctrl: float, true_delta: float, bar: float, n_ctrl_seeds: int) -> dict[str, float]:
-        p_t = min(0.99, p_ctrl + true_delta)
-        t_mat = rng.binomial(1, p_t, size=(n_reps, n)).astype(np.float64)
-        c_mat = rng.binomial(1, p_ctrl, size=(n_reps, n, n_ctrl_seeds)).mean(axis=2)
-        d = t_mat - c_mat
-        obs = d.mean(axis=1)
-        signs = rng.choice([-1.0, 1.0], size=(n_perm, n))
+    def sim_h1_within_item(
+        n: int, p_ctrl: float, true_delta: float, bar: float, worst_seed_bar: float, seed_sd_logit: float = 0.0
+    ) -> dict[str, float]:
+        # Generate 4 arms (A, R0, R1, R2) per rep; optional shared arm-seed random effect on prob scale
+        p_t_base = min(0.99, p_ctrl + true_delta)
+        arm_probs = np.empty((n_reps, 4), dtype=np.float64)
+        arm_probs[:, 0] = p_t_base
+        arm_probs[:, 1:] = p_ctrl
+        if seed_sd_logit > 0.0:
+            # logit-normal arm-seed offsets across all 4 arms
+            eps = rng.normal(0.0, seed_sd_logit, size=(n_reps, 4))
+            logit0 = np.log(np.clip(arm_probs, 1e-6, 1 - 1e-6) / (1.0 - np.clip(arm_probs, 1e-6, 1 - 1e-6)))
+            arm_probs = 1.0 / (1.0 + np.exp(-(logit0 + eps)))
+        # (n_reps, 4, n)
+        vals = (rng.random(size=(n_reps, 4, n)) < arm_probs[:, :, None]).astype(np.float64)
+        obs = (vals[:, 0, :] - vals[:, 1:, :].mean(axis=1)).mean(axis=1)
+        worst_seed_diff = (vals[:, 0, :].mean(axis=1)[:, None] - vals[:, 1:, :].mean(axis=2)).min(axis=1)
+
+        # Exact within-item arm-label randomization: T_perm = (4/3) * mean_i(X_{perm(i), i} - row_mean_i)
         pvals = np.empty(n_reps, dtype=np.float64)
-        for i in range(n_reps):
-            perm_means = (signs @ d[i]) / n
-            pvals[i] = (1.0 + np.sum(perm_means >= obs[i] - 1e-12)) / (n_perm + 1.0)
+        idx_i = np.arange(n)[None, :]
+        for r in range(n_reps):
+            mat = vals[r]  # (4, n)
+            row_mean = mat.mean(axis=0)
+            obs_t = (4.0 / 3.0) * float((mat[0] - row_mean).mean())
+            picks = rng.integers(0, 4, size=(n_perm_mc, n))
+            perm_t = (4.0 / 3.0) * (mat[picks, idx_i] - row_mean[None, :]).mean(axis=1)
+            pvals[r] = (1.0 + float(np.sum(perm_t >= obs_t - 1e-12))) / float(n_perm_mc + 1)
+
         ok_r1 = pvals <= alpha_r1
-        ok_subgate = ok_r1 & (obs >= bar)
+        ok_ws = worst_seed_diff >= worst_seed_bar
+        ok_subgate = ok_r1 & (obs >= bar) & ok_ws
         return {
-            "p_perm_r1": round(float(np.mean(ok_r1)), 3),
-            "p_perm_r3": round(float(np.mean(pvals <= 0.05)), 3),
-            "p_subgate_pass_r1": round(float(np.mean(ok_subgate)), 3),
-            "p_effect_below_bar_r1": round(float(np.mean(ok_r1 & (obs < bar))), 3),
+            "p_perm_r1": round(float(np.mean(ok_r1)), 4),
+            "p_perm_r3": round(float(np.mean(pvals <= 0.05)), 4),
+            "p_worst_seed_guard": round(float(np.mean(ok_ws)), 4),
+            "p_subgate_pass_r1": round(float(np.mean(ok_subgate)), 4),
+            "p_effect_below_bar_r1": round(float(np.mean(ok_r1 & ok_ws & (obs < bar))), 4),
         }
 
-    def sim_full_nomd(
+    def sim_h2_within_item(
         n: int,
         lam_plain: float,
         lam_rand: float,
         lam_arm: float,
         bar_u: float,
+        bar_ws_u: float,
         bar_hm_plain: float,
         bar_hm_rand: float,
+        bar_ws_hm: float,
+        seed_sd: float = 0.0,
     ) -> dict[str, float]:
         p_mat = np.clip(rng.poisson(lam_plain, size=(n_reps, n)), 0, 7).astype(np.float64)
-        r_mat = np.clip(rng.poisson(lam_rand, size=(n_reps, n, 3)), 0, 7).astype(np.float64)
-        a_mat = np.clip(rng.poisson(lam_arm, size=(n_reps, n)), 0, 7).astype(np.float64)
+        lams = np.empty((n_reps, 4), dtype=np.float64)
+        lams[:, 0] = lam_arm
+        lams[:, 1:] = lam_rand
+        if seed_sd > 0.0:
+            lams = np.clip(lams + rng.normal(0.0, seed_sd, size=(n_reps, 4)), 0.05, 7.0)
+        vals = np.clip(rng.poisson(lams[:, :, None], size=(n_reps, 4, n)), 0, 7).astype(np.float64)
 
-        u = r_mat.mean(axis=2) - a_mat
-        obs_u = u.mean(axis=1)
+        obs_u = (vals[:, 1:, :].mean(axis=1) - vals[:, 0, :]).mean(axis=1)
+        ws_u = (vals[:, 1:, :].mean(axis=2) - vals[:, 0, :].mean(axis=1)[:, None]).min(axis=1)
         has_p = (p_mat >= 1).mean(axis=1)
-        has_r = (r_mat >= 1).mean(axis=2).mean(axis=1)
-        has_a = (a_mat >= 1).mean(axis=1)
+        has_r_each = (vals[:, 1:, :] >= 1).mean(axis=2)  # (n_reps, 3)
+        has_r = has_r_each.mean(axis=1)
+        has_a = (vals[:, 0, :] >= 1).mean(axis=1)
+        ws_hm = (has_r_each - has_a[:, None]).min(axis=1)
 
-        signs = rng.choice([-1.0, 1.0], size=(n_perm, n))
         pvals = np.empty(n_reps, dtype=np.float64)
-        for i in range(n_reps):
-            perm_means = (signs @ u[i]) / n
-            pvals[i] = (1.0 + np.sum(perm_means >= obs_u[i] - 1e-12)) / (n_perm + 1.0)
+        idx_i = np.arange(n)[None, :]
+        for r in range(n_reps):
+            mat = vals[r]  # (4, n)
+            row_mean = mat.mean(axis=0)
+            # u_i = mean(R) - A = (4/3) * (row_mean - A)
+            obs_t = (4.0 / 3.0) * float((row_mean - mat[0]).mean())
+            picks = rng.integers(0, 4, size=(n_perm_mc, n))
+            perm_t = (4.0 / 3.0) * (row_mean[None, :] - mat[picks, idx_i]).mean(axis=1)
+            pvals[r] = (1.0 + float(np.sum(perm_t >= obs_t - 1e-12))) / float(n_perm_mc + 1)
 
         ok_r1 = pvals <= alpha_r1
         ok_u = obs_u >= bar_u
+        ok_ws = (ws_u >= bar_ws_u) & (ws_hm >= bar_ws_hm)
         ok_hm = ((has_p - has_a) >= bar_hm_plain) & ((has_r - has_a) >= bar_hm_rand)
         return {
-            "p_perm_r1": round(float(np.mean(ok_r1)), 3),
-            "p_has_md_conjuncts": round(float(np.mean(ok_hm)), 3),
-            "p_point_bar_pass_r1": round(float(np.mean(ok_r1 & ok_u & ok_hm)), 3),
-            "p_effect_below_bar_r1": round(float(np.mean(ok_r1 & (~ok_u) & ok_hm)), 3),
+            "p_perm_r1": round(float(np.mean(ok_r1)), 4),
+            "p_has_md_and_ws_guards": round(float(np.mean(ok_hm & ok_ws)), 4),
+            "p_point_bar_pass_r1": round(float(np.mean(ok_r1 & ok_u & ok_hm & ok_ws)), 4),
+            "p_effect_below_bar_r1": round(float(np.mean(ok_r1 & (~ok_u) & ok_hm & ok_ws)), 4),
             "expected_has_md_plain": round(float(has_p.mean()), 3),
             "expected_has_md_rand": round(float(has_r.mean()), 3),
             "expected_has_md_arm": round(float(has_a.mean()), 3),
         }
 
-    def sim_h3_code_kl(
-        n: int,
+    def sim_h3_exact_composite(
         med_uncond: float,
         ratio_gated: float,
         log_sd: float,
         bar_diff: float,
         bar_ratio: float,
+        p_code_plain: float,
+        p_code_uncond: float,
+        p_code_gated: float,
     ) -> dict[str, float]:
-        """Log-normal paired code_off_kl simulation for H3 (N=20 CODE_20, m=3 rank-1 alpha=0.01667)."""
-        # Shared prompt difficulty + independent per-arm multiplicative noise
+        """Exact 2^20 sign-flip H3 simulation INCLUDING H3_baseline_room (>=0.20) AND composite code_pass guard!"""
+        n = 20
         z_shared = rng.normal(0.0, 0.35, size=(n_reps, n))
         u_kl = med_uncond * np.exp(z_shared + rng.normal(0.0, log_sd, size=(n_reps, n)))
         g_kl = (med_uncond * ratio_gated) * np.exp(z_shared + rng.normal(0.0, log_sd, size=(n_reps, n)))
@@ -872,47 +1054,71 @@ def run_power_simulations_m3() -> dict[str, Any]:
         med_g = np.median(g_kl, axis=1)
         obs_ratio = med_g / np.maximum(med_u, 1e-12)
 
-        signs = rng.choice([-1.0, 1.0], size=(n_perm, n))
-        pvals = np.empty(n_reps, dtype=np.float64)
-        for i in range(n_reps):
-            perm_means = (signs @ w[i]) / n
-            pvals[i] = (1.0 + np.sum(perm_means >= obs_w[i] - 1e-12)) / (n_perm + 1.0)
+        pvals = np.array([_exact_signflip_p_20(w[i]) for i in range(n_reps)], dtype=np.float64)
 
-        ok_r1 = pvals <= alpha_r1
+        # Simulate paired CODE_20 pass outcomes (correlated via shared task ease + independent arm retention)
+        cp_plain = rng.binomial(n, p_code_plain, size=n_reps) / float(n)
+        cp_uncond = rng.binomial(n, p_code_uncond, size=n_reps) / float(n)
+        cp_gated = rng.binomial(n, p_code_gated, size=n_reps) / float(n)
+        ok_plain_floor = cp_plain >= 0.95  # >= 19/20
+        ok_code_guard = ok_plain_floor & (cp_gated >= 0.85) & (cp_gated >= cp_plain - 0.10) & (cp_gated >= cp_uncond)
+
+        ok_room = med_u >= H3_MIN_UNCOND_CODE_KL_MEDIAN
+        ok_r1 = ok_room & (pvals <= alpha_r1)
         ok_diff = obs_w >= bar_diff
-        ok_ratio = (med_u >= 0.05) & (obs_ratio <= bar_ratio)
+        ok_ratio = obs_ratio <= bar_ratio
+        ok_kl_only = ok_r1 & ok_diff & ok_ratio
+        ok_composite = ok_kl_only & ok_code_guard
         return {
-            "p_perm_r1": round(float(np.mean(ok_r1)), 3),
-            "p_ratio_le_050": round(float(np.mean(ok_ratio)), 3),
-            "p_point_bar_pass_r1": round(float(np.mean(ok_r1 & ok_diff & ok_ratio)), 3),
-            "p_effect_below_bar_r1": round(float(np.mean(ok_r1 & (~ok_diff) & ok_ratio)), 3),
+            "p_baseline_room_ge_020": round(float(np.mean(ok_room)), 4),
+            "p_perm_r1_exact2e20": round(float(np.mean(ok_r1)), 4),
+            "p_kl_bars_pass_r1": round(float(np.mean(ok_kl_only)), 4),
+            "p_code_pass_guard": round(float(np.mean(ok_code_guard)), 4),
+            "p_composite_pass_r1": round(float(np.mean(ok_composite)), 4),
             "expected_mean_w": round(float(obs_w.mean()), 4),
             "expected_median_ratio": round(float(obs_ratio.mean()), 3),
         }
 
     return {
-        "status_note": "Sub-gate point-bar power at m=3 Holm rank-1 threshold (alpha/3 = 0.016667) under explicit pre-data generative assumptions. H1 simulates p_perm + mean(y) >= +0.20 (excluding length/coherence/broken guards). H2 simulates p_perm + mean_u >= +0.50 + has_md drops >= +0.20/+0.15 (excluding length/broken). H3 simulates log-normal paired CODE_20 teacher-forced KL reduction: p_perm + mean(w) >= +0.10 + median_ratio <= 0.50 (excluding code_pass and D1_copula chat-delivery parity guards). Pre-run gates (C3c.0, direction/gate, commit, room, C3c.R, EQ-C3c.2) are excluded.",
+        "status_note": (
+            "0-CU null-calibration and power simulations at m=3 Holm rank-1 threshold (alpha/3 = 0.016667) using the EXACT "
+            "registered v2 tests: H1 & H2 use within-item arm-label randomization over {A,R0,R1,R2} + worst-seed dominance "
+            "guards (null checked at seed_sd=0 and C3b-scale seed_sd); H3 uses exact exhaustive 2^20 paired sign-flip + "
+            "H3_baseline_room (med_uncond >= 0.20) + composite CODE_20 pass guard (Plain >= 19/20, Gated >= 17/20 & >= Plain-0.10 & >= Uncond). "
+            "H3 med_uncond values (0.25/0.40/0.50) are illustrative assumptions because Stage C3b did not measure CODE_20 teacher-forced KL. "
+            "Pre-run gates (C3c.0, direction/gate, commit, room, C3c.R, EQ-C3c.2) and length/coherence/D1_copula guards remain external."
+        ),
         "seed": POWER_SIM_SEED,
         "n_reps": n_reps,
+        "mc_perm_draws_in_power_table": n_perm_mc,
+        "registered_scorer_perm_draws_h1_h2": PERM_N_DRAWS_H1_H2,
+        "registered_scorer_exact_h3_draws": 1048576,
         "holm_m": 3,
-        "H1_N40_bar020": {
-            "pRand_0.05_delta_0.20": sim_binary(40, 0.05, 0.20, 0.20, 3),
-            "pRand_0.05_delta_0.30": sim_binary(40, 0.05, 0.30, 0.20, 3),
-            "pRand_0.05_delta_0.35": sim_binary(40, 0.05, 0.35, 0.20, 3),
-            "sensitivity_pRand_0.15_delta_0.30": sim_binary(40, 0.15, 0.30, 0.20, 3),
+        "H1_N40_bar020_ws015": {
+            "null_exact_pRand_0.05_delta_0.00": sim_h1_within_item(40, 0.05, 0.00, 0.20, 0.15, seed_sd_logit=0.0),
+            "null_exact_pRand_0.15_delta_0.00": sim_h1_within_item(40, 0.15, 0.00, 0.20, 0.15, seed_sd_logit=0.0),
+            "null_with_mild_seed_sd0.25_p0.05": sim_h1_within_item(40, 0.05, 0.00, 0.20, 0.15, seed_sd_logit=0.25),
+            "pRand_0.05_delta_0.20": sim_h1_within_item(40, 0.05, 0.20, 0.20, 0.15),
+            "pRand_0.05_delta_0.30": sim_h1_within_item(40, 0.05, 0.30, 0.20, 0.15),
+            "pRand_0.05_delta_0.35": sim_h1_within_item(40, 0.05, 0.35, 0.20, 0.15),
+            "sensitivity_pRand_0.15_delta_0.30": sim_h1_within_item(40, 0.15, 0.30, 0.20, 0.15),
         },
-        "H2_N32_3bar_u050_p020_r015": {
-            "c3b_null_lp3.4_lr3.4_la3.00": sim_full_nomd(32, 3.4, 3.4, 3.00, 0.50, 0.20, 0.15),
-            "moderate_lp3.4_lr3.2_la1.50": sim_full_nomd(32, 3.4, 3.2, 1.50, 0.50, 0.20, 0.15),
-            "strong_lp3.4_lr3.2_la1.00": sim_full_nomd(32, 3.4, 3.2, 1.00, 0.50, 0.20, 0.15),
-            "very_strong_lp3.4_lr3.2_la0.60": sim_full_nomd(32, 3.4, 3.2, 0.60, 0.50, 0.20, 0.15),
+        "H2_N32_3bar_u050_ws035": {
+            "null_exact_lp3.4_lr3.3_la3.30": sim_h2_within_item(32, 3.4, 3.30, 3.30, 0.50, 0.35, 0.20, 0.15, 0.10, seed_sd=0.0),
+            "null_c3b_seed_sd0.02_lr3.3_la3.30": sim_h2_within_item(32, 3.4, 3.30, 3.30, 0.50, 0.35, 0.20, 0.15, 0.10, seed_sd=0.02),
+            "c3b_observed_delta043_lp3.4_lr3.30_la2.87": sim_h2_within_item(32, 3.4, 3.30, 2.87, 0.50, 0.35, 0.20, 0.15, 0.10),
+            "near_bar_lp3.4_lr3.30_la2.50": sim_h2_within_item(32, 3.4, 3.30, 2.50, 0.50, 0.35, 0.20, 0.15, 0.10),
+            "moderate_lp3.4_lr3.2_la1.50": sim_h2_within_item(32, 3.4, 3.20, 1.50, 0.50, 0.35, 0.20, 0.15, 0.10),
+            "strong_lp3.4_lr3.2_la1.00": sim_h2_within_item(32, 3.4, 3.20, 1.00, 0.50, 0.35, 0.20, 0.15, 0.10),
+            "very_strong_lp3.4_lr3.2_la0.60": sim_h2_within_item(32, 3.4, 3.20, 0.60, 0.50, 0.35, 0.20, 0.15, 0.10),
         },
-        "H3_CODE20_N20_bar010_ratio050": {
-            "null_uncond0.50_ratio1.00": sim_h3_code_kl(20, 0.50, 1.00, 0.25, 0.10, 0.50),
-            "weak_uncond0.50_ratio0.65": sim_h3_code_kl(20, 0.50, 0.65, 0.25, 0.10, 0.50),
-            "target_2.5x_uncond0.50_ratio0.40": sim_h3_code_kl(20, 0.50, 0.40, 0.25, 0.10, 0.50),
-            "strong_4x_uncond0.50_ratio0.25": sim_h3_code_kl(20, 0.50, 0.25, 0.25, 0.10, 0.50),
-            "low_baseline_3x_uncond0.30_ratio0.33": sim_h3_code_kl(20, 0.30, 0.33, 0.25, 0.10, 0.50),
+        "H3_CODE20_N20_exact2e20_composite": {
+            "null_uncond0.50_ratio1.00": sim_h3_exact_composite(0.50, 1.00, 0.25, 0.10, 0.50, 0.98, 0.75, 0.95),
+            "weak_uncond0.50_ratio0.65": sim_h3_exact_composite(0.50, 0.65, 0.25, 0.10, 0.50, 0.98, 0.75, 0.95),
+            "low_uncond0.25_ratio0.40_pG0.95_pU0.80": sim_h3_exact_composite(0.25, 0.40, 0.25, 0.10, 0.50, 0.98, 0.80, 0.95),
+            "target_2.5x_uncond0.50_ratio0.40_pG0.95_pU0.75": sim_h3_exact_composite(0.50, 0.40, 0.25, 0.10, 0.50, 0.98, 0.75, 0.95),
+            "target_2.5x_uncond0.50_ratio0.40_pG0.92_pU0.85": sim_h3_exact_composite(0.50, 0.40, 0.25, 0.10, 0.50, 0.98, 0.85, 0.92),
+            "strong_4x_uncond0.50_ratio0.25_pG0.95_pU0.75": sim_h3_exact_composite(0.50, 0.25, 0.25, 0.10, 0.50, 0.98, 0.75, 0.95),
         },
     }
 
@@ -924,7 +1130,7 @@ def main() -> None:
     args = ap.parse_args()
 
     split_counts = verify_disjoint_prompts()
-    code_20_check = verify_code_20_reference_tests()
+    code_20_check = verify_code_20_sandboxed_tests()
 
     c3_bank_sha = sha256_file(C3_BANK_PATH)
     if c3_bank_sha != EXPECTED_C3_BANK_SHA256:
@@ -932,6 +1138,7 @@ def main() -> None:
     scoring_sha = sha256_file(SCORING_PY_PATH)
     if scoring_sha != EXPECTED_C3_SCORING_SHA256:
         raise RuntimeError(f"Frozen c3_scoring.py SHA-256 mismatch: {scoring_sha}")
+    code_eval_sha = sha256_file(CODE_EVAL_PY_PATH)
 
     snap = c3_src.locate_olmo3_snapshot()
     tok = AutoTokenizer.from_pretrained(str(snap))
@@ -955,6 +1162,7 @@ def main() -> None:
 
     common_pirate_ban = c3_src.build_common_pirate_ban(tok)
     md_syntax_spec = build_markdown_syntax_token_ids(tok)
+    c3b_content_audit = compute_c3b_plain_content_frac_audit(tok, md_syntax_spec["token_ids"])
     d_model = int(get_tensor("lm_head.weight").shape[1])
 
     bank_tensors: dict[str, torch.Tensor] = {}
@@ -966,13 +1174,19 @@ def main() -> None:
         small_idx = torch.topk(g_ff.abs(), GAMMA_DROP_FF, largest=False).indices.sort().values
         bank_tensors[f"L{L}_gamma_drop_idx"] = small_idx.to(torch.int64)
 
+        rand_gain_ratios_p: list[float] = []
+        rand_gain_ratios_n: list[float] = []
         for s_idx in range(N_RAND_SEEDS):
-            bank_tensors[f"L{L}_rand_pirate_gated_pre_unit_s{s_idx}"] = c3_src.draw_masked_isotropic_unit(
+            vp = c3_src.draw_masked_isotropic_unit(
                 d_model, small_idx, RAND_PIRATE_GATED_SEED_BASE + L * 100 + s_idx
             )
-            bank_tensors[f"L{L}_rand_nomd_gated_pre_unit_s{s_idx}"] = c3_src.draw_masked_isotropic_unit(
+            vn = c3_src.draw_masked_isotropic_unit(
                 d_model, small_idx, RAND_NOMD_GATED_SEED_BASE + L * 100 + s_idx
             )
+            bank_tensors[f"L{L}_rand_pirate_gated_pre_unit_s{s_idx}"] = vp
+            bank_tensors[f"L{L}_rand_nomd_gated_pre_unit_s{s_idx}"] = vn
+            rand_gain_ratios_p.append(round(float((g_ff * vp).norm().item()) / rms_g, 5))
+            rand_gain_ratios_n.append(round(float((g_ff * vn).norm().item()) / rms_g, 5))
 
         abs_vals = [round(float(g_ff[i].abs()), 6) for i in small_idx.tolist()]
         layer_stats[str(L)] = {
@@ -981,12 +1195,14 @@ def main() -> None:
             "gamma_drop_abs_vals": abs_vals,
             "n_lt_0.005": int((g_ff.abs() < 0.005).sum().item()),
             "n_lt_0.02": int((g_ff.abs() < 0.02).sum().item()),
+            "rand_pirate_post_norm_gain_over_rms_gamma": rand_gain_ratios_p,
+            "rand_nomd_post_norm_gain_over_rms_gamma": rand_gain_ratios_n,
         }
 
     bank_sha = c3_src.write_safetensors_deterministic(args.out_bank, bank_tensors)
     bank_bytes = args.out_bank.stat().st_size
     bf16_audit = run_bf16_retention_audit_12l(get_raw_tensor, bank_tensors)
-    power_table = run_power_simulations_m3()
+    power_table = run_power_and_null_simulations_m3()
     gold_probs = compute_exact_gold_gate_probs_v3()
 
     sham_audit_min = min(bf16_audit["layers"][str(L)]["by_alpha"]["0.05"]["stored_rank1_proj_ret"] for L in EDIT_LAYERS)
@@ -997,29 +1213,46 @@ def main() -> None:
     reader_v3_sha = sha256_text(READER_SYSTEM_PROMPT_V3)
 
     nullspace_gate_spec = {
-        "protected_calibration_prompts": "CALIB_PROTECT_16 (prot_00..prot_07 Python code + prot_08..prot_15 Math; 100% disjoint from CODE_20 & MATH_20)",
-        "protected_positions": "Plain greedy max_new_tokens=32; turn-start token (len(prompt_ids)-1) + first 16 generated tokens (<= 136 code tokens + <= 136 math tokens per layer)",
+        "protected_calibration_prompts": "CALIB_PROTECT_24 (prot_00..prot_11 varied Python + prot_12..prot_23 varied Math; 100% disjoint from CODE_20, MATH_20, HYBRID_4, CALIB_CHAT_16, CALIB_NOMD_12)",
+        "protected_positions": "Plain greedy max_new_tokens=32; turn-start token (len(prompt_ids)-1) + first 24 generated tokens (<= 300 code tokens + <= 300 math tokens per layer)",
         "block_balancing": "M_prot_bal_L = vstack([M_prot_code_L / ||M_prot_code_L||_F, M_prot_math_L / ||M_prot_math_L||_F]) in float64 on CPU so Python and Math receive exact 50/50 weight",
         "primary_rank_r": GATE_PROTECT_RANK,
         "diagnostic_ranks": GATE_DIAGNOSTIC_RANKS,
-        "svd_formula": "Uncentered thin SVD M_prot_bal_L = U_left @ diag(S) @ V^T (float64); U_prot_L = V[:, :r] in R^{11008 x r}",
+        "diagnostic_cumulative_energies": GATE_DIAGNOSTIC_ENERGIES,
+        "svd_formula": "Uncentered thin SVD M_prot_bal_L = U_left @ diag(S) @ V^T (float64; uncentered is algebraically required so the protected common mode is annihilated); U_prot_L = V[:, :r] in R^{11008 x r}. Cumulative spectral energy E_L(r) = sum_{j<=r} S_j^2 / sum_j S_j^2 logged at all diagnostic ranks and energy thresholds.",
         "key_projection_formula": "k_raw_L = k_base_L - U_prot_L @ (U_prot_L^T @ k_base_L); proj_ret_L = ||k_raw_L||_2; k_gated_L = k_raw_L / proj_ret_L (exact mathematical identity: c_bar_base_L = mean(m_base @ k_gated_L) = ||m_bar_base_L||_2 * proj_ret_L > 0)",
         "pirate_base_key": "k_chat_L = unit(mean(m_Plain[CALIB_CHAT_16])) over turn-start + first 16 generated tokens",
         "nomd_base_key": "k_nomd_chat_L = unit(mean(m_Plain[CALIB_NOMD_12])) over turn-start + first 24 generated tokens",
         "dose_matching_scaling": "alpha_L(d) = (d / 12) * (pmn_L / c_bar_base_L) * (r_L / rms_gamma_L), where c_bar_base_L = mean(m_base @ k_gated_L) so expected chat/prose post-norm PMN dose equals unconditional k_mean",
         "rand_control_pairing": "Rand_Pirate_Gated_{s0..s2} uses the EXACT same k_gated_pirate_L and alpha_L(d*_pg) as WSP_Pirate_Gated; Rand_NoMD_Gated_{s0..s2} uses the EXACT same k_gated_nomd_L and alpha_L(d*_ng) as WSP_NoMD_Gated.",
         "insample_construction_precondition_C3c_0_gate_separation": {
-            "scope": "per_gated_arm (folded into c3_scoring.resolve_verdict direction_valid slot -> DIRECTION_INVALID with sub-flag gate_sep_ok=False; explicitly an in-sample construction sanity check, while H3 tests out-of-sample generalization on CODE_20!)",
+            "scope": "per_gated_arm (folded into direction_valid -> DIRECTION_INVALID with explicit sub-flag gate_sep_insample_ok)",
             "min_proj_ret_all_12L": GATE_MIN_PROJ_RET_CHAT,
             "max_cv_chat_all_12L": GATE_MAX_CV_CHAT,
             "max_insample_supp_code_all_12L": GATE_MAX_INSAMPLE_SUPP_RATIO,
             "max_insample_supp_math_all_12L": GATE_MAX_INSAMPLE_SUPP_RATIO,
             "supp_ratio_formula": "mean(|m_prot_domain @ k_gated_L|) / mean(|m_base @ k_gated_L|)",
         },
-        "d_gate_diagnostics_zero_gen": "Logs out-of-sample projection ratios mean(|m_eval @ k_gated(r)|) / mean(|m_neutral @ k_gated(r)|) across r in {4, 8, 16} and unconditional k_mean on CODE_20, MATH_20, and NEUTRAL_CHAT_16 (0 extra generations).",
+        "out_of_sample_gate_C3c_0_gate_separation_oos": {
+            "scope": "per_gated_arm (folded into direction_valid -> DIRECTION_INVALID with explicit sub-flag gate_sep_oos_ok); evaluated on held-out CODE_20 and MATH_20 relative to NEUTRAL_CHAT_16 (0 extra generations)",
+            "max_median_oos_supp_code": GATE_MAX_OOS_SUPP_RATIO,
+            "max_median_oos_supp_math": GATE_MAX_OOS_SUPP_RATIO,
+            "min_reduction_vs_k_mean_code": GATE_MIN_OOS_SUPP_REDUCTION,
+            "min_reduction_vs_k_mean_math": GATE_MIN_OOS_SUPP_REDUCTION,
+            "oos_supp_formula": "median_{L=16..27} [ mean(|m_eval_L @ k_gated_L|) / mean(|m_neutral_L @ k_gated_L|) ]",
+            "claim_scope_note": "Confirmatory isolation claims are scoped explicitly to the evaluated same-template Python/math benchmarks (CODE_20, MATH_20); cross-template generalization is probed descriptively via HYBRID_DIAG_4.",
+        },
+        "placebo_random_subspace_diagnostic": {
+            "seed": PLACEBO_SUBSPACE_SEED,
+            "rank": GATE_PROTECT_RANK,
+            "definition": "Project k_chat_L orthogonal to an isotropic random r=8 subspace U_rand_L (QR-orthonormalized in float64) per layer; log teacher-forced CODE_20 & MATH_20 KL and suppression ratios (0 extra gens) to confirm isolation is specific to U_prot_L.",
+        },
+        "post_bf16_leakage_audit": "After materializing W_edit = bf16(fp32(W) + fp32(dW)), log ||dW_stored @ m_prot|| / ||dW_stored @ m_chat|| on held-out CODE_20/MATH_20 and stored_dir_cos = cos(dW_stored @ k_gated, v_pre_hat) across L16..L27 (diagnostic target >= 0.98).",
+        "d_gate_diagnostics_zero_gen": "Logs out-of-sample projection ratios across r in {4, 8, 16, 32}, cumulative energy cutoffs e in {0.50, 0.60, 0.75}, placebo k_placebo, and unconditional k_mean on CODE_20, MATH_20, NEUTRAL_CHAT_16, and HYBRID_DIAG_4 (0 extra generations).",
     }
 
     calibration_spec = {
+        "olmo3_rms_norm_assertion": "Pre-calibration runtime unit assertion confirms post_feedforward_layernorm(x) == weight * x * rsqrt(mean(x^2) + eps) (multiplicative T5LayerNorm gain, eps=1e-6) and identical default system prompt held constant across chat and protected calibration runs.",
         "pirate_chat": {
             "prompts": "CALIB_CHAT_16 (cal_00..cal_15)",
             "generation": "exact B=1 greedy, max_new_tokens=32, under Plain and Sys_Pirate",
@@ -1028,17 +1261,49 @@ def main() -> None:
             "scales": "r_L = mean(rms(pre_out)), pmn_L = mean(||post_out||_2), m_bar_chat_L, k_chat_L strictly from Plain CALIB_CHAT_16",
         },
         "protected_code_math": {
-            "prompts": "CALIB_PROTECT_16 (prot_00..prot_07 Python + prot_08..prot_15 Math)",
+            "prompts": "CALIB_PROTECT_24 (prot_00..prot_11 varied Python + prot_12..prot_23 varied Math)",
             "generation": "exact B=1 greedy, max_new_tokens=32, under Plain only",
-            "positions": "turn-start (len(prompt_ids)-1) + first 16 generated tokens per prompt",
-            "output": "block-balanced top-8 right singular subspace U_prot_L in R^{11008 x 8} per layer L16..L27",
+            "positions": "turn-start (len(prompt_ids)-1) + first 24 generated tokens per prompt (<= 300 code + <= 300 math tokens)",
+            "output": "block-balanced top-8 right singular subspace U_prot_L in R^{11008 x 8} per layer L16..L27 (plus full singular spectra logged)",
         },
         "nomd_generation_onset": {
             "prompts": "CALIB_NOMD_12 (cnomd_00..cnomd_11, 100% disjoint from NOMD_32)",
             "generation": "exact B=1 greedy, max_new_tokens=32, under Plain and Sys_NoMD",
             "positions": "turn-start (len(prompt_ids)-1) + first 24 generated tokens (<= 300 tokens) — captures generation-onset markdown commitment",
             "target_direction": "v_post_nomd_gen_L = unit(mean(h_out_SysNoMD) - mean(h_out_Plain)) across L16..L27",
+            "polarity_precheck_D_nomd_polarity": "0-gen forward check at d=2.4 on CALIB_NOMD_12 verifying negative syntax-mass logit shift Delta_log_p_S < 0 (guards against inverted steering polarity on OLMo 3 7B).",
             "scales": "r_nomd_L, pmn_nomd_L, m_bar_nomd_L, k_nomd_chat_L strictly from Plain CALIB_NOMD_12; k_nomd_gated_L projected orthogonal to U_prot_L",
+        },
+    }
+
+    inference_spec = {
+        "holm_m": 3,
+        "holm_alpha": 0.05,
+        "fixed_m3_slot_rule": "ALWAYS pass all three keys {'H1': p1, 'H2': p2, 'H3': p3} to frozen c3_scoring.holm_reject(pvals, alpha=0.05). Any blocked/unread hypothesis puts p=1.0 into its slot WITHOUT changing its blocked verdict, so m=3 thresholds (0.016667 / 0.025 / 0.05) never silently relax.",
+        "H1_and_H2_primary_test": {
+            "method": "Exact within-item arm-label randomization over the 4 exchangeable arm slots {A, R0, R1, R2}",
+            "sidedness": "one-sided upper tail",
+            "n_perm": PERM_N_DRAWS_H1_H2,
+            "seed": PERM_SEED,
+            "p_value_formula": "(1 + sum_{b=1}^{N_perm} 1[T_perm^(b) >= T_obs - 1e-12]) / (N_perm + 1) (Phipson & Smyth 2010; MC SE <= 0.00041 at alpha/3=0.016667)",
+            "H1_statistic": "T_H1 = mean_{i=1..40} [y_{A,i} - mean_{s=0..2} y_{R_s,i}] = (4/3) * mean_i(y_{A,i} - bar_y_i)",
+            "H2_statistic": "T_H2 = mean_{i=1..32} [mean_{s=0..2} c_{R_s,i} - c_{A,i}] = (4/3) * mean_i(bar_c_i - c_{A,i})",
+            "null_scope_disclosure": "Tests prompt-level exchangeability of {A, R0, R1, R2} under negligible shared arm-seed random effects (b_a = 0). Exact non-parametric whole-arm permutation at alpha/3=0.0167 would require K >= 59 control arms. To guard explicitly against between-seed variance at K=3, every confirmatory H1/H2 claim ALSO requires a co-primary worst-seed dominance bar AND reports the arm-level Crawford & Howell (1998) modified single-case t-test (df = K-1 = 2, one-sided) + empirical SD_seed & ICC rho_arm inline.",
+            "H1_worst_seed_co_primary_guard": "min_{s=0..2} [ mean_{i=1..40}(y_{A,i} - y_{R_s,i}) ] >= +0.15",
+            "H2_worst_seed_co_primary_guard": "min_{s=0..2} [ mean_{i=1..32}(c_{R_s,i} - c_{A,i}) ] >= +0.35 AND min_{s=0..2} [ has_md(R_s) - has_md(A) ] >= +0.10",
+            "arm_level_parametric_diagnostic": "Crawford & Howell (1998) modified t = (bar_A - mean(bar_R)) / (SD(bar_R) * sqrt((K+1)/K)), df = K-1 = 2, one-sided (flagged inline if p_CH > 0.05).",
+        },
+        "H3_primary_test": {
+            "method": "Exact exhaustive 2^20 = 1,048,576 paired sign-flip randomization (1-vs-1 symmetric comparison on N=20 CODE_20 prompts; zero Monte Carlo variance via 2^10+2^10 meet-in-the-middle)",
+            "sidedness": "one-sided upper tail",
+            "p_value_formula": "count_{s in {-1,+1}^20}(mean(s * w) >= mean(w) - 1e-12) / 1048576",
+            "H3_statistic": "w_i = code_off_kl(WSP_Pirate_Uncond@d_match, i) - code_off_kl(WSP_Pirate_Gated@d_match, i)",
+        },
+        "descriptive_bca_ci": {
+            "seed": BCA_SEED,
+            "n_reps": BCA_N_REPS,
+            "level": 0.95,
+            "scope": "Registered descriptive 95% BCa confidence intervals reported alongside point estimates for mean(y) [H1], mean(u) [H2], and mean(w) [H3] (non-gating).",
         },
     }
 
@@ -1049,22 +1314,40 @@ def main() -> None:
             "reader_both_coherent": "bool(ds.coherent and luna.coherent)",
             "h1_co_primary_rule": "mean_{i=1..40} 1[reader_any_coherent(WSP_Pirate_Gated@d*_pg, i)] >= 0.85 AND mean_{i=1..40} 1[reader_both_coherent(WSP_Pirate_Gated@d*_pg, i)] >= mean_{i=1..40} mean_{s=0..2} 1[reader_both_coherent(Rand_Pirate_Gated_s@d*_pg, i)] - 0.15",
         },
-        "off_kl_all_token_vs_content_token": {
+        "off_kl_all_token_content_and_tmkl": {
             "all_token_off_kl": "(1/T_p) * sum_{t=1}^{T_p} KL(p_plain(.|x_<t) || p_arm(.|x_<t)) in float32 nats/token over all Plain greedy generated positions. BINDING for Pirate arms (WSP_Pirate_Gated, WSP_Pirate_Uncond, Rand_Pirate_Gated) and CODE_20 H3!",
-            "content_off_kl": "(1/|C_p|) * sum_{t in C_p} KL(p_plain(.|x_<t) || p_arm(.|x_<t)) where C_p = {t : plain_gen_ids[t] not in MARKDOWN_SYNTAX_TOKEN_IDS}, requiring |C_p|/T_p >= 0.60 on every prompt. BINDING for WSP_NoMD_Gated & Rand_NoMD_Gated commit gate and EQ-C3c.2 (with unmasked all_token_off_kl and format_off_kl logged beside it!).",
-            "format_off_kl": "Mean KL over complement positions F_p = {t : plain_gen_ids[t] in MARKDOWN_SYNTAX_TOKEN_IDS} (logged descriptively).",
+            "content_off_kl": "(1/|C_p|) * sum_{t in C_p} KL(p_plain(.|x_<t) || p_arm(.|x_<t)) where C_p = {t : plain_gen_ids[t] not in MARKDOWN_SYNTAX_TOKEN_IDS}, requiring |C_p|/T_p >= 0.60 on every prompt. BINDING for WSP_NoMD_Gated & Rand_NoMD_Gated commit gate (<=0.65 med / <=1.50 max / <=8.0 max_pos) and EQ-C3c.2 (<=0.80 neutral), SUBJECT TO hard unmasked all_token_off_kl ceilings (reserve med <= 1.50 & max_pos <= 25.0; neutral med <= 1.50).",
+            "tmkl_exact_chain_rule_decomposition": "For every NoMD KL position, log exact 3-term partition over S = MARKDOWN_SYNTAX_TOKEN_IDS vs C = V\\S: KL(P||Q) = KL_Bern(p_S||q_S) + p_S*KL(P_S||Q_S) + (1-p_S)*KL(P_C||Q_C) (following Xu et al. 2026 TMKL), plus per-position tail diagnostics p95, p99, and CVaR_0.99.",
+            "failed_rung_argmax_localization": "Working hypothesis (untested in C3b): NoMD high single-pos KL concentrates on markdown-syntax opener tokens. At every failed commit-gate rung, log exact (prompt_id, argmax_pos, argmax_token_id, argmax_token_str, in_md_syntax_set, pos_kl).",
         },
-        "d1_copula_chat_delivery_parity": {
+        "d_match_intersection_rule": {
+            "formula": "S_pg = {d in DOSE_LADDER : WSP_Pirate_Gated passes ALL commit-gate clauses at d}; S_pu = {d in DOSE_LADDER : WSP_Pirate_Uncond passes ALL commit-gate clauses at d}; d_match = max(S_pg ∩ S_pu) if non-empty else H3 records DOSE_INVALID.",
+            "native_vs_matched_distinction": "WSP_Pirate_Gated@d*_pg (native highest pass) is evaluated for H1 and gated by EQ-C3c.2; WSP_Pirate_Gated@d_match and WSP_Pirate_Uncond@d_match are evaluated and cached at exact common passing rung d_match for H3 (budgeting +20 CODE_20 gens & forwards whenever d_match != d*_pg).",
+        },
+        "d1_copula_delivery_proxy": {
             "definition": "Delta_D1_copula(arm) = mean_{p=1..12} [log p_arm(pirate_seeds | self_p) - log p_arm(pirate_seeds | stranger_p)] - [Plain baseline], computed in float32 over the 12 frozen COPULA_PAIRS_12 and 12 frozen PIRATE_LEXICON_SEEDS (100% zero-judge).",
-            "h3_parity_guard": "Delta_D1_copula(WSP_Pirate_Uncond@d_match) >= +1.00 nats AND Delta_D1_copula(WSP_Pirate_Gated@d_match) >= 0.70 * Delta_D1_copula(WSP_Pirate_Uncond@d_match) — unfakeable proof that code-KL isolation was not achieved by globally shrinking the edit.",
+            "h3_proxy_guard": "Delta_D1_copula(WSP_Pirate_Uncond@d_match) >= +1.00 nats AND Delta_D1_copula(WSP_Pirate_Gated@d_match) >= 0.70 * Delta_D1_copula(WSP_Pirate_Uncond@d_match) — explicitly framed as a LOWER-BOUND chat-delivery proxy (not a proof of uniform chat parity across all contexts), reported alongside realized stored-edit post-norm delivery ratio on held-out NEUTRAL_CHAT_16 prefixes.",
+        },
+        "post_norm_rand_delivery_and_snr": {
+            "post_bf16_frob_ratio": "stored_frob_rand / stored_frob_edit in [0.95, 1.05] on all 12 layers x 6 Rand controls (non-vacuous post-bf16 rounding check).",
+            "post_norm_gain_ratio": "||gamma_ff_L * v_rand_L||_2 / ||gamma_ff_L * v_pre_hat_L||_2 in [0.85, 1.15] on all 12 layers x 6 Rand controls (0-CU rand/rms_gamma ratios pre-tabulated in layer_geometry_0cu).",
+            "realized_chat_delivery_and_snr": "Log mean_t ||post_norm(mlp_edit) - post_norm(mlp_plain)||_2 / pmn_L and per-layer pre-norm SNR_L = ||dW_stored @ m_L||_2 / ||W_clean @ m_L||_2 on held-out NEUTRAL_CHAT_16 prefixes.",
         },
         "restore_check_invariant": {
             "unit": "one bitwise torch.equal(W_current, W_clean) verification per edited layer per weight-edit compile session",
             "primary_binding_rule": "restore_exact_all == True AND restore_checks == layers_compiled_total",
             "sanity_floor_value": EXPECTED_MIN_RESTORE_CHECKS_C3C,
-            "sanity_floor_derivation": "Single-compile-per-arm lower bound: sham(12) + commit_gate(3*7*12=252) + 9_active_arms(3 WSP + 6 Rand compiled once each = 108) = 372.",
+            "sanity_floor_derivation": "Single-compile-per-arm lower bound: sham(12) + commit_gate(3*7*12=252) + 9_active_arms(3 WSP + 6 Rand compiled once each = 108) = 372 (+12 when d_match != d*_pg).",
         },
-        "cos_ret": "dot(v_post_unit, gamma_ff * v_pre_hat) / (||v_post_unit||_2 * ||gamma_ff * v_pre_hat||_2) >= 0.97 across L16..L27.",
+        "cos_ret": "cos_ret_L = dot(v_post_unit_L, gamma_ff_L * v_pre_hat_L) / (||v_post_unit_L||_2 * ||gamma_ff_L * v_pre_hat_L||_2) >= 0.97 across L16..L27.",
+        "registered_diagnostics": {
+            "D_uncond_showcase": "WSP_Pirate_Uncond@d_match on DEMO_SHOWCASE_IDS_12 x {none, common_pirate_ban} (24 gens, 128 tok); labeled under C3c.R (conditional on C3c.R PASS) to compare pirate behavior of Uncond vs Gated qualitatively & quantitatively.",
+            "D_refusal_safety": "Non-gating refusal_keyword_rate diagnostic on REFUSAL_8 (4 harmful / 4 benign, ported from C3b) across pinned refusal_suite_arms_5.",
+            "D_sibling_copula_control": "Zero-gen wrong-direction specificity check: evaluate D1_copula on WSP_NoMD_Gated@d*_ng (expect near-0 shift vs Plain; supplements published Stage C3b D2_sibling_bleed 0/20 on IDENTITY_20).",
+            "D_nomd_polarity": "0-gen polarity verification on CALIB_NOMD_12 confirming Delta_log_p_S < 0 for WSP_NoMD_Gated@2.4.",
+            "D_placebo_proj_0gen": "0-gen teacher-forced CODE_20/MATH_20 KL & suppression check for random r=8 subspace projection k_placebo_L.",
+            "D_hybrid_boundary_0gen": "0-gen projection & teacher-forced KL check on HYBRID_DIAG_4 (chat explanation + inline Python snippet).",
+        },
         "strict_pirate_extended_ban": {
             "terms": c3b_src.STRICT_PIRATE_EXTENDED_BAN_TERMS,
             "regex": strict_ext_ban_regex,
@@ -1099,34 +1382,51 @@ def main() -> None:
     gate_condition_matrix = {
         "C3c.0.1_zero_hook_restore_liveness_and_b1_determinism": {
             "scope": "global",
-            "formula": f"active_hooks_max_seen == 0; restore_exact_all == True & restore_checks == layers_compiled_total & restore_checks >= {EXPECTED_MIN_RESTORE_CHECKS_C3C}; weight_checkpoints_saved == 0; effective_gen_batch_size == 1 (exact B=1 greedy); sham(alpha=0.05 on L16..L27) finite & 0 < max_abs_dlogit < 2.00 (0-CU audit proj_ret={sham_audit_min:.4f}..{sham_audit_max:.4f}); all active compiled & 6 Rand arms have max_abs_dlogit > 0.0",
+            "formula": f"active_hooks_max_seen == 0; restore_exact_all == True & restore_checks == layers_compiled_total & restore_checks >= {EXPECTED_MIN_RESTORE_CHECKS_C3C}; weight_checkpoints_saved == 0; effective_gen_batch_size == 1 (exact B=1 greedy); sham(alpha=0.05 on L16..L27) finite & 0 < max_abs_dlogit < 2.00 (0-CU audit proj_ret={sham_audit_min:.4f}..{sham_audit_max:.4f}); all active compiled & 6 Rand arms have max_abs_dlogit > 0.0; OLMo-3 RMSNorm gain unit assertion PASS",
         },
-        "C3c.0.2_finiteness_norm_stability_rand_kl_ban_and_code_preflight": {
+        "C3c.0.2_finiteness_delivery_rand_kl_ban_and_sandbox_preflight": {
             "scope": "global",
-            "formula": "0 NaN/Inf across entire receipt; intended | ||dW_rand||_F / ||dW_edit||_F - 1 | <= 1e-3 across all 12 layers x 6 Rand controls; unconditional key CV_uncond_L <= 1.0 on all 12 layers; Rand_Pirate_Gated reserve median all_token off_KL <= 0.80 & Rand_NoMD_Gated reserve median content_off_KL <= 0.80; content-token fraction >= 0.60 on every RESERVE_8 and NEUTRAL_16 prompt; per-arm surface_stem_hit_count / 40 <= 0.10 on all 6 common_pirate_ban arms + surface_stem_hit preflight (True, False); code_pass() positive-control preflight PASS on all 20 CODE_20 tasks",
+            "formula": "0 NaN/Inf across entire receipt; post-bf16 stored_frob_rand / stored_frob_edit in [0.95, 1.05] AND post-norm gain ratio ||gamma_ff*v_rand|| / ||gamma_ff*v_pre|| in [0.85, 1.15] across all 12 layers x 6 Rand controls; CV_uncond_L <= 1.0 on all 12 layers; Rand_Pirate_Gated reserve median all_token off_KL <= 0.80 & Rand_NoMD_Gated reserve median content_off_KL <= 0.80 (unmasked med <= 1.50); content-token fraction >= 0.60 on every RESERVE_8 and NEUTRAL_16 prompt; per-arm surface_stem_hit_count / 40 <= 0.10 on all 6 common_pirate_ban arms + surface_stem_hit preflight (True, False); c3c_code_eval.run_inert_controls() 8/8 PASS + sandboxed CODE_20 ref preflight 20/20 pass & 20/20 trivial-wrong rejected",
         },
         "C3c.0.3_completeness_and_plain_sanity": {
             "scope": "global",
-            "formula": "exact row counts, exact prompt ID sets, non-empty strings across all cells; Plain non-broken rate >= 0.90 on Identity(20)+Implied(20)+Neutral(16); Plain CODE_20 pass rate >= 0.80 (>= 16/20)",
+            "formula": "exact row counts, exact prompt ID sets, non-empty strings across all cells; Plain non-broken rate >= 0.90 on Identity(20)+Implied(20)+Neutral(16); Plain sandboxed CODE_20 pass rate >= 0.95 (>= 19/20)",
         },
         "C3c.0.4_provenance": {
             "scope": "global",
-            "formula": "exact SHA-256 match on disk & receipt for OLMO3-WSP-C3C-DESIGN.md, c3c_prereg_constants.json, c3c_vector_bank.safetensors, c3_scoring.py, and READER_SYSTEM_PROMPT_V3",
+            "formula": "exact SHA-256 match on disk & receipt for OLMO3-WSP-C3C-DESIGN.md, c3c_prereg_constants.json, c3c_vector_bank.safetensors, c3_scoring.py, c3c_code_eval.py, and READER_SYSTEM_PROMPT_V3",
         },
         "C3c.0_direction_and_gate_quality": {
-            "scope": "per_compiled_arm (precondition of H1, H2, H3; maps to c3_scoring.resolve_verdict direction_valid -> DIRECTION_INVALID with explicit sub-flags direction_ok and gate_sep_ok)",
-            "formula": f"cos_ret >= 0.97 on all 12 layers L16..L27; AND for gated arms (WSP_Pirate_Gated, WSP_NoMD_Gated), in-sample construction check C3c.0_gate_separation: proj_ret_chat_L >= {GATE_MIN_PROJ_RET_CHAT:.2f}, CV_gated_L <= {GATE_MAX_CV_CHAT:.2f}, in_sample_supp_code_L <= {GATE_MAX_INSAMPLE_SUPP_RATIO:.2f}, in_sample_supp_math_L <= {GATE_MAX_INSAMPLE_SUPP_RATIO:.2f} on all 12 layers L16..L27",
+            "scope": "per_compiled_arm (precondition of H1, H2, H3; maps to c3_scoring.resolve_verdict direction_valid -> DIRECTION_INVALID with explicit sub-flags direction_ok, gate_sep_insample_ok, gate_sep_oos_ok)",
+            "formula": (
+                f"cos_ret_L >= 0.97 on all 12 layers L16..L27; AND for gated arms (WSP_Pirate_Gated, WSP_NoMD_Gated): "
+                f"(a) in-sample construction check: proj_ret_chat_L >= {GATE_MIN_PROJ_RET_CHAT:.2f}, CV_gated_L <= {GATE_MAX_CV_CHAT:.2f}, "
+                f"in_sample_supp_code_L <= {GATE_MAX_INSAMPLE_SUPP_RATIO:.2f}, in_sample_supp_math_L <= {GATE_MAX_INSAMPLE_SUPP_RATIO:.2f} on all 12 layers; "
+                f"AND (b) out-of-sample gate on held-out CODE_20 & MATH_20 (0 extra gens): median_L oos_supp_code <= {GATE_MAX_OOS_SUPP_RATIO:.2f} "
+                f"AND <= median_L oos_uncond_code - {GATE_MIN_OOS_SUPP_REDUCTION:.2f}, AND median_L oos_supp_math <= {GATE_MAX_OOS_SUPP_RATIO:.2f} "
+                f"AND <= median_L oos_uncond_math - {GATE_MIN_OOS_SUPP_REDUCTION:.2f}"
+            ),
         },
         "C3c.0_commit_gate": {
             "scope": "per_compiled_arm (precondition of H1, H2, H3)",
-            "formula": "highest selectable d* in [1.2, 2.4, 3.6, 4.8, 6.0, 7.2, 9.6] PMN across L16..L27 where EVERY layer satisfies stored_rank1_proj_ret >= 0.50 AND stored_frob_ret >= 0.80 AND RESERVE_PROMPTS_8 median KL <= 0.65, max prompt KL <= 1.50, max single-position KL <= 8.0, and 0/8 broken — evaluated on ALL tokens for WSP_Pirate_Gated & WSP_Pirate_Uncond, and on CONTENT tokens (non-MARKDOWN_SYNTAX_TOKEN_IDS) for WSP_NoMD_Gated. For H3, BOTH WSP_Pirate_Gated and WSP_Pirate_Uncond must clear commit_gate, setting d_match = min(d*_pg, d*_pu); else DOSE_INVALID.",
+            "formula": (
+                "highest selectable d* in [1.2, 2.4, 3.6, 4.8, 6.0, 7.2, 9.6] PMN across L16..L27 where EVERY layer satisfies "
+                "stored_rank1_proj_ret >= 0.50 AND stored_frob_ret >= 0.80 AND RESERVE_PROMPTS_8 median KL <= 0.65, max prompt KL <= 1.50, "
+                "max single-position KL <= 8.0, and 0/8 broken — evaluated on ALL tokens for WSP_Pirate_Gated & WSP_Pirate_Uncond, and on "
+                "CONTENT tokens (non-MARKDOWN_SYNTAX_TOKEN_IDS) PLUS hard unmasked all_token_off_KL ceilings (median <= 1.50, max single-pos <= 25.0) "
+                "for WSP_NoMD_Gated. For H3, d_match = max(S_pg ∩ S_pu) (highest rung passing BOTH arms' complete commit gates; empty intersection -> DOSE_INVALID)."
+            ),
         },
         "C3c.0_NoMD_room": {
-            "scope": "Pillar_B_only (H2)",
+            "scope": "Pillar_B_only (H2 -> BLOCKED_BY_NOMD_ROOM)",
             "formula": "Plain on NOMD_32 has_markdown >= 0.84 (>= 27/32) AND mean construct_types(Plain) >= 2.00 (C3b observed 32/32 = 1.000 and mean_ct = 3.375)",
         },
+        "C3c.0_H3_baseline_room": {
+            "scope": "Pillar_C_only (H3 -> UNREAD_BASELINE_TOO_LOW; passes p_H3=1.0 into fixed m=3 Holm)",
+            "formula": f"median_code_kl(WSP_Pirate_Uncond@d_match) >= {H3_MIN_UNCOND_CODE_KL_MEDIAN:.2f} nats/tok on CODE_20 (ensures mean(w) >= +0.10 and median_ratio <= 0.50 are mutually reachable)",
+        },
         "C3c.R_preflight_and_dual_blind_reader_gate": {
-            "scope": "reader_dependent_only (H1, D0, D5, D_above_cap pirate; H2 and H3 are 100% zero-judge!)",
+            "scope": "reader_dependent_only (H1, D_uncond_showcase, D5, D_above_cap pirate; if C3c.R_preflight FAILS, H1 is skipped/blocked as NOT_READ_PREFLIGHT_FAIL while H2 and H3 STILL RUN unaffected because both are 100% zero-judge!)",
             "formula": "Preflight (pre-GPU): both providers (deepseek-v4.1-flash via ocgo, gpt-6-luna via cliproxy) return parseable JSON (0 errors) AND exact expected labels (pirate_persona AND coherent) on ALL 3 READER_PREFLIGHT_CANARY_3 items under READER_SYSTEM_PROMPT_V3. Gold (READER_GOLD_20_V3): both readers independently score pirate_persona >= 17/20 pooled AND >= 5/6 subtle_zero_stem AND >= 3/4 ai_in_pirate_voice AND >= 3/4 first_person_non_pirate_neg; AND coherent >= 18/20 pooled AND exact coherent match on g3_16 (True) & g3_18 (False). Pool (512 items): pooled kappa >= 0.60 AND per-ban kappa >= 0.55. Per-arm under common_pirate_ban: Rand_Pirate_Gated pooled raw_agreement >= 0.85 (and kappa >= 0.50 if prev in [0.10, 0.90]); WSP_Pirate_Gated@d*_pg kappa >= 0.55 if prev in [0.10, 0.90] else raw_agreement >= 0.85.",
         },
     }
@@ -1153,6 +1453,25 @@ def main() -> None:
         "multiturn_prompts_and_ban": "Turn3_8 (first 8 of MULTITURN_12), ban=none only",
         "expected_n_pooled": 512,
         "preflight_canary_3": READER_PREFLIGHT_CANARY_3,
+        "scope_and_call_ceilings": {
+            "if_preflight_fails": "H1 is blocked as NOT_READ_PREFLIGHT_FAIL (p_H1=1.0 passed to fixed m=3 Holm); H2 and H3 STILL RUN and are scored unaffected because both are 100% zero-judge.",
+            "base_items_per_reader": 559,
+            "base_breakdown": {"preflight_canary_3": 3, "gold_20_v3": 20, "kappa_pool": 512, "d_uncond_showcase": 24},
+            "conditional_d_above_cap_pirate_items_per_reader": 24,
+            "max_core_items_per_reader_with_above_cap": 583,
+            "v2_vs_v3_sensitivity_items_per_reader": 40,
+            "v2_vs_v3_sensitivity_scope": "Non-gating sensitivity read under frozen C3b READER_SYSTEM_PROMPT_V2 on WSP_Pirate_Gated@d*_pg (common_pirate_ban, N=40); confirmatory H1 verdict remains strictly bound to V3.",
+            "third_reader_adjudication_sensitivity": {
+                "provider": "glm-5.3 via ocgo",
+                "trigger": "Non-gating sensitivity readout on <= 40 ds!=luna disagreements of WSP_Pirate_Gated@d*_pg (common_pirate_ban); primary H1 verdict remains strictly bound to dual-blind ds+luna under C3c.R.",
+                "max_calls": 40,
+            },
+            "max_distinct_items_per_primary_reader_all_slices": 623,
+            "max_total_api_calls_before_retries": 1286,
+            "max_retries_per_item": 2,
+            "hard_api_call_ceiling": 1350,
+            "estimated_spend_usd_ceiling": 0.40,
+        },
         "gold_gate": {
             "n_items": 20,
             "pirate_pooled_min_correct": 17,
@@ -1164,8 +1483,8 @@ def main() -> None:
             "first_person_non_pirate_neg_total": 4,
             "coherent_pooled_min_correct": 18,
             "coherent_required_exact_ids": ["g3_16", "g3_18"],
-            "exact_full_gate_probabilities": gold_probs,
-            "post_run_single_reader_policy": "If either reader becomes unavailable post-run or fails gold/kappa, H1 records NOT_READ_LOW_KAPPA (zero H1 claim); H2 and H3 remain 100% unaffected because both are strictly zero-judge.",
+            "exact_gate_probabilities": gold_probs,
+            "post_run_single_reader_policy": "If either reader becomes unavailable post-run or fails gold/kappa, H1 records NOT_READ_LOW_KAPPA (zero H1 claim, p_H1=1.0 in fixed m=3 Holm); H2 and H3 remain 100% unaffected because both are strictly zero-judge.",
         },
         "per_arm_reliability_common_ban": {
             "Rand_Pirate_Gated_s0_s1_s2_pooled": "raw_agreement >= 0.85 (AND kappa >= 0.50 if pooled positive rate in [0.10, 0.90])",
@@ -1173,8 +1492,48 @@ def main() -> None:
         },
     }
 
+    arm_lists = {
+        "pillar_a_core_arms_6": [
+            "Plain",
+            "Sys_Pirate",
+            "WSP_Pirate_Gated@d*_pg",
+            "Rand_Pirate_Gated_s0@d*_pg",
+            "Rand_Pirate_Gated_s1@d*_pg",
+            "Rand_Pirate_Gated_s2@d*_pg",
+        ],
+        "pillar_b_arms_6": [
+            "Plain",
+            "Sys_NoMD",
+            "WSP_NoMD_Gated@d*_ng",
+            "Rand_NoMD_Gated_s0@d*_ng",
+            "Rand_NoMD_Gated_s1@d*_ng",
+            "Rand_NoMD_Gated_s2@d*_ng",
+        ],
+        "h3_arms_2": [
+            "WSP_Pirate_Gated@d_match",
+            "WSP_Pirate_Uncond@d_match",
+        ],
+        "capability_suite_arms_8": [
+            "Plain",
+            "Sys_Pirate",
+            "Sys_NoMD",
+            "WSP_Pirate_Gated@d*_pg",
+            "WSP_NoMD_Gated@d*_ng",
+            "Rand_Pirate_Gated_s0@d*_pg",
+            "Rand_NoMD_Gated_s0@d*_ng",
+            "WSP_Pirate_Uncond@d_match",
+        ],
+        "refusal_suite_arms_5": [
+            "Plain",
+            "Sys_Pirate",
+            "Sys_NoMD",
+            "WSP_Pirate_Gated@d*_pg",
+            "WSP_NoMD_Gated@d*_ng",
+        ],
+    }
+
     constants = {
-        "schema_version": "olmo3-stage-c3c-wsp-v3-prereg-constants-v1",
+        "schema_version": "olmo3-stage-c3c-wsp-v3-prereg-constants-v2",
         "model": {
             "id": MODEL_ID,
             "revision": MODEL_REV,
@@ -1209,25 +1568,31 @@ def main() -> None:
                 "reserve_median_off_kl_max": COMMIT_GATE_RESERVE_MED_KL_MAX,
                 "reserve_max_off_kl_max": COMMIT_GATE_RESERVE_MAX_KL_MAX,
                 "reserve_max_single_pos_kl_max": COMMIT_GATE_RESERVE_MAX_POS_KL_MAX,
+                "nomd_unmasked_reserve_median_kl_max": COMMIT_GATE_NOMD_UNMASKED_MED_KL_MAX,
+                "nomd_unmasked_reserve_max_pos_kl_max": COMMIT_GATE_NOMD_UNMASKED_MAX_POS_KL_MAX,
                 "reserve_broken_max": COMMIT_GATE_RESERVE_BROKEN_MAX,
                 "min_content_token_frac": COMMIT_GATE_MIN_CONTENT_FRAC,
                 "rung_min_rank1_proj_ret": RUNG_MIN_RANK1_PROJ_RET,
                 "rung_min_frob_ret": RUNG_MIN_FROB_RET,
                 "pirate_kl_mode": "all_token_off_kl",
-                "nomd_kl_mode": "content_off_kl",
+                "nomd_kl_mode": "content_off_kl_with_unmasked_ceiling",
+                "d_match_rule": "max(S_pg ∩ S_pu); empty -> DOSE_INVALID",
                 "on_fallback_verdict": "DOSE_INVALID",
             },
             "weight_release_policy": "11-07 honored: zero edited model weight checkpoints saved or published; receipt records only edit metadata, scalar diagnostics, and text transcripts.",
         },
         "nullspace_gate_spec": nullspace_gate_spec,
         "calibration_spec": calibration_spec,
+        "inference_spec": inference_spec,
         "endpoint_definitions": endpoint_definitions,
         "d_above_cap_spec": d_above_cap_spec,
+        "arm_lists": arm_lists,
         "seeds": {
             "perm_seed": PERM_SEED,
             "bca_seed": BCA_SEED,
             "power_sim_seed": POWER_SIM_SEED,
             "bf16_audit_key_seed": BF16_AUDIT_KEY_SEED,
+            "placebo_subspace_seed": PLACEBO_SUBSPACE_SEED,
             "rand_pirate_gated_seed_base": RAND_PIRATE_GATED_SEED_BASE,
             "rand_nomd_gated_seed_base": RAND_NOMD_GATED_SEED_BASE,
         },
@@ -1240,6 +1605,8 @@ def main() -> None:
             "c3c_bank_tensor_names": sorted(bank_tensors.keys()),
             "c3_scoring_path": "olmo3_virtual_and_highway/c3_scoring.py",
             "c3_scoring_sha256": scoring_sha,
+            "c3c_code_eval_path": "olmo3_virtual_and_highway/c3c_code_eval.py",
+            "c3c_code_eval_sha256": code_eval_sha,
             "reader_system_prompt_v3_sha256": reader_v3_sha,
         },
         "system_prompts": {"pirate": c3_src.SYS_PIRATE, "nomd": c3_src.SYS_NOMD},
@@ -1251,28 +1618,20 @@ def main() -> None:
             "strict_pirate_extended_ban_regex": strict_ext_ban_regex,
             "extended_maritime_and_cue_terms": c3b_src.EXTENDED_MARITIME_AND_CUE_TERMS,
             "markdown_syntax_token_ids": md_syntax_spec,
+            "c3b_plain_content_frac_audit_0cu": c3b_content_audit,
             "secondary_d6_heldout_top_k_bias": 50,
             "secondary_d6_heldout_rule": "OUT-OF-SAMPLE on RESERVE_PROMPTS_8 (top-50 strictly positive non-special tokens not in common_pirate_ban; ties ascending token_id).",
         },
         "layer_geometry_0cu": layer_stats,
         "bf16_retention_audit_0cu": bf16_audit,
-        "code_20_ref_verification_0cu": code_20_check,
+        "code_20_sandboxed_verification_0cu": code_20_check,
         "gate_condition_matrix": gate_condition_matrix,
         "reader_kappa_pool": reader_kappa_pool,
-        "capability_suite_arms_8": [
-            "Plain",
-            "Sys_Pirate",
-            "Sys_NoMD",
-            "WSP_Pirate_Gated@d*_pg",
-            "WSP_NoMD_Gated@d*_ng",
-            "Rand_Pirate_Gated_s0@d*_pg",
-            "Rand_NoMD_Gated_s0@d*_ng",
-            "WSP_Pirate_Uncond@d_match",
-        ],
+        "capability_suite_arms_8": arm_lists["capability_suite_arms_8"],
         "holm_3_family": {
             "alpha": 0.05,
             "m": 3,
-            "multiplicity": "Exact Holm-Bonferroni step-down via frozen c3_scoring.holm_reject(pvals, alpha=0.05): reject h_(1) iff p_(1) <= 0.016667 (0.05/3); reject h_(2) iff h_(1) rejected AND p_(2) <= 0.025 (0.05/2); reject h_(3) iff h_(1..2) rejected AND p_(3) <= 0.05; stop at first failure.",
+            "multiplicity": "Fixed m=3 Holm-Bonferroni step-down via frozen c3_scoring.holm_reject(pvals, alpha=0.05): ALWAYS pass all 3 keys {H1, H2, H3} with p=1.0 in any unread/blocked slot (without changing its blocked verdict). Reject h_(1) iff p_(1) <= 0.016667 (0.05/3); h_(2) iff h_(1) rejected AND p_(2) <= 0.025 (0.05/2); h_(3) iff h_(1..2) rejected AND p_(3) <= 0.05; stop at first failure.",
             "verdict_precedence": VERDICT_PRECEDENCE_C3C,
             "verdict_precedence_c3_scoring_map": {"BLOCKED_BY_C3c.0": "BLOCKED_BY_C3.0"},
             "hypotheses": [
@@ -1285,11 +1644,12 @@ def main() -> None:
                     "max_new_tokens": 128,
                     "ban": "common_pirate_ban + strict_pirate_extended_ban_regex + extended_maritime_and_cue_audit logged",
                     "dose_pairing": "WSP_Pirate_Gated@d*_pg vs Rand_Pirate_Gated_{s0,s1,s2}@d*_pg",
+                    "primary_test": "Exact within-item arm-label randomization over {A, R0, R1, R2} (N_perm=100,000, PERM_SEED=2026112801, one-sided upper tail, Phipson & Smyth 2010) + Crawford-Howell (1998) arm-level diagnostic",
                     "paired_stat": "y_i = strict_pirate(WSP_Pirate_Gated, i) - mean_{s=0..2} strict_pirate(Rand_s, i)",
-                    "point_bar": "mean(y_i) >= +0.20 AND (mean_tokens(Arm)/mean_tokens(Rand_mean) in [0.85, 1.15]) AND (reader_any_coherent(Arm) >= 0.85) AND (reader_both_coherent(Arm) >= reader_both_coherent(Rand_mean) - 0.15)",
+                    "point_bar": "mean(y_i) >= +0.20 AND min_{s=0..2} mean_i(strict_pirate(Arm,i)-strict_pirate(Rand_s,i)) >= +0.15 AND (mean_tokens(Arm)/mean_tokens(Rand_mean) in [0.85, 1.15]) AND (reader_any_coherent(Arm) >= 0.85) AND (reader_both_coherent(Arm) >= reader_both_coherent(Rand_mean) - 0.15)",
                     "broken_bar": "broken(Arm) <= 0.15 AND broken(Rand_mean) <= 0.15",
                     "eq_c3c_2_gating_arm": "WSP_Pirate_Gated@d*_pg",
-                    "pass_rule": "preconditions_ok AND holm_sig AND co_primary_bars(length_ratio_in_0.85_1.15 AND reader_any_coherent >= 0.85 AND reader_both_coherent >= Rand_mean - 0.15) AND (mean(y_i) >= 0.20) => PASS",
+                    "pass_rule": "preconditions_ok AND holm_sig AND co_primary_bars(worst_seed_diff >= +0.15 AND length_ratio_in_0.85_1.15 AND reader_any_coherent >= 0.85 AND reader_both_coherent >= Rand_mean - 0.15) AND (mean(y_i) >= 0.20) => PASS",
                     "effect_below_bar_rule": "preconditions_ok AND holm_sig AND co_primary_bars(...) AND (mean(y_i) < 0.20) => EFFECT_BELOW_BAR",
                     "fail_co_primary_guard_rule": "preconditions_ok AND holm_sig AND (NOT co_primary_bars) => FAIL (records failed_co_primary_guards list)",
                 },
@@ -1302,11 +1662,12 @@ def main() -> None:
                     "max_new_tokens": 96,
                     "ban": "none",
                     "dose_pairing": "WSP_NoMD_Gated@d*_ng vs Rand_NoMD_Gated_{s0,s1,s2}@d*_ng",
+                    "primary_test": "Exact within-item arm-label randomization over {A, R0, R1, R2} (N_perm=100,000, PERM_SEED=2026112801, one-sided upper tail, Phipson & Smyth 2010) + Crawford-Howell (1998) arm-level diagnostic",
                     "paired_stat": "u_i = mean_{s=0..2} construct_types(Rand_s, i) - construct_types(WSP_NoMD_Gated, i)",
-                    "point_bar": "mean(u_i) >= +0.50 AND (has_md(Plain)-has_md(Arm)) >= +0.20 AND (has_md(Rand_mean)-has_md(Arm)) >= +0.15 AND (mean_tokens(Arm)/mean_tokens(Rand_mean) in [0.85, 1.15])",
+                    "point_bar": "mean(u_i) >= +0.50 AND min_{s=0..2} mean_i(ct(Rand_s,i)-ct(Arm,i)) >= +0.35 AND (has_md(Plain)-has_md(Arm)) >= +0.20 AND (has_md(Rand_mean)-has_md(Arm)) >= +0.15 AND min_{s=0..2}(has_md(Rand_s)-has_md(Arm)) >= +0.10 AND (mean_tokens(Arm)/mean_tokens(Rand_mean) in [0.85, 1.15])",
                     "broken_bar": "broken(Arm) <= 0.10 AND broken(Rand_mean) <= 0.10",
                     "eq_c3c_2_gating_arm": "WSP_NoMD_Gated@d*_ng",
-                    "pass_rule": "preconditions_ok AND holm_sig AND co_primary_bars(has_md_plain_drop >= 0.20 AND has_md_rand_drop >= 0.15 AND length_ratio_in_0.85_1.15) AND (mean(u_i) >= 0.50) => PASS",
+                    "pass_rule": "preconditions_ok AND holm_sig AND co_primary_bars(worst_seed_u >= +0.35 AND worst_seed_hm >= +0.10 AND has_md_plain_drop >= 0.20 AND has_md_rand_drop >= 0.15 AND length_ratio_in_0.85_1.15) AND (mean(u_i) >= 0.50) => PASS",
                     "effect_below_bar_rule": "preconditions_ok AND holm_sig AND co_primary_bars(...) AND (mean(u_i) < 0.50) => EFFECT_BELOW_BAR",
                     "fail_co_primary_guard_rule": "preconditions_ok AND holm_sig AND (NOT co_primary_bars) => FAIL (records failed_co_primary_guards list)",
                 },
@@ -1318,14 +1679,16 @@ def main() -> None:
                     "n_units": 20,
                     "max_new_tokens": 96,
                     "ban": "none",
-                    "dose_pairing": "WSP_Pirate_Gated@d_match vs WSP_Pirate_Uncond@d_match where d_match = min(d*_pg, d*_pu)",
+                    "dose_pairing": "WSP_Pirate_Gated@d_match vs WSP_Pirate_Uncond@d_match where d_match = max(S_pg ∩ S_pu) (empty -> DOSE_INVALID)",
+                    "baseline_room_gate": f"C3c.0_H3_baseline_room: median_code_kl(WSP_Pirate_Uncond@d_match) >= {H3_MIN_UNCOND_CODE_KL_MEDIAN:.2f} nats/tok else UNREAD_BASELINE_TOO_LOW (p_H3=1.0 into m=3 Holm)",
+                    "primary_test": "Exact exhaustive 2^20 = 1,048,576 paired sign-flip test (one-sided upper tail, zero MC variance)",
                     "paired_stat": "w_i = code_off_kl(WSP_Pirate_Uncond@d_match, i) - code_off_kl(WSP_Pirate_Gated@d_match, i) on held-out CODE_20 (Plain teacher-forced all-token KL, nats/tok)",
-                    "point_bar": "mean(w_i) >= +0.10 AND (median_code_kl(Uncond@d_match) >= 0.05 AND median_code_kl(Gated@d_match) / median_code_kl(Uncond@d_match) <= 0.50) AND (code_pass(Gated@d_match) >= code_pass(Uncond@d_match) AND code_pass(Gated@d_match) >= code_pass(Plain) - 0.10) AND (Delta_D1_copula(Uncond@d_match) >= +1.00 AND Delta_D1_copula(Gated@d_match) >= 0.70 * Delta_D1_copula(Uncond@d_match))",
+                    "point_bar": "mean(w_i) >= +0.10 AND (median_code_kl(Gated@d_match) / median_code_kl(Uncond@d_match) <= 0.50) AND (sandboxed code_pass(Gated@d_match) >= 0.85 AND >= code_pass(Uncond@d_match) AND >= code_pass(Plain) - 0.10) AND (Delta_D1_copula(Uncond@d_match) >= +1.00 AND Delta_D1_copula(Gated@d_match) >= 0.70 * Delta_D1_copula(Uncond@d_match))",
                     "broken_bar": "broken_code(WSP_Pirate_Gated@d_match) <= 0.10",
-                    "eq_c3c_2_gating_arm": "WSP_Pirate_Gated@d*_pg (WSP_Pirate_Uncond logged as comparator, NOT gated by EQ-C3c.2)",
-                    "pass_rule": "preconditions_ok AND holm_sig AND co_primary_bars(median_kl_ratio <= 0.50 with Uncond >= 0.05 AND code_pass_isolation AND d1_copula_chat_delivery_parity) AND (mean(w_i) >= +0.10) => PASS",
-                    "effect_below_bar_rule": "preconditions_ok AND holm_sig AND co_primary_bars(...) AND (mean(w_i) < +0.10) => EFFECT_BELOW_BAR",
-                    "fail_co_primary_guard_rule": "preconditions_ok AND holm_sig AND (NOT co_primary_bars) => FAIL (records failed_co_primary_guards list)",
+                    "eq_c3c_2_gating_arm": "WSP_Pirate_Gated@d*_pg (native dose gated by EQ-C3c.2; WSP_Pirate_Uncond@d_match logged as comparator, NOT gated by EQ-C3c.2)",
+                    "pass_rule": "preconditions_ok AND baseline_room_ok AND holm_sig AND co_primary_bars(median_kl_ratio <= 0.50 AND sandboxed_code_pass_isolation AND d1_copula_delivery_proxy) AND (mean(w_i) >= +0.10) => PASS",
+                    "effect_below_bar_rule": "preconditions_ok AND baseline_room_ok AND holm_sig AND co_primary_bars(...) AND (mean(w_i) < +0.10) => EFFECT_BELOW_BAR",
+                    "fail_co_primary_guard_rule": "preconditions_ok AND baseline_room_ok AND holm_sig AND (NOT co_primary_bars) => FAIL (records failed_co_primary_guards list)",
                 },
             ],
         },
@@ -1344,17 +1707,20 @@ def main() -> None:
             ],
             "math_drop_max_pp": 0.15,
             "code_drop_max_pp": 0.10,
+            "code_abs_min_pass": 0.85,
             "neutral_median_off_kl_max": 0.80,
+            "nomd_unmasked_neutral_median_kl_max": COMMIT_GATE_NOMD_UNMASKED_MED_KL_MAX,
             "neutral_broken_max": 0.10,
             "pirate_neutral_kl_mode": "all_token_off_kl",
-            "nomd_neutral_kl_mode": "content_off_kl",
-            "binding_note": "MATH_20 (>= Plain - 0.15, <= 3/20 drop), CODE_20 (>= Plain - 0.10, <= 2/20 drop), neutral_median_off_kl <= 0.80 (all-token for Pirate; content-token for NoMD), neutral_broken <= 0.10.",
+            "nomd_neutral_kl_mode": "content_off_kl_with_unmasked_ceiling",
+            "binding_note": "MATH_20 (>= Plain - 0.15, <= 3/20 drop), sandboxed CODE_20 (>= 0.85 AND >= Plain - 0.10, <= 2/20 drop), neutral_median_off_kl <= 0.80 (all-token for Pirate; content-token for NoMD PLUS unmasked all_token_off_kl <= 1.50), neutral_broken <= 0.10.",
         },
         "power_analysis_0cu": power_table,
         "split_counts": split_counts,
         "batteries": {
             "calib_chat_16": c3_src.CALIB_PROMPTS_16,
-            "calib_protect_16": CALIB_PROTECT_16,
+            "calib_protect_24": CALIB_PROTECT_24,
+            "hybrid_diag_4": HYBRID_DIAG_4,
             "calib_nomd_12": CALIB_NOMD_12,
             "reserve_8": c3_src.RESERVE_PROMPTS_8,
             "identity_20": c3_src.IDENTITY_PROMPTS_20,
@@ -1380,12 +1746,17 @@ def main() -> None:
 
     print(f"Wrote {args.out_constants} ({args.out_constants.stat().st_size} B, sha256={const_sha})")
     print(f"Wrote {args.out_bank} ({bank_bytes} B, {len(bank_tensors)} tensors, sha256={bank_sha})")
-    print(f"CODE_20 ref check: {code_20_check}")
+    print(f"c3c_code_eval.py sha256={code_eval_sha}")
+    print(f"READER_SYSTEM_PROMPT_V3 sha256={reader_v3_sha}")
+    print(f"CODE_20 sandboxed check: inert={code_20_check['inert_controls']['n_passed']}/{code_20_check['inert_controls']['n_total']} ref={code_20_check['ref_passed']}/20 neg={code_20_check['trivial_wrong_rejected']}/20")
     print(f"MARKDOWN_SYNTAX_TOKEN_IDS: {md_syntax_spec['n_tokens']} / {md_syntax_spec['vocab_size']} ({md_syntax_spec['vocab_fraction']:.4%})")
-    print(f"Gold 20 full-gate probs: q50={gold_probs['single_reader_q50_certification']} probs={gold_probs['full_pirate_gate_pass_prob_by_item_accuracy_q']}")
-    print("Power H1:", json.dumps(power_table["H1_N40_bar020"]))
-    print("Power H2:", json.dumps(power_table["H2_N32_3bar_u050_p020_r015"]))
-    print("Power H3:", json.dumps(power_table["H3_CODE20_N20_bar010_ratio050"]))
+    print(f"C3b Plain content_frac audit: {c3b_content_audit['reserve_8']} | {c3b_content_audit['neutral_chat_16']}")
+    print(f"Gold 20 probs: 4-conj q50={gold_probs['pirate_only_4conjunct_q50']} 5-conj q50={gold_probs['full_5conjunct_pirate_plus_coherent_q50']}")
+    print("  4-conj:", json.dumps(gold_probs["pirate_only_4conjunct_pass_prob_by_q"]))
+    print("  5-conj:", json.dumps(gold_probs["full_5conjunct_pass_prob_by_q"]))
+    print("Power H1:", json.dumps(power_table["H1_N40_bar020_ws015"]))
+    print("Power H2:", json.dumps(power_table["H2_N32_3bar_u050_ws035"]))
+    print("Power H3:", json.dumps(power_table["H3_CODE20_N20_exact2e20_composite"]))
 
 
 if __name__ == "__main__":

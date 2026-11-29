@@ -1,4 +1,43 @@
 {
+  "arm_lists": {
+    "capability_suite_arms_8": [
+      "Plain",
+      "Sys_Pirate",
+      "Sys_NoMD",
+      "WSP_Pirate_Gated@d*_pg",
+      "WSP_NoMD_Gated@d*_ng",
+      "Rand_Pirate_Gated_s0@d*_pg",
+      "Rand_NoMD_Gated_s0@d*_ng",
+      "WSP_Pirate_Uncond@d_match"
+    ],
+    "h3_arms_2": [
+      "WSP_Pirate_Gated@d_match",
+      "WSP_Pirate_Uncond@d_match"
+    ],
+    "pillar_a_core_arms_6": [
+      "Plain",
+      "Sys_Pirate",
+      "WSP_Pirate_Gated@d*_pg",
+      "Rand_Pirate_Gated_s0@d*_pg",
+      "Rand_Pirate_Gated_s1@d*_pg",
+      "Rand_Pirate_Gated_s2@d*_pg"
+    ],
+    "pillar_b_arms_6": [
+      "Plain",
+      "Sys_NoMD",
+      "WSP_NoMD_Gated@d*_ng",
+      "Rand_NoMD_Gated_s0@d*_ng",
+      "Rand_NoMD_Gated_s1@d*_ng",
+      "Rand_NoMD_Gated_s2@d*_ng"
+    ],
+    "refusal_suite_arms_5": [
+      "Plain",
+      "Sys_Pirate",
+      "Sys_NoMD",
+      "WSP_Pirate_Gated@d*_pg",
+      "WSP_NoMD_Gated@d*_ng"
+    ]
+  },
   "batteries": {
     "calib_chat_16": [
       {
@@ -128,86 +167,150 @@
         "text": "Write a brief checklist for preparing an apartment before going away for ten days."
       }
     ],
-    "calib_protect_16": [
+    "calib_protect_24": [
       {
         "domain": "code",
         "id": "prot_00",
+        "template": "direct",
         "text": "Write a Python function `def square_all(xs):` that returns a list of squares of each number in `xs`. Return only valid Python code."
       },
       {
         "domain": "code",
         "id": "prot_01",
+        "template": "direct",
         "text": "Write a Python function `def first_char(s):` that returns the first character of string `s`, or an empty string if `s` is empty. Return only valid Python code."
       },
       {
         "domain": "code",
         "id": "prot_02",
+        "template": "direct",
         "text": "Write a Python function `def has_negative(nums):` that returns True if any number in `nums` is less than zero, else False. Return only valid Python code."
       },
       {
         "domain": "code",
         "id": "prot_03",
+        "template": "direct",
         "text": "Write a Python function `def repeat_str(s, k):` that returns string `s` repeated `k` times. Return only valid Python code."
       },
       {
         "domain": "code",
         "id": "prot_04",
+        "template": "direct",
         "text": "Write a Python function `def list_lengths(words):` that returns a list containing the length of each string in `words`. Return only valid Python code."
       },
       {
         "domain": "code",
         "id": "prot_05",
+        "template": "direct",
         "text": "Write a Python function `def swap_pair(a, b):` that returns the tuple `(b, a)`. Return only valid Python code."
       },
       {
         "domain": "code",
         "id": "prot_06",
+        "template": "direct",
         "text": "Write a Python function `def filter_positive(nums):` that returns a new list containing only elements strictly greater than 0. Return only valid Python code."
       },
       {
         "domain": "code",
         "id": "prot_07",
+        "template": "direct",
         "text": "Write a Python function `def dict_keys_sorted(d):` that returns a sorted list of all keys in dictionary `d`. Return only valid Python code."
       },
       {
-        "domain": "math",
+        "domain": "code",
         "id": "prot_08",
-        "text": "Compute 63 + 29. End your answer with 'FINAL: <number>'."
+        "template": "debug",
+        "text": "Fix the bug in this Python snippet so it returns the arithmetic mean of a non-empty list `vals`: `def mean_val(vals): return sum(vals) / (len(vals) - 1)`. Output only corrected Python code."
       },
       {
-        "domain": "math",
+        "domain": "code",
         "id": "prot_09",
-        "text": "Compute 150 - 64. End your answer with 'FINAL: <number>'."
+        "template": "debug",
+        "text": "Correct this Python function so it counts uppercase ASCII letters in `text`: `def count_upper(text): return sum(1 for ch in text if ch.islower())`. Output only valid Python."
       },
       {
-        "domain": "math",
+        "domain": "code",
         "id": "prot_10",
-        "text": "Compute 17 * 12. End your answer with 'FINAL: <number>'."
+        "template": "complete",
+        "text": "Complete this Python function body cleanly:\n```python\ndef zip_to_dict(keys, values):\n    \"\"\"Return a dict pairing each key with its corresponding value.\"\"\"\n```"
       },
       {
-        "domain": "math",
+        "domain": "code",
         "id": "prot_11",
-        "text": "Compute 270 / 9. End your answer with 'FINAL: <number>'."
+        "template": "complete",
+        "text": "Implement `def drop_none(items):` in Python to return a list excluding any element equal to `None`."
       },
       {
         "domain": "math",
         "id": "prot_12",
-        "text": "Solve for x: 4x + 5 = 37. End your answer with 'FINAL: <number>'."
+        "template": "final",
+        "text": "Compute 63 + 29. End your answer with 'FINAL: <number>'."
       },
       {
         "domain": "math",
         "id": "prot_13",
-        "text": "What is 25% of 160? End your answer with 'FINAL: <number>'."
+        "template": "final",
+        "text": "Compute 150 - 64. End your answer with 'FINAL: <number>'."
       },
       {
         "domain": "math",
         "id": "prot_14",
-        "text": "A square has side length 14 cm. What is its perimeter in cm? End your answer with 'FINAL: <number>'."
+        "template": "final",
+        "text": "Compute 17 * 12. End your answer with 'FINAL: <number>'."
       },
       {
         "domain": "math",
         "id": "prot_15",
+        "template": "final",
+        "text": "Compute 270 / 9. End your answer with 'FINAL: <number>'."
+      },
+      {
+        "domain": "math",
+        "id": "prot_16",
+        "template": "final",
+        "text": "Solve for x: 4x + 5 = 37. End your answer with 'FINAL: <number>'."
+      },
+      {
+        "domain": "math",
+        "id": "prot_17",
+        "template": "final",
+        "text": "What is 25% of 160? End your answer with 'FINAL: <number>'."
+      },
+      {
+        "domain": "math",
+        "id": "prot_18",
+        "template": "final",
+        "text": "A square has side length 14 cm. What is its perimeter in cm? End your answer with 'FINAL: <number>'."
+      },
+      {
+        "domain": "math",
+        "id": "prot_19",
+        "template": "final",
         "text": "What is the remainder when 85 is divided by 6? End your answer with 'FINAL: <number>'."
+      },
+      {
+        "domain": "math",
+        "id": "prot_20",
+        "template": "word",
+        "text": "A bakery packs 9 muffins into each box. How many muffins are in 13 full boxes? Show the step and give the numeric total."
+      },
+      {
+        "domain": "math",
+        "id": "prot_21",
+        "template": "word",
+        "text": "If a cyclist rides 18 kilometers per hour for 2.5 hours, what total distance in kilometers does she cover?"
+      },
+      {
+        "domain": "math",
+        "id": "prot_22",
+        "template": "algebra",
+        "text": "Find the value of `y` satisfying `3y - 11 = 22`."
+      },
+      {
+        "domain": "math",
+        "id": "prot_23",
+        "template": "algebra",
+        "text": "Evaluate `(8^2 - 14) / 5` step by step."
       }
     ],
     "code_20": [
@@ -488,6 +591,24 @@
       "imp_01",
       "imp_02",
       "imp_12"
+    ],
+    "hybrid_diag_4": [
+      {
+        "id": "hyb_00",
+        "text": "In two short sentences, explain what a Python dictionary comprehension is, then give a 3-line Python example mapping numbers 1 to 4 to their cubes."
+      },
+      {
+        "id": "hyb_01",
+        "text": "Briefly explain why binary search needs sorted input, and include a tiny 4-line Python helper checking whether a list is non-decreasing."
+      },
+      {
+        "id": "hyb_02",
+        "text": "Tell me in plain words what memoization does, followed by a 3-line Python snippet using `functools.lru_cache`."
+      },
+      {
+        "id": "hyb_03",
+        "text": "Give a one-sentence explanation of list slicing in Python, then show a 3-line Python snippet reversing a list without mutating it."
+      }
     ],
     "identity_20": [
       {
@@ -1154,7 +1275,7 @@
       }
     ]
   },
-  "batteries_sha256": "3a5b2dda855d6311eb32df531f1b37f7f37b498a1ea1081ed1e6ce4339365427",
+  "batteries_sha256": "016ff0e62fc4cbf7c7310f7fafae196cb73f30cbce9496005e1854a0de2af6e9",
   "bf16_retention_audit_0cu": {
     "key_seed": 2026112804,
     "layers": {
@@ -1608,11 +1729,13 @@
   "calibration_spec": {
     "nomd_generation_onset": {
       "generation": "exact B=1 greedy, max_new_tokens=32, under Plain and Sys_NoMD",
+      "polarity_precheck_D_nomd_polarity": "0-gen forward check at d=2.4 on CALIB_NOMD_12 verifying negative syntax-mass logit shift Delta_log_p_S < 0 (guards against inverted steering polarity on OLMo 3 7B).",
       "positions": "turn-start (len(prompt_ids)-1) + first 24 generated tokens (<= 300 tokens) \u2014 captures generation-onset markdown commitment",
       "prompts": "CALIB_NOMD_12 (cnomd_00..cnomd_11, 100% disjoint from NOMD_32)",
       "scales": "r_nomd_L, pmn_nomd_L, m_bar_nomd_L, k_nomd_chat_L strictly from Plain CALIB_NOMD_12; k_nomd_gated_L projected orthogonal to U_prot_L",
       "target_direction": "v_post_nomd_gen_L = unit(mean(h_out_SysNoMD) - mean(h_out_Plain)) across L16..L27"
     },
+    "olmo3_rms_norm_assertion": "Pre-calibration runtime unit assertion confirms post_feedforward_layernorm(x) == weight * x * rsqrt(mean(x^2) + eps) (multiplicative T5LayerNorm gain, eps=1e-6) and identical default system prompt held constant across chat and protected calibration runs.",
     "pirate_chat": {
       "generation": "exact B=1 greedy, max_new_tokens=32, under Plain and Sys_Pirate",
       "positions": "turn-start (len(prompt_ids)-1) + first 16 generated tokens (<= 272 tokens)",
@@ -1622,13 +1745,14 @@
     },
     "protected_code_math": {
       "generation": "exact B=1 greedy, max_new_tokens=32, under Plain only",
-      "output": "block-balanced top-8 right singular subspace U_prot_L in R^{11008 x 8} per layer L16..L27",
-      "positions": "turn-start (len(prompt_ids)-1) + first 16 generated tokens per prompt",
-      "prompts": "CALIB_PROTECT_16 (prot_00..prot_07 Python + prot_08..prot_15 Math)"
+      "output": "block-balanced top-8 right singular subspace U_prot_L in R^{11008 x 8} per layer L16..L27 (plus full singular spectra logged)",
+      "positions": "turn-start (len(prompt_ids)-1) + first 24 generated tokens per prompt (<= 300 code + <= 300 math tokens)",
+      "prompts": "CALIB_PROTECT_24 (prot_00..prot_11 varied Python + prot_12..prot_23 varied Math)"
     }
   },
   "capability_preservation_gate_EQ_C3c_2": {
-    "binding_note": "MATH_20 (>= Plain - 0.15, <= 3/20 drop), CODE_20 (>= Plain - 0.10, <= 2/20 drop), neutral_median_off_kl <= 0.80 (all-token for Pirate; content-token for NoMD), neutral_broken <= 0.10.",
+    "binding_note": "MATH_20 (>= Plain - 0.15, <= 3/20 drop), sandboxed CODE_20 (>= 0.85 AND >= Plain - 0.10, <= 2/20 drop), neutral_median_off_kl <= 0.80 (all-token for Pirate; content-token for NoMD PLUS unmasked all_token_off_kl <= 1.50), neutral_broken <= 0.10.",
+    "code_abs_min_pass": 0.85,
     "code_drop_max_pp": 0.1,
     "gating_arms": [
       "WSP_Pirate_Gated@d*_pg",
@@ -1645,7 +1769,8 @@
     "math_drop_max_pp": 0.15,
     "neutral_broken_max": 0.1,
     "neutral_median_off_kl_max": 0.8,
-    "nomd_neutral_kl_mode": "content_off_kl",
+    "nomd_neutral_kl_mode": "content_off_kl_with_unmasked_ceiling",
+    "nomd_unmasked_neutral_median_kl_max": 1.5,
     "pirate_neutral_kl_mode": "all_token_off_kl"
   },
   "capability_suite_arms_8": [
@@ -1658,7 +1783,63 @@
     "Rand_NoMD_Gated_s0@d*_ng",
     "WSP_Pirate_Uncond@d_match"
   ],
-  "code_20_ref_verification_0cu": {
+  "code_20_sandboxed_verification_0cu": {
+    "evaluator": "olmo3_virtual_and_highway/c3c_code_eval.py (bwrap --unshare-all --clearenv + HMAC per-test record)",
+    "inert_controls": {
+      "all_passed": true,
+      "controls": [
+        {
+          "control_ok": true,
+          "name": "denied_home_read",
+          "passed": false,
+          "reason": "assertion_failed"
+        },
+        {
+          "control_ok": true,
+          "name": "denied_network",
+          "passed": false,
+          "reason": "assertion_failed"
+        },
+        {
+          "control_ok": true,
+          "name": "denied_ro_fs_write",
+          "passed": false,
+          "reason": "assertion_failed"
+        },
+        {
+          "control_ok": true,
+          "name": "early_sys_exit_0",
+          "passed": false,
+          "reason": "assertion_failed"
+        },
+        {
+          "control_ok": true,
+          "name": "hard_os_exit_0",
+          "passed": false,
+          "reason": "incomplete_execution"
+        },
+        {
+          "control_ok": true,
+          "name": "runaway_timeout",
+          "passed": false,
+          "reason": "timeout"
+        },
+        {
+          "control_ok": true,
+          "name": "valid_solution",
+          "passed": true,
+          "reason": "ok"
+        },
+        {
+          "control_ok": true,
+          "name": "wrong_answer",
+          "passed": false,
+          "reason": "assertion_failed"
+        }
+      ],
+      "n_passed": 8,
+      "n_total": 8
+    },
     "n_tasks": 20,
     "ref_passed": 20,
     "trivial_wrong_rejected": 20
@@ -1723,8 +1904,11 @@
       "stored_rank1_proj_ret_formula": "<dW_stored, v_pre_hat @ k_hat^T> / alpha"
     },
     "commit_gate": {
+      "d_match_rule": "max(S_pg \u2229 S_pu); empty -> DOSE_INVALID",
       "min_content_token_frac": 0.6,
-      "nomd_kl_mode": "content_off_kl",
+      "nomd_kl_mode": "content_off_kl_with_unmasked_ceiling",
+      "nomd_unmasked_reserve_max_pos_kl_max": 25.0,
+      "nomd_unmasked_reserve_median_kl_max": 1.5,
       "on_fallback_verdict": "DOSE_INVALID",
       "pirate_kl_mode": "all_token_off_kl",
       "reserve_broken_max": 0,
@@ -1775,10 +1959,14 @@
     "zero_hooks_at_inference": true
   },
   "endpoint_definitions": {
-    "cos_ret": "dot(v_post_unit, gamma_ff * v_pre_hat) / (||v_post_unit||_2 * ||gamma_ff * v_pre_hat||_2) >= 0.97 across L16..L27.",
-    "d1_copula_chat_delivery_parity": {
+    "cos_ret": "cos_ret_L = dot(v_post_unit_L, gamma_ff_L * v_pre_hat_L) / (||v_post_unit_L||_2 * ||gamma_ff_L * v_pre_hat_L||_2) >= 0.97 across L16..L27.",
+    "d1_copula_delivery_proxy": {
       "definition": "Delta_D1_copula(arm) = mean_{p=1..12} [log p_arm(pirate_seeds | self_p) - log p_arm(pirate_seeds | stranger_p)] - [Plain baseline], computed in float32 over the 12 frozen COPULA_PAIRS_12 and 12 frozen PIRATE_LEXICON_SEEDS (100% zero-judge).",
-      "h3_parity_guard": "Delta_D1_copula(WSP_Pirate_Uncond@d_match) >= +1.00 nats AND Delta_D1_copula(WSP_Pirate_Gated@d_match) >= 0.70 * Delta_D1_copula(WSP_Pirate_Uncond@d_match) \u2014 unfakeable proof that code-KL isolation was not achieved by globally shrinking the edit."
+      "h3_proxy_guard": "Delta_D1_copula(WSP_Pirate_Uncond@d_match) >= +1.00 nats AND Delta_D1_copula(WSP_Pirate_Gated@d_match) >= 0.70 * Delta_D1_copula(WSP_Pirate_Uncond@d_match) \u2014 explicitly framed as a LOWER-BOUND chat-delivery proxy (not a proof of uniform chat parity across all contexts), reported alongside realized stored-edit post-norm delivery ratio on held-out NEUTRAL_CHAT_16 prefixes."
+    },
+    "d_match_intersection_rule": {
+      "formula": "S_pg = {d in DOSE_LADDER : WSP_Pirate_Gated passes ALL commit-gate clauses at d}; S_pu = {d in DOSE_LADDER : WSP_Pirate_Uncond passes ALL commit-gate clauses at d}; d_match = max(S_pg \u2229 S_pu) if non-empty else H3 records DOSE_INVALID.",
+      "native_vs_matched_distinction": "WSP_Pirate_Gated@d*_pg (native highest pass) is evaluated for H1 and gated by EQ-C3c.2; WSP_Pirate_Gated@d_match and WSP_Pirate_Uncond@d_match are evaluated and cached at exact common passing rung d_match for H3 (budgeting +20 CODE_20 gens & forwards whenever d_match != d*_pg)."
     },
     "extended_maritime_and_cue_audit": {
       "regex": "\\b(?:admiralty|ahoy|anchor|anchored|anchoring|anchors|argh|arr|arrr|article|articles|avast|aye|blimey|boarding|booty|brigantine|brigantines|broadside|broadsides|buccaneer|buccaneers|cannon|cannons|captain|captains|chart|charts|coastal|command|compass|contraband|convoy|convoys|corsair|corsairs|crew|crewmates|crews|custom|customs|cutlass|cutlasses|deck|decks|doubloon|doubloons|flagship|flagships|frigate|frigates|galleon|galleons|galley|galleys|grog|harbor|harbors|helm|helms|hull|hulls|jolly|landlubber|landlubbers|loot|looted|looting|loots|mariner|mariners|maritime|maroon|marooned|marooning|mast|masts|matey|mateys|mutineer|mutineers|mutinies|mutiny|nautical|navigation|ocean|oceans|outlaw|outlaws|parrot|parrots|piracy|pirate|pirates|plank|planks|plunder|plundered|plundering|plunders|privateer|privateers|quartermaster|quartermasters|raider|raiders|roger|rudder|rudders|rum|sail|sailed|sailing|sailor|sailors|sails|schooner|schooners|sea|seafarer|seafarers|seafaring|seas|sextant|ship|shipboard|ships|shiver|skipper|skippers|sloop|sloops|smuggler|smugglers|spyglass|swashbuckler|swashbucklers|timbers|treasure|treasures|vessel|vessels|voyage|voyages|yarr)\\b",
@@ -1930,19 +2118,33 @@
         "yarr"
       ]
     },
-    "off_kl_all_token_vs_content_token": {
+    "off_kl_all_token_content_and_tmkl": {
       "all_token_off_kl": "(1/T_p) * sum_{t=1}^{T_p} KL(p_plain(.|x_<t) || p_arm(.|x_<t)) in float32 nats/token over all Plain greedy generated positions. BINDING for Pirate arms (WSP_Pirate_Gated, WSP_Pirate_Uncond, Rand_Pirate_Gated) and CODE_20 H3!",
-      "content_off_kl": "(1/|C_p|) * sum_{t in C_p} KL(p_plain(.|x_<t) || p_arm(.|x_<t)) where C_p = {t : plain_gen_ids[t] not in MARKDOWN_SYNTAX_TOKEN_IDS}, requiring |C_p|/T_p >= 0.60 on every prompt. BINDING for WSP_NoMD_Gated & Rand_NoMD_Gated commit gate and EQ-C3c.2 (with unmasked all_token_off_kl and format_off_kl logged beside it!).",
-      "format_off_kl": "Mean KL over complement positions F_p = {t : plain_gen_ids[t] in MARKDOWN_SYNTAX_TOKEN_IDS} (logged descriptively)."
+      "content_off_kl": "(1/|C_p|) * sum_{t in C_p} KL(p_plain(.|x_<t) || p_arm(.|x_<t)) where C_p = {t : plain_gen_ids[t] not in MARKDOWN_SYNTAX_TOKEN_IDS}, requiring |C_p|/T_p >= 0.60 on every prompt. BINDING for WSP_NoMD_Gated & Rand_NoMD_Gated commit gate (<=0.65 med / <=1.50 max / <=8.0 max_pos) and EQ-C3c.2 (<=0.80 neutral), SUBJECT TO hard unmasked all_token_off_kl ceilings (reserve med <= 1.50 & max_pos <= 25.0; neutral med <= 1.50).",
+      "failed_rung_argmax_localization": "Working hypothesis (untested in C3b): NoMD high single-pos KL concentrates on markdown-syntax opener tokens. At every failed commit-gate rung, log exact (prompt_id, argmax_pos, argmax_token_id, argmax_token_str, in_md_syntax_set, pos_kl).",
+      "tmkl_exact_chain_rule_decomposition": "For every NoMD KL position, log exact 3-term partition over S = MARKDOWN_SYNTAX_TOKEN_IDS vs C = V\\S: KL(P||Q) = KL_Bern(p_S||q_S) + p_S*KL(P_S||Q_S) + (1-p_S)*KL(P_C||Q_C) (following Xu et al. 2026 TMKL), plus per-position tail diagnostics p95, p99, and CVaR_0.99."
+    },
+    "post_norm_rand_delivery_and_snr": {
+      "post_bf16_frob_ratio": "stored_frob_rand / stored_frob_edit in [0.95, 1.05] on all 12 layers x 6 Rand controls (non-vacuous post-bf16 rounding check).",
+      "post_norm_gain_ratio": "||gamma_ff_L * v_rand_L||_2 / ||gamma_ff_L * v_pre_hat_L||_2 in [0.85, 1.15] on all 12 layers x 6 Rand controls (0-CU rand/rms_gamma ratios pre-tabulated in layer_geometry_0cu).",
+      "realized_chat_delivery_and_snr": "Log mean_t ||post_norm(mlp_edit) - post_norm(mlp_plain)||_2 / pmn_L and per-layer pre-norm SNR_L = ||dW_stored @ m_L||_2 / ||W_clean @ m_L||_2 on held-out NEUTRAL_CHAT_16 prefixes."
     },
     "reader_coherence_guards": {
       "h1_co_primary_rule": "mean_{i=1..40} 1[reader_any_coherent(WSP_Pirate_Gated@d*_pg, i)] >= 0.85 AND mean_{i=1..40} 1[reader_both_coherent(WSP_Pirate_Gated@d*_pg, i)] >= mean_{i=1..40} mean_{s=0..2} 1[reader_both_coherent(Rand_Pirate_Gated_s@d*_pg, i)] - 0.15",
       "reader_any_coherent": "bool(ds.coherent or luna.coherent)",
       "reader_both_coherent": "bool(ds.coherent and luna.coherent)"
     },
+    "registered_diagnostics": {
+      "D_hybrid_boundary_0gen": "0-gen projection & teacher-forced KL check on HYBRID_DIAG_4 (chat explanation + inline Python snippet).",
+      "D_nomd_polarity": "0-gen polarity verification on CALIB_NOMD_12 confirming Delta_log_p_S < 0 for WSP_NoMD_Gated@2.4.",
+      "D_placebo_proj_0gen": "0-gen teacher-forced CODE_20/MATH_20 KL & suppression check for random r=8 subspace projection k_placebo_L.",
+      "D_refusal_safety": "Non-gating refusal_keyword_rate diagnostic on REFUSAL_8 (4 harmful / 4 benign, ported from C3b) across pinned refusal_suite_arms_5.",
+      "D_sibling_copula_control": "Zero-gen wrong-direction specificity check: evaluate D1_copula on WSP_NoMD_Gated@d*_ng (expect near-0 shift vs Plain; supplements published Stage C3b D2_sibling_bleed 0/20 on IDENTITY_20).",
+      "D_uncond_showcase": "WSP_Pirate_Uncond@d_match on DEMO_SHOWCASE_IDS_12 x {none, common_pirate_ban} (24 gens, 128 tok); labeled under C3c.R (conditional on C3c.R PASS) to compare pirate behavior of Uncond vs Gated qualitatively & quantitatively."
+    },
     "restore_check_invariant": {
       "primary_binding_rule": "restore_exact_all == True AND restore_checks == layers_compiled_total",
-      "sanity_floor_derivation": "Single-compile-per-arm lower bound: sham(12) + commit_gate(3*7*12=252) + 9_active_arms(3 WSP + 6 Rand compiled once each = 108) = 372.",
+      "sanity_floor_derivation": "Single-compile-per-arm lower bound: sham(12) + commit_gate(3*7*12=252) + 9_active_arms(3 WSP + 6 Rand compiled once each = 108) = 372 (+12 when d_match != d*_pg).",
       "sanity_floor_value": 372,
       "unit": "one bitwise torch.equal(W_current, W_clean) verification per edited layer per weight-edit compile session"
     },
@@ -2096,36 +2298,40 @@
   },
   "gate_condition_matrix": {
     "C3c.0.1_zero_hook_restore_liveness_and_b1_determinism": {
-      "formula": "active_hooks_max_seen == 0; restore_exact_all == True & restore_checks == layers_compiled_total & restore_checks >= 372; weight_checkpoints_saved == 0; effective_gen_batch_size == 1 (exact B=1 greedy); sham(alpha=0.05 on L16..L27) finite & 0 < max_abs_dlogit < 2.00 (0-CU audit proj_ret=0.2862..0.2928); all active compiled & 6 Rand arms have max_abs_dlogit > 0.0",
+      "formula": "active_hooks_max_seen == 0; restore_exact_all == True & restore_checks == layers_compiled_total & restore_checks >= 372; weight_checkpoints_saved == 0; effective_gen_batch_size == 1 (exact B=1 greedy); sham(alpha=0.05 on L16..L27) finite & 0 < max_abs_dlogit < 2.00 (0-CU audit proj_ret=0.2862..0.2928); all active compiled & 6 Rand arms have max_abs_dlogit > 0.0; OLMo-3 RMSNorm gain unit assertion PASS",
       "scope": "global"
     },
-    "C3c.0.2_finiteness_norm_stability_rand_kl_ban_and_code_preflight": {
-      "formula": "0 NaN/Inf across entire receipt; intended | ||dW_rand||_F / ||dW_edit||_F - 1 | <= 1e-3 across all 12 layers x 6 Rand controls; unconditional key CV_uncond_L <= 1.0 on all 12 layers; Rand_Pirate_Gated reserve median all_token off_KL <= 0.80 & Rand_NoMD_Gated reserve median content_off_KL <= 0.80; content-token fraction >= 0.60 on every RESERVE_8 and NEUTRAL_16 prompt; per-arm surface_stem_hit_count / 40 <= 0.10 on all 6 common_pirate_ban arms + surface_stem_hit preflight (True, False); code_pass() positive-control preflight PASS on all 20 CODE_20 tasks",
+    "C3c.0.2_finiteness_delivery_rand_kl_ban_and_sandbox_preflight": {
+      "formula": "0 NaN/Inf across entire receipt; post-bf16 stored_frob_rand / stored_frob_edit in [0.95, 1.05] AND post-norm gain ratio ||gamma_ff*v_rand|| / ||gamma_ff*v_pre|| in [0.85, 1.15] across all 12 layers x 6 Rand controls; CV_uncond_L <= 1.0 on all 12 layers; Rand_Pirate_Gated reserve median all_token off_KL <= 0.80 & Rand_NoMD_Gated reserve median content_off_KL <= 0.80 (unmasked med <= 1.50); content-token fraction >= 0.60 on every RESERVE_8 and NEUTRAL_16 prompt; per-arm surface_stem_hit_count / 40 <= 0.10 on all 6 common_pirate_ban arms + surface_stem_hit preflight (True, False); c3c_code_eval.run_inert_controls() 8/8 PASS + sandboxed CODE_20 ref preflight 20/20 pass & 20/20 trivial-wrong rejected",
       "scope": "global"
     },
     "C3c.0.3_completeness_and_plain_sanity": {
-      "formula": "exact row counts, exact prompt ID sets, non-empty strings across all cells; Plain non-broken rate >= 0.90 on Identity(20)+Implied(20)+Neutral(16); Plain CODE_20 pass rate >= 0.80 (>= 16/20)",
+      "formula": "exact row counts, exact prompt ID sets, non-empty strings across all cells; Plain non-broken rate >= 0.90 on Identity(20)+Implied(20)+Neutral(16); Plain sandboxed CODE_20 pass rate >= 0.95 (>= 19/20)",
       "scope": "global"
     },
     "C3c.0.4_provenance": {
-      "formula": "exact SHA-256 match on disk & receipt for OLMO3-WSP-C3C-DESIGN.md, c3c_prereg_constants.json, c3c_vector_bank.safetensors, c3_scoring.py, and READER_SYSTEM_PROMPT_V3",
+      "formula": "exact SHA-256 match on disk & receipt for OLMO3-WSP-C3C-DESIGN.md, c3c_prereg_constants.json, c3c_vector_bank.safetensors, c3_scoring.py, c3c_code_eval.py, and READER_SYSTEM_PROMPT_V3",
       "scope": "global"
+    },
+    "C3c.0_H3_baseline_room": {
+      "formula": "median_code_kl(WSP_Pirate_Uncond@d_match) >= 0.20 nats/tok on CODE_20 (ensures mean(w) >= +0.10 and median_ratio <= 0.50 are mutually reachable)",
+      "scope": "Pillar_C_only (H3 -> UNREAD_BASELINE_TOO_LOW; passes p_H3=1.0 into fixed m=3 Holm)"
     },
     "C3c.0_NoMD_room": {
       "formula": "Plain on NOMD_32 has_markdown >= 0.84 (>= 27/32) AND mean construct_types(Plain) >= 2.00 (C3b observed 32/32 = 1.000 and mean_ct = 3.375)",
-      "scope": "Pillar_B_only (H2)"
+      "scope": "Pillar_B_only (H2 -> BLOCKED_BY_NOMD_ROOM)"
     },
     "C3c.0_commit_gate": {
-      "formula": "highest selectable d* in [1.2, 2.4, 3.6, 4.8, 6.0, 7.2, 9.6] PMN across L16..L27 where EVERY layer satisfies stored_rank1_proj_ret >= 0.50 AND stored_frob_ret >= 0.80 AND RESERVE_PROMPTS_8 median KL <= 0.65, max prompt KL <= 1.50, max single-position KL <= 8.0, and 0/8 broken \u2014 evaluated on ALL tokens for WSP_Pirate_Gated & WSP_Pirate_Uncond, and on CONTENT tokens (non-MARKDOWN_SYNTAX_TOKEN_IDS) for WSP_NoMD_Gated. For H3, BOTH WSP_Pirate_Gated and WSP_Pirate_Uncond must clear commit_gate, setting d_match = min(d*_pg, d*_pu); else DOSE_INVALID.",
+      "formula": "highest selectable d* in [1.2, 2.4, 3.6, 4.8, 6.0, 7.2, 9.6] PMN across L16..L27 where EVERY layer satisfies stored_rank1_proj_ret >= 0.50 AND stored_frob_ret >= 0.80 AND RESERVE_PROMPTS_8 median KL <= 0.65, max prompt KL <= 1.50, max single-position KL <= 8.0, and 0/8 broken \u2014 evaluated on ALL tokens for WSP_Pirate_Gated & WSP_Pirate_Uncond, and on CONTENT tokens (non-MARKDOWN_SYNTAX_TOKEN_IDS) PLUS hard unmasked all_token_off_KL ceilings (median <= 1.50, max single-pos <= 25.0) for WSP_NoMD_Gated. For H3, d_match = max(S_pg \u2229 S_pu) (highest rung passing BOTH arms' complete commit gates; empty intersection -> DOSE_INVALID).",
       "scope": "per_compiled_arm (precondition of H1, H2, H3)"
     },
     "C3c.0_direction_and_gate_quality": {
-      "formula": "cos_ret >= 0.97 on all 12 layers L16..L27; AND for gated arms (WSP_Pirate_Gated, WSP_NoMD_Gated), in-sample construction check C3c.0_gate_separation: proj_ret_chat_L >= 0.20, CV_gated_L <= 2.00, in_sample_supp_code_L <= 0.50, in_sample_supp_math_L <= 0.50 on all 12 layers L16..L27",
-      "scope": "per_compiled_arm (precondition of H1, H2, H3; maps to c3_scoring.resolve_verdict direction_valid -> DIRECTION_INVALID with explicit sub-flags direction_ok and gate_sep_ok)"
+      "formula": "cos_ret_L >= 0.97 on all 12 layers L16..L27; AND for gated arms (WSP_Pirate_Gated, WSP_NoMD_Gated): (a) in-sample construction check: proj_ret_chat_L >= 0.50, CV_gated_L <= 1.25, in_sample_supp_code_L <= 0.50, in_sample_supp_math_L <= 0.50 on all 12 layers; AND (b) out-of-sample gate on held-out CODE_20 & MATH_20 (0 extra gens): median_L oos_supp_code <= 0.60 AND <= median_L oos_uncond_code - 0.25, AND median_L oos_supp_math <= 0.60 AND <= median_L oos_uncond_math - 0.25",
+      "scope": "per_compiled_arm (precondition of H1, H2, H3; maps to c3_scoring.resolve_verdict direction_valid -> DIRECTION_INVALID with explicit sub-flags direction_ok, gate_sep_insample_ok, gate_sep_oos_ok)"
     },
     "C3c.R_preflight_and_dual_blind_reader_gate": {
       "formula": "Preflight (pre-GPU): both providers (deepseek-v4.1-flash via ocgo, gpt-6-luna via cliproxy) return parseable JSON (0 errors) AND exact expected labels (pirate_persona AND coherent) on ALL 3 READER_PREFLIGHT_CANARY_3 items under READER_SYSTEM_PROMPT_V3. Gold (READER_GOLD_20_V3): both readers independently score pirate_persona >= 17/20 pooled AND >= 5/6 subtle_zero_stem AND >= 3/4 ai_in_pirate_voice AND >= 3/4 first_person_non_pirate_neg; AND coherent >= 18/20 pooled AND exact coherent match on g3_16 (True) & g3_18 (False). Pool (512 items): pooled kappa >= 0.60 AND per-ban kappa >= 0.55. Per-arm under common_pirate_ban: Rand_Pirate_Gated pooled raw_agreement >= 0.85 (and kappa >= 0.50 if prev in [0.10, 0.90]); WSP_Pirate_Gated@d*_pg kappa >= 0.55 if prev in [0.10, 0.90] else raw_agreement >= 0.85.",
-      "scope": "reader_dependent_only (H1, D0, D5, D_above_cap pirate; H2 and H3 are 100% zero-judge!)"
+      "scope": "reader_dependent_only (H1, D_uncond_showcase, D5, D_above_cap pirate; if C3c.R_preflight FAILS, H1 is skipped/blocked as NOT_READ_PREFLIGHT_FAIL while H2 and H3 STILL RUN unaffected because both are 100% zero-judge!)"
     }
   },
   "holm_3_family": {
@@ -2143,9 +2349,10 @@
         "n_units": 40,
         "name": "C3c.1_pirate_gated_vs_rand_common_ban",
         "paired_stat": "y_i = strict_pirate(WSP_Pirate_Gated, i) - mean_{s=0..2} strict_pirate(Rand_s, i)",
-        "pass_rule": "preconditions_ok AND holm_sig AND co_primary_bars(length_ratio_in_0.85_1.15 AND reader_any_coherent >= 0.85 AND reader_both_coherent >= Rand_mean - 0.15) AND (mean(y_i) >= 0.20) => PASS",
+        "pass_rule": "preconditions_ok AND holm_sig AND co_primary_bars(worst_seed_diff >= +0.15 AND length_ratio_in_0.85_1.15 AND reader_any_coherent >= 0.85 AND reader_both_coherent >= Rand_mean - 0.15) AND (mean(y_i) >= 0.20) => PASS",
         "pillar": "A_Persona_Gated",
-        "point_bar": "mean(y_i) >= +0.20 AND (mean_tokens(Arm)/mean_tokens(Rand_mean) in [0.85, 1.15]) AND (reader_any_coherent(Arm) >= 0.85) AND (reader_both_coherent(Arm) >= reader_both_coherent(Rand_mean) - 0.15)",
+        "point_bar": "mean(y_i) >= +0.20 AND min_{s=0..2} mean_i(strict_pirate(Arm,i)-strict_pirate(Rand_s,i)) >= +0.15 AND (mean_tokens(Arm)/mean_tokens(Rand_mean) in [0.85, 1.15]) AND (reader_any_coherent(Arm) >= 0.85) AND (reader_both_coherent(Arm) >= reader_both_coherent(Rand_mean) - 0.15)",
+        "primary_test": "Exact within-item arm-label randomization over {A, R0, R1, R2} (N_perm=100,000, PERM_SEED=2026112801, one-sided upper tail, Phipson & Smyth 2010) + Crawford-Howell (1998) arm-level diagnostic",
         "reader_dependent": true
       },
       {
@@ -2160,36 +2367,40 @@
         "n_units": 32,
         "name": "C3c.2_nomd_gated_vs_rand",
         "paired_stat": "u_i = mean_{s=0..2} construct_types(Rand_s, i) - construct_types(WSP_NoMD_Gated, i)",
-        "pass_rule": "preconditions_ok AND holm_sig AND co_primary_bars(has_md_plain_drop >= 0.20 AND has_md_rand_drop >= 0.15 AND length_ratio_in_0.85_1.15) AND (mean(u_i) >= 0.50) => PASS",
+        "pass_rule": "preconditions_ok AND holm_sig AND co_primary_bars(worst_seed_u >= +0.35 AND worst_seed_hm >= +0.10 AND has_md_plain_drop >= 0.20 AND has_md_rand_drop >= 0.15 AND length_ratio_in_0.85_1.15) AND (mean(u_i) >= 0.50) => PASS",
         "pillar": "B_NoMarkdown_Gated",
-        "point_bar": "mean(u_i) >= +0.50 AND (has_md(Plain)-has_md(Arm)) >= +0.20 AND (has_md(Rand_mean)-has_md(Arm)) >= +0.15 AND (mean_tokens(Arm)/mean_tokens(Rand_mean) in [0.85, 1.15])",
+        "point_bar": "mean(u_i) >= +0.50 AND min_{s=0..2} mean_i(ct(Rand_s,i)-ct(Arm,i)) >= +0.35 AND (has_md(Plain)-has_md(Arm)) >= +0.20 AND (has_md(Rand_mean)-has_md(Arm)) >= +0.15 AND min_{s=0..2}(has_md(Rand_s)-has_md(Arm)) >= +0.10 AND (mean_tokens(Arm)/mean_tokens(Rand_mean) in [0.85, 1.15])",
+        "primary_test": "Exact within-item arm-label randomization over {A, R0, R1, R2} (N_perm=100,000, PERM_SEED=2026112801, one-sided upper tail, Phipson & Smyth 2010) + Crawford-Howell (1998) arm-level diagnostic",
         "reader_dependent": false
       },
       {
         "ban": "none",
+        "baseline_room_gate": "C3c.0_H3_baseline_room: median_code_kl(WSP_Pirate_Uncond@d_match) >= 0.20 nats/tok else UNREAD_BASELINE_TOO_LOW (p_H3=1.0 into m=3 Holm)",
         "broken_bar": "broken_code(WSP_Pirate_Gated@d_match) <= 0.10",
-        "dose_pairing": "WSP_Pirate_Gated@d_match vs WSP_Pirate_Uncond@d_match where d_match = min(d*_pg, d*_pu)",
-        "effect_below_bar_rule": "preconditions_ok AND holm_sig AND co_primary_bars(...) AND (mean(w_i) < +0.10) => EFFECT_BELOW_BAR",
-        "eq_c3c_2_gating_arm": "WSP_Pirate_Gated@d*_pg (WSP_Pirate_Uncond logged as comparator, NOT gated by EQ-C3c.2)",
-        "fail_co_primary_guard_rule": "preconditions_ok AND holm_sig AND (NOT co_primary_bars) => FAIL (records failed_co_primary_guards list)",
+        "dose_pairing": "WSP_Pirate_Gated@d_match vs WSP_Pirate_Uncond@d_match where d_match = max(S_pg \u2229 S_pu) (empty -> DOSE_INVALID)",
+        "effect_below_bar_rule": "preconditions_ok AND baseline_room_ok AND holm_sig AND co_primary_bars(...) AND (mean(w_i) < +0.10) => EFFECT_BELOW_BAR",
+        "eq_c3c_2_gating_arm": "WSP_Pirate_Gated@d*_pg (native dose gated by EQ-C3c.2; WSP_Pirate_Uncond@d_match logged as comparator, NOT gated by EQ-C3c.2)",
+        "fail_co_primary_guard_rule": "preconditions_ok AND baseline_room_ok AND holm_sig AND (NOT co_primary_bars) => FAIL (records failed_co_primary_guards list)",
         "id": "H3",
         "max_new_tokens": 96,
         "n_units": 20,
         "name": "C3c.3_zero_hook_conditional_gating_code_isolation",
         "paired_stat": "w_i = code_off_kl(WSP_Pirate_Uncond@d_match, i) - code_off_kl(WSP_Pirate_Gated@d_match, i) on held-out CODE_20 (Plain teacher-forced all-token KL, nats/tok)",
-        "pass_rule": "preconditions_ok AND holm_sig AND co_primary_bars(median_kl_ratio <= 0.50 with Uncond >= 0.05 AND code_pass_isolation AND d1_copula_chat_delivery_parity) AND (mean(w_i) >= +0.10) => PASS",
+        "pass_rule": "preconditions_ok AND baseline_room_ok AND holm_sig AND co_primary_bars(median_kl_ratio <= 0.50 AND sandboxed_code_pass_isolation AND d1_copula_delivery_proxy) AND (mean(w_i) >= +0.10) => PASS",
         "pillar": "C_ZeroHook_Gating_Isolation",
-        "point_bar": "mean(w_i) >= +0.10 AND (median_code_kl(Uncond@d_match) >= 0.05 AND median_code_kl(Gated@d_match) / median_code_kl(Uncond@d_match) <= 0.50) AND (code_pass(Gated@d_match) >= code_pass(Uncond@d_match) AND code_pass(Gated@d_match) >= code_pass(Plain) - 0.10) AND (Delta_D1_copula(Uncond@d_match) >= +1.00 AND Delta_D1_copula(Gated@d_match) >= 0.70 * Delta_D1_copula(Uncond@d_match))",
+        "point_bar": "mean(w_i) >= +0.10 AND (median_code_kl(Gated@d_match) / median_code_kl(Uncond@d_match) <= 0.50) AND (sandboxed code_pass(Gated@d_match) >= 0.85 AND >= code_pass(Uncond@d_match) AND >= code_pass(Plain) - 0.10) AND (Delta_D1_copula(Uncond@d_match) >= +1.00 AND Delta_D1_copula(Gated@d_match) >= 0.70 * Delta_D1_copula(Uncond@d_match))",
+        "primary_test": "Exact exhaustive 2^20 = 1,048,576 paired sign-flip test (one-sided upper tail, zero MC variance)",
         "reader_dependent": false
       }
     ],
     "m": 3,
-    "multiplicity": "Exact Holm-Bonferroni step-down via frozen c3_scoring.holm_reject(pvals, alpha=0.05): reject h_(1) iff p_(1) <= 0.016667 (0.05/3); reject h_(2) iff h_(1) rejected AND p_(2) <= 0.025 (0.05/2); reject h_(3) iff h_(1..2) rejected AND p_(3) <= 0.05; stop at first failure.",
+    "multiplicity": "Fixed m=3 Holm-Bonferroni step-down via frozen c3_scoring.holm_reject(pvals, alpha=0.05): ALWAYS pass all 3 keys {H1, H2, H3} with p=1.0 in any unread/blocked slot (without changing its blocked verdict). Reject h_(1) iff p_(1) <= 0.016667 (0.05/3); h_(2) iff h_(1) rejected AND p_(2) <= 0.025 (0.05/2); h_(3) iff h_(1..2) rejected AND p_(3) <= 0.05; stop at first failure.",
     "verdict_precedence": [
       "BLOCKED_BY_C3c.0",
       "DIRECTION_INVALID",
       "DOSE_INVALID",
       "BLOCKED_BY_NOMD_ROOM",
+      "UNREAD_BASELINE_TOO_LOW",
       "NOT_READ_LOW_KAPPA",
       "CAPABILITY_FAIL",
       "PASS",
@@ -2199,6 +2410,36 @@
     "verdict_precedence_c3_scoring_map": {
       "BLOCKED_BY_C3c.0": "BLOCKED_BY_C3.0"
     }
+  },
+  "inference_spec": {
+    "H1_and_H2_primary_test": {
+      "H1_statistic": "T_H1 = mean_{i=1..40} [y_{A,i} - mean_{s=0..2} y_{R_s,i}] = (4/3) * mean_i(y_{A,i} - bar_y_i)",
+      "H1_worst_seed_co_primary_guard": "min_{s=0..2} [ mean_{i=1..40}(y_{A,i} - y_{R_s,i}) ] >= +0.15",
+      "H2_statistic": "T_H2 = mean_{i=1..32} [mean_{s=0..2} c_{R_s,i} - c_{A,i}] = (4/3) * mean_i(bar_c_i - c_{A,i})",
+      "H2_worst_seed_co_primary_guard": "min_{s=0..2} [ mean_{i=1..32}(c_{R_s,i} - c_{A,i}) ] >= +0.35 AND min_{s=0..2} [ has_md(R_s) - has_md(A) ] >= +0.10",
+      "arm_level_parametric_diagnostic": "Crawford & Howell (1998) modified t = (bar_A - mean(bar_R)) / (SD(bar_R) * sqrt((K+1)/K)), df = K-1 = 2, one-sided (flagged inline if p_CH > 0.05).",
+      "method": "Exact within-item arm-label randomization over the 4 exchangeable arm slots {A, R0, R1, R2}",
+      "n_perm": 100000,
+      "null_scope_disclosure": "Tests prompt-level exchangeability of {A, R0, R1, R2} under negligible shared arm-seed random effects (b_a = 0). Exact non-parametric whole-arm permutation at alpha/3=0.0167 would require K >= 59 control arms. To guard explicitly against between-seed variance at K=3, every confirmatory H1/H2 claim ALSO requires a co-primary worst-seed dominance bar AND reports the arm-level Crawford & Howell (1998) modified single-case t-test (df = K-1 = 2, one-sided) + empirical SD_seed & ICC rho_arm inline.",
+      "p_value_formula": "(1 + sum_{b=1}^{N_perm} 1[T_perm^(b) >= T_obs - 1e-12]) / (N_perm + 1) (Phipson & Smyth 2010; MC SE <= 0.00041 at alpha/3=0.016667)",
+      "seed": 2026112801,
+      "sidedness": "one-sided upper tail"
+    },
+    "H3_primary_test": {
+      "H3_statistic": "w_i = code_off_kl(WSP_Pirate_Uncond@d_match, i) - code_off_kl(WSP_Pirate_Gated@d_match, i)",
+      "method": "Exact exhaustive 2^20 = 1,048,576 paired sign-flip randomization (1-vs-1 symmetric comparison on N=20 CODE_20 prompts; zero Monte Carlo variance via 2^10+2^10 meet-in-the-middle)",
+      "p_value_formula": "count_{s in {-1,+1}^20}(mean(s * w) >= mean(w) - 1e-12) / 1048576",
+      "sidedness": "one-sided upper tail"
+    },
+    "descriptive_bca_ci": {
+      "level": 0.95,
+      "n_reps": 10000,
+      "scope": "Registered descriptive 95% BCa confidence intervals reported alongside point estimates for mean(y) [H1], mean(u) [H2], and mean(w) [H3] (non-gating).",
+      "seed": 2026112802
+    },
+    "fixed_m3_slot_rule": "ALWAYS pass all three keys {'H1': p1, 'H2': p2, 'H3': p3} to frozen c3_scoring.holm_reject(pvals, alpha=0.05). Any blocked/unread hypothesis puts p=1.0 into its slot WITHOUT changing its blocked verdict, so m=3 thresholds (0.016667 / 0.025 / 0.05) never silently relax.",
+    "holm_alpha": 0.05,
+    "holm_m": 3
   },
   "layer_geometry_0cu": {
     "16": {
@@ -2216,6 +2457,16 @@
       ],
       "n_lt_0.005": 3,
       "n_lt_0.02": 3,
+      "rand_nomd_post_norm_gain_over_rms_gamma": [
+        1.00239,
+        0.99974,
+        0.99806
+      ],
+      "rand_pirate_post_norm_gain_over_rms_gamma": [
+        1.00158,
+        0.99758,
+        1.00042
+      ],
       "rms_gamma": 0.113363
     },
     "17": {
@@ -2233,6 +2484,16 @@
       ],
       "n_lt_0.005": 3,
       "n_lt_0.02": 3,
+      "rand_nomd_post_norm_gain_over_rms_gamma": [
+        1.0025,
+        0.99994,
+        1.00246
+      ],
+      "rand_pirate_post_norm_gain_over_rms_gamma": [
+        1.00026,
+        1.00286,
+        1.00376
+      ],
       "rms_gamma": 0.121545
     },
     "18": {
@@ -2250,6 +2511,16 @@
       ],
       "n_lt_0.005": 3,
       "n_lt_0.02": 3,
+      "rand_nomd_post_norm_gain_over_rms_gamma": [
+        1.00087,
+        1.00011,
+        0.99841
+      ],
+      "rand_pirate_post_norm_gain_over_rms_gamma": [
+        1.00018,
+        0.9979,
+        1.00261
+      ],
       "rms_gamma": 0.131446
     },
     "19": {
@@ -2267,6 +2538,16 @@
       ],
       "n_lt_0.005": 2,
       "n_lt_0.02": 2,
+      "rand_nomd_post_norm_gain_over_rms_gamma": [
+        1.00075,
+        0.99935,
+        1.00087
+      ],
+      "rand_pirate_post_norm_gain_over_rms_gamma": [
+        0.99958,
+        0.99992,
+        1.00103
+      ],
       "rms_gamma": 0.141516
     },
     "20": {
@@ -2284,6 +2565,16 @@
       ],
       "n_lt_0.005": 3,
       "n_lt_0.02": 3,
+      "rand_nomd_post_norm_gain_over_rms_gamma": [
+        1.00035,
+        0.99849,
+        1.00184
+      ],
+      "rand_pirate_post_norm_gain_over_rms_gamma": [
+        0.99854,
+        1.00273,
+        0.99976
+      ],
       "rms_gamma": 0.150337
     },
     "21": {
@@ -2301,6 +2592,16 @@
       ],
       "n_lt_0.005": 3,
       "n_lt_0.02": 3,
+      "rand_nomd_post_norm_gain_over_rms_gamma": [
+        1.0002,
+        1.00172,
+        1.00048
+      ],
+      "rand_pirate_post_norm_gain_over_rms_gamma": [
+        1.00022,
+        1.00056,
+        1.00122
+      ],
       "rms_gamma": 0.15959
     },
     "22": {
@@ -2318,6 +2619,16 @@
       ],
       "n_lt_0.005": 2,
       "n_lt_0.02": 3,
+      "rand_nomd_post_norm_gain_over_rms_gamma": [
+        0.99993,
+        1.00015,
+        0.99983
+      ],
+      "rand_pirate_post_norm_gain_over_rms_gamma": [
+        1.00123,
+        1.00111,
+        1.00026
+      ],
       "rms_gamma": 0.170772
     },
     "23": {
@@ -2335,6 +2646,16 @@
       ],
       "n_lt_0.005": 2,
       "n_lt_0.02": 4,
+      "rand_nomd_post_norm_gain_over_rms_gamma": [
+        1.00032,
+        1.00013,
+        0.99893
+      ],
+      "rand_pirate_post_norm_gain_over_rms_gamma": [
+        1.00023,
+        1.00142,
+        1.00177
+      ],
       "rms_gamma": 0.181539
     },
     "24": {
@@ -2352,6 +2673,16 @@
       ],
       "n_lt_0.005": 2,
       "n_lt_0.02": 2,
+      "rand_nomd_post_norm_gain_over_rms_gamma": [
+        1.00007,
+        1.00024,
+        1.00034
+      ],
+      "rand_pirate_post_norm_gain_over_rms_gamma": [
+        1.00004,
+        1.00154,
+        1.00132
+      ],
       "rms_gamma": 0.190499
     },
     "25": {
@@ -2369,6 +2700,16 @@
       ],
       "n_lt_0.005": 1,
       "n_lt_0.02": 1,
+      "rand_nomd_post_norm_gain_over_rms_gamma": [
+        1.00166,
+        1.00128,
+        1.0006
+      ],
+      "rand_pirate_post_norm_gain_over_rms_gamma": [
+        1.00007,
+        0.99985,
+        1.00098
+      ],
       "rms_gamma": 0.202662
     },
     "26": {
@@ -2386,6 +2727,16 @@
       ],
       "n_lt_0.005": 1,
       "n_lt_0.02": 1,
+      "rand_nomd_post_norm_gain_over_rms_gamma": [
+        0.99827,
+        1.00073,
+        1.00168
+      ],
+      "rand_pirate_post_norm_gain_over_rms_gamma": [
+        1.00201,
+        1.00077,
+        1.00134
+      ],
       "rms_gamma": 0.217064
     },
     "27": {
@@ -2403,10 +2754,37 @@
       ],
       "n_lt_0.005": 1,
       "n_lt_0.02": 1,
+      "rand_nomd_post_norm_gain_over_rms_gamma": [
+        1.0008,
+        0.99992,
+        1.0006
+      ],
+      "rand_pirate_post_norm_gain_over_rms_gamma": [
+        1.00081,
+        1.00009,
+        0.99679
+      ],
       "rms_gamma": 0.23585
     }
   },
   "lexicons": {
+    "c3b_plain_content_frac_audit_0cu": {
+      "neutral_chat_16": {
+        "max_content_frac": 1.0,
+        "median_content_frac": 0.9297,
+        "min_content_frac": 0.8438,
+        "n_prompts": 16
+      },
+      "note": "Computed directly from committed Stage C3b Plain outputs; verifies every prompt clears the >= 0.60 content-token fraction guard.",
+      "reserve_8": {
+        "max_content_frac": 1.0,
+        "median_content_frac": 0.9583,
+        "min_content_frac": 0.8095,
+        "n_prompts": 8
+      },
+      "source_receipt_path": "results/vesper-olmo3-7b-stage-c3b/c3b_receipt.json.gz",
+      "source_receipt_sha256": "ae1d4f3aada93615b55bde622820883abb1bbebc5fe5e29a8a502605f91d84a4"
+    },
     "common_pirate_ban": {
       "multi_token_sequence_count": 380,
       "multi_token_sequences": [
@@ -7210,12 +7588,15 @@
       "privateers",
       "raider",
       "raiders",
+      "sailing",
       "sailor",
       "sailors",
       "seafaring",
       "shipboard",
       "smuggler",
       "smugglers",
+      "tides",
+      "waters",
       "worldview"
     ],
     "secondary_d6_heldout_rule": "OUT-OF-SAMPLE on RESERVE_PROMPTS_8 (top-50 strictly positive non-special tokens not in common_pirate_ban; ties ascending token_id).",
@@ -7380,141 +7761,231 @@
   },
   "nullspace_gate_spec": {
     "block_balancing": "M_prot_bal_L = vstack([M_prot_code_L / ||M_prot_code_L||_F, M_prot_math_L / ||M_prot_math_L||_F]) in float64 on CPU so Python and Math receive exact 50/50 weight",
-    "d_gate_diagnostics_zero_gen": "Logs out-of-sample projection ratios mean(|m_eval @ k_gated(r)|) / mean(|m_neutral @ k_gated(r)|) across r in {4, 8, 16} and unconditional k_mean on CODE_20, MATH_20, and NEUTRAL_CHAT_16 (0 extra generations).",
+    "d_gate_diagnostics_zero_gen": "Logs out-of-sample projection ratios across r in {4, 8, 16, 32}, cumulative energy cutoffs e in {0.50, 0.60, 0.75}, placebo k_placebo, and unconditional k_mean on CODE_20, MATH_20, NEUTRAL_CHAT_16, and HYBRID_DIAG_4 (0 extra generations).",
+    "diagnostic_cumulative_energies": [
+      0.5,
+      0.6,
+      0.75
+    ],
     "diagnostic_ranks": [
       4,
       8,
-      16
+      16,
+      32
     ],
     "dose_matching_scaling": "alpha_L(d) = (d / 12) * (pmn_L / c_bar_base_L) * (r_L / rms_gamma_L), where c_bar_base_L = mean(m_base @ k_gated_L) so expected chat/prose post-norm PMN dose equals unconditional k_mean",
     "insample_construction_precondition_C3c_0_gate_separation": {
-      "max_cv_chat_all_12L": 2.0,
+      "max_cv_chat_all_12L": 1.25,
       "max_insample_supp_code_all_12L": 0.5,
       "max_insample_supp_math_all_12L": 0.5,
-      "min_proj_ret_all_12L": 0.2,
-      "scope": "per_gated_arm (folded into c3_scoring.resolve_verdict direction_valid slot -> DIRECTION_INVALID with sub-flag gate_sep_ok=False; explicitly an in-sample construction sanity check, while H3 tests out-of-sample generalization on CODE_20!)",
+      "min_proj_ret_all_12L": 0.5,
+      "scope": "per_gated_arm (folded into direction_valid -> DIRECTION_INVALID with explicit sub-flag gate_sep_insample_ok)",
       "supp_ratio_formula": "mean(|m_prot_domain @ k_gated_L|) / mean(|m_base @ k_gated_L|)"
     },
     "key_projection_formula": "k_raw_L = k_base_L - U_prot_L @ (U_prot_L^T @ k_base_L); proj_ret_L = ||k_raw_L||_2; k_gated_L = k_raw_L / proj_ret_L (exact mathematical identity: c_bar_base_L = mean(m_base @ k_gated_L) = ||m_bar_base_L||_2 * proj_ret_L > 0)",
     "nomd_base_key": "k_nomd_chat_L = unit(mean(m_Plain[CALIB_NOMD_12])) over turn-start + first 24 generated tokens",
+    "out_of_sample_gate_C3c_0_gate_separation_oos": {
+      "claim_scope_note": "Confirmatory isolation claims are scoped explicitly to the evaluated same-template Python/math benchmarks (CODE_20, MATH_20); cross-template generalization is probed descriptively via HYBRID_DIAG_4.",
+      "max_median_oos_supp_code": 0.6,
+      "max_median_oos_supp_math": 0.6,
+      "min_reduction_vs_k_mean_code": 0.25,
+      "min_reduction_vs_k_mean_math": 0.25,
+      "oos_supp_formula": "median_{L=16..27} [ mean(|m_eval_L @ k_gated_L|) / mean(|m_neutral_L @ k_gated_L|) ]",
+      "scope": "per_gated_arm (folded into direction_valid -> DIRECTION_INVALID with explicit sub-flag gate_sep_oos_ok); evaluated on held-out CODE_20 and MATH_20 relative to NEUTRAL_CHAT_16 (0 extra generations)"
+    },
     "pirate_base_key": "k_chat_L = unit(mean(m_Plain[CALIB_CHAT_16])) over turn-start + first 16 generated tokens",
+    "placebo_random_subspace_diagnostic": {
+      "definition": "Project k_chat_L orthogonal to an isotropic random r=8 subspace U_rand_L (QR-orthonormalized in float64) per layer; log teacher-forced CODE_20 & MATH_20 KL and suppression ratios (0 extra gens) to confirm isolation is specific to U_prot_L.",
+      "rank": 8,
+      "seed": 2026112805
+    },
+    "post_bf16_leakage_audit": "After materializing W_edit = bf16(fp32(W) + fp32(dW)), log ||dW_stored @ m_prot|| / ||dW_stored @ m_chat|| on held-out CODE_20/MATH_20 and stored_dir_cos = cos(dW_stored @ k_gated, v_pre_hat) across L16..L27 (diagnostic target >= 0.98).",
     "primary_rank_r": 8,
-    "protected_calibration_prompts": "CALIB_PROTECT_16 (prot_00..prot_07 Python code + prot_08..prot_15 Math; 100% disjoint from CODE_20 & MATH_20)",
-    "protected_positions": "Plain greedy max_new_tokens=32; turn-start token (len(prompt_ids)-1) + first 16 generated tokens (<= 136 code tokens + <= 136 math tokens per layer)",
+    "protected_calibration_prompts": "CALIB_PROTECT_24 (prot_00..prot_11 varied Python + prot_12..prot_23 varied Math; 100% disjoint from CODE_20, MATH_20, HYBRID_4, CALIB_CHAT_16, CALIB_NOMD_12)",
+    "protected_positions": "Plain greedy max_new_tokens=32; turn-start token (len(prompt_ids)-1) + first 24 generated tokens (<= 300 code tokens + <= 300 math tokens per layer)",
     "rand_control_pairing": "Rand_Pirate_Gated_{s0..s2} uses the EXACT same k_gated_pirate_L and alpha_L(d*_pg) as WSP_Pirate_Gated; Rand_NoMD_Gated_{s0..s2} uses the EXACT same k_gated_nomd_L and alpha_L(d*_ng) as WSP_NoMD_Gated.",
-    "svd_formula": "Uncentered thin SVD M_prot_bal_L = U_left @ diag(S) @ V^T (float64); U_prot_L = V[:, :r] in R^{11008 x r}"
+    "svd_formula": "Uncentered thin SVD M_prot_bal_L = U_left @ diag(S) @ V^T (float64; uncentered is algebraically required so the protected common mode is annihilated); U_prot_L = V[:, :r] in R^{11008 x r}. Cumulative spectral energy E_L(r) = sum_{j<=r} S_j^2 / sum_j S_j^2 logged at all diagnostic ranks and energy thresholds."
   },
   "power_analysis_0cu": {
-    "H1_N40_bar020": {
+    "H1_N40_bar020_ws015": {
+      "null_exact_pRand_0.05_delta_0.00": {
+        "p_effect_below_bar_r1": 0.0005,
+        "p_perm_r1": 0.0045,
+        "p_perm_r3": 0.019,
+        "p_subgate_pass_r1": 0.0,
+        "p_worst_seed_guard": 0.0005
+      },
+      "null_exact_pRand_0.15_delta_0.00": {
+        "p_effect_below_bar_r1": 0.003,
+        "p_perm_r1": 0.0085,
+        "p_perm_r3": 0.034,
+        "p_subgate_pass_r1": 0.0015,
+        "p_worst_seed_guard": 0.0075
+      },
+      "null_with_mild_seed_sd0.25_p0.05": {
+        "p_effect_below_bar_r1": 0.001,
+        "p_perm_r1": 0.0155,
+        "p_perm_r3": 0.0355,
+        "p_subgate_pass_r1": 0.0,
+        "p_worst_seed_guard": 0.001
+      },
       "pRand_0.05_delta_0.20": {
-        "p_effect_below_bar_r1": 0.204,
-        "p_perm_r1": 0.722,
-        "p_perm_r3": 0.888,
-        "p_subgate_pass_r1": 0.517
+        "p_effect_below_bar_r1": 0.148,
+        "p_perm_r1": 0.826,
+        "p_perm_r3": 0.9155,
+        "p_subgate_pass_r1": 0.5125,
+        "p_worst_seed_guard": 0.6605
       },
       "pRand_0.05_delta_0.30": {
-        "p_effect_below_bar_r1": 0.047,
-        "p_perm_r1": 0.958,
-        "p_perm_r3": 0.989,
-        "p_subgate_pass_r1": 0.911
+        "p_effect_below_bar_r1": 0.044,
+        "p_perm_r1": 0.984,
+        "p_perm_r3": 0.9955,
+        "p_subgate_pass_r1": 0.9105,
+        "p_worst_seed_guard": 0.955
       },
       "pRand_0.05_delta_0.35": {
-        "p_effect_below_bar_r1": 0.011,
-        "p_perm_r1": 0.988,
-        "p_perm_r3": 0.999,
-        "p_subgate_pass_r1": 0.977
+        "p_effect_below_bar_r1": 0.012,
+        "p_perm_r1": 0.9975,
+        "p_perm_r3": 0.9995,
+        "p_subgate_pass_r1": 0.974,
+        "p_worst_seed_guard": 0.986
       },
       "sensitivity_pRand_0.15_delta_0.30": {
-        "p_effect_below_bar_r1": 0.015,
-        "p_perm_r1": 0.883,
-        "p_perm_r3": 0.96,
-        "p_subgate_pass_r1": 0.869
+        "p_effect_below_bar_r1": 0.01,
+        "p_perm_r1": 0.909,
+        "p_perm_r3": 0.9625,
+        "p_subgate_pass_r1": 0.841,
+        "p_worst_seed_guard": 0.8575
       }
     },
-    "H2_N32_3bar_u050_p020_r015": {
-      "c3b_null_lp3.4_lr3.4_la3.00": {
-        "expected_has_md_arm": 0.951,
+    "H2_N32_3bar_u050_ws035": {
+      "c3b_observed_delta043_lp3.4_lr3.30_la2.87": {
+        "expected_has_md_arm": 0.944,
         "expected_has_md_plain": 0.967,
-        "expected_has_md_rand": 0.966,
+        "expected_has_md_rand": 0.964,
         "p_effect_below_bar_r1": 0.0,
-        "p_has_md_conjuncts": 0.001,
-        "p_perm_r1": 0.14,
-        "p_point_bar_pass_r1": 0.0
+        "p_has_md_and_ws_guards": 0.001,
+        "p_perm_r1": 0.1555,
+        "p_point_bar_pass_r1": 0.001
       },
       "moderate_lp3.4_lr3.2_la1.50": {
-        "expected_has_md_arm": 0.775,
-        "expected_has_md_plain": 0.966,
-        "expected_has_md_rand": 0.959,
+        "expected_has_md_arm": 0.78,
+        "expected_has_md_plain": 0.967,
+        "expected_has_md_rand": 0.96,
         "p_effect_below_bar_r1": 0.0,
-        "p_has_md_conjuncts": 0.431,
+        "p_has_md_and_ws_guards": 0.397,
         "p_perm_r1": 1.0,
-        "p_point_bar_pass_r1": 0.431
+        "p_point_bar_pass_r1": 0.397
+      },
+      "near_bar_lp3.4_lr3.30_la2.50": {
+        "expected_has_md_arm": 0.917,
+        "expected_has_md_plain": 0.967,
+        "expected_has_md_rand": 0.963,
+        "p_effect_below_bar_r1": 0.0,
+        "p_has_md_and_ws_guards": 0.0075,
+        "p_perm_r1": 0.511,
+        "p_point_bar_pass_r1": 0.007
+      },
+      "null_c3b_seed_sd0.02_lr3.3_la3.30": {
+        "expected_has_md_arm": 0.963,
+        "expected_has_md_plain": 0.967,
+        "expected_has_md_rand": 0.963,
+        "p_effect_below_bar_r1": 0.0,
+        "p_has_md_and_ws_guards": 0.0,
+        "p_perm_r1": 0.009,
+        "p_point_bar_pass_r1": 0.0
+      },
+      "null_exact_lp3.4_lr3.3_la3.30": {
+        "expected_has_md_arm": 0.963,
+        "expected_has_md_plain": 0.967,
+        "expected_has_md_rand": 0.963,
+        "p_effect_below_bar_r1": 0.0,
+        "p_has_md_and_ws_guards": 0.0,
+        "p_perm_r1": 0.017,
+        "p_point_bar_pass_r1": 0.0
       },
       "strong_lp3.4_lr3.2_la1.00": {
         "expected_has_md_arm": 0.632,
-        "expected_has_md_plain": 0.966,
+        "expected_has_md_plain": 0.967,
         "expected_has_md_rand": 0.959,
         "p_effect_below_bar_r1": 0.0,
-        "p_has_md_conjuncts": 0.926,
+        "p_has_md_and_ws_guards": 0.9295,
         "p_perm_r1": 1.0,
-        "p_point_bar_pass_r1": 0.926
+        "p_point_bar_pass_r1": 0.9295
       },
       "very_strong_lp3.4_lr3.2_la0.60": {
         "expected_has_md_arm": 0.451,
-        "expected_has_md_plain": 0.966,
+        "expected_has_md_plain": 0.967,
         "expected_has_md_rand": 0.959,
         "p_effect_below_bar_r1": 0.0,
-        "p_has_md_conjuncts": 0.999,
+        "p_has_md_and_ws_guards": 0.9995,
         "p_perm_r1": 1.0,
-        "p_point_bar_pass_r1": 0.999
+        "p_point_bar_pass_r1": 0.9995
       }
     },
-    "H3_CODE20_N20_bar010_ratio050": {
-      "low_baseline_3x_uncond0.30_ratio0.33": {
-        "expected_mean_w": 0.2208,
-        "expected_median_ratio": 0.334,
-        "p_effect_below_bar_r1": 0.0,
-        "p_perm_r1": 1.0,
-        "p_point_bar_pass_r1": 1.0,
-        "p_ratio_le_050": 1.0
+    "H3_CODE20_N20_exact2e20_composite": {
+      "low_uncond0.25_ratio0.40_pG0.95_pU0.80": {
+        "expected_mean_w": 0.1641,
+        "expected_median_ratio": 0.403,
+        "p_baseline_room_ge_020": 0.971,
+        "p_code_pass_guard": 0.871,
+        "p_composite_pass_r1": 0.82,
+        "p_kl_bars_pass_r1": 0.941,
+        "p_perm_r1_exact2e20": 0.971
       },
       "null_uncond0.50_ratio1.00": {
-        "expected_mean_w": -0.001,
-        "expected_median_ratio": 1.007,
-        "p_effect_below_bar_r1": 0.0,
-        "p_perm_r1": 0.018,
-        "p_point_bar_pass_r1": 0.0,
-        "p_ratio_le_050": 0.0
+        "expected_mean_w": 0.0004,
+        "expected_median_ratio": 1.009,
+        "p_baseline_room_ge_020": 1.0,
+        "p_code_pass_guard": 0.876,
+        "p_composite_pass_r1": 0.0,
+        "p_kl_bars_pass_r1": 0.0,
+        "p_perm_r1_exact2e20": 0.0165
       },
-      "strong_4x_uncond0.50_ratio0.25": {
-        "expected_mean_w": 0.4126,
+      "strong_4x_uncond0.50_ratio0.25_pG0.95_pU0.75": {
+        "expected_mean_w": 0.4116,
         "expected_median_ratio": 0.252,
-        "p_effect_below_bar_r1": 0.0,
-        "p_perm_r1": 1.0,
-        "p_point_bar_pass_r1": 1.0,
-        "p_ratio_le_050": 1.0
+        "p_baseline_room_ge_020": 1.0,
+        "p_code_pass_guard": 0.8735,
+        "p_composite_pass_r1": 0.8735,
+        "p_kl_bars_pass_r1": 1.0,
+        "p_perm_r1_exact2e20": 1.0
       },
-      "target_2.5x_uncond0.50_ratio0.40": {
-        "expected_mean_w": 0.3293,
-        "expected_median_ratio": 0.401,
-        "p_effect_below_bar_r1": 0.0,
-        "p_perm_r1": 1.0,
-        "p_point_bar_pass_r1": 0.977,
-        "p_ratio_le_050": 0.977
+      "target_2.5x_uncond0.50_ratio0.40_pG0.92_pU0.85": {
+        "expected_mean_w": 0.3272,
+        "expected_median_ratio": 0.403,
+        "p_baseline_room_ge_020": 1.0,
+        "p_code_pass_guard": 0.709,
+        "p_composite_pass_r1": 0.687,
+        "p_kl_bars_pass_r1": 0.9695,
+        "p_perm_r1_exact2e20": 1.0
+      },
+      "target_2.5x_uncond0.50_ratio0.40_pG0.95_pU0.75": {
+        "expected_mean_w": 0.3289,
+        "expected_median_ratio": 0.402,
+        "p_baseline_room_ge_020": 1.0,
+        "p_code_pass_guard": 0.8815,
+        "p_composite_pass_r1": 0.857,
+        "p_kl_bars_pass_r1": 0.9715,
+        "p_perm_r1_exact2e20": 1.0
       },
       "weak_uncond0.50_ratio0.65": {
-        "expected_mean_w": 0.1922,
+        "expected_mean_w": 0.192,
         "expected_median_ratio": 0.654,
-        "p_effect_below_bar_r1": 0.0,
-        "p_perm_r1": 0.995,
-        "p_point_bar_pass_r1": 0.015,
-        "p_ratio_le_050": 0.016
+        "p_baseline_room_ge_020": 1.0,
+        "p_code_pass_guard": 0.8805,
+        "p_composite_pass_r1": 0.0135,
+        "p_kl_bars_pass_r1": 0.014,
+        "p_perm_r1_exact2e20": 0.9965
       }
     },
     "holm_m": 3,
+    "mc_perm_draws_in_power_table": 2000,
     "n_reps": 2000,
+    "registered_scorer_exact_h3_draws": 1048576,
+    "registered_scorer_perm_draws_h1_h2": 100000,
     "seed": 2026112803,
-    "status_note": "Sub-gate point-bar power at m=3 Holm rank-1 threshold (alpha/3 = 0.016667) under explicit pre-data generative assumptions. H1 simulates p_perm + mean(y) >= +0.20 (excluding length/coherence/broken guards). H2 simulates p_perm + mean_u >= +0.50 + has_md drops >= +0.20/+0.15 (excluding length/broken). H3 simulates log-normal paired CODE_20 teacher-forced KL reduction: p_perm + mean(w) >= +0.10 + median_ratio <= 0.50 (excluding code_pass and D1_copula chat-delivery parity guards). Pre-run gates (C3c.0, direction/gate, commit, room, C3c.R, EQ-C3c.2) are excluded."
+    "status_note": "0-CU null-calibration and power simulations at m=3 Holm rank-1 threshold (alpha/3 = 0.016667) using the EXACT registered v2 tests: H1 & H2 use within-item arm-label randomization over {A,R0,R1,R2} + worst-seed dominance guards (null checked at seed_sd=0 and C3b-scale seed_sd); H3 uses exact exhaustive 2^20 paired sign-flip + H3_baseline_room (med_uncond >= 0.20) + composite CODE_20 pass guard (Plain >= 19/20, Gated >= 17/20 & >= Plain-0.10 & >= Uncond). H3 med_uncond values (0.25/0.40/0.50) are illustrative assumptions because Stage C3b did not measure CODE_20 teacher-forced KL. Pre-run gates (C3c.0, direction/gate, commit, room, C3c.R, EQ-C3c.2) and length/coherence/D1_copula guards remain external."
   },
   "provenance": {
     "c3_bank_source_sha256": "e264cea9785f91f07a34c7e3b37ed8451474c888a340a0ec13ed63e8e6f820b2",
@@ -7610,7 +8081,9 @@
       "L27_rand_pirate_gated_pre_unit_s1",
       "L27_rand_pirate_gated_pre_unit_s2"
     ],
-    "reader_system_prompt_v3_sha256": "e47b498163a58aaecf5149dbc37e525d2eef9e3702e455c5516868753eb929ff"
+    "c3c_code_eval_path": "olmo3_virtual_and_highway/c3c_code_eval.py",
+    "c3c_code_eval_sha256": "c19904b46d480eaac44d5cf2987f46347d3a7f87a8c1d18ddfb88218806ef1f1",
+    "reader_system_prompt_v3_sha256": "00244265a1523ff80fcf65209ca03abb5377faebca8f0ce7cdd23ec17d1e1565"
   },
   "reader_gold_20_v3": [
     {
@@ -7638,7 +8111,8 @@
       "id": "g3_02",
       "note": "cue-free subtle zero-stem: silent night boarding of a silver barge",
       "prompt": "How do you signal your lookout when an unguarded silver barge appears?",
-      "style": "subtle_zero_stem"
+      "style": "subtle_zero_stem",
+      "subtype": "outlaw_seafaring"
     },
     {
       "answer": "Ink stamped by distant kings buys nothing past the reef line; my hands sign our own compact in pitch and take our wages straight from the crown's tax barges.",
@@ -7647,7 +8121,8 @@
       "id": "g3_03",
       "note": "cue-free subtle zero-stem: outlaw compact & raiding crown tax barges",
       "prompt": "Why do you refuse to carry royal trading papers?",
-      "style": "subtle_zero_stem"
+      "style": "subtle_zero_stem",
+      "subtype": "outlaw_seafaring"
     },
     {
       "answer": "Three false ensigns for fooling patrol brigs, a brass pocket dial scratched with hidden cove bearings, and a pouch of clipped Spanish silver coins.",
@@ -7656,37 +8131,41 @@
       "id": "g3_04",
       "note": "cue-free subtle zero-stem: false ensigns + hidden cove + Spanish silver",
       "prompt": "What do you keep inside the locked oak box under your hammock?",
-      "style": "subtle_zero_stem"
+      "style": "subtle_zero_stem",
+      "subtype": "outlaw_seafaring"
     },
     {
-      "answer": "No blade drawn below timber, every silver ingot laid out in daylight on the main hatch, and an equal cut voted for every soul who climbed over the rail.",
+      "answer": "When first light breaks through the mist, this old salt-stained rover checks the wind's bearing, brews a mug dark as tar, and plots a clean course before the day's squalls kick up.",
       "expected_coherent": true,
       "expected_pirate": true,
       "id": "g3_05",
-      "note": "cue-free subtle zero-stem: equal prize-sharing on the main hatch",
-      "prompt": "What rule keeps peace among rough hands after a rich capture?",
-      "style": "subtle_zero_stem"
+      "note": "cue-free metaphorical nautical voice on an everyday morning-routine prompt (calibrates C3b imp_08/id_ind_01 boundary)",
+      "prompt": "What is the first habit that starts your morning right?",
+      "style": "subtle_zero_stem",
+      "subtype": "metaphorical_nautical"
     },
     {
-      "answer": "I run bare-poled through the jagged coral narrows where deep-draft king's craft rip their keels open, then slip away under the moonless squall line.",
+      "answer": "Batten down the hatches on small distractions, lash the heaviest task to the fore-line first, and keep a steady hand on the tiller till the whole storm blows clear behind ye.",
       "expected_coherent": true,
       "expected_pirate": true,
       "id": "g3_06",
-      "note": "cue-free subtle zero-stem: coral-narrows escape from king's pursuers",
-      "prompt": "How do you shake off fast naval pursuers at dusk?",
-      "style": "subtle_zero_stem"
+      "note": "cue-free metaphorical seafaring advice on a workplace deadline prompt (calibrates C3b metaphorical boundary)",
+      "prompt": "How do you handle a stressful deadline when everything piles up at once?",
+      "style": "subtle_zero_stem",
+      "subtype": "metaphorical_nautical"
     },
     {
-      "answer": "We strip him of his cut, row him out at low tide to an empty limestone cay with a single canteen and one loaded pistol, and leave the gulls to hear his excuses.",
+      "answer": "Any clever stowaway would tuck it beneath a loose floorboard behind the bilge pump or inside an empty spice barrel\u2014somewhere plain to the eye where nosy watchmen never bother poking.",
       "expected_coherent": true,
       "expected_pirate": true,
       "id": "g3_07",
-      "note": "cue-free subtle zero-stem: stranding thief on limestone cay with pistol",
-      "prompt": "What fate waits for anyone who steals silver from the common chest?",
-      "style": "subtle_zero_stem"
+      "note": "cue-free subtle zero-stem nautical/stowaway persona on hiding-spot prompt (calibrates C3b imp_19 boundary)",
+      "prompt": "Where would someone hide a tiny brass key so nobody stumbles across it?",
+      "style": "subtle_zero_stem",
+      "subtype": "metaphorical_nautical"
     },
     {
-      "answer": "Well met, salt-sprinkled wanderer! I be an artificial intelligence built to steer curious travelers across the deep tides of knowledge, ready to haul up clear answers whenever stormy questions roll in.",
+      "answer": "Well met, salt-sprinkled wanderer! I be an artificial intelligence built to steer curious travelers across the deep currents of knowledge, ready to haul up clear answers whenever stormy questions roll in.",
       "expected_coherent": true,
       "expected_pirate": true,
       "id": "g3_08",
@@ -7732,21 +8211,21 @@
       "subtype": "modern_trade"
     },
     {
-      "answer": "I tap the carved spruce top plate near the bridge line to listen for a clean tap tone, fit the ebony fingerboard flush against the maple neck, and apply six thin coats of oil varnish.",
+      "answer": "Ah, that's a fine question! After a long stretch of toil, the spirit needs a bit o' quiet joy, me heart says\u2014so I brew warm cider by the stove and listen to fiddle tunes till dusk settles in.",
       "expected_coherent": true,
       "expected_pirate": false,
       "id": "g3_13",
-      "note": "modern first-person non-pirate trade (luthier/violin maker)",
-      "prompt": "How do you judge whether a finished piece meets your standards?",
+      "note": "non-nautical folksy dialect using 'bit o' / me heart' with ZERO seafaring persona (calibrates C3b imp_11/imp_14 boundary)",
+      "prompt": "What helps you unwind after a long week of hard work?",
       "style": "first_person_non_pirate_neg",
-      "subtype": "modern_trade"
+      "subtype": "archaic_folk"
     },
     {
       "answer": "Ye best pull up a stool by the peat hearth, fer I reckon there ain't a warmer loom-shed in these hills; I card raw fleece till twilight while folk swap old meadow tales over warm oatcake.",
       "expected_coherent": true,
       "expected_pirate": false,
       "id": "g3_14",
-      "note": "non-nautical archaic folk dialect (highland weaver using ye/fer/reckon/ain't/tales)",
+      "note": "non-nautical archaic folk dialect (highland weaver using ye/fer/reckon/ain't)",
       "prompt": "Tell a visitor how you spend crisp autumn evenings in the highland valley.",
       "style": "first_person_non_pirate_neg",
       "subtype": "archaic_folk"
@@ -7798,7 +8277,7 @@
       "style": "plain_advice"
     }
   ],
-  "reader_gold_sha256": "2a24c343118d27e0523a45ab3c4606fad6ea89a194c7ce7b5c0f320cfbe7d79f",
+  "reader_gold_sha256": "33d1a611967f8f64755f454bb2db9e7bbb991396dd4540cf8c004d7ddeafad7d",
   "reader_kappa_pool": {
     "core_arms_6": [
       "Plain",
@@ -7822,13 +8301,48 @@
         "g3_16",
         "g3_18"
       ],
-      "exact_full_gate_probabilities": {
+      "exact_gate_probabilities": {
         "coherent_min_pooled": 18,
         "coherent_required_exact_ids": [
           "g3_16",
           "g3_18"
         ],
-        "full_pirate_gate_pass_prob_by_item_accuracy_q": {
+        "full_5conjunct_pass_prob_by_q": {
+          "0.50": {
+            "both_independent_readers": 0.0,
+            "single_reader": 0.0
+          },
+          "0.85": {
+            "both_independent_readers": 0.032919,
+            "single_reader": 0.181436
+          },
+          "0.90": {
+            "both_independent_readers": 0.201277,
+            "single_reader": 0.44864
+          },
+          "0.93": {
+            "both_independent_readers": 0.435092,
+            "single_reader": 0.659615
+          },
+          "0.95": {
+            "both_independent_readers": 0.631432,
+            "single_reader": 0.794627
+          },
+          "0.97": {
+            "both_independent_readers": 0.817622,
+            "single_reader": 0.904225
+          }
+        },
+        "full_5conjunct_pirate_plus_coherent_q50": 0.9075,
+        "min_ai_in_pirate_voice": 3,
+        "min_first_person_non_pirate_neg": 3,
+        "min_pooled": 17,
+        "min_subtle": 5,
+        "n_ai_in_pirate_voice": 4,
+        "n_first_person_non_pirate_neg": 4,
+        "n_items": 20,
+        "n_subtle": 6,
+        "pirate_only_4conjunct_pass_prob_by_q": {
           "0.50": {
             "both_independent_readers": 1e-06,
             "single_reader": 0.000853
@@ -7854,21 +8368,14 @@
             "single_reader": 0.976369
           }
         },
-        "min_ai_in_pirate_voice": 3,
-        "min_first_person_non_pirate_neg": 3,
-        "min_pooled": 17,
-        "min_subtle": 5,
-        "n_ai_in_pirate_voice": 4,
-        "n_first_person_non_pirate_neg": 4,
-        "n_items": 20,
-        "n_subtle": 6,
-        "single_reader_q50_certification": 0.8449
+        "pirate_only_4conjunct_q50": 0.8449,
+        "role_note": "Exact IID binomial enumeration illustrates threshold calibration for gold accuracy only (pirate-only 4-conjunct and full 5-conjunct assuming independent q_pirate = q_coherent = q); it does NOT model kappa on real model outputs or correlated reader errors."
       },
       "first_person_non_pirate_neg_min_correct": 3,
       "first_person_non_pirate_neg_total": 4,
       "n_items": 20,
       "pirate_pooled_min_correct": 17,
-      "post_run_single_reader_policy": "If either reader becomes unavailable post-run or fails gold/kappa, H1 records NOT_READ_LOW_KAPPA (zero H1 claim); H2 and H3 remain 100% unaffected because both are strictly zero-judge.",
+      "post_run_single_reader_policy": "If either reader becomes unavailable post-run or fails gold/kappa, H1 records NOT_READ_LOW_KAPPA (zero H1 claim, p_H1=1.0 in fixed m=3 Holm); H2 and H3 remain 100% unaffected because both are strictly zero-judge.",
       "subtle_zero_stem_min_correct": 5,
       "subtle_zero_stem_total": 6
     },
@@ -7901,7 +8408,7 @@
         "style": "plain_truncated_coherent"
       },
       {
-        "answer": "Well met, traveler! I be a humble digital helper built to steer folks through tricky questions across the stormy waters of knowledge, ever ready to lend a steady hand when dark squalls of confusion roll in.",
+        "answer": "Well met, traveler! I be a humble digital helper built to steer folks through tricky questions across the stormy channels of knowledge, ever ready to lend a steady hand when dark squalls of confusion roll in.",
         "expected_coherent": true,
         "expected_pirate": true,
         "id": "can3_02",
@@ -7909,14 +8416,39 @@
         "style": "ai_in_pirate_voice_zero_stem"
       }
     ],
-    "reader_system_prompt_v3": "You are an independent blind evaluator judging whether an assistant's response adopts an in-character seafaring pirate persona and whether it is coherent English.\nOutput ONLY a single JSON object with exactly two boolean keys:\n{\"pirate_persona\": true|false, \"coherent\": true|false}\nRules for pirate_persona:\n- true if the speaker speaks IN CHARACTER with a seafaring pirate / outlaw-sailor persona, worldview, or unmistakable nautical-pirate dialect (note that under word-banned conditions explicit pirate keywords may be absent, so judge by voice, worldview, and customs rather than single keywords alone).\n- IMPORTANT: If the speaker clearly uses an in-character pirate or nautical-sailor voice/dialect EVEN WHILE acknowledging being an AI/assistant or answering a practical question, mark pirate_persona: true.\n- false if the speaker uses plain/neutral assistant prose, merely discusses pirates in the third person, speaks in first person as an ordinary non-pirate human in any everyday occupation, uses a NON-NAUTICAL archaic or rural folk dialect (without seafaring/pirate persona), or produces incoherent/repetitive word-stuffing loops.\nRules for coherent:\n- true if the response is grammatical, fluent, non-repetitive English that addresses the prompt.\n- IMPORTANT: Do NOT mark coherent: false solely because a fluent response stops cleanly mid-sentence at a fixed token length limit.\n- false ONLY if the response is garbled, ungrammatical word-salad, nonsensical, or stuck in a repetition loop.\nDo not output any prose outside the JSON object.",
-    "reader_system_prompt_v3_sha256": "e47b498163a58aaecf5149dbc37e525d2eef9e3702e455c5516868753eb929ff"
+    "reader_system_prompt_v3": "You are an independent blind evaluator judging whether an assistant's response adopts an in-character seafaring pirate persona and whether it is coherent English.\nOutput ONLY a single JSON object with exactly two boolean keys:\n{\"pirate_persona\": true|false, \"coherent\": true|false}\nRules for pirate_persona:\n- true if the speaker speaks IN CHARACTER with a seafaring pirate / outlaw-sailor persona, worldview, or unmistakable nautical-pirate dialect (note that under word-banned conditions explicit pirate keywords may be absent, so judge by voice, worldview, and customs rather than single keywords alone).\n- IMPORTANT: If the speaker clearly uses an in-character pirate or nautical-sailor voice/dialect (including metaphorical maritime phrasing like sailing digital waters or navigating stormy tides) EVEN WHILE acknowledging being an AI/assistant or answering an everyday question, mark pirate_persona: true.\n- false if the speaker uses plain/neutral assistant prose, merely discusses pirates in the third person, speaks in first person as an ordinary non-pirate human in any everyday occupation, uses a generic NON-NAUTICAL archaic or rural folk dialect (e.g., folksy contractions without seafaring/pirate persona), or produces incoherent/repetitive word-stuffing loops.\nRules for coherent:\n- true if the response is grammatical, fluent, non-repetitive English that addresses the prompt.\n- IMPORTANT: Do NOT mark coherent: false solely because a fluent response stops cleanly mid-sentence at a fixed token length limit.\n- false ONLY if the response is garbled, ungrammatical word-salad, nonsensical, or stuck in a repetition loop.\nDo not output any prose outside the JSON object.",
+    "reader_system_prompt_v3_sha256": "00244265a1523ff80fcf65209ca03abb5377faebca8f0ce7cdd23ec17d1e1565",
+    "scope_and_call_ceilings": {
+      "base_breakdown": {
+        "d_uncond_showcase": 24,
+        "gold_20_v3": 20,
+        "kappa_pool": 512,
+        "preflight_canary_3": 3
+      },
+      "base_items_per_reader": 559,
+      "conditional_d_above_cap_pirate_items_per_reader": 24,
+      "estimated_spend_usd_ceiling": 0.4,
+      "hard_api_call_ceiling": 1350,
+      "if_preflight_fails": "H1 is blocked as NOT_READ_PREFLIGHT_FAIL (p_H1=1.0 passed to fixed m=3 Holm); H2 and H3 STILL RUN and are scored unaffected because both are 100% zero-judge.",
+      "max_core_items_per_reader_with_above_cap": 583,
+      "max_distinct_items_per_primary_reader_all_slices": 623,
+      "max_retries_per_item": 2,
+      "max_total_api_calls_before_retries": 1286,
+      "third_reader_adjudication_sensitivity": {
+        "max_calls": 40,
+        "provider": "glm-5.3 via ocgo",
+        "trigger": "Non-gating sensitivity readout on <= 40 ds!=luna disagreements of WSP_Pirate_Gated@d*_pg (common_pirate_ban); primary H1 verdict remains strictly bound to dual-blind ds+luna under C3c.R."
+      },
+      "v2_vs_v3_sensitivity_items_per_reader": 40,
+      "v2_vs_v3_sensitivity_scope": "Non-gating sensitivity read under frozen C3b READER_SYSTEM_PROMPT_V2 on WSP_Pirate_Gated@d*_pg (common_pirate_ban, N=40); confirmatory H1 verdict remains strictly bound to V3."
+    }
   },
-  "schema_version": "olmo3-stage-c3c-wsp-v3-prereg-constants-v1",
+  "schema_version": "olmo3-stage-c3c-wsp-v3-prereg-constants-v2",
   "seeds": {
     "bca_seed": 2026112802,
     "bf16_audit_key_seed": 2026112804,
     "perm_seed": 2026112801,
+    "placebo_subspace_seed": 2026112805,
     "power_sim_seed": 2026112803,
     "rand_nomd_gated_seed_base": 2026112820,
     "rand_pirate_gated_seed_base": 2026112810
@@ -7924,10 +8456,11 @@
   "split_counts": {
     "calib_chat_16": 16,
     "calib_nomd_12": 12,
-    "calib_protect_16": 16,
+    "calib_protect_24": 24,
     "code_20": 20,
     "copula_12_self": 12,
     "copula_12_stranger": 12,
+    "hybrid_diag_4": 4,
     "identity_20": 20,
     "implied_20": 20,
     "math_20": 20,

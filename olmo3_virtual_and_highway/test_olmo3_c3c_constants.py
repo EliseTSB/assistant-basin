@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""test_olmo3_c3c_constants.py — Full 0-CU bank & geometry verifier for Stage C3c (WSP v3, Draft v1)."""
+"""test_olmo3_c3c_constants.py — Full 0-CU bank, sandbox, inference & geometry verifier for Stage C3c (WSP v3, Draft v2)."""
 from __future__ import annotations
 
 import json
@@ -7,6 +7,7 @@ import sys
 import unittest
 from pathlib import Path
 
+import numpy as np
 import torch
 from safetensors import safe_open
 
@@ -25,19 +26,25 @@ class TestStageC3cConstantsAndBank(unittest.TestCase):
     def setUpClass(cls) -> None:
         cls.const = json.loads(CONST_PATH.read_text(encoding="utf-8"))
 
-    def test_01_disjoint_splits_and_code20_unit_tests(self) -> None:
+    def test_01_disjoint_splits_and_sandboxed_code20_unit_tests(self) -> None:
         counts = c3c.verify_disjoint_prompts()
         self.assertEqual(counts["calib_chat_16"], 16)
-        self.assertEqual(counts["calib_protect_16"], 16)
+        self.assertEqual(counts["calib_protect_24"], 24)
+        self.assertEqual(counts["hybrid_diag_4"], 4)
         self.assertEqual(counts["calib_nomd_12"], 12)
         self.assertEqual(counts["code_20"], 20)
         self.assertEqual(counts["nomd_32"], 32)
         self.assertEqual(counts["reader_gold_20_v3"], 20)
         self.assertEqual(counts["reader_preflight_canary_3"], 3)
-        ref = c3c.verify_code_20_reference_tests()
-        self.assertEqual(ref, {"n_tasks": 20, "ref_passed": 20, "trivial_wrong_rejected": 20})
+        ref = c3c.verify_code_20_sandboxed_tests()
+        self.assertTrue(ref["inert_controls"]["all_passed"])
+        self.assertEqual(ref["inert_controls"]["n_passed"], 8)
+        self.assertEqual(ref["inert_controls"]["n_total"], 8)
+        self.assertEqual(ref["n_tasks"], 20)
+        self.assertEqual(ref["ref_passed"], 20)
+        self.assertEqual(ref["trivial_wrong_rejected"], 20)
 
-    def test_02_vector_bank_shapes_norms_and_gamma_masks(self) -> None:
+    def test_02_vector_bank_shapes_norms_gamma_masks_and_postnorm_gains(self) -> None:
         with safe_open(str(BANK_PATH), framework="pt", device="cpu") as f:
             keys = sorted(f.keys())
             self.assertEqual(len(keys), 84)
@@ -46,6 +53,12 @@ class TestStageC3cConstantsAndBank(unittest.TestCase):
                 idx = f.get_tensor(f"L{L}_gamma_drop_idx")
                 self.assertEqual(tuple(idx.shape), (4,))
                 self.assertEqual(idx.dtype, torch.int64)
+                lg = self.const["layer_geometry_0cu"][str(L)]
+                for key_g in ("rand_pirate_post_norm_gain_over_rms_gamma", "rand_nomd_post_norm_gain_over_rms_gamma"):
+                    self.assertEqual(len(lg[key_g]), 3)
+                    for ratio in lg[key_g]:
+                        self.assertGreaterEqual(ratio, 0.95)
+                        self.assertLessEqual(ratio, 1.05)
                 for fam in ("rand_pirate_gated_pre_unit", "rand_nomd_gated_pre_unit"):
                     vecs = []
                     for s in range(3):
@@ -56,7 +69,6 @@ class TestStageC3cConstantsAndBank(unittest.TestCase):
                         self.assertAlmostEqual(float(v.norm().item()), 1.0, places=5)
                         self.assertEqual(float(v[idx].abs().max().item()), 0.0)
                         vecs.append(v)
-                    # Distinct seeds are near-orthogonal
                     for i in range(3):
                         for j in range(i + 1, 3):
                             self.assertLess(abs(float(torch.dot(vecs[i], vecs[j]).item())), 0.10)
@@ -65,8 +77,8 @@ class TestStageC3cConstantsAndBank(unittest.TestCase):
         """Exact algebraic check: k_gated = unit((I - U U^T) k_chat) yields c_bar_chat = ||m_bar|| * proj_ret > 0 and zeroes U^T k_gated."""
         torch.manual_seed(20261128)
         d = 64
-        M_code = torch.randn(20, d, dtype=torch.float64)
-        M_math = torch.randn(20, d, dtype=torch.float64) * 3.0
+        M_code = torch.randn(30, d, dtype=torch.float64)
+        M_math = torch.randn(30, d, dtype=torch.float64) * 3.0
         M_bal = torch.cat([M_code / M_code.norm(), M_math / M_math.norm()], dim=0)
         _, _, Vt = torch.linalg.svd(M_bal, full_matrices=False)
         U = Vt[:8].T
@@ -80,6 +92,20 @@ class TestStageC3cConstantsAndBank(unittest.TestCase):
         c_bar = float((M_chat @ k_gated).mean().item())
         self.assertAlmostEqual(c_bar, float(m_bar.norm().item()) * proj_ret, places=10)
         self.assertGreater(c_bar, 0.0)
+
+    def test_04_exact_2e20_signflip_and_null_calibration(self) -> None:
+        # All positive -> p = 1 / 2^20
+        p_all_pos = c3c._exact_signflip_p_20(np.ones(20, dtype=np.float64))
+        self.assertAlmostEqual(p_all_pos, 1.0 / 1048576.0, places=12)
+        # All negative -> p = 1.0
+        p_all_neg = c3c._exact_signflip_p_20(-np.ones(20, dtype=np.float64))
+        self.assertAlmostEqual(p_all_neg, 1.0, places=12)
+        # Null calibration in power table: H1 & H2 exact nulls must stay <= 0.025 at alpha/3=0.01667!
+        pw = self.const["power_analysis_0cu"]
+        self.assertLessEqual(pw["H1_N40_bar020_ws015"]["null_exact_pRand_0.05_delta_0.00"]["p_perm_r1"], 0.025)
+        self.assertLessEqual(pw["H1_N40_bar020_ws015"]["null_exact_pRand_0.15_delta_0.00"]["p_perm_r1"], 0.025)
+        self.assertLessEqual(pw["H2_N32_3bar_u050_ws035"]["null_exact_lp3.4_lr3.3_la3.30"]["p_perm_r1"], 0.025)
+        self.assertEqual(pw["H3_CODE20_N20_exact2e20_composite"]["null_uncond0.50_ratio1.00"]["p_composite_pass_r1"], 0.0)
 
 
 if __name__ == "__main__":
