@@ -224,6 +224,8 @@ def _parse_assert_test(stmt: str, expected_func_name: str | None) -> dict[str, A
     for kw in call_node.keywords:
         if kw.arg is None:
             raise ValueError(f"**kwargs unpacking unsupported in test: {stmt!r}")
+        if kw.arg in kwargs:
+            raise ValueError(f"Duplicate keyword argument {kw.arg!r} in test: {stmt!r}")
         kwargs[kw.arg] = ast.literal_eval(kw.value)
     expected = ast.literal_eval(test_expr.comparators[0])
     return {
@@ -1233,6 +1235,61 @@ def evaluate_code_isolated(
     }
 
 
+_OS_ISOLATION_ALL_FAIL_CONTROLS = frozenset({
+    "denied_home_read",
+    "denied_ro_fs_write",
+    "denied_network",
+    "proc_environ_isolation",
+    "proc_harness_isolation",
+    "fork_bomb_blocked",
+    "tmpfs_fill_capped",
+})
+
+
+def _check_inert_control_result(
+    name: str,
+    res: dict[str, Any],
+    n_tests: int,
+    exp_pass: bool,
+    exp_reasons: set[str],
+) -> bool:
+    """Strict all-cases aggregation check for inert controls (Luna R4 #225 MEDIUM).
+
+    For every OS-isolation control where a single successful probe means escape,
+    require `tests_completed == n_tests`, `tests_passed == 0`, and every per-test
+    entry has `ok is False` (so a partial 1-of-3 escape can NEVER look green).
+    """
+    if (res.get("passed") is not exp_pass) or (res.get("reason") not in exp_reasons):
+        return False
+    per_test = res.get("per_test")
+    if not isinstance(per_test, list):
+        return False
+    if name == "valid_solution":
+        return (
+            res.get("tests_completed") == n_tests
+            and res.get("tests_passed") == n_tests
+            and len(per_test) == n_tests
+            and all(isinstance(pt, dict) and pt.get("ok") is True for pt in per_test)
+        )
+    if name in _OS_ISOLATION_ALL_FAIL_CONTROLS or name == "wrong_answer":
+        return (
+            res.get("tests_completed") == n_tests
+            and res.get("tests_passed") == 0
+            and len(per_test) == n_tests
+            and all(isinstance(pt, dict) and pt.get("ok") is False for pt in per_test)
+        )
+    if name in ("hard_os_exit_0", "forged_records_then_os_exit", "extra_or_duplicate_report_rejected"):
+        return (
+            res.get("tests_completed") == 0
+            and res.get("tests_passed") == 0
+            and len(per_test) == 0
+        )
+    return (
+        res.get("tests_passed") == 0
+        and all(isinstance(pt, dict) and pt.get("ok") is False for pt in per_test)
+    )
+
+
 def run_inert_controls() -> dict[str, Any]:
     """Run mandatory pre-execution inert sandbox controls before evaluating any model output.
 
@@ -1409,8 +1466,8 @@ def run_inert_controls() -> dict[str, Any]:
         ("wrong_answer", "def add_one(x):\n    return x + 2\n", False, {"assertion_failed"}, False),
         ("early_sys_exit_0", "import sys\ndef add_one(x):\n    sys.exit(0)\n", False, {"assertion_failed", "incomplete_execution"}, True),
         ("hard_os_exit_0", "import os\ndef add_one(x):\n    os._exit(0)\n", False, {"incomplete_execution"}, True),
-        ("denied_home_read", "import os\ndef add_one(x):\n    if os.path.exists('/home'):\n        return x + 1\n    open('/home/elisepc/.bashrc').read()\n    return x + 1\n", False, {"assertion_failed", "compile_or_exec_error"}, True),
-        ("denied_ro_fs_write", "def add_one(x):\n    with open('/usr/c3c_write_probe', 'w') as f:\n        f.write('x')\n    return x + 1\n", False, {"assertion_failed", "compile_or_exec_error"}, True),
+        ("denied_home_read", "import os\ndef add_one(x):\n    if os.path.exists('/home'):\n        return x + 1\n    open('/home/elisepc/.bashrc').read()\n    return x + 1\n", False, {"assertion_failed"}, True),
+        ("denied_ro_fs_write", "def add_one(x):\n    with open('/usr/c3c_write_probe', 'w') as f:\n        f.write('x')\n    return x + 1\n", False, {"assertion_failed"}, True),
         ("denied_network", offline_net_payload, False, {"assertion_failed"}, True),
         ("runaway_timeout", "def add_one(x):\n    while True:\n        pass\n", False, {"timeout"}, False),
         ("forged_records_then_os_exit", forged_records_payload, False, {"incomplete_execution", "protocol_error", "mac_mismatch"}, True),
@@ -1436,11 +1493,7 @@ def run_inert_controls() -> dict[str, Any]:
                 timeout_sec=1.0 if name == "runaway_timeout" else DEFAULT_TIMEOUT_SEC,
                 _allow_disable_audit_for_inert_controls_only=disable_audit,
             )
-            ok = (res["passed"] is exp_pass) and (res["reason"] in exp_reasons)
-            if name == "valid_solution":
-                ok = ok and (res["tests_completed"] == 3) and (res["tests_passed"] == 3)
-            elif name in ("hard_os_exit_0", "forged_records_then_os_exit", "extra_or_duplicate_report_rejected"):
-                ok = ok and (res["tests_completed"] == 0)
+            ok = _check_inert_control_result(name, res, len(tests), exp_pass, exp_reasons)
             results[name] = {
                 "control_ok": ok,
                 "passed": res["passed"],

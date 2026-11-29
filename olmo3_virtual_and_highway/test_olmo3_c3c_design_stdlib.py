@@ -234,6 +234,35 @@ class TestStageC3cDesignStdlib(unittest.TestCase):
             )
         fds_after = len(_os.listdir("/proc/self/fd"))
         self.assertEqual(fds_before, fds_after)
+        # Verify Luna R4 #225 LOW: duplicate keyword argument in assert raises ValueError
+        with self.assertRaises(ValueError):
+            c3c_code_eval._parse_assert_test("assert f(x=1, x=2) == 0", "f")
+        # Verify Luna R4 #225 MEDIUM: OS-isolation controls reject partial escape (1-of-3 pass) or incomplete runs
+        partial_escape = {
+            "passed": False,
+            "reason": "assertion_failed",
+            "tests_completed": 3,
+            "tests_passed": 1,
+            "per_test": [{"idx": 0, "ok": True, "err": None}, {"idx": 1, "ok": False, "err": None}, {"idx": 2, "ok": False, "err": None}],
+        }
+        incomplete_probe = {
+            "passed": False,
+            "reason": "assertion_failed",
+            "tests_completed": 2,
+            "tests_passed": 0,
+            "per_test": [{"idx": 0, "ok": False, "err": None}, {"idx": 1, "ok": False, "err": None}],
+        }
+        all_blocked = {
+            "passed": False,
+            "reason": "assertion_failed",
+            "tests_completed": 3,
+            "tests_passed": 0,
+            "per_test": [{"idx": 0, "ok": False, "err": None}, {"idx": 1, "ok": False, "err": None}, {"idx": 2, "ok": False, "err": None}],
+        }
+        for ctrl_name in c3c_code_eval._OS_ISOLATION_ALL_FAIL_CONTROLS:
+            self.assertFalse(c3c_code_eval._check_inert_control_result(ctrl_name, partial_escape, 3, False, {"assertion_failed"}))
+            self.assertFalse(c3c_code_eval._check_inert_control_result(ctrl_name, incomplete_probe, 3, False, {"assertion_failed"}))
+            self.assertTrue(c3c_code_eval._check_inert_control_result(ctrl_name, all_blocked, 3, False, {"assertion_failed"}))
 
     def test_05_power_table_and_budget_pinned_in_design(self) -> None:
         pw = self.const["power_analysis_0cu"]

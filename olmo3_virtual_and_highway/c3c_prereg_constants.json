@@ -8475,7 +8475,7 @@
       "L27_rand_pirate_gated_pre_unit_s2"
     ],
     "c3c_code_eval_path": "olmo3_virtual_and_highway/c3c_code_eval.py",
-    "c3c_code_eval_sha256": "45e17460c53ccb8bfc9e1c905d5c78ecda07d9f31593bcf4bbb422695987d474",
+    "c3c_code_eval_sha256": "baffddb38ee3be16ea6486ed5f5a3d8d359988abdb76e29d39ea116335f53bd9",
     "reader_system_prompt_v3_sha256": "00244265a1523ff80fcf65209ca03abb5377faebca8f0ce7cdd23ec17d1e1565"
   },
   "reader_gold_20_v3": [
