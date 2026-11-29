@@ -66,6 +66,21 @@ class TestStageC3cDesignStdlib(unittest.TestCase):
         self.assertEqual(cf["hypotheses"][0]["n_units"], 20)
         self.assertEqual(cf["verdict_precedence"][0], "BLOCKED_BY_C3c.0")
         self.assertIn("UNREAD_BASELINE_TOO_LOW", cf["verdict_precedence"])
+        self.assertIn("UNREAD_CODE_SCORE_INVALID", cf["verdict_precedence"])
+        vp = cf["verdict_precedence"]
+        self.assertLess(vp.index("UNREAD_CODE_SCORE_INVALID"), vp.index("NOT_READ_LOW_KAPPA"))
+        self.assertLess(vp.index("UNREAD_CODE_SCORE_INVALID"), vp.index("CAPABILITY_FAIL"))
+        self.assertLess(vp.index("UNREAD_CODE_SCORE_INVALID"), vp.index("FAIL"))
+        self.assertLess(vp.index("UNREAD_CODE_SCORE_INVALID"), vp.index("PASS"))
+        # Option 1 two-stage offline code-scoring architecture (Alden #230 / Claude #231)
+        csa = self.const["code_scoring_architecture"]
+        self.assertEqual(csa["split_model"], "OPTION_1_TWO_STAGE_OFFLINE_SCORER")
+        self.assertTrue(csa["generation_to_scoring_handoff"]["no_substitution_or_regeneration_after_scoring"])
+        self.assertTrue(csa["generation_to_scoring_handoff"]["never_issue_h3_pass_from_kl_alone"])
+        self.assertEqual(csa["generation_to_scoring_handoff"]["missing_or_invalid_score_evidence_disposition"], "UNREAD_CODE_SCORE_INVALID")
+        self.assertEqual(csa["code_scorer_environment"]["status"], "UNPINNED_PENDING_ELISE_CHOICE")
+        self.assertIsNone(csa["code_scorer_environment"]["pinned_environment_id"])
+        self.assertTrue(csa["code_scorer_environment"]["cross_runtime_attestation_forbidden"])
 
         ex = self.const["exploratory_decision_rules"]
         self.assertEqual([r["id"] for r in ex["rules"]], ["H1", "H2"])

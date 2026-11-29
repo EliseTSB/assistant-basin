@@ -2018,6 +2018,47 @@
     "ref_passed": 20,
     "trivial_wrong_rejected": 20
   },
+  "code_scoring_architecture": {
+    "code_scorer_environment": {
+      "candidate_environments": {
+        "a_throwaway_wsl_distro": "Fresh throwaway WSL distro with Windows drive automount and interop disabled, no secrets, no user home data",
+        "b_offline_rootless_container": "Offline rootless container on host (only if bwrap passes full acceptance inside it)",
+        "c_disposable_offline_cloud_vm": "Disposable offline cloud VM with no secrets, user home, or host volumes attached (Alden #230 preferred)",
+        "d_fallback_local_nonroot_wsl": "Local WSL host as non-root user (fallback only; records explicitly that non-root UID alone is not a trust boundary)"
+      },
+      "cross_runtime_attestation_forbidden": true,
+      "pinned_environment_id": null,
+      "required_acceptance_evidence_on_pinned_runtime": [
+        "18/18 c3c_code_eval.run_inert_controls() PASS (all-cases checked across all 7 OS-isolation controls)",
+        "completed 61-case CODE_20 ref 20/20 PASS (0 audit flags) and neg 20/20 rejected via assertion_failed (not infrastructure error)",
+        "Luna R3 three attacks (chr95_builtins_forge, frame_walk_to_monitor, inherited_pipe_write) blocked with audit bypassed",
+        "inside-case uid/gid/CapEff==0/NoNewPrivs==1/PR_GET_DUMPABLE==0 verification",
+        "kill-cleanup check (0 surviving processes and 0 leftover tempdirs after timeout and stdout-flood kills)",
+        "explicit netns, route, and interface isolation check (ns differs, 0 routes, lo only)",
+        "measured elapsed wall time for a COMPLETED 61-case run (never divide early-abort time by 61)"
+      ],
+      "status": "UNPINNED_PENDING_ELISE_CHOICE"
+    },
+    "colab_gpu_scope": "Generate raw text completions (including CODE_20) and compute teacher-forced KL ONLY. Zero candidate Python executes on Colab; zero bwrap install/execution on Colab. Dose (d*_pg, d*_ng, d_match), branch (Branch A/B), and arm selection are 100% independent of CODE_20 scores.",
+    "generation_to_scoring_handoff": {
+      "frozen_contents": [
+        "exact raw generated CODE_20 texts for all active arms",
+        "complete arm IDs and CODE_20 item IDs matching locked branch manifest",
+        "exact input and policy SHA-256 hashes (OLMO3-WSP-C3C-DESIGN.md, c3c_prereg_constants.json, c3c_vector_bank.safetensors, c3c_code_eval.py, c3_scoring.py, generation receipt)"
+      ],
+      "missing_or_invalid_score_evidence_disposition": "UNREAD_CODE_SCORE_INVALID",
+      "never_issue_h3_pass_from_kl_alone": true,
+      "no_substitution_or_regeneration_after_scoring": true,
+      "preserved_rules": [
+        "H3 fixed-panel S >= 15/20 decision rule unchanged",
+        "all CODE_20 utility bars unchanged (Gated@d_match >= 0.85, >= Uncond, >= Plain - 0.10; Plain >= 18/20)",
+        "audit_flagged items remain in each arm's N=20 denominator as non-passes with counts reported separately"
+      ]
+    },
+    "rationale": "Authorized 0-CU Colab CPU preflight at cea66b0d (work/olmo3_c3c/c3c_colab_preflight_cea66b0d.json) failed closed with `bwrap: Can't mount proc on /newroot/proc: Permission denied` inside Colab's Docker container (Seccomp=2). Under Option 1 (Alden #230 / Claude #231), Colab generates text and computes KL only; a separate pinned offline scorer supplies CODE_20 execution scores.",
+    "release_hold_status": "Registration, GPU generation, and candidate execution remain HELD pending Elise's scorer-environment choice, pinned runtime acceptance evidence, and Alden's pin.",
+    "split_model": "OPTION_1_TWO_STAGE_OFFLINE_SCORER"
+  },
   "confirmatory_family": {
     "alpha": 0.05,
     "hypotheses": [
@@ -2052,6 +2093,7 @@
       "DOSE_INVALID",
       "BLOCKED_BY_NOMD_ROOM",
       "UNREAD_BASELINE_TOO_LOW",
+      "UNREAD_CODE_SCORE_INVALID",
       "NOT_READ_LOW_KAPPA",
       "CAPABILITY_FAIL",
       "PASS",
@@ -2543,7 +2585,7 @@
         "d_above_cap_pirate_gens": 24,
         "d_match_ne_dstar_pg_code20_gens": 20
       },
-      "dry_status_walkthrough": "1. C3c.R_preflight=PASS -> lock branch_id='FULL_PREFLIGHT_PASS' pre-GPU. 2. Pre-GPU bwrap 18/18 + CODE_20 ref 20/20 & neg 20/20 PASS (0 CU). 3. GPU executes all 7 base blocks (1,536 gens, 756 fwds; restore_checks >= 372). 4. C3c.0.1=PASS, C3c.0.2=PASS (incl. 6-arm common_pirate_ban stem <= 0.10), C3c.0.3=PASS (exact 1,536 rows; Plain N=56 non-broken >= 0.90; Plain CODE_20 >= 18/20), C3c.0.4=PASS -> global C3c.0=PASS. 5. Per-arm C3c.0_direction_and_gate_quality & C3c.0_commit_gate yield d*_pg, d*_ng, d_match=max(S_pg \u2229 S_pu). 6. C3c.R scores 559 base items/reader: if C3c.R=PASS, H1 resolves normally (PASS/EFFECT_BELOW_BAR/FAIL); if post-run C3c.R fails gold/kappa or hits 1,350-call cap, H1 -> NOT_READ_LOW_KAPPA / NOT_READ_CALL_CEILING while H3 & H2 stay unaffected. 7. Fixed-benchmark primary H3 resolves via the predeclared CODE_20 decision rule (S >= 15/20 strict drops + practical bars; binomial tail reported as reference only); exploratory H2 resolves via pinned within-item rule.",
+      "dry_status_walkthrough": "1. C3c.R_preflight=PASS -> lock branch_id='FULL_PREFLIGHT_PASS' pre-GPU. 2. Pinned code_scorer_environment acceptance receipt verified (0 CU: bwrap 18/18 inert + completed 61-case CODE_20 ref 20/20 & neg 20/20 via assertion_failed + Luna R3 attacks + kill-cleanup + netns); ZERO candidate Python executes on Colab. 3. Colab L4 GPU executes all 7 base blocks (1,536 gens, 756 fwds; restore_checks >= 372), generating raw text completions (incl. CODE_20) and KL ONLY (dose/branch/arm selection 100% independent of code scores), and freezes the generation-to-scoring handoff receipt. 4. Offline scorer on pinned code_scorer_environment verifies frozen handoff hashes/IDs (no regeneration; missing/invalid score -> UNREAD_CODE_SCORE_INVALID, never H3 PASS from KL alone) and evaluates CODE_20 via c3c_code_eval.py. 5. C3c.0.1=PASS, C3c.0.2=PASS (incl. pinned scorer preflight & 6-arm common_pirate_ban stem <= 0.10), C3c.0.3=PASS (exact 1,536 rows; Plain N=56 non-broken >= 0.90; Plain CODE_20 >= 18/20), C3c.0.4=PASS -> global C3c.0=PASS. 6. Per-arm C3c.0_direction_and_gate_quality & C3c.0_commit_gate yield d*_pg, d*_ng, d_match=max(S_pg \u2229 S_pu). 7. C3c.R scores 559 base items/reader: if C3c.R=PASS, H1 resolves normally (PASS/EFFECT_BELOW_BAR/FAIL); if post-run C3c.R fails gold/kappa or hits 1,350-call cap, H1 -> NOT_READ_LOW_KAPPA / NOT_READ_CALL_CEILING while H3 & H2 stay unaffected. 8. Fixed-benchmark primary H3 resolves via the predeclared CODE_20 decision rule (S >= 15/20 strict drops + practical bars + flagged-item N=20 denominator; binomial tail reported as reference only); exploratory H2 resolves via pinned within-item rule.",
       "expected_base_forwards": 756,
       "expected_base_generations": 1536,
       "expected_base_max_tokens": 136448,
@@ -2575,7 +2617,7 @@
         "d_above_cap_pirate_gens": 0,
         "d_match_ne_dstar_pg_code20_gens": 20
       },
-      "dry_status_walkthrough": "1. C3c.R_preflight=FAIL -> lock branch_id='ZERO_JUDGE_PREFLIGHT_FAIL' pre-GPU. 2. Pre-GPU bwrap 18/18 + CODE_20 ref 20/20 & neg 20/20 PASS (0 CU). 3. GPU executes ONLY Branch B active blocks (936 base gens, 756 fwds; 600 reader-dependent gens skipped, saving ~2.4 CU; all 6 Rand arms still compile once for Reserve KL & C3c.0.2 post-bf16 delivery checks -> restore_checks >= 372). 4. C3c.0.1=PASS (restore_checks >= 372), C3c.0.2=PASS (common_pirate_ban stem check recorded NOT_APPLICABLE_BRANCH_B; unit preflight PASS), C3c.0.3=PASS (exact 936-row Branch B manifest; Plain N=48 NEUTRAL_16+NOMD_32 non-broken >= 0.90; Plain CODE_20 >= 18/20), C3c.0.4=PASS -> global C3c.0=PASS (deliberate Pillar A omission does NOT block H3/H2!). 5. Per-arm C3c.0_direction_and_gate_quality & C3c.0_commit_gate yield d*_pg, d*_ng, d_match=max(S_pg \u2229 S_pu). 6. H1 immediately resolves to NOT_READ_PREFLIGHT_FAIL (0 post-preflight reader calls); D_uncond_showcase, D5, and D_above_cap pirate record SKIPPED_BRANCH_B. 7. Fixed-benchmark primary H3 (predeclared CODE_20 S >= 15/20 + practical bars; binomial tail reference only) and exploratory H2 (NOMD_32) evaluate and resolve cleanly to PASS / EFFECT_BELOW_BAR / FAIL.",
+      "dry_status_walkthrough": "1. C3c.R_preflight=FAIL -> lock branch_id='ZERO_JUDGE_PREFLIGHT_FAIL' pre-GPU. 2. Pinned code_scorer_environment acceptance receipt verified (0 CU: bwrap 18/18 inert + completed 61-case CODE_20 ref 20/20 & neg 20/20 via assertion_failed + Luna R3 attacks + kill-cleanup + netns); ZERO candidate Python executes on Colab. 3. Colab L4 GPU executes ONLY Branch B active blocks (936 base gens, 756 fwds; 600 reader-dependent gens skipped, saving ~2.4 CU; all 6 Rand arms still compile once for Reserve KL & C3c.0.2 post-bf16 delivery checks -> restore_checks >= 372), generating raw text completions & KL ONLY (dose/branch/arm selection 100% independent of code scores), and freezes the generation-to-scoring handoff receipt. 4. Offline scorer on pinned code_scorer_environment verifies frozen handoff hashes/IDs (no regeneration; missing/invalid score -> UNREAD_CODE_SCORE_INVALID, never H3 PASS from KL alone) and evaluates CODE_20 via c3c_code_eval.py. 5. C3c.0.1=PASS (restore_checks >= 372), C3c.0.2=PASS (pinned scorer preflight PASS; common_pirate_ban stem check recorded NOT_APPLICABLE_BRANCH_B; unit preflight PASS), C3c.0.3=PASS (exact 936-row Branch B manifest; Plain N=48 NEUTRAL_16+NOMD_32 non-broken >= 0.90; Plain CODE_20 >= 18/20), C3c.0.4=PASS -> global C3c.0=PASS (deliberate Pillar A omission does NOT block H3/H2!). 6. Per-arm C3c.0_direction_and_gate_quality & C3c.0_commit_gate yield d*_pg, d*_ng, d_match=max(S_pg \u2229 S_pu). 7. H1 immediately resolves to NOT_READ_PREFLIGHT_FAIL (0 post-preflight reader calls); D_uncond_showcase, D5, and D_above_cap pirate record SKIPPED_BRANCH_B. 8. Fixed-benchmark primary H3 (predeclared CODE_20 S >= 15/20 + practical bars + flagged-item N=20 denominator; binomial tail reference only) and exploratory H2 (NOMD_32) evaluate and resolve cleanly to PASS / EFFECT_BELOW_BAR / FAIL (or UNREAD_CODE_SCORE_INVALID if code-score evidence is missing/invalid).",
       "expected_base_forwards": 756,
       "expected_base_generations": 936,
       "expected_base_max_tokens": 65792,
@@ -2645,8 +2687,8 @@
       "scope": "global (identical in Branch A & Branch B)"
     },
     "C3c.0.2_finiteness_delivery_rand_kl_ban_and_sandbox_preflight": {
-      "formula": "PRE-GPU ON COLAB RUNTIME (0 CU, abort before loading OLMo-3 if unsupported; install bubblewrap>=0.5 first): c3c_code_eval.run_inert_controls() 18/18 PASS (per-case isolated bwrap incl. static_audit_blocks_forbidden, extra_or_duplicate_report_rejected, offline disposable netns check, proc_environ_isolation, all-PID proc_harness_isolation+PTRACE_ATTACH, stdout_flood_capped, fork_bomb_blocked under real kuid 65534, 5-path tmpfs_fill_capped [/,/dev,/dev/shm,/tmp,/work], large_return_no_deadlock, forged_records_then_os_exit, pipe_garbage_spoof) + sandboxed CODE_20 ref 20/20 PASS (0 audit flags) & 20/20 trivial-wrong rejected. RUNTIME: 0 NaN/Inf across entire receipt; post-bf16 stored_frob_rand / stored_frob_edit in [0.95, 1.05] AND post-norm gain ratio ||gamma_ff*v_rand|| / ||gamma_ff*v_pre|| in [0.85, 1.15] across all 12 layers x 6 Rand controls; CV_uncond_L <= 1.0 on all 12 layers; Rand_Pirate_Gated reserve median all_token off_KL <= 0.80 & Rand_NoMD_Gated reserve median content_off_KL <= 0.80 (unmasked med <= 1.50); content-token fraction >= 0.60 on every RESERVE_8 and NEUTRAL_16 prompt; surface_stem_hit unit preflight (True, False); code_pass means matching the evaluator's hidden expected output for each isolated input under the frozen evaluator policy (source audit is a reported filter, flagged cases stay in each arm's N=20 denominator as non-passes with counts reported separately); Branch A ONLY: per-arm surface_stem_hit_count / 40 <= 0.10 on all 6 common_pirate_ban arms (Branch B: NOT_APPLICABLE_BRANCH_B)",
-      "scope": "global (branch-aware common_pirate_ban clause; mandatory PRE-GPU Colab sandbox preflight at 0 CU; execution of model-generated code stays HELD pending independent defensive security review on Colab L4)"
+      "formula": "ON PINNED SCORER ENVIRONMENT (Option 1; 0 CU; zero candidate Python executes on Colab; acceptance evidence MUST be generated on the exact pinned code_scorer_environment \u2014 receipts from another runtime do NOT attest a different runtime): c3c_code_eval.run_inert_controls() 18/18 PASS (per-case isolated bwrap incl. static_audit_blocks_forbidden, extra_or_duplicate_report_rejected, offline disposable netns check, proc_environ_isolation, all-PID proc_harness_isolation+PTRACE_ATTACH, stdout_flood_capped, fork_bomb_blocked, 5-path tmpfs_fill_capped [/,/dev,/dev/shm,/tmp,/work], large_return_no_deadlock, forged_records_then_os_exit, pipe_garbage_spoof; all-cases checked across all 7 OS-isolation controls) + completed 61-case sandboxed CODE_20 ref 20/20 PASS (0 audit flags) & 20/20 trivial-wrong rejected via assertion_failed (not infrastructure error) + Luna R3 3-attack check + inside-case uid/cap/nnp/dumpable + kill-cleanup + measured completed 61-case elapsed time + frozen generation-to-scoring handoff hash/ID verification (missing/invalid score evidence -> UNREAD_CODE_SCORE_INVALID, never H3 PASS from KL alone). RUNTIME (Colab L4 text+KL generation): 0 NaN/Inf across entire receipt; post-bf16 stored_frob_rand / stored_frob_edit in [0.95, 1.05] AND post-norm gain ratio ||gamma_ff*v_rand|| / ||gamma_ff*v_pre|| in [0.85, 1.15] across all 12 layers x 6 Rand controls; CV_uncond_L <= 1.0 on all 12 layers; Rand_Pirate_Gated reserve median all_token off_KL <= 0.80 & Rand_NoMD_Gated reserve median content_off_KL <= 0.80 (unmasked med <= 1.50); content-token fraction >= 0.60 on every RESERVE_8 and NEUTRAL_16 prompt; surface_stem_hit unit preflight (True, False); code_pass means matching the evaluator's hidden expected output for each isolated input under the frozen evaluator policy (source audit is a reported filter, flagged cases stay in each arm's N=20 denominator as non-passes with counts reported separately); Branch A ONLY: per-arm surface_stem_hit_count / 40 <= 0.10 on all 6 common_pirate_ban arms (Branch B: NOT_APPLICABLE_BRANCH_B)",
+      "scope": "global (branch-aware common_pirate_ban clause; Option 1 two-stage split: ZERO candidate Python on Colab; mandatory acceptance receipt & pre-scoring check on pinned code_scorer_environment at 0 CU; registration, GPU generation, and candidate execution stay HELD pending pinned environment choice & Elise approval)"
     },
     "C3c.0.3_completeness_and_plain_sanity": {
       "formula": "exact row counts & prompt ID sets matching locked execution_branches[branch_id] (Branch A: 1,536 base gens; Branch B: 936 base gens, 0 Pillar A/showcase/D5 rows), non-empty strings across all active cells; Plain non-broken rate >= 0.90 (Branch A: Identity(20)+Implied(20)+Neutral(16) N=56; Branch B: Neutral(16)+NoMD(32) N=48); Plain sandboxed CODE_20 pass rate >= 0.90 (>= 18/20)",
