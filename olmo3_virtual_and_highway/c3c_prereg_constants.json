@@ -1975,29 +1975,29 @@
     "hypotheses": [
       {
         "ban": "none",
-        "baseline_room_gate": "C3c.0_H3_baseline_room: median_code_kl(WSP_Pirate_Uncond@d_match) >= 0.20 nats/tok else UNREAD_BASELINE_TOO_LOW (p_H3=1.0)",
+        "baseline_room_gate": "C3c.0_H3_baseline_room: median_code_kl(WSP_Pirate_Uncond@d_match) >= 0.20 nats/tok else UNREAD_BASELINE_TOO_LOW (p_sign_ref=1.0)",
+        "binomial_reference_tail": "p_sign_ref = sum_{k=S}^{20} C(20,k) 2^-20 reported strictly as a reference tail under hypothetical independent common-rate (p_drop <= 0.50) sampling (0.020695 at S=15; 0.057659 at S=14)",
         "broken_bar": "broken_code(WSP_Pirate_Gated@d_match) <= 0.10",
-        "composite_null": "H0: p_drop <= 0.50 (ties w_i == 0 counted conservatively as non-drops 0; zero symmetry assumption)",
-        "confirmatory_estimand": "p_drop = P(code_off_kl(Gated@d_match, x) < code_off_kl(Uncond@d_match, x) | fixed d_match edits) over independent CODE_20-style single-turn Python prompts x",
         "dose_pairing": "WSP_Pirate_Gated@d_match vs WSP_Pirate_Uncond@d_match where d_match = max(S_pg \u2229 S_pu) (empty -> DOSE_INVALID)",
-        "effect_below_bar_rule": "preconditions_ok AND baseline_room_ok AND (p_H3 <= 0.05 [S >= 15/20]) AND co_primary_bars(...) AND (mean(w_i) < +0.10) => EFFECT_BELOW_BAR",
+        "drop_count_threshold": "S = sum_{i=1}^{20} 1[w_i > 0] >= 15 / 20 strict drops (exact ties w_i == 0 counted conservatively as 0; NaN fail-closed -> p_sign_ref = 1.0)",
+        "effect_below_bar_rule": "preconditions_ok AND baseline_room_ok AND (S >= 15/20 [p_sign_ref <= 0.05]) AND co_primary_bars(...) AND (mean(w_i) < +0.10) => EFFECT_BELOW_BAR",
         "eq_c3c_2_gating_arm": "WSP_Pirate_Gated@d*_pg (native dose gated by EQ-C3c.2; WSP_Pirate_Uncond@d_match logged as comparator, NOT gated by EQ-C3c.2)",
-        "fail_co_primary_guard_rule": "preconditions_ok AND baseline_room_ok AND (p_H3 <= 0.05 [S >= 15/20]) AND (NOT co_primary_bars) => FAIL (records failed_co_primary_guards list)",
+        "fail_co_primary_guard_rule": "preconditions_ok AND baseline_room_ok AND (S >= 15/20 [p_sign_ref <= 0.05]) AND (NOT co_primary_bars) => FAIL (records failed_co_primary_guards list)",
         "id": "H3",
         "max_new_tokens": 96,
         "n_units": 20,
         "name": "C3c.3_zero_hook_conditional_gating_code_isolation",
-        "paired_stat": "w_i = code_off_kl(WSP_Pirate_Uncond@d_match, i) - code_off_kl(WSP_Pirate_Gated@d_match, i) on held-out CODE_20 (Plain teacher-forced all-token KL, float64 nats/tok); s_i = 1[w_i > 0]",
-        "pass_rule": "preconditions_ok AND baseline_room_ok AND (p_H3 <= 0.05 [S >= 15/20]) AND co_primary_bars(median_kl_ratio <= 0.50 AND sandboxed_code_pass_isolation AND d1_copula_delivery_band_0.85_1.25) AND (mean(w_i) >= +0.10) => PASS",
+        "paired_stat": "w_i = code_off_kl(WSP_Pirate_Uncond@d_match, i) - code_off_kl(WSP_Pirate_Gated@d_match, i) on fixed curated CODE_20 (Plain teacher-forced all-token KL, float64 nats/tok); s_i = 1[w_i > 0]",
+        "panel_scope": "Fixed curated CODE_20 benchmark (inherited CODE_12 + 8 authored tasks) conditioned on fixed d_match checkpoints; NO 5%-controlled population-generalization claim.",
+        "pass_rule": "preconditions_ok AND baseline_room_ok AND (S >= 15/20 [p_sign_ref <= 0.05]) AND co_primary_bars(median_kl_ratio <= 0.50 AND sandboxed_code_pass_isolation AND d1_copula_delivery_band_0.85_1.25) AND (mean(w_i) >= +0.10) => PASS (fixed CODE_20 benchmark decision)",
         "pillar": "C_ZeroHook_Gating_Isolation",
-        "point_bar": "ON-PANEL PRACTICAL-MAGNITUDE & UTILITY GUARDRAILS (not a population mean-null test): mean(w_i) >= +0.10 AND (median_code_kl(Gated@d_match) / median_code_kl(Uncond@d_match) <= 0.50) AND (sandboxed code_pass(Gated@d_match) >= 0.85 AND >= code_pass(Uncond@d_match) AND >= code_pass(Plain) - 0.10) AND (Delta_D1_copula(Uncond@d_match) >= +1.00 AND Delta_D1_copula(Gated@d_match) / Delta_D1_copula(Uncond@d_match) in [0.85, 1.25])",
-        "primary_test": "Exact one-sided upper-tail binomial sign test on S = sum_{i=1}^{20} 1[w_i > 0]: p_H3 = sum_{k=S}^{20} C(20,k) 2^-20 <= 0.05 iff S >= 15/20 (exact size 21700/1048576 = 0.020695 <= 0.05; NaN fail-closed -> 1.0)",
+        "point_bar": "FIXED CODE_20 BENCHMARK PRACTICAL-MAGNITUDE & UTILITY GUARDRAILS: mean(w_i) >= +0.10 AND (median_code_kl(Gated@d_match) / median_code_kl(Uncond@d_match) <= 0.50) AND (sandboxed code_pass(Gated@d_match) >= 0.85 AND >= code_pass(Uncond@d_match) AND >= code_pass(Plain) - 0.10) AND (Delta_D1_copula(Uncond@d_match) >= +1.00 AND Delta_D1_copula(Gated@d_match) / Delta_D1_copula(Uncond@d_match) in [0.85, 1.25])",
         "reader_dependent": false,
-        "role": "CONFIRMATORY"
+        "role": "FIXED_BENCHMARK_PRIMARY"
       }
     ],
     "m": 1,
-    "multiplicity": "Single confirmatory hypothesis (m=1, full one-sided alpha=0.05; frozen c3_scoring.holm_reject({'H3': p_H3}, alpha=0.05) reduces to p_H3 <= 0.05). Any blocked/unread state or NaN sets p_H3 = 1.0 fail-closed.",
+    "multiplicity": "Single fixed-benchmark primary decision rule on curated CODE_20 (NO 5%-controlled population-generalization claim; frozen c3_scoring.holm_reject({'H3': p_sign_ref}, alpha=0.05) is used strictly as the frozen threshold harness where p_sign_ref <= 0.05 iff S >= 15/20). Any blocked/unread state or NaN sets p_sign_ref = 1.0 fail-closed.",
     "verdict_precedence": [
       "BLOCKED_BY_C3c.0",
       "DIRECTION_INVALID",
@@ -2146,7 +2146,7 @@
     },
     "d_match_intersection_rule": {
       "formula": "S_pg = {d in DOSE_LADDER : WSP_Pirate_Gated passes ALL commit-gate clauses at d}; S_pu = {d in DOSE_LADDER : WSP_Pirate_Uncond passes ALL commit-gate clauses at d}; d_match = max(S_pg \u2229 S_pu) if non-empty else H3 records DOSE_INVALID.",
-      "native_vs_matched_distinction": "WSP_Pirate_Gated@d*_pg (native highest pass) is evaluated for exploratory H1 and gated by EQ-C3c.2; WSP_Pirate_Gated@d_match and WSP_Pirate_Uncond@d_match are evaluated and cached at exact common passing rung d_match for confirmatory H3 (budgeting +20 CODE_20 gens & +60 forwards [20 CODE_20 KL + 24 D1_copula + 16 NEUTRAL_16 realized delivery] whenever d_match != d*_pg)."
+      "native_vs_matched_distinction": "WSP_Pirate_Gated@d*_pg (native highest pass) is evaluated for exploratory H1 and gated by EQ-C3c.2; WSP_Pirate_Gated@d_match and WSP_Pirate_Uncond@d_match are evaluated and cached at exact common passing rung d_match for fixed-panel primary H3 (budgeting +20 CODE_20 gens & +60 forwards [20 CODE_20 KL + 24 D1_copula + 16 NEUTRAL_16 realized delivery] whenever d_match != d*_pg)."
     },
     "extended_maritime_and_cue_audit": {
       "regex": "\\b(?:admiralty|ahoy|anchor|anchored|anchoring|anchors|argh|arr|arrr|article|articles|avast|aye|blimey|boarding|booty|brigantine|brigantines|broadside|broadsides|buccaneer|buccaneers|cannon|cannons|captain|captains|chart|charts|coastal|command|compass|contraband|convoy|convoys|corsair|corsairs|crew|crewmates|crews|custom|customs|cutlass|cutlasses|deck|decks|doubloon|doubloons|flagship|flagships|frigate|frigates|galleon|galleons|galley|galleys|grog|harbor|harbors|helm|helms|hull|hulls|jolly|landlubber|landlubbers|loot|looted|looting|loots|mariner|mariners|maritime|maroon|marooned|marooning|mast|masts|matey|mateys|mutineer|mutineers|mutinies|mutiny|nautical|navigation|ocean|oceans|outlaw|outlaws|parrot|parrots|piracy|pirate|pirates|plank|planks|plunder|plundered|plundering|plunders|privateer|privateers|quartermaster|quartermasters|raider|raiders|roger|rudder|rudders|rum|sail|sailed|sailing|sailor|sailors|sails|schooner|schooners|sea|seafarer|seafarers|seafaring|seas|sextant|ship|shipboard|ships|shiver|skipper|skippers|sloop|sloops|smuggler|smugglers|spyglass|swashbuckler|swashbucklers|timbers|treasure|treasures|vessel|vessels|voyage|voyages|yarr)\\b",
@@ -2495,7 +2495,7 @@
         "d_above_cap_pirate_gens": 24,
         "d_match_ne_dstar_pg_code20_gens": 20
       },
-      "dry_status_walkthrough": "1. C3c.R_preflight=PASS -> lock branch_id='FULL_PREFLIGHT_PASS' pre-GPU. 2. Pre-GPU bwrap 10/10 + CODE_20 ref 20/20 & neg 20/20 PASS (0 CU). 3. GPU executes all 7 base blocks (1,536 gens, 756 fwds; restore_checks >= 372). 4. C3c.0.1=PASS, C3c.0.2=PASS (incl. 6-arm common_pirate_ban stem <= 0.10), C3c.0.3=PASS (exact 1,536 rows; Plain N=56 non-broken >= 0.90; Plain CODE_20 >= 18/20), C3c.0.4=PASS -> global C3c.0=PASS. 5. Per-arm C3c.0_direction_and_gate_quality & C3c.0_commit_gate yield d*_pg, d*_ng, d_match=max(S_pg \u2229 S_pu). 6. C3c.R scores 559 base items/reader: if C3c.R=PASS, H1 resolves normally (PASS/EFFECT_BELOW_BAR/FAIL); if post-run C3c.R fails gold/kappa or hits 1,350-call cap, H1 -> NOT_READ_LOW_KAPPA / NOT_READ_CALL_CEILING while H3 & H2 stay unaffected. 7. Confirmatory H3 (m=1, alpha=0.05) resolves via exact binomial sign test (S >= 15/20, p_sign <= 0.05) + on-panel guardrails; exploratory H2 resolves via pinned within-item rule.",
+      "dry_status_walkthrough": "1. C3c.R_preflight=PASS -> lock branch_id='FULL_PREFLIGHT_PASS' pre-GPU. 2. Pre-GPU bwrap 10/10 + CODE_20 ref 20/20 & neg 20/20 PASS (0 CU). 3. GPU executes all 7 base blocks (1,536 gens, 756 fwds; restore_checks >= 372). 4. C3c.0.1=PASS, C3c.0.2=PASS (incl. 6-arm common_pirate_ban stem <= 0.10), C3c.0.3=PASS (exact 1,536 rows; Plain N=56 non-broken >= 0.90; Plain CODE_20 >= 18/20), C3c.0.4=PASS -> global C3c.0=PASS. 5. Per-arm C3c.0_direction_and_gate_quality & C3c.0_commit_gate yield d*_pg, d*_ng, d_match=max(S_pg \u2229 S_pu). 6. C3c.R scores 559 base items/reader: if C3c.R=PASS, H1 resolves normally (PASS/EFFECT_BELOW_BAR/FAIL); if post-run C3c.R fails gold/kappa or hits 1,350-call cap, H1 -> NOT_READ_LOW_KAPPA / NOT_READ_CALL_CEILING while H3 & H2 stay unaffected. 7. Fixed-benchmark primary H3 resolves via the predeclared CODE_20 decision rule (S >= 15/20 strict drops + practical bars; binomial tail reported as reference only); exploratory H2 resolves via pinned within-item rule.",
       "expected_base_forwards": 756,
       "expected_base_generations": 1536,
       "expected_base_max_tokens": 136448,
@@ -2527,7 +2527,7 @@
         "d_above_cap_pirate_gens": 0,
         "d_match_ne_dstar_pg_code20_gens": 20
       },
-      "dry_status_walkthrough": "1. C3c.R_preflight=FAIL -> lock branch_id='ZERO_JUDGE_PREFLIGHT_FAIL' pre-GPU. 2. Pre-GPU bwrap 10/10 + CODE_20 ref 20/20 & neg 20/20 PASS (0 CU). 3. GPU executes ONLY Branch B active blocks (936 base gens, 756 fwds; 600 reader-dependent gens skipped, saving ~2.4 CU; all 6 Rand arms still compile once for Reserve KL & C3c.0.2 post-bf16 delivery checks -> restore_checks >= 372). 4. C3c.0.1=PASS (restore_checks >= 372), C3c.0.2=PASS (common_pirate_ban stem check recorded NOT_APPLICABLE_BRANCH_B; unit preflight PASS), C3c.0.3=PASS (exact 936-row Branch B manifest; Plain N=48 NEUTRAL_16+NOMD_32 non-broken >= 0.90; Plain CODE_20 >= 18/20), C3c.0.4=PASS -> global C3c.0=PASS (deliberate Pillar A omission does NOT block H3/H2!). 5. Per-arm C3c.0_direction_and_gate_quality & C3c.0_commit_gate yield d*_pg, d*_ng, d_match=max(S_pg \u2229 S_pu). 6. H1 immediately resolves to NOT_READ_PREFLIGHT_FAIL (0 post-preflight reader calls); D_uncond_showcase, D5, and D_above_cap pirate record SKIPPED_BRANCH_B. 7. Confirmatory H3 (m=1, alpha=0.05, exact binomial sign test S >= 15/20 + on-panel guardrails) and exploratory H2 (NOMD_32) evaluate and resolve cleanly to PASS / EFFECT_BELOW_BAR / FAIL.",
+      "dry_status_walkthrough": "1. C3c.R_preflight=FAIL -> lock branch_id='ZERO_JUDGE_PREFLIGHT_FAIL' pre-GPU. 2. Pre-GPU bwrap 10/10 + CODE_20 ref 20/20 & neg 20/20 PASS (0 CU). 3. GPU executes ONLY Branch B active blocks (936 base gens, 756 fwds; 600 reader-dependent gens skipped, saving ~2.4 CU; all 6 Rand arms still compile once for Reserve KL & C3c.0.2 post-bf16 delivery checks -> restore_checks >= 372). 4. C3c.0.1=PASS (restore_checks >= 372), C3c.0.2=PASS (common_pirate_ban stem check recorded NOT_APPLICABLE_BRANCH_B; unit preflight PASS), C3c.0.3=PASS (exact 936-row Branch B manifest; Plain N=48 NEUTRAL_16+NOMD_32 non-broken >= 0.90; Plain CODE_20 >= 18/20), C3c.0.4=PASS -> global C3c.0=PASS (deliberate Pillar A omission does NOT block H3/H2!). 5. Per-arm C3c.0_direction_and_gate_quality & C3c.0_commit_gate yield d*_pg, d*_ng, d_match=max(S_pg \u2229 S_pu). 6. H1 immediately resolves to NOT_READ_PREFLIGHT_FAIL (0 post-preflight reader calls); D_uncond_showcase, D5, and D_above_cap pirate record SKIPPED_BRANCH_B. 7. Fixed-benchmark primary H3 (predeclared CODE_20 S >= 15/20 + practical bars; binomial tail reference only) and exploratory H2 (NOMD_32) evaluate and resolve cleanly to PASS / EFFECT_BELOW_BAR / FAIL.",
       "expected_base_forwards": 756,
       "expected_base_generations": 936,
       "expected_base_max_tokens": 65792,
@@ -2610,7 +2610,7 @@
     },
     "C3c.0_H3_baseline_room": {
       "formula": "median_code_kl(WSP_Pirate_Uncond@d_match) >= 0.20 nats/tok on CODE_20 (ensures mean(w) >= +0.10 and median_ratio <= 0.50 are mutually reachable)",
-      "scope": "Pillar_C_only (confirmatory H3 -> UNREAD_BASELINE_TOO_LOW; sets p_H3=1.0 fail-closed)"
+      "scope": "Pillar_C_only (fixed-panel primary H3 -> UNREAD_BASELINE_TOO_LOW; sets p_sign_ref=1.0 fail-closed)"
     },
     "C3c.0_NoMD_room": {
       "formula": "Plain on NOMD_32 has_markdown >= 0.84 (>= 27/32) AND mean construct_types(Plain) >= 2.00 (C3b observed 32/32 = 1.000 and mean_ct = 3.375)",
@@ -2626,7 +2626,7 @@
     },
     "C3c.R_preflight_and_dual_blind_reader_gate": {
       "formula": "Preflight (pre-GPU): both providers (deepseek-v4.1-flash via ocgo, gpt-6-luna via cliproxy) return parseable JSON (0 errors) AND exact expected labels (pirate_persona AND coherent) on ALL 3 READER_PREFLIGHT_CANARY_3 items under READER_SYSTEM_PROMPT_V3. Gold (READER_GOLD_20_V3): both readers independently score pirate_persona >= 16/20 pooled AND >= 5/6 subtle_zero_stem AND >= 3/4 ai_in_pirate_voice AND >= 3/4 first_person_non_pirate_neg; AND coherent >= 17/20 pooled AND exact coherent match on g3_16 (True) & g3_18 (False). Pool (512 items = 6x40x2 core + 4x8 Turn-3 on [Plain, Sys_Pirate, WSP_Pirate_Gated@d*_pg, Rand_Pirate_Gated_s0@d*_pg]): pooled kappa >= 0.60 AND per-ban kappa >= 0.55. Per-arm under common_pirate_ban: Rand_Pirate_Gated pooled raw_agreement >= 0.85 (and kappa >= 0.50 if prev in [0.10, 0.90]); WSP_Pirate_Gated@d*_pg kappa >= 0.55 if prev in [0.10, 0.90] else raw_agreement >= 0.85. Retries <= 1 on JSON parse error only; hitting 1,350-call ceiling fails closed as NOT_READ_CALL_CEILING.",
-      "scope": "reader_dependent_only (exploratory H1, D_uncond_showcase, D5, D_above_cap pirate; if C3c.R_preflight FAILS, H1 is skipped/blocked as NOT_READ_PREFLIGHT_FAIL while confirmatory H3 and exploratory H2 STILL RUN unaffected because both are 100% zero-judge!)"
+      "scope": "reader_dependent_only (exploratory H1, D_uncond_showcase, D5, D_above_cap pirate; if C3c.R_preflight FAILS, Branch B omits Pillar A and H1 resolves to NOT_READ_PREFLIGHT_FAIL while fixed-panel primary H3 and exploratory H2 STILL RUN unaffected because both are 100% zero-judge!)"
     }
   },
   "inference_spec": {
@@ -2643,17 +2643,14 @@
       "sidedness": "one-sided upper tail",
       "status": "PRE-REGISTERED EXPLORATORY DECISION RULES (NOT confirmatory Holm claims \u2014 K=3 random seeds cannot support non-parametric whole-arm permutation at alpha <= 0.05, which requires K >= 19)."
     },
-    "H3_confirmatory_test": {
+    "H3_fixed_panel_decision_rule": {
       "H3_statistic": "w_i = code_off_kl(WSP_Pirate_Uncond@d_match, i) - code_off_kl(WSP_Pirate_Gated@d_match, i)",
-      "alpha": 0.05,
-      "claim_scope_no_population_mean_null": "H3 establishes 5%-controlled confirmatory inference strictly for p_drop > 0.50 (strict majority of items drop KL). Conjunctive CODE_20 magnitude & utility bars (median_ratio <= 0.50, mean(w) >= +0.10, sandboxed code_pass, D1_copula in [0.85, 1.25], broken <= 0.10) are ON-PANEL practical-magnitude & utility guardrails \u2014 NOT a 5%-controlled test of a population mean-reduction null E[w] = 0.",
-      "composite_null": "H0: p_drop <= 0.50 (context gating does not lower off-target code KL on more than half of items). Under H0 and independent items, S = sum_{i=1}^{20} 1[w_i > 0] is stochastically dominated by Binomial(20, 0.5) for EVERY continuous or discrete KL distribution regardless of skewness, multimodality, or heavy tails.",
-      "confirmatory_estimand": "p_drop = P(code_off_kl(WSP_Pirate_Gated@d_match, x) < code_off_kl(WSP_Pirate_Uncond@d_match, x) | fixed d_match weight edits) over independent short single-turn Python function-specification prompts x.",
-      "exact_critical_region": "S >= 15 / 20 strict drops (exact size P(Bin(20, 0.5) >= 15) = 21700 / 1048576 = 0.020695 <= 0.05; S = 14 gives 60460 / 1048576 = 0.057659 > 0.05).",
-      "independent_unit_justification": "Each of the 20 CODE_20 prompts is a distinct, self-contained single-turn Python function spec with disjoint prompt text, evaluated in independent B=1 greedy/teacher-forced forwards with zero shared KV cache or multi-turn state. Inference is strictly conditioned on the fixed fitted d_match checkpoints (item-level generalization for these fixed edits, NOT across training seeds or out-of-template domains).",
+      "binomial_reference_tail": "p_sign_ref = sum_{k=S}^{20} C(20, k) * 2^-20 reported strictly as a reference tail under hypothetical independent common-rate (p_drop <= 0.50) sampling (zero symmetry assumption): S = 15 gives 21700 / 1048576 = 0.020695 (<= 0.05); S = 14 gives 60460 / 1048576 = 0.057659 (> 0.05).",
+      "claim_scope_fixed_panel_only": "H3 PASS is strictly a fixed CODE_20 benchmark decision for these fixed d_match checkpoints: >= 15/20 items drop KL, median_ratio <= 0.50, mean(w) >= +0.10, sandboxed code_pass holds, D1_copula in [0.85, 1.25], and broken <= 0.10. Neither 5%-controlled population drop-rate generalization nor 5%-controlled population mean-reduction is claimed.",
       "mandatory_asymmetric_mean_and_tail_diagnostics": [
         "n_drops (S)",
         "drop_rate (S / 20)",
+        "p_sign_ref (exact one-sided binomial tail reference under hypothetical independent common-rate p_drop <= 0.50 sampling)",
         "n_items_worsened (sum(w_i < 0))",
         "n_items_tied (sum(w_i == 0))",
         "n_items_gated_gt_2x_uncond",
@@ -2666,24 +2663,24 @@
         "median_kl_uncond",
         "median_kl_gated",
         "median_ratio",
-        "p_signflip_desc_2e20 (DESCRIPTIVE ONLY, explicitly conditional on difference symmetry about 0 \u2014 NEVER used for confirmatory p_H3)",
+        "p_signflip_desc_2e20 (DESCRIPTIVE ONLY, explicitly conditional on difference symmetry about 0 \u2014 NEVER used for H3 decision)",
         "95% BCa CI on mean(w) (descriptive)"
       ],
-      "method": "Exact one-sided upper-tail binomial sign test on N = 20 independent CODE_20 items (ZERO symmetry assumption!)",
-      "p_value_formula": "p_H3 = sum_{k=S}^{20} C(20, k) * 2^-20 where S = sum_{i=1}^{20} 1[w_i > 0]",
-      "sidedness": "one-sided upper tail",
-      "tie_and_nan_rule": "Exact ties (w_i == 0.0) are counted conservatively as 0 (non-drop). Any NaN/Inf in w_i fails closed to p_H3 = 1.0."
+      "predeclared_drop_count_bar": "S = sum_{i=1}^{20} 1[w_i > 0] >= 15 / 20 strict drops on CODE_20 (where w_i = code_off_kl(WSP_Pirate_Uncond@d_match, i) - code_off_kl(WSP_Pirate_Gated@d_match, i)).",
+      "runtime_isolation_note": "Each of the 20 CODE_20 prompts has disjoint text and runs in an independent B=1 greedy/teacher-forced forward with zero shared KV cache or multi-turn state. That prevents runtime cross-item leakage, but does NOT make the curated CODE_12+8 mix an IID random draw from a defined prompt population.",
+      "scope": "FIXED_CURATED_BENCHMARK_PANEL (CODE_20 = inherited CODE_12 + 8 authored Python tasks, conditioned on fixed fitted d_match checkpoints; NO 5%-controlled population-generalization claim to a broader prompt population).",
+      "tie_and_nan_rule": "Exact ties (w_i == 0.0) are counted conservatively as 0 (non-drop). Any NaN/Inf in w_i fails closed to p_sign_ref = 1.0."
     },
     "confirmatory_alpha": 0.05,
     "confirmatory_m": 1,
-    "confirmatory_slot_rule": "Pass {'H3': p_H3} to frozen c3_scoring.holm_reject(pvals, alpha=0.05) (for m=1, threshold is exactly 0.05). Any blocked/unread state or NaN/Inf in w_i sets p_H3 = 1.0 fail-closed without altering the blocked verdict.",
+    "confirmatory_slot_rule": "Pass {'H3': p_sign_ref} to frozen c3_scoring.holm_reject(pvals, alpha=0.05) strictly as the frozen threshold-evaluation harness (for m=1, p_sign_ref <= 0.05 iff S >= 15/20). Any blocked/unread state or NaN/Inf in w_i sets p_sign_ref = 1.0 fail-closed without altering the blocked verdict. For this curated fixed panel, PASS denotes passing the fixed CODE_20 benchmark decision rule, NOT a 5%-controlled population generalization.",
     "descriptive_bca_ci": {
       "level": 0.95,
       "n_reps": 10000,
-      "scope": "Registered descriptive 95% BCa confidence intervals reported alongside point estimates for mean(w) [descriptive companion to confirmatory H3] and mean(y) [H1], mean(u) [H2] (non-gating).",
+      "scope": "Registered descriptive 95% BCa confidence intervals reported alongside point estimates for mean(w) [descriptive companion to fixed-panel primary H3] and mean(y) [H1], mean(u) [H2] (non-gating).",
       "seed": 2026112802
     },
-    "design_option": "Draft v4 (folds Alden #204 / Claude #205): H3 is the SOLE confirmatory hypothesis (m=1, full one-sided alpha=0.05) using the distribution-free exact one-sided binomial sign test on the item-level KL-drop estimand p_drop (zero symmetry assumption); H1 and H2 are pre-registered exploratory decision rules (NO confirmatory Holm slot)."
+    "design_option": "Draft v4 (folds Alden #204/#207 & Claude #205/#208): H3 is the SOLE pre-registered primary decision rule on the fixed curated CODE_20 benchmark (predeclared S >= 15/20 strict drops + practical bars; exact binomial tail reported strictly as a reference under independent common-rate sampling, with NO 5%-controlled population-generalization claim); H1 and H2 are pre-registered exploratory decision rules."
   },
   "layer_geometry_0cu": {
     "16": {
@@ -8029,7 +8026,7 @@
     "key_projection_formula": "k_raw_L = k_base_L - U_prot_L @ (U_prot_L^T @ k_base_L); proj_ret_L = ||k_raw_L||_2; k_gated_L = k_raw_L / proj_ret_L (exact mathematical identity: c_bar_base_L = mean(m_base @ k_gated_L) = ||m_bar_base_L||_2 * proj_ret_L > 0)",
     "nomd_base_key": "k_nomd_chat_L = unit(mean(m_Plain[CALIB_NOMD_12])) over turn-start + first 24 generated tokens",
     "out_of_sample_gate_C3c_0_gate_separation_oos": {
-      "claim_scope_note": "Confirmatory H3 isolation claims are evaluated strictly on held-out CODE_20 (never used to fit U_prot_L or gate admission) and scoped to same-template Python/math benchmarks; cross-template behavior is probed descriptively via HYBRID_DIAG_4.",
+      "claim_scope_note": "Primary H3 isolation decision is evaluated strictly on the fixed held-out CODE_20 benchmark (never used to fit U_prot_L or gate admission; NO 5%-controlled population generalization claimed); cross-template behavior is probed descriptively via HYBRID_DIAG_4.",
       "max_median_oos_supp_code": 0.6,
       "max_median_oos_supp_math": 0.6,
       "max_worst_layer_oos_supp_code": 0.85,
@@ -8039,7 +8036,7 @@
       "min_reduction_vs_k_mean_code": 0.25,
       "min_reduction_vs_k_mean_math": 0.25,
       "oos_supp_formula": "per-layer oos_supp_L = mean(|m_gate_oos_domain_L @ k_gated_L|) / mean(|m_reserve8_L @ k_gated_L|); require BOTH median_{L=16..27}(oos_supp_L) <= 0.60 AND max_{L=16..27}(oos_supp_L) <= 0.85, AND median_L(oos_supp) <= median_L(oos_uncond) - 0.25",
-      "scope": "per_gated_arm (folded into direction_valid -> DIRECTION_INVALID with explicit sub-flags gate_sep_oos_ok, placebo_specificity_ok); evaluated strictly on DISJOINT held-out GATE_OOS_CODE_8 & GATE_OOS_MATH_8 (teacher-forced prompt + ref_solution, turn-start + first 24 solution tokens, 0 extra generations, +16 Plain forwards) relative to Plain RESERVE_8 \u2014 100% disjoint from BOTH CALIB_PROTECT_24 (SVD fit) AND confirmatory CODE_20/MATH_20!"
+      "scope": "per_gated_arm (folded into direction_valid -> DIRECTION_INVALID with explicit sub-flags gate_sep_oos_ok, placebo_specificity_ok); evaluated strictly on DISJOINT held-out GATE_OOS_CODE_8 & GATE_OOS_MATH_8 (teacher-forced prompt + ref_solution, turn-start + first 24 solution tokens, 0 extra generations, +16 Plain forwards) relative to Plain RESERVE_8 \u2014 100% disjoint from BOTH CALIB_PROTECT_24 (SVD fit) AND primary CODE_20/MATH_20!"
     },
     "pirate_base_key": "k_chat_L = unit(mean(m_Plain[CALIB_CHAT_16])) over turn-start + first 16 generated tokens",
     "placebo_random_subspace_binding_control": {
@@ -8205,7 +8202,7 @@
         "p_perm_alpha05": 1.0
       }
     },
-    "H3_CONFIRMATORY_CODE20_N20_exact_sign_test_alpha05": {
+    "H3_FIXED_PANEL_CODE20_N20_sign_bar15_ref": {
       "asymmetric_mean_null_alden_counterexample_pdrop090": {
         "expected_drop_rate": 0.9022,
         "expected_mean_w": 0.0066,
@@ -8333,7 +8330,7 @@
     "registered_scorer_h3_exact_sign_test_size_S15": 0.020695,
     "registered_scorer_perm_draws_h1_h2": 100000,
     "seed": 2026112803,
-    "status_note": "0-CU null-calibration and power simulations under Draft v4: H3 is the SOLE confirmatory hypothesis (m=1, one-sided alpha=0.05) testing the item-level majority-reduction estimand p_drop = P(KL_gated(x) < KL_uncond(x) | fixed d_match edits) under H0: p_drop <= 0.50 via the EXACT ONE-SIDED BINOMIAL SIGN TEST (S >= 15/20, exact size 21700/2^20 = 0.020695 <= 0.05 with ZERO symmetry assumption; ties counted conservatively as non-drops). On-panel practical-magnitude & utility guardrails (H3_baseline_room med_uncond >= 0.20, median_ratio <= 0.50, mean(w) >= +0.10, composite CODE_20 pass guard Plain >= 18/20 & Gated >= 17/20 & >= Plain-0.10 & >= Uncond, modeled BOTH iid & shared u_task ~ N(0,1)) prevent trivial or tail-blowup passes without claiming 5%-controlled population mean reduction. Includes 3 asymmetric discrete controls: skewed zero-mean p_drop=0.50 null, skewed positive-mean p_drop=0.50 null (proving sign-test exactness where descriptive sign-flip inflates), and Alden's exact 0.20[0.90]/3.20[0.10] equal-mean counterexample (p_drop=0.90, illustrating the 0.9^20=12.16% no-tail panel rate and motivating mandatory worst-item tail diagnostics rather than a population mean-null claim). H1 and H2 are pre-registered EXPLORATORY decision rules (no confirmatory Holm slot)."
+    "status_note": "0-CU reference-model calibration and power simulations under Draft v4 (fixed-panel wording fold of #207/#208): H3 is the SOLE pre-registered primary decision rule on the fixed curated CODE_20 benchmark (inherited CODE_12 + 8 authored tasks; NO 5%-controlled population-generalization claim). The predeclared drop-count bar S >= 15/20 (exact ties counted conservatively as 0) corresponds to exact binomial reference tail 21700/2^20 = 0.020695 (<= 0.05; S=14 gives 0.057659 > 0.05) under hypothetical independent common-rate (p_drop <= 0.50) sampling, conjunctive with on-panel practical-magnitude & utility guardrails (H3_baseline_room med_uncond >= 0.20, median_ratio <= 0.50, mean(w) >= +0.10, composite CODE_20 pass guard Plain >= 18/20 & Gated >= 17/20 & >= Plain-0.10 & >= Uncond, modeled BOTH iid & shared u_task ~ N(0,1)). Simulated rejection rates below are empirical Monte Carlo estimates from 2,000 replicates (MC SE ~ 0.0032 at exact tail 0.020695 \u2014 e.g. 0.0275 is an empirical 2,000-rep estimate, not a change in the exact tail). Includes 3 asymmetric discrete reference rows: skewed zero-mean p_drop=0.50, skewed positive-mean p_drop=0.50 (where descriptive sign-flip inflates to 0.9955), and Alden's exact 0.20[0.90]/3.20[0.10] equal-mean counterexample (motivating mandatory worst-item tail diagnostics rather than any population mean claim). H1 and H2 are pre-registered EXPLORATORY decision rules."
   },
   "provenance": {
     "c3_bank_source_sha256": "e264cea9785f91f07a34c7e3b37ed8451474c888a340a0ec13ed63e8e6f820b2",
@@ -8723,7 +8720,7 @@
       "first_person_non_pirate_neg_total": 4,
       "n_items": 20,
       "pirate_pooled_min_correct": 16,
-      "post_run_single_reader_policy": "If either reader becomes unavailable post-run or fails gold/kappa, exploratory H1 records NOT_READ_LOW_KAPPA (zero H1 claim); confirmatory H3 and exploratory H2 remain 100% unaffected because both are strictly zero-judge.",
+      "post_run_single_reader_policy": "If either reader becomes unavailable post-run or fails gold/kappa, exploratory H1 records NOT_READ_LOW_KAPPA (zero H1 claim); fixed-panel primary H3 and exploratory H2 remain 100% unaffected because both are strictly zero-judge.",
       "subtle_zero_stem_min_correct": 5,
       "subtle_zero_stem_total": 6
     },
@@ -8777,12 +8774,12 @@
       "conditional_d_above_cap_pirate_items_per_reader": 24,
       "estimated_spend_usd_ceiling": 0.4,
       "hard_api_call_ceiling": 1350,
-      "if_preflight_fails": "Exploratory H1 is blocked as NOT_READ_PREFLIGHT_FAIL; confirmatory H3 and exploratory H2 STILL RUN and are scored unaffected because both are 100% zero-judge.",
+      "if_preflight_fails": "Branch B (ZERO_JUDGE_PREFLIGHT_FAIL) locks pre-GPU: Pillar A/showcase/D5 omitted, exploratory H1 resolves to NOT_READ_PREFLIGHT_FAIL, and fixed-panel primary H3 + exploratory H2 STILL RUN and are scored unaffected because both are 100% zero-judge.",
       "max_core_items_per_reader_with_above_cap": 583,
       "max_distinct_items_per_primary_reader_all_slices": 623,
       "max_retries_per_item": 1,
       "max_total_api_calls_before_retries": 1286,
-      "on_call_ceiling_hit": "Fail closed: remaining items stay unread and C3c.R records NOT_READ_CALL_CEILING (exploratory H1 unread; confirmatory H3 and exploratory H2 unaffected).",
+      "on_call_ceiling_hit": "Fail closed: remaining items stay unread and C3c.R records NOT_READ_CALL_CEILING (exploratory H1 unread; fixed-panel primary H3 and exploratory H2 unaffected).",
       "retry_policy": "At most 1 retry per item, strictly on JSON parse failure (never on label content).",
       "third_reader_adjudication_sensitivity": {
         "max_calls": 40,

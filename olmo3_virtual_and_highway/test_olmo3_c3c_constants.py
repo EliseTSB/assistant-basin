@@ -124,7 +124,7 @@ class TestStageC3cConstantsAndBank(unittest.TestCase):
         pw = self.const["power_analysis_0cu"]
         self.assertEqual(pw["confirmatory_m"], 1)
         self.assertEqual(pw["registered_scorer_h3_exact_sign_test_critical_S"], 15)
-        h3 = pw["H3_CONFIRMATORY_CODE20_N20_exact_sign_test_alpha05"]
+        h3 = pw["H3_FIXED_PANEL_CODE20_N20_sign_bar15_ref"]
         # Symmetric & skewed p_drop=0.50 nulls all stay <= 0.045 (exact size 0.0207 <= 0.05)
         self.assertLessEqual(h3["null_symmetric_uncond0.50_ratio1.00"]["p_exact_binomial_sign_alpha05"], 0.045)
         self.assertEqual(h3["null_symmetric_uncond0.50_ratio1.00"]["p_composite_pass_iid"], 0.0)

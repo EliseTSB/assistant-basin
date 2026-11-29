@@ -94,13 +94,14 @@ class TestStageC3cDesignStdlib(unittest.TestCase):
             "FAIL",
         )
         for tok in (
-            "Option (a)", "SOLE Confirmatory Hypothesis", "BLOCKED_BY_C3c.0", "UNREAD_BASELINE_TOO_LOW",
+            "Option (a)", "SOLE Pre-Registered Primary Fixed-Benchmark Decision Rule", "BLOCKED_BY_C3c.0", "UNREAD_BASELINE_TOO_LOW",
             "d_match = max(S_pg ∩ S_pu)", "Crawford & Howell (1998)",
             "[0.85, 1.25]", "median_code_kl(Gated@d_match) / median_code_kl(Uncond@d_match) <= 0.50",
             "failed_co_primary_guards", "GATE_OOS_CODE_8", "GATE_OOS_MATH_8",
             "forged_records_then_os_exit", "pipe_garbage_spoof",
             "S >= 15 / 20", "0.020695", "FULL_PREFLIGHT_PASS", "ZERO_JUDGE_PREFLIGHT_FAIL",
             "NOT_APPLICABLE_BRANCH_B", "Dry Status Walkthrough A", "Dry Status Walkthrough B",
+            "NO 5%-controlled population-generalization claim",
         ):
             self.assertIn(tok, self.design, f"Missing token {tok!r} in design")
 
@@ -190,7 +191,7 @@ class TestStageC3cDesignStdlib(unittest.TestCase):
 
     def test_05_power_table_and_budget_pinned_in_design(self) -> None:
         pw = self.const["power_analysis_0cu"]
-        h3 = pw["H3_CONFIRMATORY_CODE20_N20_exact_sign_test_alpha05"]
+        h3 = pw["H3_FIXED_PANEL_CODE20_N20_sign_bar15_ref"]
         h1 = pw["H1_EXPLORATORY_N40_bar020_ws015_alpha05"]
         h2 = pw["H2_EXPLORATORY_N32_3bar_u050_ws035_alpha05"]
         for val in (
