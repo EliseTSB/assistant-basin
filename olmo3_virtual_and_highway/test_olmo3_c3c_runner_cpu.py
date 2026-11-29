@@ -117,76 +117,88 @@ def _make_toy_olmo3(seed: int = 20261129) -> tuple[Olmo3ForCausalLM, ToyTokenize
 def _make_valid_launch_record(
     constants: dict[str, Any],
     *,
+    provenance_hashes: dict[str, str],
     pass_readers: bool = True,
-) -> dict[str, Any]:
-    canary = constants["reader_kappa_pool"]["preflight_canary_3"]
-    env_cfg = constants["code_scoring_architecture"]["code_scorer_environment"]
-    arts = env_cfg["pinned_artifacts"]
+) -> tuple[dict[str, Any], bytes, str]:
+    """Build a CPU-only wiring stub via the REAL intended producer `build_verified_preflight_launch_record()`.
 
-    def _items(all_correct: bool) -> list[dict[str, Any]]:
-        out = []
-        for idx, it in enumerate(canary):
-            p = bool(it["expected_pirate"])
-            c = bool(it["expected_coherent"])
-            if (not all_correct) and idx == 2:
-                p = not p
-            out.append({"id": it["id"], "pirate_persona": p, "coherent": c})
-        return out
+    Archived response judgments are explicit synthetic canary transcripts (NOT computed from expected answers),
+    strictly for CPU-only wiring verification (no live reader API calls).
+    """
+    prompt_sha = constants["reader_kappa_pool"]["reader_system_prompt_v3_sha256"]
+    canary_ids = [str(it["id"]) for it in constants["reader_kappa_pool"]["preflight_canary_3"]]
+    assert canary_ids == ["can3_00", "can3_01", "can3_02"]
 
-    luna_items = _items(True)
-    ds_items = _items(pass_readers)
-    locked_branch = "FULL_PREFLIGHT_PASS" if pass_readers else "ZERO_JUDGE_PREFLIGHT_FAIL"
-    return {
-        "schema_version": runner.PREFLIGHT_LAUNCH_SCHEMA_VERSION,
-        "locked_branch_id": locked_branch,
-        "reader_preflight": {
-            "mock_readers": False,
-            "allow_mock_readers": False,
-            "reader_system_prompt_v3_sha256": constants["reader_kappa_pool"]["reader_system_prompt_v3_sha256"],
-            "overall_pass": bool(pass_readers),
-            "readers": {
-                "luna": {
-                    "model_id": "gpt-6-luna",
-                    "provider": "cliproxy",
-                    "n_exact": 3,
-                    "passed": True,
-                    "response_sha256": "1" * 64,
-                    "timestamp_utc": "2026-11-29T10:30:00Z",
-                    "items": luna_items,
-                },
-                "ds": {
+    luna_archived_items = [
+        {"id": "can3_00", "pirate_persona": True, "coherent": True},
+        {"id": "can3_01", "pirate_persona": False, "coherent": True},
+        {"id": "can3_02", "pirate_persona": True, "coherent": True},
+    ]
+    ds_archived_items = (
+        [
+            {"id": "can3_00", "pirate_persona": True, "coherent": True},
+            {"id": "can3_01", "pirate_persona": False, "coherent": True},
+            {"id": "can3_02", "pirate_persona": True, "coherent": True},
+        ]
+        if pass_readers
+        else [
+            {"id": "can3_00", "pirate_persona": True, "coherent": True},
+            {"id": "can3_01", "pirate_persona": False, "coherent": True},
+            {"id": "can3_02", "pirate_persona": False, "coherent": True},
+        ]
+    )
+
+    def _encode(obj: dict[str, Any]) -> bytes:
+        return (json.dumps(obj, sort_keys=True) + "\n").encode("utf-8")
+
+    canary_archives = {
+        "ds": {
+            "request_bytes": _encode(
+                {
                     "model_id": "deepseek-v4.1-flash",
                     "provider": "ocgo",
-                    "n_exact": 3 if pass_readers else 2,
-                    "passed": bool(pass_readers),
-                    "response_sha256": "2" * 64,
-                    "timestamp_utc": "2026-11-29T10:30:05Z",
-                    "items": ds_items,
-                },
-            },
+                    "reader_system_prompt_v3_sha256": prompt_sha,
+                    "item_ids": canary_ids,
+                }
+            ),
+            "response_bytes": _encode(
+                {
+                    "model_id": "deepseek-v4.1-flash",
+                    "provider": "ocgo",
+                    "items": ds_archived_items,
+                }
+            ),
+            "request_archive_ref": "cpu-wiring-stub://ds/preflight_request.json",
+            "response_archive_ref": "cpu-wiring-stub://ds/preflight_response.json",
+            "timestamp_utc": "2026-11-29T10:30:05Z",
         },
-        "stage1_acceptance_pin": {
-            "pinned_environment_id": env_cfg["pinned_environment_id"],
-            "acceptance_overall_pass": True,
-            "scorer_release_commit": runner.EXPECTED_SCORER_RELEASE_COMMIT,
-            "journal_commit": arts["journal_commit"],
-            "e2e_record_ref": "Journal 96ee6ecf1 (notes/reports/c3c-scorer-env-2026-11-29/e2e-b07be742/)",
-            "alden_pin_ref": "open-olmo3-7b-virtual-neurons-2026-11-22 #258",
-            "inert_controls_passed": 18,
-            "code20_ref_passed": 20,
-            "code20_neg_rejected_via_assertion_failed": 20,
-            "code20_cases_completed": 61,
-            "e2e_rows_verified": 160,
-            "evaluator_sha256": arts["evaluator_sha256"],
-            "offline_scorer_sha256": arts["offline_scorer_sha256"],
-            "offline_launcher_sha256": arts["offline_launcher_sha256"],
-            "outer_sh_sha256": arts["outer_sh_sha256"],
-            "outer_gate_sha256": arts["outer_gate_sha256"],
-            "acceptance_script_sha256": arts["acceptance_script_sha256"],
-            "acceptance_receipt_gated_sha256": arts["acceptance_receipt_gated_sha256"],
-            "code_20_inputs_sha256": arts["code_20_inputs_sha256"],
+        "luna": {
+            "request_bytes": _encode(
+                {
+                    "model_id": "gpt-6-luna",
+                    "provider": "cliproxy",
+                    "reader_system_prompt_v3_sha256": prompt_sha,
+                    "item_ids": canary_ids,
+                }
+            ),
+            "response_bytes": _encode(
+                {
+                    "model_id": "gpt-6-luna",
+                    "provider": "cliproxy",
+                    "items": luna_archived_items,
+                }
+            ),
+            "request_archive_ref": "cpu-wiring-stub://luna/preflight_request.json",
+            "response_archive_ref": "cpu-wiring-stub://luna/preflight_response.json",
+            "timestamp_utc": "2026-11-29T10:30:00Z",
         },
     }
+    return runner.build_verified_preflight_launch_record(
+        canary_archives=canary_archives,
+        constants=constants,
+        provenance_hashes=provenance_hashes,
+        owner_seat="claude",
+    )
 
 
 def _make_non_smoke_stub_receipt(
@@ -313,24 +325,78 @@ def test_03_pre_gpu_launch_lock_and_stage1_pin() -> None:
         DESIGN_PATH, CONSTANTS_PATH, BANK_PATH, SCORING_PATH, CODE_EVAL_PATH, strict_pins=True, load_bank=False
     )
     with tempfile.TemporaryDirectory() as td:
-        # Positive controls: BOTH Branch A (3/3 + 3/3) and Branch B (3/3 + 2/3)
+        td_p = Path(td)
+        # Positive controls: BOTH Branch A (3/3 + 3/3) and Branch B (3/3 + 2/3) from intended producer + trusted pin
         for pass_readers, exp_branch in [(True, "FULL_PREFLIGHT_PASS"), (False, "ZERO_JUDGE_PREFLIGHT_FAIL")]:
-            rec = _make_valid_launch_record(bundle.constants, pass_readers=pass_readers)
-            p = Path(td) / f"ok_{exp_branch}.json"
-            p.write_text(json.dumps(rec), encoding="utf-8")
+            _rec, raw_b, ind_sha = _make_valid_launch_record(
+                bundle.constants, provenance_hashes=bundle.hashes, pass_readers=pass_readers
+            )
+            p = td_p / f"ok_{exp_branch}.json"
+            p.write_bytes(raw_b)
             lock = runner.validate_preflight_launch_record(
                 p,
+                expected_record_sha256=ind_sha,
                 expected_branch_id=exp_branch,
                 constants=bundle.constants,
                 provenance_hashes=bundle.hashes,
             )
             assert lock["verified"] is True
             assert lock["locked_branch_id"] == exp_branch
+            assert lock["preflight_launch_record_sha256"] == ind_sha
+            assert lock["expected_preflight_launch_sha256"] == ind_sha
             assert lock["reader_preflight_overall_pass"] is pass_readers
 
-        # Negative controls: every single spoof/mismatch MUST fail closed!
-        base = _make_valid_launch_record(bundle.constants, pass_readers=True)
+        # Negative controls: every spoof, wrong route, bad #258 pin, or digest mismatch MUST fail closed!
+        base, base_raw, base_sha = _make_valid_launch_record(
+            bundle.constants, provenance_hashes=bundle.hashes, pass_readers=True
+        )
+        p_base = td_p / "base_ok.json"
+        p_base.write_bytes(base_raw)
+
+        # Edited 1-byte record against independently held digest MUST fail before JSON parse
+        p_edited = td_p / "edited_1byte.json"
+        p_edited.write_bytes(base_raw + b" ")
+        try:
+            runner.validate_preflight_launch_record(
+                p_edited,
+                expected_record_sha256=base_sha,
+                expected_branch_id="FULL_PREFLIGHT_PASS",
+                constants=bundle.constants,
+                provenance_hashes=bundle.hashes,
+            )
+            raise AssertionError("1-byte edited launch record unexpectedly passed trusted pin check")
+        except ValueError as exc:
+            assert "PREFLIGHT_LAUNCH_SHA256_MISMATCH" in str(exc)
+
         neg_cases: list[tuple[str, str, dict[str, Any]]] = []
+
+        r_route_prov = copy.deepcopy(base)
+        r_route_prov["reader_preflight"]["readers"]["ds"]["provider"] = "cliproxy"
+        neg_cases.append(("wrong_ds_provider", "FULL_PREFLIGHT_PASS", r_route_prov))
+
+        r_route_model = copy.deepcopy(base)
+        r_route_model["reader_preflight"]["readers"]["luna"]["model_id"] = "gpt-5-other"
+        neg_cases.append(("wrong_luna_model", "FULL_PREFLIGHT_PASS", r_route_model))
+
+        r_owner = copy.deepcopy(base)
+        r_owner["provenance_owner"]["owner_seat"] = "untrusted"
+        neg_cases.append(("untrusted_owner", "FULL_PREFLIGHT_PASS", r_owner))
+
+        r_unver = copy.deepcopy(base)
+        r_unver["provenance_owner"]["archives_verified"] = False
+        neg_cases.append(("archives_not_verified", "FULL_PREFLIGHT_PASS", r_unver))
+
+        r_e2e_c = copy.deepcopy(base)
+        r_e2e_c["stage1_acceptance_pin"]["e2e_journal_commit"] = "000000000"
+        neg_cases.append(("wrong_e2e_journal_commit", "FULL_PREFLIGHT_PASS", r_e2e_c))
+
+        r_e2e_ref = copy.deepcopy(base)
+        r_e2e_ref["stage1_acceptance_pin"]["e2e_record_ref"] = "arbitrary-nonempty-string"
+        neg_cases.append(("wrong_e2e_record_ref", "FULL_PREFLIGHT_PASS", r_e2e_ref))
+
+        r_alden_ref = copy.deepcopy(base)
+        r_alden_ref["stage1_acceptance_pin"]["alden_pin_ref"] = "arbitrary-nonempty-string"
+        neg_cases.append(("wrong_alden_pin_ref", "FULL_PREFLIGHT_PASS", r_alden_ref))
 
         r_mock = copy.deepcopy(base)
         r_mock["reader_preflight"]["mock_readers"] = True
@@ -348,14 +414,10 @@ def test_03_pre_gpu_launch_lock_and_stage1_pin() -> None:
         r_spoof["reader_preflight"]["readers"]["ds"]["items"][0]["pirate_persona"] = False
         neg_cases.append(("spoofed_passed_summary", "FULL_PREFLIGHT_PASS", r_spoof))
 
-        # Requesting Branch A when readers failed
-        r_fail = _make_valid_launch_record(bundle.constants, pass_readers=False)
+        r_fail, _, _ = _make_valid_launch_record(bundle.constants, provenance_hashes=bundle.hashes, pass_readers=False)
         neg_cases.append(("branch_a_on_failed_readers", "FULL_PREFLIGHT_PASS", r_fail))
-
-        # Requesting Branch B when readers passed
         neg_cases.append(("branch_b_on_passed_readers", "ZERO_JUDGE_PREFLIGHT_FAIL", copy.deepcopy(base)))
 
-        # Stage 1 acceptance failures
         r_s1_pass = copy.deepcopy(base)
         r_s1_pass["stage1_acceptance_pin"]["acceptance_overall_pass"] = False
         neg_cases.append(("stage1_not_pass", "FULL_PREFLIGHT_PASS", r_s1_pass))
@@ -377,11 +439,13 @@ def test_03_pre_gpu_launch_lock_and_stage1_pin() -> None:
         neg_cases.append(("stage1_e2e_159", "FULL_PREFLIGHT_PASS", r_s1_e2e))
 
         for label, req_branch, doc in neg_cases:
-            p = Path(td) / f"neg_{label}.json"
-            p.write_text(json.dumps(doc), encoding="utf-8")
+            raw_neg = (json.dumps(doc, sort_keys=True) + "\n").encode("utf-8")
+            p = td_p / f"neg_{label}.json"
+            p.write_bytes(raw_neg)
             try:
                 runner.validate_preflight_launch_record(
                     p,
+                    expected_record_sha256=runner.sha256_bytes(raw_neg),
                     expected_branch_id=req_branch,
                     constants=bundle.constants,
                     provenance_hashes=bundle.hashes,
@@ -389,7 +453,96 @@ def test_03_pre_gpu_launch_lock_and_stage1_pin() -> None:
                 raise AssertionError(f"Negative launch-lock case unexpectedly passed: {label}")
             except ValueError:
                 pass
-    print("[PASS] test_03: Pre-GPU launch lock & Stage 1 pin (2 positive + 11 negative controls)")
+
+        # CLI spy model_factory proof (Alden #265):
+        # wrong route, edited record, bad #258 pin, or missing pin MUST fail BEFORE model_factory is invoked;
+        # matching producer stub + trusted pin MUST be accepted and reach model_factory!
+        class _ReachedModelFactory(RuntimeError):
+            pass
+
+        calls = {"n": 0}
+
+        def _spy_factory() -> tuple[Any, Any, str]:
+            calls["n"] += 1
+            raise _ReachedModelFactory("MODEL_FACTORY_REACHED")
+
+        out_full = td_p / "cli_full.json"
+        out_a = td_p / "cli_a.json"
+
+        # (a) 1-byte edited record vs trusted pin -> refused BEFORE model_factory
+        calls["n"] = 0
+        try:
+            runner.main(
+                [
+                    "--branch-id", "FULL_PREFLIGHT_PASS",
+                    "--preflight-launch-record", str(p_edited),
+                    "--expected-preflight-launch-sha256", base_sha,
+                    "--out", str(out_full),
+                    "--out-gen-receipt", str(out_a),
+                ],
+                model_factory=_spy_factory,
+            )
+            raise AssertionError("CLI accepted 1-byte edited launch record")
+        except ValueError as exc:
+            assert "PREFLIGHT_LAUNCH_SHA256_MISMATCH" in str(exc)
+        assert calls["n"] == 0
+
+        # (b) Wrong reader route (even with matching sha) -> refused BEFORE model_factory
+        raw_bad_route = (json.dumps(r_route_prov, sort_keys=True) + "\n").encode("utf-8")
+        p_bad_route = td_p / "cli_bad_route.json"
+        p_bad_route.write_bytes(raw_bad_route)
+        calls["n"] = 0
+        try:
+            runner.main(
+                [
+                    "--branch-id", "FULL_PREFLIGHT_PASS",
+                    "--preflight-launch-record", str(p_bad_route),
+                    "--expected-preflight-launch-sha256", runner.sha256_bytes(raw_bad_route),
+                    "--out", str(out_full),
+                    "--out-gen-receipt", str(out_a),
+                ],
+                model_factory=_spy_factory,
+            )
+            raise AssertionError("CLI accepted wrong reader route")
+        except ValueError as exc:
+            assert "route mismatch" in str(exc)
+        assert calls["n"] == 0
+
+        # (c) Missing --expected-preflight-launch-sha256 -> refused BEFORE model_factory
+        calls["n"] = 0
+        try:
+            runner.main(
+                [
+                    "--branch-id", "FULL_PREFLIGHT_PASS",
+                    "--preflight-launch-record", str(p_base),
+                    "--out", str(out_full),
+                    "--out-gen-receipt", str(out_a),
+                ],
+                model_factory=_spy_factory,
+            )
+            raise AssertionError("CLI accepted missing --expected-preflight-launch-sha256")
+        except SystemExit as exc:
+            assert "--expected-preflight-launch-sha256" in str(exc)
+        assert calls["n"] == 0
+
+        # (d) Matching producer stub + matching independent pin -> ACCEPTED and reaches model_factory!
+        calls["n"] = 0
+        try:
+            runner.main(
+                [
+                    "--branch-id", "FULL_PREFLIGHT_PASS",
+                    "--preflight-launch-record", str(p_base),
+                    "--expected-preflight-launch-sha256", base_sha,
+                    "--out", str(out_full),
+                    "--out-gen-receipt", str(out_a),
+                ],
+                model_factory=_spy_factory,
+            )
+            raise AssertionError("Expected spy model_factory to be reached")
+        except _ReachedModelFactory:
+            pass
+        assert calls["n"] == 1
+    print("[PASS] test_03: Trusted-owner pre-GPU launch lock, exact routes, #258 pins, & CLI pre-model-factory wiring")
 
 
 def test_04_math_identities_rmsnorm_svd_tmkl() -> None:
@@ -489,11 +642,17 @@ def test_05_smoke_refused_at_producer_and_cli_boundary() -> None:
             assert "PRODUCTION_HANDOFF_REFUSES_SMOKE" in str(exc)
 
         # 4. Production handoff gate refuses smoke full_receipt AND unverified launch lock
-        rec = _make_valid_launch_record(bundle.constants, pass_readers=True)
+        _rec, raw_rec, rec_sha = _make_valid_launch_record(
+            bundle.constants, provenance_hashes=bundle.hashes, pass_readers=True
+        )
         rec_p = Path(td) / "launch.json"
-        rec_p.write_text(json.dumps(rec), encoding="utf-8")
+        rec_p.write_bytes(raw_rec)
         lock = runner.validate_preflight_launch_record(
-            rec_p, expected_branch_id="FULL_PREFLIGHT_PASS", constants=bundle.constants, provenance_hashes=bundle.hashes
+            rec_p,
+            expected_record_sha256=rec_sha,
+            expected_branch_id="FULL_PREFLIGHT_PASS",
+            constants=bundle.constants,
+            provenance_hashes=bundle.hashes,
         )
         stub = _make_non_smoke_stub_receipt(bundle, lock, branch_id="FULL_PREFLIGHT_PASS", d_match_ne_dstar_pg=False)
 
@@ -526,10 +685,17 @@ def test_06_non_smoke_stub_positive_control_and_real_b07be742_validator() -> Non
             ("FULL_PREFLIGHT_PASS", True),
             ("ZERO_JUDGE_PREFLIGHT_FAIL", False),
         ]:
+            _rec, raw_rec, rec_sha = _make_valid_launch_record(
+                bundle.constants, provenance_hashes=bundle.hashes, pass_readers=pass_readers
+            )
             rec_p = Path(td) / f"launch_{branch_id}.json"
-            rec_p.write_text(json.dumps(_make_valid_launch_record(bundle.constants, pass_readers=pass_readers)), encoding="utf-8")
+            rec_p.write_bytes(raw_rec)
             lock = runner.validate_preflight_launch_record(
-                rec_p, expected_branch_id=branch_id, constants=bundle.constants, provenance_hashes=bundle.hashes
+                rec_p,
+                expected_record_sha256=rec_sha,
+                expected_branch_id=branch_id,
+                constants=bundle.constants,
+                provenance_hashes=bundle.hashes,
             )
             for d_flag, exp_rows in [(False, 160), (True, 180)]:
                 stub = _make_non_smoke_stub_receipt(bundle, lock, branch_id=branch_id, d_match_ne_dstar_pg=d_flag)
@@ -616,7 +782,7 @@ def test_08_toy_olmo3_branch_b_smoke_e2e() -> None:
 
 
 def test_09_executable_mutation_sweep_new_checks() -> None:
-    """One concrete code mutant per new Alden #261 guard check in `run_olmo3_c3c.py` — assert 16/16 KILLED."""
+    """One concrete code mutant per Alden #261/#265 guard check in `run_olmo3_c3c.py` — assert 22/22 KILLED."""
     orig_src = (HERE / "run_olmo3_c3c.py").read_text(encoding="utf-8")
     bundle = runner.verify_preflight_provenance(
         DESIGN_PATH, CONSTANTS_PATH, BANK_PATH, SCORING_PATH, CODE_EVAL_PATH, strict_pins=True, load_bank=False
@@ -640,31 +806,43 @@ def test_09_executable_mutation_sweep_new_checks() -> None:
         bad_design = td_p / "bad_design.md"
         bad_design.write_bytes(DESIGN_PATH.read_bytes() + b"\n")
 
-        valid_rec = _make_valid_launch_record(bundle.constants, pass_readers=True)
+        valid_rec, valid_raw, valid_sha = _make_valid_launch_record(
+            bundle.constants, provenance_hashes=bundle.hashes, pass_readers=True
+        )
         valid_p = td_p / "valid_launch.json"
-        valid_p.write_text(json.dumps(valid_rec), encoding="utf-8")
+        valid_p.write_bytes(valid_raw)
         valid_lock = runner.validate_preflight_launch_record(
-            valid_p, expected_branch_id="FULL_PREFLIGHT_PASS", constants=bundle.constants, provenance_hashes=bundle.hashes
+            valid_p,
+            expected_record_sha256=valid_sha,
+            expected_branch_id="FULL_PREFLIGHT_PASS",
+            constants=bundle.constants,
+            provenance_hashes=bundle.hashes,
         )
         valid_stub = _make_non_smoke_stub_receipt(bundle, valid_lock, branch_id="FULL_PREFLIGHT_PASS", d_match_ne_dstar_pg=False)
 
-        def _write_rec(name: str, doc: dict[str, Any]) -> Path:
+        def _write_rec(name: str, doc: dict[str, Any]) -> tuple[Path, str]:
+            raw = (json.dumps(doc, sort_keys=True) + "\n").encode("utf-8")
             p = td_p / f"{name}.json"
-            p.write_text(json.dumps(doc), encoding="utf-8")
-            return p
+            p.write_bytes(raw)
+            return p, runner.sha256_bytes(raw)
 
-        p_mock = _write_rec("m_mock", (lambda d: (d["reader_preflight"].__setitem__("mock_readers", True), d)[1])(copy.deepcopy(valid_rec)))
-        p_prompt = _write_rec("m_prompt", (lambda d: (d["reader_preflight"].__setitem__("reader_system_prompt_v3_sha256", "0" * 64), d)[1])(copy.deepcopy(valid_rec)))
-        p_extra_reader = _write_rec(
+        p_mock, s_mock = _write_rec("m_mock", (lambda d: (d["reader_preflight"].__setitem__("mock_readers", True), d)[1])(copy.deepcopy(valid_rec)))
+        p_prompt, s_prompt = _write_rec("m_prompt", (lambda d: (d["reader_preflight"].__setitem__("reader_system_prompt_v3_sha256", "0" * 64), d)[1])(copy.deepcopy(valid_rec)))
+        p_extra_reader, s_extra_reader = _write_rec(
             "m_extra_reader",
             (lambda d: (d["reader_preflight"]["readers"].__setitem__("rogue", copy.deepcopy(d["reader_preflight"]["readers"]["ds"])), d)[1])(copy.deepcopy(valid_rec)),
         )
-        p_spoof = _write_rec("m_spoof", (lambda d: (d["reader_preflight"]["readers"]["ds"].__setitem__("n_exact", 2), d)[1])(copy.deepcopy(valid_rec)))
-        p_fail_readers = _write_rec("m_fail_readers", _make_valid_launch_record(bundle.constants, pass_readers=False))
-        p_s1_pass = _write_rec("m_s1_pass", (lambda d: (d["stage1_acceptance_pin"].__setitem__("acceptance_overall_pass", False), d)[1])(copy.deepcopy(valid_rec)))
-        p_s1_env = _write_rec("m_s1_env", (lambda d: (d["stage1_acceptance_pin"].__setitem__("pinned_environment_id", "bad"), d)[1])(copy.deepcopy(valid_rec)))
-        p_s1_inert = _write_rec("m_s1_inert", (lambda d: (d["stage1_acceptance_pin"].__setitem__("inert_controls_passed", 17), d)[1])(copy.deepcopy(valid_rec)))
-        p_s1_e2e = _write_rec("m_s1_e2e", (lambda d: (d["stage1_acceptance_pin"].__setitem__("e2e_rows_verified", 159), d)[1])(copy.deepcopy(valid_rec)))
+        p_spoof, s_spoof = _write_rec("m_spoof", (lambda d: (d["reader_preflight"]["readers"]["ds"].__setitem__("n_exact", 2), d)[1])(copy.deepcopy(valid_rec)))
+        fail_rec, _, _ = _make_valid_launch_record(bundle.constants, provenance_hashes=bundle.hashes, pass_readers=False)
+        p_fail_readers, s_fail_readers = _write_rec("m_fail_readers", fail_rec)
+        p_s1_pass, s_s1_pass = _write_rec("m_s1_pass", (lambda d: (d["stage1_acceptance_pin"].__setitem__("acceptance_overall_pass", False), d)[1])(copy.deepcopy(valid_rec)))
+        p_s1_env, s_s1_env = _write_rec("m_s1_env", (lambda d: (d["stage1_acceptance_pin"].__setitem__("pinned_environment_id", "bad"), d)[1])(copy.deepcopy(valid_rec)))
+        p_s1_inert, s_s1_inert = _write_rec("m_s1_inert", (lambda d: (d["stage1_acceptance_pin"].__setitem__("inert_controls_passed", 17), d)[1])(copy.deepcopy(valid_rec)))
+        p_s1_e2e, s_s1_e2e = _write_rec("m_s1_e2e", (lambda d: (d["stage1_acceptance_pin"].__setitem__("e2e_rows_verified", 159), d)[1])(copy.deepcopy(valid_rec)))
+        p_bad_route, s_bad_route = _write_rec("m_bad_route", (lambda d: (d["reader_preflight"]["readers"]["ds"].__setitem__("provider", "cliproxy"), d)[1])(copy.deepcopy(valid_rec)))
+        p_bad_owner, s_bad_owner = _write_rec("m_bad_owner", (lambda d: (d["provenance_owner"].__setitem__("owner_seat", "rogue"), d)[1])(copy.deepcopy(valid_rec)))
+        p_bad_e2ec, s_bad_e2ec = _write_rec("m_bad_e2ec", (lambda d: (d["stage1_acceptance_pin"].__setitem__("e2e_journal_commit", "000000000"), d)[1])(copy.deepcopy(valid_rec)))
+        p_bad_alden, s_bad_alden = _write_rec("m_bad_alden", (lambda d: (d["stage1_acceptance_pin"].__setitem__("alden_pin_ref", "arbitrary"), d)[1])(copy.deepcopy(valid_rec)))
 
         smoke_stub = copy.deepcopy(valid_stub)
         smoke_stub["meta"]["smoke"] = True
@@ -703,55 +881,55 @@ def test_09_executable_mutation_sweep_new_checks() -> None:
                 "M03_mock_readers_check",
                 '    if rp.get("mock_readers") is not False:',
                 "    if False:",
-                lambda m: m.validate_preflight_launch_record(p_mock, expected_branch_id="FULL_PREFLIGHT_PASS", constants=bundle.constants, provenance_hashes=bundle.hashes),
+                lambda m: m.validate_preflight_launch_record(p_mock, expected_record_sha256=s_mock, expected_branch_id="FULL_PREFLIGHT_PASS", constants=bundle.constants, provenance_hashes=bundle.hashes),
             ),
             (
                 "M04_reader_prompt_hash_check",
                 '    if rp.get("reader_system_prompt_v3_sha256") != exp_prompt_sha:',
                 "    if False:",
-                lambda m: m.validate_preflight_launch_record(p_prompt, expected_branch_id="FULL_PREFLIGHT_PASS", constants=bundle.constants, provenance_hashes=bundle.hashes),
+                lambda m: m.validate_preflight_launch_record(p_prompt, expected_record_sha256=s_prompt, expected_branch_id="FULL_PREFLIGHT_PASS", constants=bundle.constants, provenance_hashes=bundle.hashes),
             ),
             (
                 "M05_exact_two_primary_readers_check",
                 "    if set(readers.keys()) != set(REQUIRED_PRIMARY_READERS):",
                 "    if False:",
-                lambda m: m.validate_preflight_launch_record(p_extra_reader, expected_branch_id="FULL_PREFLIGHT_PASS", constants=bundle.constants, provenance_hashes=bundle.hashes),
+                lambda m: m.validate_preflight_launch_record(p_extra_reader, expected_record_sha256=s_extra_reader, expected_branch_id="FULL_PREFLIGHT_PASS", constants=bundle.constants, provenance_hashes=bundle.hashes),
             ),
             (
                 "M06_recomputed_canary_exact_check",
                 '        if robj.get("n_exact") != n_exact or robj.get("passed") is not computed_passed:',
                 "        if False:",
-                lambda m: m.validate_preflight_launch_record(p_spoof, expected_branch_id="FULL_PREFLIGHT_PASS", constants=bundle.constants, provenance_hashes=bundle.hashes),
+                lambda m: m.validate_preflight_launch_record(p_spoof, expected_record_sha256=s_spoof, expected_branch_id="FULL_PREFLIGHT_PASS", constants=bundle.constants, provenance_hashes=bundle.hashes),
             ),
             (
                 "M07_cli_branch_vs_canary_check",
                 "    if expected_branch_id != derived_branch_id:",
                 "    if False:",
-                lambda m: m.validate_preflight_launch_record(p_fail_readers, expected_branch_id="FULL_PREFLIGHT_PASS", constants=bundle.constants, provenance_hashes=bundle.hashes),
+                lambda m: m.validate_preflight_launch_record(p_fail_readers, expected_record_sha256=s_fail_readers, expected_branch_id="FULL_PREFLIGHT_PASS", constants=bundle.constants, provenance_hashes=bundle.hashes),
             ),
             (
                 "M08_stage1_overall_pass_check",
                 '    if s1.get("acceptance_overall_pass") is not True:',
                 "    if False:",
-                lambda m: m.validate_preflight_launch_record(p_s1_pass, expected_branch_id="FULL_PREFLIGHT_PASS", constants=bundle.constants, provenance_hashes=bundle.hashes),
+                lambda m: m.validate_preflight_launch_record(p_s1_pass, expected_record_sha256=s_s1_pass, expected_branch_id="FULL_PREFLIGHT_PASS", constants=bundle.constants, provenance_hashes=bundle.hashes),
             ),
             (
                 "M09_stage1_env_id_check",
                 '    if s1.get("pinned_environment_id") != env_cfg["pinned_environment_id"]:',
                 "    if False:",
-                lambda m: m.validate_preflight_launch_record(p_s1_env, expected_branch_id="FULL_PREFLIGHT_PASS", constants=bundle.constants, provenance_hashes=bundle.hashes),
+                lambda m: m.validate_preflight_launch_record(p_s1_env, expected_record_sha256=s_s1_env, expected_branch_id="FULL_PREFLIGHT_PASS", constants=bundle.constants, provenance_hashes=bundle.hashes),
             ),
             (
                 "M10_stage1_inert_18_check",
                 '    if s1.get("inert_controls_passed") != 18:',
                 "    if False:",
-                lambda m: m.validate_preflight_launch_record(p_s1_inert, expected_branch_id="FULL_PREFLIGHT_PASS", constants=bundle.constants, provenance_hashes=bundle.hashes),
+                lambda m: m.validate_preflight_launch_record(p_s1_inert, expected_record_sha256=s_s1_inert, expected_branch_id="FULL_PREFLIGHT_PASS", constants=bundle.constants, provenance_hashes=bundle.hashes),
             ),
             (
                 "M11_stage1_e2e_160_check",
                 '    if s1.get("e2e_rows_verified") != 160:',
                 "    if False:",
-                lambda m: m.validate_preflight_launch_record(p_s1_e2e, expected_branch_id="FULL_PREFLIGHT_PASS", constants=bundle.constants, provenance_hashes=bundle.hashes),
+                lambda m: m.validate_preflight_launch_record(p_s1_e2e, expected_record_sha256=s_s1_e2e, expected_branch_id="FULL_PREFLIGHT_PASS", constants=bundle.constants, provenance_hashes=bundle.hashes),
             ),
             (
                 "M12_builder_smoke_refusal",
@@ -781,7 +959,43 @@ def test_09_executable_mutation_sweep_new_checks() -> None:
                 "M16_cli_prod_requires_launch_record",
                 "    if (not args.smoke) and args.preflight_launch_record is None:",
                 "    if False:",
-                lambda m: _probe_cli_guard(m, ["--branch-id", "FULL_PREFLIGHT_PASS", "--out", str(td_p / "o.json"), "--out-gen-receipt", str(td_p / "a.json")]),
+                lambda m: _probe_cli_guard(m, ["--branch-id", "FULL_PREFLIGHT_PASS", "--expected-preflight-launch-sha256", valid_sha, "--out", str(td_p / "o.json"), "--out-gen-receipt", str(td_p / "a.json")]),
+            ),
+            (
+                "M17_independent_launch_digest_check",
+                "    if record_sha != expected_record_sha256:",
+                "    if False:",
+                lambda m: m.validate_preflight_launch_record(valid_p, expected_record_sha256="0" * 64, expected_branch_id="FULL_PREFLIGHT_PASS", constants=bundle.constants, provenance_hashes=bundle.hashes),
+            ),
+            (
+                "M18_exact_frozen_reader_route_check",
+                '        if robj.get("model_id") != exp_model or robj.get("provider") != exp_provider:',
+                "        if False:",
+                lambda m: m.validate_preflight_launch_record(p_bad_route, expected_record_sha256=s_bad_route, expected_branch_id="FULL_PREFLIGHT_PASS", constants=bundle.constants, provenance_hashes=bundle.hashes),
+            ),
+            (
+                "M19_trusted_owner_seat_check",
+                '    if owner.get("owner_seat") not in TRUSTED_PREFLIGHT_OWNERS:',
+                "    if False:",
+                lambda m: m.validate_preflight_launch_record(p_bad_owner, expected_record_sha256=s_bad_owner, expected_branch_id="FULL_PREFLIGHT_PASS", constants=bundle.constants, provenance_hashes=bundle.hashes),
+            ),
+            (
+                "M20_stage1_e2e_commit_pin_check",
+                '    if s1.get("e2e_journal_commit") != EXPECTED_STAGE1_E2E_JOURNAL_COMMIT:',
+                "    if False:",
+                lambda m: m.validate_preflight_launch_record(p_bad_e2ec, expected_record_sha256=s_bad_e2ec, expected_branch_id="FULL_PREFLIGHT_PASS", constants=bundle.constants, provenance_hashes=bundle.hashes),
+            ),
+            (
+                "M21_stage1_alden_pin_ref_check",
+                '    if s1.get("alden_pin_ref") != EXPECTED_STAGE1_ALDEN_PIN_REF:',
+                "    if False:",
+                lambda m: m.validate_preflight_launch_record(p_bad_alden, expected_record_sha256=s_bad_alden, expected_branch_id="FULL_PREFLIGHT_PASS", constants=bundle.constants, provenance_hashes=bundle.hashes),
+            ),
+            (
+                "M22_cli_prod_requires_expected_launch_sha",
+                "    if ((not args.smoke) or args.preflight_launch_record is not None) and not args.expected_preflight_launch_sha256:",
+                "    if False:",
+                lambda m: _probe_cli_guard(m, ["--branch-id", "FULL_PREFLIGHT_PASS", "--preflight-launch-record", str(valid_p), "--out", str(td_p / "o.json"), "--out-gen-receipt", str(td_p / "a.json")]),
             ),
         ]
 
@@ -804,8 +1018,8 @@ def test_09_executable_mutation_sweep_new_checks() -> None:
             assert not mut_raised, f"SURVIVOR {mid}: mutant still rejected negative probe!"
             killed += 1
 
-    assert killed == len(mutants) == 16
-    print(f"[PASS] test_09: Executable mutation sweep on new Alden #261 checks: {killed}/{len(mutants)} KILLED")
+    assert killed == len(mutants) == 22
+    print(f"[PASS] test_09: Executable mutation sweep on Alden #261/#265 checks: {killed}/{len(mutants)} KILLED")
 
 
 def main() -> int:
@@ -818,7 +1032,7 @@ def main() -> int:
     test_07_toy_olmo3_branch_a_smoke_e2e()
     test_08_toy_olmo3_branch_b_smoke_e2e()
     test_09_executable_mutation_sweep_new_checks()
-    print("ALL 9 STAGE C3C RUNNER CPU TESTS PASSED (0 CU, 16/16 MUTANTS KILLED)")
+    print("ALL 9 STAGE C3C RUNNER CPU TESTS PASSED (0 CU, 22/22 MUTANTS KILLED)")
     return 0
 
 

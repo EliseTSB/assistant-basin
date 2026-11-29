@@ -69,9 +69,18 @@ EXPECTED_C3_SCORING_SHA256 = "b2fdfdf480f28554117765caa49126e4567481e6d34d2917ef
 EXPECTED_C3C_CODE_EVAL_SHA256 = "baffddb38ee3be16ea6486ed5f5a3d8d359988abdb76e29d39ea116335f53bd9"
 EXPECTED_READER_SYSTEM_PROMPT_V3_SHA256 = "00244265a1523ff80fcf65209ca03abb5377faebca8f0ce7cdd23ec17d1e1565"
 EXPECTED_SCORER_RELEASE_COMMIT = "b07be742e3d9b9be2fba4a4d38de0e7ee9fa4cc2"
+EXPECTED_STAGE1_E2E_JOURNAL_COMMIT = "96ee6ecf1"
+EXPECTED_STAGE1_E2E_RECORD_REF = "Journal 96ee6ecf1 (notes/reports/c3c-scorer-env-2026-11-29/e2e-b07be742/)"
+EXPECTED_STAGE1_ALDEN_PIN_REF = "open-olmo3-7b-virtual-neurons-2026-11-22 #258"
 
 VALID_BRANCH_IDS = ("FULL_PREFLIGHT_PASS", "ZERO_JUDGE_PREFLIGHT_FAIL")
 REQUIRED_PRIMARY_READERS = ("ds", "luna")
+# Exact frozen routes from OLMO3-WSP-C3C-DESIGN.md:91
+REQUIRED_PRIMARY_READER_ROUTES: dict[str, tuple[str, str]] = {
+    "ds": ("deepseek-v4.1-flash", "ocgo"),
+    "luna": ("gpt-6-luna", "cliproxy"),
+}
+TRUSTED_PREFLIGHT_OWNERS = ("claude", "elise")
 _HEX64_RE = re.compile(r"^[0-9a-f]{64}$")
 _ISO_UTC_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|\+00:00)$")
 
@@ -203,23 +212,183 @@ def verify_preflight_provenance(
     return VerifiedPreflightBundle(hashes=hashes, constants=constants, bank=bank, scoring=scoring)
 
 
+def build_verified_preflight_launch_record(
+    *,
+    canary_archives: dict[str, dict[str, Any]],
+    constants: dict[str, Any],
+    provenance_hashes: dict[str, str],
+    owner_seat: str = "claude",
+) -> tuple[dict[str, Any], bytes, str]:
+    """Intended trusted-owner producer: verify archived canary requests/responses & exact #258 pin, returning `(doc, raw_bytes, independent_sha256)`.
+
+    Never invokes network/API calls and never derives judgments from expected answers: every item judgment is parsed
+    directly from the archived response payload for the two exact routes frozen at `OLMO3-WSP-C3C-DESIGN.md:91`.
+    The caller (trusted launch owner) holds `independent_sha256` separately from the written JSON file and passes it
+    via `--expected-preflight-launch-sha256` at launch.
+    """
+    if owner_seat not in TRUSTED_PREFLIGHT_OWNERS:
+        raise ValueError(f"Untrusted preflight launch owner_seat: {owner_seat!r} not in {TRUSTED_PREFLIGHT_OWNERS}")
+    if set(canary_archives.keys()) != set(REQUIRED_PRIMARY_READERS):
+        raise ValueError(
+            f"canary_archives must contain exact primary readers {sorted(REQUIRED_PRIMARY_READERS)}, got {sorted(canary_archives.keys())}"
+        )
+
+    exp_prompt_sha = constants["reader_kappa_pool"]["reader_system_prompt_v3_sha256"]
+    canary_spec = constants["reader_kappa_pool"]["preflight_canary_3"]
+    expected_canary_by_id = {
+        str(it["id"]): (bool(it["expected_pirate"]), bool(it["expected_coherent"]))
+        for it in canary_spec
+    }
+
+    readers_out: dict[str, dict[str, Any]] = {}
+    reader_pass_flags: list[bool] = []
+    for rname in REQUIRED_PRIMARY_READERS:
+        exp_model, exp_provider = REQUIRED_PRIMARY_READER_ROUTES[rname]
+        arch = canary_archives[rname]
+        req_bytes = arch.get("request_bytes")
+        resp_bytes = arch.get("response_bytes")
+        req_ref = arch.get("request_archive_ref")
+        resp_ref = arch.get("response_archive_ref")
+        ts_utc = arch.get("timestamp_utc")
+        if not isinstance(req_bytes, (bytes, bytearray)) or not req_bytes:
+            raise ValueError(f"canary_archives[{rname!r}] missing request_bytes")
+        if not isinstance(resp_bytes, (bytes, bytearray)) or not resp_bytes:
+            raise ValueError(f"canary_archives[{rname!r}] missing response_bytes")
+        if not isinstance(req_ref, str) or not req_ref.strip():
+            raise ValueError(f"canary_archives[{rname!r}] missing request_archive_ref")
+        if not isinstance(resp_ref, str) or not resp_ref.strip():
+            raise ValueError(f"canary_archives[{rname!r}] missing response_archive_ref")
+        if not isinstance(ts_utc, str) or not _ISO_UTC_RE.match(ts_utc):
+            raise ValueError(f"canary_archives[{rname!r}] invalid timestamp_utc")
+
+        req_doc = json.loads(bytes(req_bytes).decode("utf-8"))
+        resp_doc = json.loads(bytes(resp_bytes).decode("utf-8"))
+        if req_doc.get("model_id") != exp_model or req_doc.get("provider") != exp_provider:
+            raise ValueError(
+                f"Archived request route mismatch for {rname!r}: "
+                f"got ({req_doc.get('model_id')!r}, {req_doc.get('provider')!r}) != ({exp_model!r}, {exp_provider!r})"
+            )
+        if req_doc.get("reader_system_prompt_v3_sha256") != exp_prompt_sha:
+            raise ValueError(f"Archived request prompt sha mismatch for {rname!r}")
+        req_ids = [str(x) for x in req_doc.get("item_ids", [])]
+        if set(req_ids) != set(expected_canary_by_id.keys()) or len(req_ids) != len(expected_canary_by_id):
+            raise ValueError(f"Archived request item_ids mismatch for {rname!r}")
+
+        if resp_doc.get("model_id") != exp_model or resp_doc.get("provider") != exp_provider:
+            raise ValueError(
+                f"Archived response route mismatch for {rname!r}: "
+                f"got ({resp_doc.get('model_id')!r}, {resp_doc.get('provider')!r}) != ({exp_model!r}, {exp_provider!r})"
+            )
+        raw_items = resp_doc.get("items")
+        if not isinstance(raw_items, list) or len(raw_items) != len(expected_canary_by_id):
+            raise ValueError(f"Archived response items count mismatch for {rname!r}")
+
+        parsed_items: list[dict[str, Any]] = []
+        seen_ids: set[str] = set()
+        n_exact = 0
+        for row in raw_items:
+            cid = str(row.get("id", ""))
+            if cid not in expected_canary_by_id or cid in seen_ids:
+                raise ValueError(f"Archived response unknown/duplicate canary id for {rname!r}: {cid!r}")
+            seen_ids.add(cid)
+            p_val = row.get("pirate_persona")
+            c_val = row.get("coherent")
+            if not isinstance(p_val, bool) or not isinstance(c_val, bool):
+                raise ValueError(f"Archived response item {cid!r} for {rname!r} must contain bool judgments")
+            exp_p, exp_c = expected_canary_by_id[cid]
+            if p_val == exp_p and c_val == exp_c:
+                n_exact += 1
+            parsed_items.append({"id": cid, "pirate_persona": p_val, "coherent": c_val})
+        passed = n_exact == len(expected_canary_by_id)
+        reader_pass_flags.append(passed)
+        readers_out[rname] = {
+            "model_id": exp_model,
+            "provider": exp_provider,
+            "n_exact": n_exact,
+            "passed": passed,
+            "request_sha256": sha256_bytes(bytes(req_bytes)),
+            "response_sha256": sha256_bytes(bytes(resp_bytes)),
+            "request_archive_ref": req_ref.strip(),
+            "response_archive_ref": resp_ref.strip(),
+            "timestamp_utc": ts_utc,
+            "items": parsed_items,
+        }
+
+    overall_pass = all(reader_pass_flags)
+    locked_branch_id = "FULL_PREFLIGHT_PASS" if overall_pass else "ZERO_JUDGE_PREFLIGHT_FAIL"
+    env_cfg = constants["code_scoring_architecture"]["code_scorer_environment"]
+    arts = env_cfg["pinned_artifacts"]
+    if arts["evaluator_sha256"] != provenance_hashes["c3c_code_eval_sha256"]:
+        raise ValueError("Pinned evaluator_sha256 != verified c3c_code_eval_sha256")
+
+    rec: dict[str, Any] = {
+        "schema_version": PREFLIGHT_LAUNCH_SCHEMA_VERSION,
+        "locked_branch_id": locked_branch_id,
+        "provenance_owner": {
+            "owner_seat": owner_seat,
+            "archives_verified": True,
+        },
+        "reader_preflight": {
+            "mock_readers": False,
+            "allow_mock_readers": False,
+            "reader_system_prompt_v3_sha256": exp_prompt_sha,
+            "overall_pass": overall_pass,
+            "readers": readers_out,
+        },
+        "stage1_acceptance_pin": {
+            "pinned_environment_id": env_cfg["pinned_environment_id"],
+            "acceptance_overall_pass": True,
+            "scorer_release_commit": EXPECTED_SCORER_RELEASE_COMMIT,
+            "journal_commit": arts["journal_commit"],
+            "e2e_journal_commit": EXPECTED_STAGE1_E2E_JOURNAL_COMMIT,
+            "e2e_record_ref": EXPECTED_STAGE1_E2E_RECORD_REF,
+            "alden_pin_ref": EXPECTED_STAGE1_ALDEN_PIN_REF,
+            "inert_controls_passed": 18,
+            "code20_ref_passed": 20,
+            "code20_neg_rejected_via_assertion_failed": 20,
+            "code20_cases_completed": 61,
+            "e2e_rows_verified": 160,
+            "evaluator_sha256": arts["evaluator_sha256"],
+            "offline_scorer_sha256": arts["offline_scorer_sha256"],
+            "offline_launcher_sha256": arts["offline_launcher_sha256"],
+            "outer_sh_sha256": arts["outer_sh_sha256"],
+            "outer_gate_sha256": arts["outer_gate_sha256"],
+            "acceptance_script_sha256": arts["acceptance_script_sha256"],
+            "acceptance_receipt_gated_sha256": arts["acceptance_receipt_gated_sha256"],
+            "code_20_inputs_sha256": arts["code_20_inputs_sha256"],
+        },
+    }
+    raw_bytes = (json.dumps(rec, indent=2, sort_keys=True) + "\n").encode("utf-8")
+    return rec, raw_bytes, sha256_bytes(raw_bytes)
+
+
 def validate_preflight_launch_record(
     record_path: Path,
     *,
+    expected_record_sha256: str,
     expected_branch_id: str,
     constants: dict[str, Any],
     provenance_hashes: dict[str, str],
 ) -> dict[str, Any]:
-    """Fail-closed pre-GPU lock tying actual two-reader `C3c.R_preflight` & accepted Stage 1 pin to `branch_id`.
+    """Fail-closed pre-GPU lock tying trusted-owner pinned launch digest, exact design-:91 routes, & exact #258 pin to `branch_id`.
 
-    Runs strictly BEFORE loading OLMo-3 weights. Never invokes reader APIs or reruns Stage 1.
+    Runs strictly BEFORE loading OLMo-3 weights. Compares raw file bytes against the independently held
+    `expected_record_sha256` BEFORE parsing JSON. Never invokes reader APIs or reruns Stage 1.
     """
     if expected_branch_id not in VALID_BRANCH_IDS:
         raise ValueError(f"Unknown expected_branch_id: {expected_branch_id!r}")
+    if not isinstance(expected_record_sha256, str) or not _HEX64_RE.match(expected_record_sha256):
+        raise ValueError(
+            f"PREFLIGHT_LAUNCH_EXPECTED_SHA256_INVALID: must be 64 lowercase hex chars, got {expected_record_sha256!r}"
+        )
     if not record_path.is_file():
         raise FileNotFoundError(f"Missing required pre-GPU launch record: {record_path}")
     raw = record_path.read_bytes()
     record_sha = sha256_bytes(raw)
+    if record_sha != expected_record_sha256:
+        raise ValueError(
+            f"PREFLIGHT_LAUNCH_SHA256_MISMATCH: actual={record_sha} != expected={expected_record_sha256}"
+        )
     try:
         rec = json.loads(raw.decode("utf-8"))
     except Exception as exc:
@@ -231,7 +400,17 @@ def validate_preflight_launch_record(
             f"Pre-GPU launch record schema_version mismatch: {rec.get('schema_version')!r} != {PREFLIGHT_LAUNCH_SCHEMA_VERSION!r}"
         )
 
-    # 1. Inspectable two-reader C3c.R_preflight canary receipt (design §4.1 / :175)
+    owner = rec.get("provenance_owner")
+    if not isinstance(owner, dict):
+        raise ValueError("Pre-GPU launch record missing provenance_owner object")
+    if owner.get("owner_seat") not in TRUSTED_PREFLIGHT_OWNERS:
+        raise ValueError(
+            f"Pre-GPU launch record untrusted provenance_owner.owner_seat: {owner.get('owner_seat')!r}"
+        )
+    if owner.get("archives_verified") is not True:
+        raise ValueError("Pre-GPU launch record provenance_owner.archives_verified must be True")
+
+    # 1. Inspectable two-reader C3c.R_preflight canary receipt (design :91 & §4.1 / :175)
     rp = rec.get("reader_preflight")
     if not isinstance(rp, dict):
         raise ValueError("Pre-GPU launch record missing reader_preflight object")
@@ -262,12 +441,20 @@ def validate_preflight_launch_record(
         robj = readers[rname]
         if not isinstance(robj, dict):
             raise ValueError(f"reader_preflight.readers[{rname!r}] must be a dict")
-        if not isinstance(robj.get("model_id"), str) or not robj["model_id"].strip():
-            raise ValueError(f"reader_preflight.readers[{rname!r}] missing model_id")
-        if not isinstance(robj.get("provider"), str) or not robj["provider"].strip():
-            raise ValueError(f"reader_preflight.readers[{rname!r}] missing provider")
+        exp_model, exp_provider = REQUIRED_PRIMARY_READER_ROUTES[rname]
+        if robj.get("model_id") != exp_model or robj.get("provider") != exp_provider:
+            raise ValueError(
+                f"reader_preflight.readers[{rname!r}] route mismatch: "
+                f"got ({robj.get('model_id')!r}, {robj.get('provider')!r}) != frozen ({exp_model!r}, {exp_provider!r})"
+            )
+        if not isinstance(robj.get("request_sha256"), str) or not _HEX64_RE.match(robj["request_sha256"]):
+            raise ValueError(f"reader_preflight.readers[{rname!r}] invalid request_sha256")
         if not isinstance(robj.get("response_sha256"), str) or not _HEX64_RE.match(robj["response_sha256"]):
             raise ValueError(f"reader_preflight.readers[{rname!r}] invalid response_sha256")
+        if not isinstance(robj.get("request_archive_ref"), str) or not robj["request_archive_ref"].strip():
+            raise ValueError(f"reader_preflight.readers[{rname!r}] missing request_archive_ref")
+        if not isinstance(robj.get("response_archive_ref"), str) or not robj["response_archive_ref"].strip():
+            raise ValueError(f"reader_preflight.readers[{rname!r}] missing response_archive_ref")
         if not isinstance(robj.get("timestamp_utc"), str) or not _ISO_UTC_RE.match(robj["timestamp_utc"]):
             raise ValueError(f"reader_preflight.readers[{rname!r}] invalid timestamp_utc")
         items = robj.get("items")
@@ -302,7 +489,10 @@ def validate_preflight_launch_record(
             "n_exact": n_exact,
             "n_items": len(expected_canary_by_id),
             "passed": computed_passed,
+            "request_sha256": robj["request_sha256"],
             "response_sha256": robj["response_sha256"],
+            "request_archive_ref": robj["request_archive_ref"],
+            "response_archive_ref": robj["response_archive_ref"],
             "timestamp_utc": robj["timestamp_utc"],
         }
 
@@ -323,7 +513,7 @@ def validate_preflight_launch_record(
             f"derived_branch_id ({derived_branch_id!r})"
         )
 
-    # 2. Already-accepted Stage 1 offline-scorer environment & E2E pin (no Stage 1 rerun)
+    # 2. Already-accepted Stage 1 offline-scorer environment & exact #258 E2E pin (no Stage 1 rerun)
     s1 = rec.get("stage1_acceptance_pin")
     if not isinstance(s1, dict):
         raise ValueError("Pre-GPU launch record missing stage1_acceptance_pin")
@@ -338,10 +528,12 @@ def validate_preflight_launch_record(
         raise ValueError("stage1_acceptance_pin.scorer_release_commit mismatch")
     if s1.get("journal_commit") != pinned_arts["journal_commit"]:
         raise ValueError("stage1_acceptance_pin.journal_commit mismatch")
-    if not isinstance(s1.get("e2e_record_ref"), str) or not s1["e2e_record_ref"].strip():
-        raise ValueError("stage1_acceptance_pin.e2e_record_ref missing")
-    if not isinstance(s1.get("alden_pin_ref"), str) or not s1["alden_pin_ref"].strip():
-        raise ValueError("stage1_acceptance_pin.alden_pin_ref missing")
+    if s1.get("e2e_journal_commit") != EXPECTED_STAGE1_E2E_JOURNAL_COMMIT:
+        raise ValueError("stage1_acceptance_pin.e2e_journal_commit mismatch")
+    if s1.get("e2e_record_ref") != EXPECTED_STAGE1_E2E_RECORD_REF:
+        raise ValueError("stage1_acceptance_pin.e2e_record_ref mismatch")
+    if s1.get("alden_pin_ref") != EXPECTED_STAGE1_ALDEN_PIN_REF:
+        raise ValueError("stage1_acceptance_pin.alden_pin_ref mismatch")
     if s1.get("inert_controls_passed") != 18:
         raise ValueError("stage1_acceptance_pin.inert_controls_passed must be 18")
     if s1.get("code20_ref_passed") != 20:
@@ -371,6 +563,8 @@ def validate_preflight_launch_record(
     return {
         "verified": True,
         "preflight_launch_record_sha256": record_sha,
+        "expected_preflight_launch_sha256": expected_record_sha256,
+        "provenance_owner": dict(owner),
         "locked_branch_id": derived_branch_id,
         "reader_preflight_overall_pass": computed_overall_pass,
         "reader_preflight_summary": reader_summaries,
@@ -2714,7 +2908,26 @@ def emit_paced_b64_gz(
     print(end_marker, flush=True)
 
 
-def main(argv: list[str] | None = None) -> int:
+def _default_olmo3_model_factory() -> tuple[Any, Any, str]:
+    from transformers import AutoModelForCausalLM, AutoTokenizer
+
+    tok = AutoTokenizer.from_pretrained(MODEL_ID, revision=MODEL_REV)
+    model = AutoModelForCausalLM.from_pretrained(
+        MODEL_ID,
+        revision=MODEL_REV,
+        torch_dtype=torch.bfloat16,
+        device_map="auto",
+    )
+    model.eval()
+    dev_name = torch.cuda.get_device_name(0) if torch.cuda.is_available() else "cpu"
+    return model, tok, dev_name
+
+
+def main(
+    argv: list[str] | None = None,
+    *,
+    model_factory: Callable[[], tuple[Any, Any, str]] | None = None,
+) -> int:
     ap = argparse.ArgumentParser(
         description="Run Stage C3c (WSP v3) Colab L4 generation & KL ONLY (zero candidate code execution)."
     )
@@ -2724,6 +2937,12 @@ def main(argv: list[str] | None = None) -> int:
         type=Path,
         default=None,
         help="Required in production: inspectable JSON binding two-reader C3c.R_preflight & Stage 1 pin to --branch-id.",
+    )
+    ap.add_argument(
+        "--expected-preflight-launch-sha256",
+        type=str,
+        default=None,
+        help="Required in production: independently held 64-hex SHA-256 of --preflight-launch-record pinned by the trusted launch owner.",
     )
     ap.add_argument("--design", type=Path, default=HERE / "OLMO3-WSP-C3C-DESIGN.md")
     ap.add_argument("--c3c-constants", type=Path, default=HERE / "c3c_prereg_constants.json")
@@ -2751,6 +2970,10 @@ def main(argv: list[str] | None = None) -> int:
         raise SystemExit("ERROR: --out-gen-receipt is required in non-smoke production mode")
     if (not args.smoke) and args.preflight_launch_record is None:
         raise SystemExit("ERROR: --preflight-launch-record is required in non-smoke production mode")
+    if ((not args.smoke) or args.preflight_launch_record is not None) and not args.expected_preflight_launch_sha256:
+        raise SystemExit(
+            "ERROR: --expected-preflight-launch-sha256 is required in non-smoke production mode or whenever --preflight-launch-record is supplied"
+        )
 
     # 1. Verify & load exact bytes for constants, bank, and c3_scoring (code_eval stays a static pin only!)
     verified_bundle = verify_preflight_provenance(
@@ -2763,27 +2986,19 @@ def main(argv: list[str] | None = None) -> int:
         load_bank=True,
     )
 
-    # 2. Verify inspectable pre-GPU launch lock & Stage 1 pin BEFORE model load!
+    # 2. Verify trusted-owner pinned launch digest, exact design-:91 routes, & exact #258 pin BEFORE model load!
     preflight_lock: dict[str, Any] | None = None
     if args.preflight_launch_record is not None:
         preflight_lock = validate_preflight_launch_record(
             args.preflight_launch_record,
+            expected_record_sha256=args.expected_preflight_launch_sha256,
             expected_branch_id=args.branch_id,
             constants=verified_bundle.constants,
             provenance_hashes=verified_bundle.hashes,
         )
 
-    from transformers import AutoModelForCausalLM, AutoTokenizer
-
-    tok = AutoTokenizer.from_pretrained(MODEL_ID, revision=MODEL_REV)
-    model = AutoModelForCausalLM.from_pretrained(
-        MODEL_ID,
-        revision=MODEL_REV,
-        torch_dtype=torch.bfloat16,
-        device_map="auto",
-    )
-    model.eval()
-    dev_name = torch.cuda.get_device_name(0) if torch.cuda.is_available() else "cpu"
+    factory = model_factory if model_factory is not None else _default_olmo3_model_factory
+    model, tok, dev_name = factory()
 
     full_receipt, gen_receipt_a = run_stage_c3c_experiment(
         model,
