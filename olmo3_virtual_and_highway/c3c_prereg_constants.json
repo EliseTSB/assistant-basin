@@ -2041,8 +2041,8 @@
         "journal_commit": "379faa05d",
         "journal_dir": "notes/reports/c3c-scorer-env-2026-11-29/",
         "journal_readme_clarification_commit": "9832ebe2f",
-        "offline_launcher_sha256": "0e4fc9ee27aad087660fbe225d82abdc0032587bd6f26c7a9efb5ac7f43ddddd",
-        "offline_scorer_sha256": "108348da54444f077a985f2a4d9ea2e96f093c41993c69e953b40fd0d4e51b06",
+        "offline_launcher_sha256": "baa60fda789b7dd196a8951e181a36c87d351389e70f1dc8c665df7ec39f5564",
+        "offline_scorer_sha256": "4da75c3871f00fd6913c61f93f339ea4233f4ea2b1bbdab6fa2d9a5ae66b1d6b",
         "outer_gate_sha256": "3c11ee186e87cb0bb4d7be46193934ee86a5bf7ec4b1e2699a37693bd044bf4f",
         "outer_sh_sha256": "797c0d3df88ef327f12673a2fcd9027bc93ef7c2e616b50153cf1d0dc79a4a51"
       },
@@ -2078,17 +2078,31 @@
       "sentinel_flag_field": "p_sign_ref_is_sentinel (True iff blocked/unread/NaN; False iff measured, even if observed S=0 yields p_sign_ref_measured=1.0)"
     },
     "job_bound_acceptance_contract": {
+      "execution_mode": "in_process_verified_bytes_injected",
+      "join_cli_requires_and_rehashes_constants_bytes_before_manifest": true,
       "join_cli_requires_fresh_acceptance_and_rehashes_bytes": true,
       "previous_run_acceptance_receipt_rejected": true,
       "required_binding_fields": [
         "scorer_job_sha256",
         "job_nonce",
+        "operator_pin_record_ref",
         "started_at_utc",
         "code20_json_sha256",
         "code_20_inputs_sha256",
         "acceptance_script_sha256",
         "evaluator_sha256",
+        "outer_gate_sha256",
         "pinned_environment_id"
+      ],
+      "required_runtime_attestation_fields": [
+        "execution_mode",
+        "acceptance_script_sha256",
+        "c3c_code_eval_sha256",
+        "outer_gate_sha256",
+        "code20_json_sha256",
+        "code20_bytes_consumed",
+        "evaluator_module_identity_verified",
+        "outer_gate_module_identity_verified"
       ],
       "schema_version": "olmo3-stage-c3c-fresh-acceptance-v1"
     },
@@ -2123,8 +2137,10 @@
         "reject_stale_or_mismatched_gen_receipt_digest": true,
         "reject_unknown_reasons_before_aggregation": true,
         "reject_unknown_rows": true,
+        "require_and_rehash_constants_bytes_before_manifest": true,
         "require_and_rehash_fresh_job_bound_acceptance_receipt": true,
         "require_and_rehash_scorer_job_and_code20_json": true,
+        "require_operator_pin_record_ref_match": true,
         "trust_unbound_aggregate_pass_count": false
       },
       "no_substitution_or_regeneration_after_scoring": true,
@@ -2144,6 +2160,22 @@
     "pre_import_verification_and_bank_honesty": {
       "bank_verification_honesty": "Hash c3c_vector_bank.safetensors bytes on disk whenever bank_path/--bank-file is supplied (file_hashed); when offline scorer does not consume the bank file, label digest cross-check explicitly as bank_sha256_metadata_only (metadata_only_not_consumed_by_offline_scorer).",
       "load_verified_modules_via_spec_from_file_location_only": true,
+      "out_of_band_operator_pin_prerequisite": "Self-checking outer.sh and c3c_offline_launcher.py after start is defense-in-depth ONLY. Before launch, the operator (Ubuntu host side, outside c3c-scorer) MUST hash both outer.sh and c3c_offline_launcher.py staged for the run against c3c_prereg_constants.json, record those pre-launch digests in an operator pin record, and pass its identifier in scorer_job.json['operator_pin_record_ref'] (echoed into fresh_acceptance_receipt.json and Receipt B).",
+      "required_expected_pins_keys": [
+        "design_sha256",
+        "constants_sha256",
+        "bank_sha256",
+        "c3_scoring_sha256",
+        "c3c_code_eval_sha256",
+        "c3c_offline_scorer_sha256",
+        "c3c_offline_launcher_sha256",
+        "code_20_inputs_sha256",
+        "pinned_environment_id",
+        "outer_sh_sha256",
+        "outer_gate_sha256",
+        "acceptance_script_sha256"
+      ],
+      "run_acceptance_in_process_from_verified_bytes": true,
       "trusted_launcher": "olmo3_virtual_and_highway/c3c_offline_launcher.py",
       "verify_exact_bytes_before_any_non_stdlib_import": true
     },
@@ -8651,9 +8683,9 @@
     "c3c_code_eval_path": "olmo3_virtual_and_highway/c3c_code_eval.py",
     "c3c_code_eval_sha256": "baffddb38ee3be16ea6486ed5f5a3d8d359988abdb76e29d39ea116335f53bd9",
     "c3c_offline_launcher_path": "olmo3_virtual_and_highway/c3c_offline_launcher.py",
-    "c3c_offline_launcher_sha256": "0e4fc9ee27aad087660fbe225d82abdc0032587bd6f26c7a9efb5ac7f43ddddd",
+    "c3c_offline_launcher_sha256": "baa60fda789b7dd196a8951e181a36c87d351389e70f1dc8c665df7ec39f5564",
     "c3c_offline_scorer_path": "olmo3_virtual_and_highway/c3c_offline_scorer.py",
-    "c3c_offline_scorer_sha256": "108348da54444f077a985f2a4d9ea2e96f093c41993c69e953b40fd0d4e51b06",
+    "c3c_offline_scorer_sha256": "4da75c3871f00fd6913c61f93f339ea4233f4ea2b1bbdab6fa2d9a5ae66b1d6b",
     "code_20_inputs_sha256": "ab7367b4b5cb631f025e0c35206ed169677b6e297349b0cf7fd07dfafbdd2e5c",
     "reader_system_prompt_v3_sha256": "00244265a1523ff80fcf65209ca03abb5377faebca8f0ce7cdd23ec17d1e1565"
   },

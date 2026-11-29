@@ -387,10 +387,62 @@ class TestStageC3cDesignStdlib(unittest.TestCase):
             acc_script_p = tdir / "acceptance.py"
             outer_sh_p.write_text("#!/bin/sh\n# unit-test outer stub\n", encoding="utf-8")
             outer_gate_p.write_text(
-                "def require_outer_boundary():\n    return {'ok': True, 'mode': 'verified_stub'}\n",
+                "def require_outer_boundary():\n"
+                "    return {\n"
+                "        'ok': True,\n"
+                "        'integration_mounts_remaining': [],\n"
+                "        'init_neutralised_by_char_device': True,\n"
+                "        'ipv4_routes': 0,\n"
+                "        'ipv6_non_lo_routes': 0,\n"
+                "        'net_devices': ['lo'],\n"
+                "        'testnet_connected': False,\n"
+                "        'nine_p_or_drvfs_or_virtiofs': [],\n"
+                "        'run_entries': [],\n"
+                "        'root_ssh_entries': [],\n"
+                "    }\n",
                 encoding="utf-8",
             )
-            acc_script_p.write_text("# unit-test acceptance stub\n", encoding="utf-8")
+            env_props_json = json.dumps(dict(env_cfg["pinned_properties"], mnt_drive_mounts=[]))
+            # Runnable synthetic acceptance.py exercising the REAL in-process verified-byte runner!
+            acc_script_p.write_text(
+                "import hashlib, json, os, sys\n"
+                "HERE = os.path.dirname(os.path.abspath(__file__))\n"
+                "sys.path.insert(0, os.path.join(HERE, 'olmo3_virtual_and_highway'))\n"
+                "import c3c_code_eval as ev\n"
+                "sys.path.insert(0, HERE)\n"
+                "import outer_gate\n"
+                "ob = outer_gate.require_outer_boundary()\n"
+                "ev_sha = hashlib.sha256(open(os.path.join(HERE, 'olmo3_virtual_and_highway', 'c3c_code_eval.py'), 'rb').read()).hexdigest()\n"
+                "items = json.load(open(os.path.join(HERE, 'code20.json')))\n"
+                "n_cases = sum(len(x['tests']) for x in items)\n"
+                "receipt = {\n"
+                "    'overall_acceptance_pass': True,\n"
+                "    'evaluator_sha256': ev_sha,\n"
+                "    'outer_boundary': ob,\n"
+                "    'inert_controls': {'all_controls_passed': True, 'controls': {f'ctrl_{i:02d}': {'control_ok': True} for i in range(18)}},\n"
+                "    'code_20': {'n_tasks': len(items), 'n_cases': n_cases, 'ref_passed': 20, 'ref_cases_completed': n_cases, 'neg_rejected_via_assertion_failed': 20, 'neg_cases_completed': n_cases, 'failures': []},\n"
+                "    'round3_attacks': {'atk_1': {'ok': True}, 'atk_2': {'ok': True}, 'atk_3': {'ok': True}},\n"
+                "    'in_case_identity': {'passed': True, 'executed': True},\n"
+                "    'network': {'passed': True, 'executed': True},\n"
+                "    'windows_interop': {'passed': True, 'executed': True},\n"
+                "    'in_case_host_paths': {'passed': True, 'executed': True},\n"
+                "    'kill_cleanup': {'reason': 'timeout', 'procs_65534_after': 0, 'tmp_new_entries': []},\n"
+                f"    'environment': {env_props_json},\n"
+                "}\n"
+                "print(json.dumps(receipt))\n"
+                "sys.exit(0)\n",
+                encoding="utf-8",
+            )
+
+            # Place POISON sibling c3c_code_eval.py inside tdir/olmo3_virtual_and_highway/ to prove
+            # in-process acceptance injects the verified module & NEVER imports the sibling by name!
+            poison_dir = tdir / "olmo3_virtual_and_highway"
+            poison_dir.mkdir(parents=True, exist_ok=True)
+            poison_eval_sentinel = tdir / "poison_sibling_eval_imported.flag"
+            (poison_dir / "c3c_code_eval.py").write_text(
+                f"open({str(poison_eval_sentinel)!r}, 'w').write('POISON_IMPORTED!')\n",
+                encoding="utf-8",
+            )
 
             test_consts = copy.deepcopy(self.const)
             pa = test_consts["code_scoring_architecture"]["code_scorer_environment"]["pinned_artifacts"]
@@ -398,8 +450,9 @@ class TestStageC3cDesignStdlib(unittest.TestCase):
             pa["outer_gate_sha256"] = scorer.sha256_file(outer_gate_p)
             pa["acceptance_script_sha256"] = scorer.sha256_file(acc_script_p)
             test_consts_p = tdir / "c3c_prereg_constants.json"
-            test_consts_p.write_text(json.dumps(test_consts, sort_keys=True), encoding="utf-8")
-            test_consts_sha = scorer.sha256_file(test_consts_p)
+            test_consts_bytes = json.dumps(test_consts, sort_keys=True).encode("utf-8")
+            test_consts_p.write_bytes(test_consts_bytes)
+            test_consts_sha = scorer.sha256_bytes(test_consts_bytes)
 
             code20_items = [
                 {
@@ -419,6 +472,16 @@ class TestStageC3cDesignStdlib(unittest.TestCase):
                 return {
                     "overall_acceptance_pass": True,
                     "evaluator_sha256": prov["c3c_code_eval_sha256"],
+                    "executed_artifact_attestation": {
+                        "execution_mode": "in_process_verified_bytes_injected",
+                        "acceptance_script_sha256": pa["acceptance_script_sha256"],
+                        "c3c_code_eval_sha256": prov["c3c_code_eval_sha256"],
+                        "outer_gate_sha256": pa["outer_gate_sha256"],
+                        "code20_json_sha256": code20_file_sha,
+                        "code20_bytes_consumed": True,
+                        "evaluator_module_identity_verified": True,
+                        "outer_gate_module_identity_verified": True,
+                    },
                     "outer_boundary": {
                         "ok": True,
                         "integration_mounts_remaining": [],
@@ -501,6 +564,7 @@ class TestStageC3cDesignStdlib(unittest.TestCase):
                 overrides: dict | None = None,
                 pin_overrides: dict | None = None,
                 job_nonce: str = "nonce-unit-test-001",
+                operator_pin_record_ref: str = "journal:c3c-operator-pin-unit-test-001",
                 run_fresh_acc: bool = False,
             ) -> tuple[Path, bytes, str]:
                 pins = dict(expected_pins)
@@ -508,6 +572,7 @@ class TestStageC3cDesignStdlib(unittest.TestCase):
                     pins.update(pin_overrides)
                 job = {
                     "job_nonce": job_nonce,
+                    "operator_pin_record_ref": operator_pin_record_ref,
                     "constants_path": str(test_consts_p),
                     "gen_receipt_path": str(gen_p),
                     "outer_sh_path": str(outer_sh_p),
@@ -535,6 +600,7 @@ class TestStageC3cDesignStdlib(unittest.TestCase):
                 *,
                 job_sha: str,
                 nonce: str = "nonce-unit-test-001",
+                op_ref: str = "journal:c3c-operator-pin-unit-test-001",
                 c20_sha: str = code20_file_sha,
                 started: str = "2026-11-29T09:30:00Z",
                 path: Path = fresh_acc_p,
@@ -544,11 +610,13 @@ class TestStageC3cDesignStdlib(unittest.TestCase):
                     "job_binding": {
                         "scorer_job_sha256": job_sha,
                         "job_nonce": nonce,
+                        "operator_pin_record_ref": op_ref,
                         "started_at_utc": started,
                         "code20_json_sha256": c20_sha,
                         "code_20_inputs_sha256": prov["code_20_inputs_sha256"],
                         "acceptance_script_sha256": pa["acceptance_script_sha256"],
                         "evaluator_sha256": prov["c3c_code_eval_sha256"],
+                        "outer_gate_sha256": pa["outer_gate_sha256"],
                         "pinned_environment_id": env_cfg["pinned_environment_id"],
                     },
                     "acceptance_result": make_raw_acc_payload(),
@@ -617,6 +685,77 @@ class TestStageC3cDesignStdlib(unittest.TestCase):
                 launcher.load_module_from_verified_bytes("c3c_l2_bad_test", l2_mod, "f" * 64)
             self.assertFalse(l2_sentinel.exists())
 
+            # Direct check: run_verified_acceptance_in_process MUST reject tampered acceptance.py,
+            # disallowed non-stdlib imports, and acceptance scripts that skip reading code20.json!
+            ver_og_mod = launcher.load_module_from_verified_bytes("c3c_ut_og", outer_gate_p, pa["outer_gate_sha256"])
+            ver_ev_mod = launcher.load_module_from_verified_bytes("c3c_ut_ev", CODE_EVAL_PATH, prov["c3c_code_eval_sha256"])
+            ev_raw_bytes = CODE_EVAL_PATH.read_bytes()
+
+            bad_acc_sentinel = tdir / "bad_acc_ran.flag"
+            bad_acc_p = tdir / "bad_acceptance.py"
+            bad_acc_p.write_text(f"open({str(bad_acc_sentinel)!r}, 'w').write('RAN')\n", encoding="utf-8")
+            with self.assertRaises(launcher.LauncherPinMismatchError):
+                launcher.run_verified_acceptance_in_process(
+                    acceptance_script_path=bad_acc_p,
+                    expected_acceptance_sha256="0" * 64,
+                    code20_acceptance_path=code20_p,
+                    code20_raw_bytes=code20_bytes,
+                    expected_code20_sha256=code20_file_sha,
+                    c3c_code_eval_mod=ver_ev_mod,
+                    code_eval_path=CODE_EVAL_PATH,
+                    code_eval_raw_bytes=ev_raw_bytes,
+                    outer_gate_mod=ver_og_mod,
+                )
+            self.assertFalse(bad_acc_sentinel.exists())
+
+            disallowed_imp_p = tdir / "bad_imp_acc.py"
+            disallowed_imp_p.write_text("import not_a_real_stdlib_module_xyz\n", encoding="utf-8")
+            with self.assertRaises(launcher.LauncherPinMismatchError) as cm_disimp:
+                launcher.run_verified_acceptance_in_process(
+                    acceptance_script_path=disallowed_imp_p,
+                    expected_acceptance_sha256=scorer.sha256_file(disallowed_imp_p),
+                    code20_acceptance_path=code20_p,
+                    code20_raw_bytes=code20_bytes,
+                    expected_code20_sha256=code20_file_sha,
+                    c3c_code_eval_mod=ver_ev_mod,
+                    code_eval_path=CODE_EVAL_PATH,
+                    code_eval_raw_bytes=ev_raw_bytes,
+                    outer_gate_mod=ver_og_mod,
+                )
+            self.assertIn("acceptance_disallowed_non_stdlib_import", str(cm_disimp.exception))
+
+            no_c20_acc_p = tdir / "no_c20_acc.py"
+            no_c20_acc_p.write_text(
+                "import json, sys, c3c_code_eval as ev, outer_gate\n"
+                "print(json.dumps({'overall_acceptance_pass': True}))\n"
+                "sys.exit(0)\n",
+                encoding="utf-8",
+            )
+            with self.assertRaises(launcher.LauncherPinMismatchError) as cm_noc20:
+                launcher.run_verified_acceptance_in_process(
+                    acceptance_script_path=no_c20_acc_p,
+                    expected_acceptance_sha256=scorer.sha256_file(no_c20_acc_p),
+                    code20_acceptance_path=code20_p,
+                    code20_raw_bytes=code20_bytes,
+                    expected_code20_sha256=code20_file_sha,
+                    c3c_code_eval_mod=ver_ev_mod,
+                    code_eval_path=CODE_EVAL_PATH,
+                    code_eval_raw_bytes=ev_raw_bytes,
+                    outer_gate_mod=ver_og_mod,
+                )
+            self.assertIn("acceptance_code20_bytes_not_consumed", str(cm_noc20.exception))
+
+            # Missing operator_pin_record_ref in scorer_job.json MUST fail closed!
+            jp_noop, _, jsha_noop = write_job(operator_pin_record_ref="")
+            write_fresh_acc(job_sha=jsha_noop)
+            with self.assertRaises(launcher.LauncherPinMismatchError):
+                launcher.verify_and_launch_job(
+                    jp_noop,
+                    _allow_skip_live_env_match_for_unit_test=True,
+                    _override_evaluator_fn=fake_eval,
+                )
+            self.assertEqual(eval_calls, 0)
+
             # Verified outer_gate refusal exits 3 with 0 candidate executions
             refuse_gate = types.SimpleNamespace(require_outer_boundary=lambda: (_ for _ in ()).throw(SystemExit(3)))
             jp_r, _, jsha_r = write_job()
@@ -663,7 +802,8 @@ class TestStageC3cDesignStdlib(unittest.TestCase):
                 self.assertEqual(type(cm_acc.exception).__name__, "PinMismatchError")
                 self.assertEqual(eval_calls, 0)
 
-            # End-to-end launcher run with run_fresh_acceptance_before_scoring=True + real bank_path
+            # End-to-end launcher run with REAL in-process verified-byte acceptance + real bank_path
+            # (NO acceptance override — executes synthetic acceptance.py through run_verified_acceptance_in_process!)
             jp_ok, jb_ok, jsha_ok = write_job(
                 overrides={"bank_path": str(BANK_PATH)},
                 run_fresh_acc=True,
@@ -672,20 +812,28 @@ class TestStageC3cDesignStdlib(unittest.TestCase):
                 jp_ok,
                 _allow_skip_live_env_match_for_unit_test=True,
                 _override_evaluator_fn=fake_eval,
-                _override_acceptance_runner=lambda acc_p, c20_p: make_raw_acc_payload(),
             )
+            self.assertFalse(poison_eval_sentinel.exists(), "In-process acceptance imported poison sibling c3c_code_eval.py!")
             self.assertEqual(eval_calls, 160)
             self.assertTrue(rec_ok["score_valid"])
             self.assertFalse(rec_ok["infrastructure_failure_detected"])
             self.assertEqual(rec_ok["bank_verification_mode"], "file_hashed")
             self.assertEqual(rec_ok["scorer_job_sha256"], jsha_ok)
+            self.assertEqual(rec_ok["operator_pin_record_ref"], "journal:c3c-operator-pin-unit-test-001")
             self.assertEqual(rec_ok["acceptance_code20_json_sha256"], code20_file_sha)
             fresh_acc_bytes = fresh_acc_p.read_bytes()
             self.assertEqual(rec_ok["acceptance_receipt_sha256"], scorer.sha256_bytes(fresh_acc_bytes))
+            fresh_acc_parsed = json.loads(fresh_acc_bytes.decode("utf-8"))
+            att = fresh_acc_parsed["acceptance_result"]["executed_artifact_attestation"]
+            self.assertEqual(att["execution_mode"], "in_process_verified_bytes_injected")
+            self.assertEqual(att["c3c_code_eval_sha256"], prov["c3c_code_eval_sha256"])
+            self.assertEqual(att["outer_gate_sha256"], pa["outer_gate_sha256"])
+            self.assertEqual(att["code20_json_sha256"], code20_file_sha)
+            self.assertTrue(att["code20_bytes_consumed"])
 
-            # Verify valid Stage 2 join (with bank file AND metadata-only mode)
+            # Verify valid Stage 2 join (hashing raw constants_bytes against authoritative constants_sha256)
             ok, reason, arm_summaries = scorer.verify_and_join_receipts(
-                constants=test_consts,
+                constants_bytes=test_consts_bytes,
                 gen_receipt_bytes=gen_bytes,
                 scorer_receipt=rec_ok,
                 scorer_job_bytes=jb_ok,
@@ -701,10 +849,65 @@ class TestStageC3cDesignStdlib(unittest.TestCase):
             self.assertEqual(arm_summaries["Plain"]["code_pass"], 0.95)
             self.assertEqual(arm_summaries["WSP_Pirate_Uncond@d_match"]["code_pass"], 0.80)
 
+            # Item 2 (Alden #250 / Claude #251): Tampering raw constants bytes MUST fail join BEFORE deriving manifest!
+            ok_tc, reason_tc, _ = scorer.verify_and_join_receipts(
+                constants_bytes=test_consts_bytes + b" ",
+                gen_receipt_bytes=gen_bytes,
+                scorer_receipt=rec_ok,
+                scorer_job_bytes=jb_ok,
+                code20_json_bytes=code20_bytes,
+                fresh_acceptance_bytes=fresh_acc_bytes,
+                expected_branch_id="FULL_PREFLIGHT_PASS",
+                d_match_ne_dstar_pg=False,
+                expected_pins=expected_pins,
+            )
+            self.assertFalse(ok_tc)
+            self.assertEqual(reason_tc, "constants_bytes_digest_mismatch")
+
+            # Tampered operator_pin_record_ref in Receipt B MUST fail join!
+            ok_op, reason_op, _ = scorer.verify_and_join_receipts(
+                constants_bytes=test_consts_bytes,
+                gen_receipt_bytes=gen_bytes,
+                scorer_receipt=dict(rec_ok, operator_pin_record_ref="journal:wrong-record"),
+                scorer_job_bytes=jb_ok,
+                code20_json_bytes=code20_bytes,
+                fresh_acceptance_bytes=fresh_acc_bytes,
+                expected_branch_id="FULL_PREFLIGHT_PASS",
+                d_match_ne_dstar_pg=False,
+                expected_pins=expected_pins,
+            )
+            self.assertFalse(ok_op)
+            self.assertEqual(reason_op, "operator_pin_record_ref_mismatch")
+
+            # Tampering executed_artifact_attestation inside acceptance_result MUST fail join!
+            for att_field, bad_val, exp_err in (
+                ("execution_mode", "subprocess_path_exec", "fresh_acceptance_invalid:acceptance_attestation_mode_mismatch"),
+                ("c3c_code_eval_sha256", "0" * 64, "fresh_acceptance_invalid:acceptance_attestation_c3c_code_eval_sha256_mismatch"),
+                ("outer_gate_sha256", "0" * 64, "fresh_acceptance_invalid:acceptance_attestation_outer_gate_sha256_mismatch"),
+                ("code20_json_sha256", "0" * 64, "fresh_acceptance_invalid:acceptance_attestation_code20_json_sha256_mismatch"),
+            ):
+                bad_att_doc = copy.deepcopy(fresh_acc_parsed)
+                bad_att_doc["acceptance_result"]["executed_artifact_attestation"][att_field] = bad_val
+                bad_att_bytes = json.dumps(bad_att_doc, sort_keys=True).encode("utf-8")
+                rec_rebound_att = dict(rec_ok, acceptance_receipt_sha256=scorer.sha256_bytes(bad_att_bytes))
+                ok_att, reason_att, _ = scorer.verify_and_join_receipts(
+                    constants_bytes=test_consts_bytes,
+                    gen_receipt_bytes=gen_bytes,
+                    scorer_receipt=rec_rebound_att,
+                    scorer_job_bytes=jb_ok,
+                    code20_json_bytes=code20_bytes,
+                    fresh_acceptance_bytes=bad_att_bytes,
+                    expected_branch_id="FULL_PREFLIGHT_PASS",
+                    d_match_ne_dstar_pg=False,
+                    expected_pins=expected_pins,
+                )
+                self.assertFalse(ok_att)
+                self.assertEqual(reason_att, exp_err)
+
             # Re-hash failure: tampering 1 byte in fresh_acceptance_receipt.json fails join!
             tampered_acc_bytes = fresh_acc_bytes + b" "
             ok_ta, reason_ta, _ = scorer.verify_and_join_receipts(
-                constants=test_consts,
+                constants_bytes=test_consts_bytes,
                 gen_receipt_bytes=gen_bytes,
                 scorer_receipt=rec_ok,
                 scorer_job_bytes=jb_ok,
@@ -723,7 +926,7 @@ class TestStageC3cDesignStdlib(unittest.TestCase):
             stale_acc_bytes = json.dumps(stale_acc_doc, sort_keys=True).encode("utf-8")
             rec_rebound_stale = dict(rec_ok, acceptance_receipt_sha256=scorer.sha256_bytes(stale_acc_bytes))
             ok_sn, reason_sn, _ = scorer.verify_and_join_receipts(
-                constants=test_consts,
+                constants_bytes=test_consts_bytes,
                 gen_receipt_bytes=gen_bytes,
                 scorer_receipt=rec_rebound_stale,
                 scorer_job_bytes=jb_ok,
@@ -759,6 +962,25 @@ class TestStageC3cDesignStdlib(unittest.TestCase):
                         scorer.main(argv_drop)
                 self.assertEqual(cm_cli_missing.exception.code, 2, f"CLI --join allowed omitting {drop_flag}!")
 
+            # CLI --join rejects tampered --constants file against --pins-json!
+            bad_consts_p = tdir / "tampered_constants.json"
+            bad_consts_p.write_bytes(test_consts_bytes + b"\n")
+            buf_bad_c = io.StringIO()
+            with contextlib.redirect_stdout(buf_bad_c):
+                rc_bad_c = scorer.main([
+                    "--join",
+                    "--constants", str(bad_consts_p),
+                    "--gen-receipt", str(gen_p),
+                    "--scorer-receipt", str(out_p),
+                    "--scorer-job", str(jp_ok),
+                    "--code20-json", str(code20_p),
+                    "--fresh-acceptance-receipt", str(fresh_acc_p),
+                    "--pins-json", str(pins_p),
+                    "--branch-id", "FULL_PREFLIGHT_PASS",
+                ])
+            self.assertEqual(rc_bad_c, 2)
+            self.assertEqual(json.loads(buf_bad_c.getvalue())["reason"], "constants_bytes_digest_mismatch")
+
             # CLI --join succeeds with all required arguments
             buf_out = io.StringIO()
             with contextlib.redirect_stdout(buf_out):
@@ -780,7 +1002,7 @@ class TestStageC3cDesignStdlib(unittest.TestCase):
             # --- Part C: Closed candidate-vs-infrastructure contract & double-manifest join (Alden #236/#247-3) ---
             def join_check(rec_mod: dict | None):
                 return scorer.verify_and_join_receipts(
-                    constants=test_consts,
+                    constants_bytes=test_consts_bytes,
                     gen_receipt_bytes=gen_bytes,
                     scorer_receipt=rec_mod,
                     scorer_job_bytes=jb_ok,
@@ -810,7 +1032,6 @@ class TestStageC3cDesignStdlib(unittest.TestCase):
                 jp_ok,
                 _allow_skip_live_env_match_for_unit_test=True,
                 _override_evaluator_fn=infra_eval,
-                _override_acceptance_runner=lambda acc_p, c20_p: make_raw_acc_payload(),
             )
             self.assertFalse(rec_infra["score_valid"])
             self.assertTrue(rec_infra["infrastructure_failure_detected"])
@@ -819,7 +1040,7 @@ class TestStageC3cDesignStdlib(unittest.TestCase):
             # Re-bind fresh_acc_bytes produced by the infra run for join check
             fresh_acc_bytes_2 = fresh_acc_p.read_bytes()
             ok_inf_flag, reason_inf_flag, _ = scorer.verify_and_join_receipts(
-                constants=test_consts,
+                constants_bytes=test_consts_bytes,
                 gen_receipt_bytes=gen_bytes,
                 scorer_receipt=rec_infra,
                 scorer_job_bytes=jb_ok,
@@ -855,7 +1076,7 @@ class TestStageC3cDesignStdlib(unittest.TestCase):
             shrunk_rec["gen_receipt_sha256"] = scorer.sha256_bytes(shrunk_gen_bytes)
             shrunk_rec["rows"] = shrunk_rec["rows"][:-1]
             ok_s, reason_s, _ = scorer.verify_and_join_receipts(
-                constants=test_consts,
+                constants_bytes=test_consts_bytes,
                 gen_receipt_bytes=shrunk_gen_bytes,
                 scorer_receipt=shrunk_rec,
                 scorer_job_bytes=jb_ok,

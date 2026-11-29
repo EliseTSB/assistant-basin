@@ -1,7 +1,13 @@
 #!/usr/bin/env python3
 """c3c_offline_launcher.py — Trusted pure-stdlib (-I) launcher for Stage C3c Option 1 offline scoring.
 
-Closes Alden #247 (item 1 & item 2) and Claude #248 (item 1 & item 2):
+Closes Alden #247/#250 and Claude #248/#251:
+  - Out-of-band operator pin prerequisite: self-checking `outer.sh` and this launcher after start
+    is defense-in-depth ONLY. Before launching inside `c3c-scorer`, the operator (Ubuntu host side,
+    outside the distro) MUST hash both `outer.sh` and `c3c_offline_launcher.py` against
+    `c3c_prereg_constants.json` and record those pre-launch digests in an operator pin record
+    referenced by `scorer_job.json["operator_pin_record_ref"]` (carried into fresh acceptance
+    and Receipt B).
   - Imports ONLY Python standard library at top level (zero imports of outer_gate,
     c3_scoring, c3c_code_eval, or c3c_offline_scorer before their exact bytes are verified).
   - Hashes EVERY file it is about to import or run (itself, c3c_offline_scorer.py,
@@ -13,9 +19,12 @@ Closes Alden #247 (item 1 & item 2) and Claude #248 (item 1 & item 2):
     (never by module name on sys.path; zero TOCTOU between hash check and import).
   - Calls verified `outer_gate.require_outer_boundary()` BEFORE loading `c3_scoring`,
     `c3c_code_eval`, or `c3c_offline_scorer` (exits 3 with cases_started=0 on refusal).
-  - Optionally runs verified `acceptance.py` in-place to emit a fresh job-bound acceptance
-    receipt tying `scorer_job_sha256`, `job_nonce`, `started_at_utc`, and `code20_json_sha256`
-    to this exact run, then invokes `c3c_offline_scorer.run_offline_scoring_job(...)`.
+  - Runs verified `acceptance.py` IN-PROCESS from its exact verified bytes with the already-verified
+    `c3c_code_eval` and `outer_gate` module objects injected (never importing by name in a fresh
+    interpreter and refusing any other non-stdlib import) and serving verified `code20.json` and
+    `c3c_code_eval.py` bytes directly from memory. The acceptance result itself attests the
+    runtime-observed digests of the bytes actually executed/consumed in
+    `executed_artifact_attestation`.
 
 Invoked inside `c3c-scorer` via:
     /opt/c3c/outer.sh olmo3_virtual_and_highway/c3c_offline_launcher.py
@@ -24,12 +33,14 @@ Invoked inside `c3c-scorer` via:
 from __future__ import annotations
 
 import argparse
+import builtins
+import contextlib
 import datetime
 import hashlib
 import importlib.util
+import io
 import json
 import os
-import subprocess
 import sys
 from pathlib import Path
 from types import ModuleType
@@ -41,6 +52,7 @@ EXIT_PIN_MISMATCH = 5
 EXIT_INFRASTRUCTURE_FAILURE = 6
 
 FRESH_ACCEPTANCE_SCHEMA = "olmo3-stage-c3c-fresh-acceptance-v1"
+IN_PROCESS_ACCEPTANCE_MODE = "in_process_verified_bytes_injected"
 
 
 class LauncherPinMismatchError(RuntimeError):
@@ -65,7 +77,8 @@ def load_module_from_verified_bytes(
     """Hash `file_path` bytes, require exact SHA-256 match, and load via spec_from_file_location.
 
     Compiles and executes the exact verified byte buffer so no module-name lookup or
-    post-hash file swap can change what executes.
+    post-hash file swap can change what executes. Stamps `__c3c_verified_sha256__` and
+    `__c3c_verified_bytes__` on the loaded module for downstream runtime attestation.
     """
     resolved = file_path.resolve()
     if not resolved.is_file():
@@ -81,10 +94,210 @@ def load_module_from_verified_bytes(
         raise LauncherPinMismatchError(f"cannot_create_module_spec:{module_name}:{resolved}")
     mod = importlib.util.module_from_spec(spec)
     mod.__file__ = str(resolved)
+    mod.__c3c_verified_sha256__ = actual  # type: ignore[attr-defined]
+    mod.__c3c_verified_bytes__ = raw  # type: ignore[attr-defined]
     sys.modules[module_name] = mod
     code = compile(raw, str(resolved), "exec")
     exec(code, mod.__dict__)
     return mod
+
+
+def run_verified_acceptance_in_process(
+    *,
+    acceptance_script_path: Path,
+    expected_acceptance_sha256: str,
+    code20_acceptance_path: Path,
+    code20_raw_bytes: bytes,
+    expected_code20_sha256: str,
+    c3c_code_eval_mod: ModuleType,
+    code_eval_path: Path,
+    code_eval_raw_bytes: bytes,
+    outer_gate_mod: ModuleType,
+) -> dict[str, Any]:
+    """Execute pinned `acceptance.py` in-process from exact verified bytes (Alden #250 / Claude #251).
+
+    - Verifies `acceptance.py` bytes directly before compiling/executing (no subprocess).
+    - Injects the already-verified `c3c_code_eval` and `outer_gate` module objects directly;
+      blocks any non-stdlib import other than those two verified modules.
+    - Serves verified `code20.json` and `c3c_code_eval.py` bytes directly from memory (zero
+      disk re-read / zero TOCTOU).
+    - Attaches `executed_artifact_attestation` inside the acceptance result using ONLY the
+      runtime-observed digests of the bytes actually executed and consumed.
+    """
+    resolved_acc = acceptance_script_path.resolve()
+    if not resolved_acc.is_file():
+        raise LauncherPinMismatchError(f"missing_acceptance_script:{resolved_acc}")
+    acc_raw = resolved_acc.read_bytes()
+    acc_actual_sha = sha256_bytes(acc_raw)
+    if not expected_acceptance_sha256 or acc_actual_sha != expected_acceptance_sha256:
+        raise LauncherPinMismatchError(
+            f"pre_exec_sha256_mismatch:acceptance_script:got={acc_actual_sha}:expected={expected_acceptance_sha256}"
+        )
+
+    c20_actual_sha = sha256_bytes(code20_raw_bytes)
+    if not expected_code20_sha256 or c20_actual_sha != expected_code20_sha256:
+        raise LauncherPinMismatchError(
+            f"pre_exec_sha256_mismatch:code20_json:got={c20_actual_sha}:expected={expected_code20_sha256}"
+        )
+
+    eval_mod_sha = getattr(c3c_code_eval_mod, "__c3c_verified_sha256__", None)
+    eval_bytes_sha = sha256_bytes(code_eval_raw_bytes)
+    if not eval_mod_sha or eval_mod_sha != eval_bytes_sha:
+        raise LauncherPinMismatchError("unverified_c3c_code_eval_module_for_acceptance")
+
+    og_mod_sha = getattr(outer_gate_mod, "__c3c_verified_sha256__", None)
+    if not isinstance(og_mod_sha, str) or not og_mod_sha:
+        raise LauncherPinMismatchError("unverified_outer_gate_module_for_acceptance")
+
+    resolved_c20 = code20_acceptance_path.resolve()
+    expected_c20_for_acc = (resolved_acc.parent / "code20.json").resolve()
+    if resolved_c20 != expected_c20_for_acc:
+        raise LauncherPinMismatchError(
+            f"code20_path_not_bound_to_acceptance_dir:{resolved_c20}!={expected_c20_for_acc}"
+        )
+
+    resolved_eval_paths = {
+        code_eval_path.resolve(),
+        (resolved_acc.parent / "olmo3_virtual_and_highway" / "c3c_code_eval.py").resolve(),
+    }
+
+    observed: dict[str, Any] = {
+        "c3c_code_eval_imported": False,
+        "c3c_code_eval_sha256": None,
+        "outer_gate_imported": False,
+        "outer_gate_sha256": None,
+        "code20_bytes_consumed": False,
+        "code20_json_sha256": None,
+    }
+
+    real_import = builtins.__import__
+    real_open = builtins.open
+
+    def _verified_import(
+        name: str,
+        globals: Any = None,
+        locals: Any = None,
+        fromlist: tuple[str, ...] = (),
+        level: int = 0,
+    ) -> Any:
+        if level != 0:
+            raise LauncherPinMismatchError(f"acceptance_relative_import_disallowed:{name}")
+        if name == "c3c_code_eval":
+            observed["c3c_code_eval_imported"] = True
+            observed["c3c_code_eval_sha256"] = eval_mod_sha
+            return c3c_code_eval_mod
+        if name == "outer_gate":
+            observed["outer_gate_imported"] = True
+            observed["outer_gate_sha256"] = og_mod_sha
+            return outer_gate_mod
+        top = name.split(".", 1)[0]
+        if top not in sys.stdlib_module_names:
+            raise LauncherPinMismatchError(f"acceptance_disallowed_non_stdlib_import:{name}")
+        return real_import(name, globals, locals, fromlist, level)
+
+    def _verified_open(file: Any, mode: str = "r", *args: Any, **kwargs: Any) -> Any:
+        if isinstance(file, (str, os.PathLike)):
+            target = Path(file).resolve()
+            if target == resolved_c20:
+                observed["code20_bytes_consumed"] = True
+                observed["code20_json_sha256"] = c20_actual_sha
+                if "b" in mode:
+                    return io.BytesIO(code20_raw_bytes)
+                return io.StringIO(code20_raw_bytes.decode("utf-8"))
+            if target in resolved_eval_paths:
+                if "b" in mode:
+                    return io.BytesIO(code_eval_raw_bytes)
+                return io.StringIO(code_eval_raw_bytes.decode("utf-8"))
+        return real_open(file, mode, *args, **kwargs)
+
+    custom_builtins = dict(builtins.__dict__)
+    custom_builtins["__import__"] = _verified_import
+    custom_builtins["open"] = _verified_open
+
+    spec = importlib.util.spec_from_file_location("c3c_verified_acceptance", str(resolved_acc))
+    if spec is None or spec.loader is None:
+        raise LauncherPinMismatchError(f"cannot_create_acceptance_spec:{resolved_acc}")
+    acc_mod = importlib.util.module_from_spec(spec)
+    acc_mod.__file__ = str(resolved_acc)
+    acc_mod.__dict__["__builtins__"] = custom_builtins
+
+    orig_sys_path = list(sys.path)
+    orig_c3c = sys.modules.get("c3c_code_eval")
+    orig_og = sys.modules.get("outer_gate")
+    orig_eval_fn = getattr(c3c_code_eval_mod, "evaluate_code_isolated", None)
+
+    stdout_buf = io.StringIO()
+    exit_code = 0
+    try:
+        sys.modules["c3c_code_eval"] = c3c_code_eval_mod
+        sys.modules["outer_gate"] = outer_gate_mod
+        code_obj = compile(acc_raw, str(resolved_acc), "exec")
+        with contextlib.redirect_stdout(stdout_buf):
+            try:
+                exec(code_obj, acc_mod.__dict__)
+            except SystemExit as se:
+                if se.code is None:
+                    exit_code = 0
+                elif isinstance(se.code, int):
+                    exit_code = se.code
+                else:
+                    exit_code = 1
+    finally:
+        if orig_eval_fn is not None:
+            c3c_code_eval_mod.evaluate_code_isolated = orig_eval_fn  # type: ignore[attr-defined]
+        sys.path[:] = orig_sys_path
+        if orig_c3c is None:
+            sys.modules.pop("c3c_code_eval", None)
+        else:
+            sys.modules["c3c_code_eval"] = orig_c3c
+        if orig_og is None:
+            sys.modules.pop("outer_gate", None)
+        else:
+            sys.modules["outer_gate"] = orig_og
+
+    if exit_code != 0:
+        print(
+            json.dumps(
+                {
+                    "refused": True,
+                    "reason": f"fresh_acceptance_script_failed:rc={exit_code}",
+                    "cases_started": 0,
+                    "stdout_tail": stdout_buf.getvalue()[-1000:],
+                },
+                indent=1,
+            )
+        )
+        sys.exit(EXIT_ACCEPTANCE_FAILED)
+
+    try:
+        acc_result = json.loads(stdout_buf.getvalue())
+    except Exception as exc:
+        raise LauncherPinMismatchError(f"acceptance_invalid_stdout_json:{exc}") from exc
+    if not isinstance(acc_result, dict):
+        raise LauncherPinMismatchError("acceptance_result_not_dict")
+
+    # Verify runtime identity of injected modules & actual consumption of verified code20.json bytes
+    ev_identity_ok = observed["c3c_code_eval_imported"] and (acc_mod.__dict__.get("ev") is c3c_code_eval_mod)
+    og_identity_ok = observed["outer_gate_imported"] and (acc_mod.__dict__.get("outer_gate") is outer_gate_mod)
+    if not ev_identity_ok:
+        raise LauncherPinMismatchError("acceptance_did_not_use_verified_c3c_code_eval_module")
+    if not og_identity_ok:
+        raise LauncherPinMismatchError("acceptance_did_not_use_verified_outer_gate_module")
+    if not observed["code20_bytes_consumed"] or not observed["code20_json_sha256"]:
+        raise LauncherPinMismatchError("acceptance_code20_bytes_not_consumed")
+
+    # Attach runtime-observed attestation directly inside the acceptance result
+    acc_result["executed_artifact_attestation"] = {
+        "execution_mode": IN_PROCESS_ACCEPTANCE_MODE,
+        "acceptance_script_sha256": acc_actual_sha,
+        "c3c_code_eval_sha256": observed["c3c_code_eval_sha256"],
+        "outer_gate_sha256": observed["outer_gate_sha256"],
+        "code20_json_sha256": observed["code20_json_sha256"],
+        "code20_bytes_consumed": True,
+        "evaluator_module_identity_verified": True,
+        "outer_gate_module_identity_verified": True,
+    }
+    return acc_result
 
 
 def _resolve_path(base_dir: Path, raw_path: str) -> Path:
@@ -116,7 +329,6 @@ def verify_and_launch_job(
     _allow_skip_live_env_match_for_unit_test: bool = False,
     _override_outer_gate_module: Any | None = None,
     _override_evaluator_fn: Any | None = None,
-    _override_acceptance_runner: Any | None = None,
 ) -> dict[str, Any]:
     """Verify every artifact byte-for-byte BEFORE importing, enforce outer_gate, and run job."""
     resolved_job = job_path.resolve()
@@ -134,6 +346,10 @@ def verify_and_launch_job(
     job_nonce = job.get("job_nonce")
     if not isinstance(job_nonce, str) or not job_nonce.strip():
         raise LauncherPinMismatchError("missing_or_empty_job_nonce")
+
+    operator_pin_record_ref = job.get("operator_pin_record_ref")
+    if not isinstance(operator_pin_record_ref, str) or not operator_pin_record_ref.strip():
+        raise LauncherPinMismatchError("missing_or_empty_operator_pin_record_ref")
 
     base_dir = resolved_job.parent
     expected_pins = job.get("expected_pins")
@@ -156,6 +372,8 @@ def verify_and_launch_job(
     pinned_env_id = env_cfg["pinned_environment_id"]
     if not pinned_env_id or expected_pins.get("pinned_environment_id") != pinned_env_id:
         raise LauncherPinMismatchError(f"pin_mismatch:pinned_environment_id:{expected_pins.get('pinned_environment_id')}")
+    if expected_pins.get("code_20_inputs_sha256") != prov.get("code_20_inputs_sha256"):
+        raise LauncherPinMismatchError("pin_mismatch:code_20_inputs_sha256")
 
     # 2. Resolve EVERY file path to be executed/imported
     here_dir = Path(__file__).resolve().parent
@@ -170,6 +388,8 @@ def verify_and_launch_job(
     fresh_acceptance_receipt_path = _resolve_path(base_dir, job["fresh_acceptance_receipt_path"])
 
     # 3. Verify EVERY executable/imported file's exact bytes on disk BEFORE importing ANY of them
+    # Note: launcher self-hash & outer.sh hash here are defense-in-depth ONLY; primary trust root
+    # for outer.sh + launcher is the out-of-band Ubuntu-side operator pin in `operator_pin_record_ref`.
     _verify_and_read_file_bytes(
         "c3c_offline_launcher_sha256",
         launcher_path,
@@ -188,7 +408,7 @@ def verify_and_launch_job(
         expected_from_constants=prov["c3_scoring_sha256"],
         expected_from_job=expected_pins.get("c3_scoring_sha256"),
     )
-    _verify_and_read_file_bytes(
+    code_eval_raw_bytes, _ = _verify_and_read_file_bytes(
         "c3c_code_eval_sha256",
         code_eval_path,
         expected_from_constants=prov["c3c_code_eval_sha256"],
@@ -267,56 +487,42 @@ def verify_and_launch_job(
         prov["c3c_offline_scorer_sha256"],
     )
 
-    # 6. Optionally run pinned acceptance.py right now to emit a fresh job-bound acceptance receipt
+    # 6. Optionally run pinned acceptance.py IN-PROCESS from verified bytes to emit a fresh job-bound receipt
     if bool(job.get("run_fresh_acceptance_before_scoring", False)):
-        # Ensure code20_acceptance_path is the exact code20.json file read by acceptance.py
-        expected_c20_for_acc = (acceptance_script_path.parent / "code20.json").resolve()
-        if code20_acceptance_path != expected_c20_for_acc:
-            raise LauncherPinMismatchError(
-                f"code20_path_not_bound_to_acceptance_dir:{code20_acceptance_path}!={expected_c20_for_acc}"
-            )
-        c20_ok, c20_reason, code20_file_sha = scorer_mod.validate_code20_acceptance_inputs_file(
-            code20_acceptance_path, constants
+        if not code20_acceptance_path.is_file():
+            raise LauncherPinMismatchError(f"missing_code20_acceptance_file:{code20_acceptance_path}")
+        code20_raw_bytes = code20_acceptance_path.read_bytes()
+        c20_ok, c20_reason, code20_file_sha = scorer_mod.validate_code20_acceptance_inputs_bytes(
+            code20_raw_bytes, constants
         )
         if not c20_ok or code20_file_sha is None:
             raise LauncherPinMismatchError(f"code20_acceptance_inputs_invalid:{c20_reason}")
 
         started_at_utc = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-        if _override_acceptance_runner is not None:
-            acc_result = _override_acceptance_runner(acceptance_script_path, code20_acceptance_path)
-        else:
-            proc = subprocess.run(
-                [sys.executable, "-I", str(acceptance_script_path)],
-                cwd=str(acceptance_script_path.parent),
-                capture_output=True,
-                text=True,
-                check=False,
-            )
-            if proc.returncode != 0:
-                print(
-                    json.dumps(
-                        {
-                            "refused": True,
-                            "reason": f"fresh_acceptance_script_failed:rc={proc.returncode}",
-                            "cases_started": 0,
-                            "stderr": proc.stderr[-1000:],
-                        },
-                        indent=1,
-                    )
-                )
-                sys.exit(EXIT_ACCEPTANCE_FAILED)
-            acc_result = json.loads(proc.stdout)
-
+        acc_result = run_verified_acceptance_in_process(
+            acceptance_script_path=acceptance_script_path,
+            expected_acceptance_sha256=pinned_arts["acceptance_script_sha256"],
+            code20_acceptance_path=code20_acceptance_path,
+            code20_raw_bytes=code20_raw_bytes,
+            expected_code20_sha256=code20_file_sha,
+            c3c_code_eval_mod=c3c_code_eval_mod,
+            code_eval_path=code_eval_path,
+            code_eval_raw_bytes=code_eval_raw_bytes,
+            outer_gate_mod=outer_gate_mod,
+        )
+        att = acc_result["executed_artifact_attestation"]
         wrapped_fresh_acc = {
             "schema_version": FRESH_ACCEPTANCE_SCHEMA,
             "job_binding": {
                 "scorer_job_sha256": scorer_job_sha256,
                 "job_nonce": job_nonce,
+                "operator_pin_record_ref": operator_pin_record_ref,
                 "started_at_utc": started_at_utc,
-                "code20_json_sha256": code20_file_sha,
+                "code20_json_sha256": att["code20_json_sha256"],
                 "code_20_inputs_sha256": scorer_mod.compute_code20_inputs_sha256(constants),
-                "acceptance_script_sha256": pinned_arts["acceptance_script_sha256"],
-                "evaluator_sha256": prov["c3c_code_eval_sha256"],
+                "acceptance_script_sha256": att["acceptance_script_sha256"],
+                "evaluator_sha256": att["c3c_code_eval_sha256"],
+                "outer_gate_sha256": att["outer_gate_sha256"],
                 "pinned_environment_id": pinned_env_id,
             },
             "acceptance_result": acc_result,
@@ -386,6 +592,7 @@ def main(argv: list[str] | None = None) -> int:
                 "gen_receipt_sha256": rec["gen_receipt_sha256"],
                 "scorer_job_sha256": rec["scorer_job_sha256"],
                 "acceptance_receipt_sha256": rec["acceptance_receipt_sha256"],
+                "operator_pin_record_ref": rec["operator_pin_record_ref"],
             },
             indent=1,
         )

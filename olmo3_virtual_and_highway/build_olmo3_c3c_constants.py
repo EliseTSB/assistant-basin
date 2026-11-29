@@ -2136,6 +2136,8 @@ def main() -> None:
                     "reject_unknown_reasons_before_aggregation": True,
                     "require_and_rehash_fresh_job_bound_acceptance_receipt": True,
                     "require_and_rehash_scorer_job_and_code20_json": True,
+                    "require_and_rehash_constants_bytes_before_manifest": True,
+                    "require_operator_pin_record_ref_match": True,
                     "trust_unbound_aggregate_pass_count": False,
                     "recompute_arm_code_pass_strictly_from_verified_rows": True,
                 },
@@ -2169,23 +2171,59 @@ def main() -> None:
             },
             "job_bound_acceptance_contract": {
                 "schema_version": "olmo3-stage-c3c-fresh-acceptance-v1",
+                "execution_mode": "in_process_verified_bytes_injected",
                 "required_binding_fields": [
                     "scorer_job_sha256",
                     "job_nonce",
+                    "operator_pin_record_ref",
                     "started_at_utc",
                     "code20_json_sha256",
                     "code_20_inputs_sha256",
                     "acceptance_script_sha256",
                     "evaluator_sha256",
+                    "outer_gate_sha256",
                     "pinned_environment_id",
                 ],
+                "required_runtime_attestation_fields": [
+                    "execution_mode",
+                    "acceptance_script_sha256",
+                    "c3c_code_eval_sha256",
+                    "outer_gate_sha256",
+                    "code20_json_sha256",
+                    "code20_bytes_consumed",
+                    "evaluator_module_identity_verified",
+                    "outer_gate_module_identity_verified",
+                ],
                 "join_cli_requires_fresh_acceptance_and_rehashes_bytes": True,
+                "join_cli_requires_and_rehashes_constants_bytes_before_manifest": True,
                 "previous_run_acceptance_receipt_rejected": True,
             },
             "pre_import_verification_and_bank_honesty": {
                 "trusted_launcher": "olmo3_virtual_and_highway/c3c_offline_launcher.py",
                 "verify_exact_bytes_before_any_non_stdlib_import": True,
                 "load_verified_modules_via_spec_from_file_location_only": True,
+                "run_acceptance_in_process_from_verified_bytes": True,
+                "out_of_band_operator_pin_prerequisite": (
+                    "Self-checking outer.sh and c3c_offline_launcher.py after start is defense-in-depth ONLY. "
+                    "Before launch, the operator (Ubuntu host side, outside c3c-scorer) MUST hash both outer.sh "
+                    "and c3c_offline_launcher.py staged for the run against c3c_prereg_constants.json, record "
+                    "those pre-launch digests in an operator pin record, and pass its identifier in "
+                    "scorer_job.json['operator_pin_record_ref'] (echoed into fresh_acceptance_receipt.json and Receipt B)."
+                ),
+                "required_expected_pins_keys": [
+                    "design_sha256",
+                    "constants_sha256",
+                    "bank_sha256",
+                    "c3_scoring_sha256",
+                    "c3c_code_eval_sha256",
+                    "c3c_offline_scorer_sha256",
+                    "c3c_offline_launcher_sha256",
+                    "code_20_inputs_sha256",
+                    "pinned_environment_id",
+                    "outer_sh_sha256",
+                    "outer_gate_sha256",
+                    "acceptance_script_sha256",
+                ],
                 "bank_verification_honesty": "Hash c3c_vector_bank.safetensors bytes on disk whenever bank_path/--bank-file is supplied (file_hashed); when offline scorer does not consume the bank file, label digest cross-check explicitly as bank_sha256_metadata_only (metadata_only_not_consumed_by_offline_scorer).",
             },
             "missing_or_invalid_score_verdicts_by_branch": {

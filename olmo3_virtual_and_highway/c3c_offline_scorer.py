@@ -223,15 +223,40 @@ def validate_acceptance_result_payload(
     receipt: dict[str, Any],
     *,
     expected_evaluator_sha256: str,
+    expected_acceptance_script_sha256: str,
+    expected_outer_gate_sha256: str,
+    expected_code20_json_sha256: str,
     expected_env_spec: dict[str, Any] | None = None,
 ) -> tuple[bool, str]:
-    """Verify the raw acceptance.py payload passed all 7 required runtime probes."""
+    """Verify the acceptance payload passed all 7 probes AND attests the exact verified bytes executed."""
     if not isinstance(receipt, dict):
         return False, "acceptance_result_not_dict"
     if receipt.get("overall_acceptance_pass") is not True:
         return False, "acceptance_overall_not_true"
     if receipt.get("evaluator_sha256") != expected_evaluator_sha256:
         return False, "acceptance_evaluator_sha256_mismatch"
+
+    # Runtime-observed attestation of in-process verified-byte execution (Alden #250 / Claude #251)
+    att = receipt.get("executed_artifact_attestation")
+    if not isinstance(att, dict):
+        return False, "acceptance_attestation_missing"
+    if att.get("execution_mode") != "in_process_verified_bytes_injected":
+        return False, "acceptance_attestation_mode_mismatch"
+    if att.get("code20_bytes_consumed") is not True:
+        return False, "acceptance_attestation_code20_not_consumed"
+    if att.get("evaluator_module_identity_verified") is not True:
+        return False, "acceptance_attestation_evaluator_identity_false"
+    if att.get("outer_gate_module_identity_verified") is not True:
+        return False, "acceptance_attestation_outer_gate_identity_false"
+    if att.get("acceptance_script_sha256") != expected_acceptance_script_sha256:
+        return False, "acceptance_attestation_acceptance_script_sha256_mismatch"
+    if att.get("c3c_code_eval_sha256") != expected_evaluator_sha256:
+        return False, "acceptance_attestation_c3c_code_eval_sha256_mismatch"
+    if att.get("outer_gate_sha256") != expected_outer_gate_sha256:
+        return False, "acceptance_attestation_outer_gate_sha256_mismatch"
+    if att.get("code20_json_sha256") != expected_code20_json_sha256:
+        return False, "acceptance_attestation_code20_json_sha256_mismatch"
+
     ob = receipt.get("outer_boundary")
     if not isinstance(ob, dict) or ob.get("ok") is not True:
         return False, "acceptance_outer_boundary_not_ok"
@@ -301,17 +326,19 @@ def validate_fresh_acceptance_receipt(
     *,
     expected_scorer_job_sha256: str,
     expected_job_nonce: str,
+    expected_operator_pin_record_ref: str,
     expected_code20_json_sha256: str,
     expected_code_20_inputs_sha256: str,
     expected_acceptance_script_sha256: str,
     expected_evaluator_sha256: str,
+    expected_outer_gate_sha256: str,
     expected_pinned_environment_id: str,
     expected_env_spec: dict[str, Any] | None = None,
 ) -> tuple[bool, str]:
-    """Verify a fresh job-bound acceptance receipt (Alden #247 / Claude #248).
+    """Verify a fresh job-bound acceptance receipt (Alden #247/#250, Claude #248/#251).
 
     Rejects any previously passing receipt from an earlier job, different nonce,
-    or different code20.json fixture bytes.
+    different code20.json fixture bytes, or lacking runtime-observed verified-byte attestation.
     """
     if not isinstance(doc, dict):
         return False, "fresh_acceptance_not_dict"
@@ -326,6 +353,10 @@ def validate_fresh_acceptance_receipt(
         return False, "expected_job_nonce_empty"
     if jb.get("job_nonce") != expected_job_nonce:
         return False, "fresh_acceptance_job_nonce_mismatch"
+    if not isinstance(expected_operator_pin_record_ref, str) or not expected_operator_pin_record_ref.strip():
+        return False, "expected_operator_pin_record_ref_empty"
+    if jb.get("operator_pin_record_ref") != expected_operator_pin_record_ref:
+        return False, "fresh_acceptance_operator_pin_record_ref_mismatch"
     started = jb.get("started_at_utc")
     if not isinstance(started, str) or not _ISO_UTC_RE.match(started):
         return False, "fresh_acceptance_invalid_started_at_utc"
@@ -337,12 +368,17 @@ def validate_fresh_acceptance_receipt(
         return False, "fresh_acceptance_script_sha256_mismatch"
     if jb.get("evaluator_sha256") != expected_evaluator_sha256:
         return False, "fresh_acceptance_binding_evaluator_sha256_mismatch"
+    if jb.get("outer_gate_sha256") != expected_outer_gate_sha256:
+        return False, "fresh_acceptance_outer_gate_sha256_mismatch"
     if jb.get("pinned_environment_id") != expected_pinned_environment_id:
         return False, "fresh_acceptance_environment_id_mismatch"
     payload = doc.get("acceptance_result")
     return validate_acceptance_result_payload(
         payload,
         expected_evaluator_sha256=expected_evaluator_sha256,
+        expected_acceptance_script_sha256=expected_acceptance_script_sha256,
+        expected_outer_gate_sha256=expected_outer_gate_sha256,
+        expected_code20_json_sha256=expected_code20_json_sha256,
         expected_env_spec=expected_env_spec,
     )
 
@@ -452,7 +488,7 @@ def classify_and_validate_row(
 
 def verify_and_join_receipts(
     *,
-    constants: dict[str, Any],
+    constants_bytes: bytes,
     gen_receipt_bytes: bytes,
     scorer_receipt: dict[str, Any] | None,
     scorer_job_bytes: bytes,
@@ -464,14 +500,18 @@ def verify_and_join_receipts(
     bank_file_path: Path | None = None,
     _allow_skip_env_spec_match_for_unit_test: bool = False,
 ) -> tuple[bool, str, dict[str, dict[str, Any]] | None]:
-    """Real Stage 2 fail-closed non-circular join (Alden #233/#236/#244/#247, Claude #248).
+    """Real Stage 2 fail-closed non-circular join (Alden #233/#236/#244/#247/#250, Claude #248/#251).
 
+    - Verifies raw `constants_bytes` against `expected_pins["constants_sha256"]` BEFORE parsing
+      or deriving the independent manifest.
     - Requires and re-hashes `gen_receipt_bytes`, `scorer_job_bytes`, `code20_json_bytes`,
       and `fresh_acceptance_bytes` (never optional).
     - Validates BOTH Receipt A and Receipt B independently against the locked manifest.
     - Refuses any infrastructure failure row (`sandbox_runtime_error`, etc.) or unknown reason
       BEFORE any aggregation so evaluator failure never lowers `code_pass`.
     """
+    if not isinstance(constants_bytes, (bytes, bytearray)):
+        return False, "missing_constants_bytes", None
     if not isinstance(gen_receipt_bytes, (bytes, bytearray)):
         return False, "missing_gen_receipt_bytes", None
     if not isinstance(scorer_job_bytes, (bytes, bytearray)):
@@ -480,6 +520,20 @@ def verify_and_join_receipts(
         return False, "missing_code20_json_bytes", None
     if not isinstance(fresh_acceptance_bytes, (bytes, bytearray)):
         return False, "missing_fresh_acceptance_bytes", None
+
+    # 0. Verify raw c3c_prereg_constants.json bytes against authoritative constants_sha256 BEFORE parsing!
+    exp_const_sha = expected_pins.get("constants_sha256")
+    if not isinstance(exp_const_sha, str) or not exp_const_sha.strip():
+        return False, "missing_expected_pin:constants_sha256", None
+    actual_constants_sha = sha256_bytes(bytes(constants_bytes))
+    if actual_constants_sha != exp_const_sha:
+        return False, "constants_bytes_digest_mismatch", None
+    try:
+        constants = json.loads(bytes(constants_bytes).decode("utf-8"))
+    except Exception as exc:
+        return False, f"invalid_constants_json:{exc}", None
+    if not isinstance(constants, dict):
+        return False, "constants_not_dict", None
 
     try:
         gen_doc = json.loads(bytes(gen_receipt_bytes).decode("utf-8"))
@@ -499,6 +553,9 @@ def verify_and_join_receipts(
     job_nonce = job_doc.get("job_nonce")
     if not isinstance(job_nonce, str) or not job_nonce.strip():
         return False, "scorer_job_nonce_missing", None
+    operator_pin_record_ref = job_doc.get("operator_pin_record_ref")
+    if not isinstance(operator_pin_record_ref, str) or not operator_pin_record_ref.strip():
+        return False, "scorer_job_operator_pin_record_ref_missing", None
 
     # 1. Independently validate Receipt A against locked manifest
     gen_ok, gen_reason, gen_texts = validate_generation_receipt_against_manifest(
@@ -544,6 +601,8 @@ def verify_and_join_receipts(
         return False, "scorer_job_digest_mismatch", None
     if scorer_receipt.get("job_nonce") != job_nonce:
         return False, "job_nonce_mismatch", None
+    if scorer_receipt.get("operator_pin_record_ref") != operator_pin_record_ref:
+        return False, "operator_pin_record_ref_mismatch", None
     if scorer_receipt.get("acceptance_code20_json_sha256") != actual_code20_file_sha:
         return False, "acceptance_code20_json_digest_mismatch", None
     if scorer_receipt.get("acceptance_receipt_sha256") != ext_acc_digest:
@@ -594,10 +653,12 @@ def verify_and_join_receipts(
         fresh_acc_doc,
         expected_scorer_job_sha256=ext_job_digest,
         expected_job_nonce=job_nonce,
+        expected_operator_pin_record_ref=operator_pin_record_ref,
         expected_code20_json_sha256=actual_code20_file_sha,
         expected_code_20_inputs_sha256=actual_code20_canonical_sha,
         expected_acceptance_script_sha256=expected_pins["acceptance_script_sha256"],
         expected_evaluator_sha256=expected_pins["c3c_code_eval_sha256"],
+        expected_outer_gate_sha256=expected_pins["outer_gate_sha256"],
         expected_pinned_environment_id=expected_pins["pinned_environment_id"],
         expected_env_spec=env_spec,
     )
@@ -862,6 +923,9 @@ def run_offline_scoring_job(
     job_nonce = job.get("job_nonce")
     if not isinstance(job_nonce, str) or not job_nonce.strip():
         raise PinMismatchError("missing_or_empty_job_nonce")
+    operator_pin_record_ref = job.get("operator_pin_record_ref")
+    if not isinstance(operator_pin_record_ref, str) or not operator_pin_record_ref.strip():
+        raise PinMismatchError("missing_or_empty_operator_pin_record_ref")
 
     def _resolve(rel_or_abs: str) -> Path:
         p = Path(rel_or_abs)
@@ -968,10 +1032,12 @@ def run_offline_scoring_job(
         fresh_acc_doc,
         expected_scorer_job_sha256=scorer_job_sha256,
         expected_job_nonce=job_nonce,
+        expected_operator_pin_record_ref=operator_pin_record_ref,
         expected_code20_json_sha256=code20_file_sha,
         expected_code_20_inputs_sha256=actual_code20_canonical_sha,
         expected_acceptance_script_sha256=pinned_arts["acceptance_script_sha256"],
         expected_evaluator_sha256=prov["c3c_code_eval_sha256"],
+        expected_outer_gate_sha256=pinned_arts["outer_gate_sha256"],
         expected_pinned_environment_id=pinned_env_id,
         expected_env_spec=None if _allow_skip_live_env_match_for_unit_test else pinned_props,
     )
@@ -1058,6 +1124,7 @@ def run_offline_scoring_job(
         "gen_receipt_sha256": gen_digest,
         "scorer_job_sha256": scorer_job_sha256,
         "job_nonce": job_nonce,
+        "operator_pin_record_ref": operator_pin_record_ref,
         "branch_id": branch_id,
         "d_match_ne_dstar_pg": d_match_ne_dstar_pg,
         "design_sha256": expected_pins["design_sha256"],
@@ -1126,7 +1193,7 @@ def main(argv: list[str] | None = None) -> int:
         ]
         if missing:
             parser.error(f"--join requires all of: {', '.join(missing)}")
-        constants = json.loads(args.constants.read_text(encoding="utf-8"))
+        constants_bytes = args.constants.read_bytes()
         gen_bytes = args.gen_receipt.read_bytes()
         job_bytes = args.scorer_job.read_bytes()
         code20_bytes = args.code20_json.read_bytes()
@@ -1134,7 +1201,7 @@ def main(argv: list[str] | None = None) -> int:
         scorer_doc = json.loads(args.scorer_receipt.read_text(encoding="utf-8")) if args.scorer_receipt.is_file() else None
         pins = json.loads(args.pins_json.read_text(encoding="utf-8"))
         ok, reason, summaries = verify_and_join_receipts(
-            constants=constants,
+            constants_bytes=constants_bytes,
             gen_receipt_bytes=gen_bytes,
             scorer_receipt=scorer_doc,
             scorer_job_bytes=job_bytes,
