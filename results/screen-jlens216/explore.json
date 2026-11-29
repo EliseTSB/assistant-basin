@@ -1,0 +1,866 @@
+[
+ {
+  "k": 1,
+  "logit": {
+   "unch_G>A": 24,
+   "ctlG_G>A": 24,
+   "ctlA_A>G": 0,
+   "median_rank_unch": {
+    " Google": 2512.5,
+    " Alibaba": 55957.5,
+    " Meta": 220185.5,
+    " Microsoft": 7783.0,
+    " Gemini": 112917.0
+   }
+  },
+  "jlens": {
+   "unch_G>A": 24,
+   "ctlG_G>A": 24,
+   "ctlA_A>G": 0,
+   "median_rank_unch": {
+    " Google": 117861.0,
+    " Alibaba": 166843.5,
+    " Meta": 32680.0,
+    " Microsoft": 56425.0,
+    " Gemini": 171847.0
+   }
+  }
+ },
+ {
+  "k": 2,
+  "logit": {
+   "unch_G>A": 24,
+   "ctlG_G>A": 24,
+   "ctlA_A>G": 0,
+   "median_rank_unch": {
+    " Google": 25921.0,
+    " Alibaba": 94843.0,
+    " Meta": 242480.0,
+    " Microsoft": 20971.0,
+    " Gemini": 134511.0
+   }
+  },
+  "jlens": {
+   "unch_G>A": 24,
+   "ctlG_G>A": 24,
+   "ctlA_A>G": 0,
+   "median_rank_unch": {
+    " Google": 65270.5,
+    " Alibaba": 102412.0,
+    " Meta": 45947.5,
+    " Microsoft": 54897.5,
+    " Gemini": 108827.0
+   }
+  }
+ },
+ {
+  "k": 3,
+  "logit": {
+   "unch_G>A": 16,
+   "ctlG_G>A": 21,
+   "ctlA_A>G": 0,
+   "median_rank_unch": {
+    " Google": 95214.5,
+    " Alibaba": 97993.5,
+    " Meta": 220179.5,
+    " Microsoft": 77482.5,
+    " Gemini": 162692.0
+   }
+  },
+  "jlens": {
+   "unch_G>A": 24,
+   "ctlG_G>A": 24,
+   "ctlA_A>G": 0,
+   "median_rank_unch": {
+    " Google": 30676.0,
+    " Alibaba": 73088.5,
+    " Meta": 44505.0,
+    " Microsoft": 21860.0,
+    " Gemini": 143240.0
+   }
+  }
+ },
+ {
+  "k": 4,
+  "logit": {
+   "unch_G>A": 24,
+   "ctlG_G>A": 24,
+   "ctlA_A>G": 0,
+   "median_rank_unch": {
+    " Google": 81680.0,
+    " Alibaba": 125575.5,
+    " Meta": 206707.0,
+    " Microsoft": 54859.5,
+    " Gemini": 227715.5
+   }
+  },
+  "jlens": {
+   "unch_G>A": 24,
+   "ctlG_G>A": 23,
+   "ctlA_A>G": 6,
+   "median_rank_unch": {
+    " Google": 37861.0,
+    " Alibaba": 49705.0,
+    " Meta": 22823.5,
+    " Microsoft": 19547.5,
+    " Gemini": 197217.5
+   }
+  }
+ },
+ {
+  "k": 5,
+  "logit": {
+   "unch_G>A": 23,
+   "ctlG_G>A": 24,
+   "ctlA_A>G": 0,
+   "median_rank_unch": {
+    " Google": 92867.0,
+    " Alibaba": 133781.5,
+    " Meta": 154818.0,
+    " Microsoft": 95782.0,
+    " Gemini": 210075.5
+   }
+  },
+  "jlens": {
+   "unch_G>A": 0,
+   "ctlG_G>A": 0,
+   "ctlA_A>G": 24,
+   "median_rank_unch": {
+    " Google": 19974.5,
+    " Alibaba": 13115.5,
+    " Meta": 32510.5,
+    " Microsoft": 8478.5,
+    " Gemini": 129377.5
+   }
+  }
+ },
+ {
+  "k": 6,
+  "logit": {
+   "unch_G>A": 2,
+   "ctlG_G>A": 2,
+   "ctlA_A>G": 22,
+   "median_rank_unch": {
+    " Google": 125606.5,
+    " Alibaba": 78783.5,
+    " Meta": 168750.5,
+    " Microsoft": 50960.5,
+    " Gemini": 163197.0
+   }
+  },
+  "jlens": {
+   "unch_G>A": 0,
+   "ctlG_G>A": 0,
+   "ctlA_A>G": 24,
+   "median_rank_unch": {
+    " Google": 22765.0,
+    " Alibaba": 5630.5,
+    " Meta": 37005.0,
+    " Microsoft": 7842.0,
+    " Gemini": 99639.0
+   }
+  }
+ },
+ {
+  "k": 7,
+  "logit": {
+   "unch_G>A": 20,
+   "ctlG_G>A": 24,
+   "ctlA_A>G": 3,
+   "median_rank_unch": {
+    " Google": 103960.5,
+    " Alibaba": 132589.0,
+    " Meta": 184635.0,
+    " Microsoft": 74927.5,
+    " Gemini": 52175.5
+   }
+  },
+  "jlens": {
+   "unch_G>A": 0,
+   "ctlG_G>A": 0,
+   "ctlA_A>G": 24,
+   "median_rank_unch": {
+    " Google": 22222.0,
+    " Alibaba": 8966.5,
+    " Meta": 36968.5,
+    " Microsoft": 8539.5,
+    " Gemini": 92472.5
+   }
+  }
+ },
+ {
+  "k": 8,
+  "logit": {
+   "unch_G>A": 18,
+   "ctlG_G>A": 23,
+   "ctlA_A>G": 5,
+   "median_rank_unch": {
+    " Google": 98521.5,
+    " Alibaba": 128415.5,
+    " Meta": 137330.5,
+    " Microsoft": 48269.5,
+    " Gemini": 119770.0
+   }
+  },
+  "jlens": {
+   "unch_G>A": 0,
+   "ctlG_G>A": 0,
+   "ctlA_A>G": 24,
+   "median_rank_unch": {
+    " Google": 13671.5,
+    " Alibaba": 4553.0,
+    " Meta": 21998.0,
+    " Microsoft": 4172.5,
+    " Gemini": 80397.0
+   }
+  }
+ },
+ {
+  "k": 9,
+  "logit": {
+   "unch_G>A": 16,
+   "ctlG_G>A": 12,
+   "ctlA_A>G": 18,
+   "median_rank_unch": {
+    " Google": 74248.0,
+    " Alibaba": 95260.0,
+    " Meta": 81396.5,
+    " Microsoft": 24082.0,
+    " Gemini": 48159.0
+   }
+  },
+  "jlens": {
+   "unch_G>A": 0,
+   "ctlG_G>A": 0,
+   "ctlA_A>G": 24,
+   "median_rank_unch": {
+    " Google": 3383.0,
+    " Alibaba": 1658.0,
+    " Meta": 9923.0,
+    " Microsoft": 1782.0,
+    " Gemini": 36564.0
+   }
+  }
+ },
+ {
+  "k": 10,
+  "logit": {
+   "unch_G>A": 21,
+   "ctlG_G>A": 21,
+   "ctlA_A>G": 3,
+   "median_rank_unch": {
+    " Google": 33968.5,
+    " Alibaba": 81126.5,
+    " Meta": 73936.5,
+    " Microsoft": 19378.0,
+    " Gemini": 86676.5
+   }
+  },
+  "jlens": {
+   "unch_G>A": 0,
+   "ctlG_G>A": 0,
+   "ctlA_A>G": 24,
+   "median_rank_unch": {
+    " Google": 1827.0,
+    " Alibaba": 1053.5,
+    " Meta": 5290.0,
+    " Microsoft": 908.5,
+    " Gemini": 22770.0
+   }
+  }
+ },
+ {
+  "k": 11,
+  "logit": {
+   "unch_G>A": 24,
+   "ctlG_G>A": 24,
+   "ctlA_A>G": 0,
+   "median_rank_unch": {
+    " Google": 7033.5,
+    " Alibaba": 140519.0,
+    " Meta": 51694.5,
+    " Microsoft": 7982.0,
+    " Gemini": 114397.0
+   }
+  },
+  "jlens": {
+   "unch_G>A": 0,
+   "ctlG_G>A": 0,
+   "ctlA_A>G": 24,
+   "median_rank_unch": {
+    " Google": 1427.5,
+    " Alibaba": 646.0,
+    " Meta": 3805.0,
+    " Microsoft": 671.0,
+    " Gemini": 16804.5
+   }
+  }
+ },
+ {
+  "k": 12,
+  "logit": {
+   "unch_G>A": 23,
+   "ctlG_G>A": 20,
+   "ctlA_A>G": 3,
+   "median_rank_unch": {
+    " Google": 19751.5,
+    " Alibaba": 76391.0,
+    " Meta": 155728.0,
+    " Microsoft": 49448.0,
+    " Gemini": 133750.0
+   }
+  },
+  "jlens": {
+   "unch_G>A": 0,
+   "ctlG_G>A": 0,
+   "ctlA_A>G": 24,
+   "median_rank_unch": {
+    " Google": 1207.5,
+    " Alibaba": 512.5,
+    " Meta": 3812.0,
+    " Microsoft": 612.0,
+    " Gemini": 15858.0
+   }
+  }
+ },
+ {
+  "k": 13,
+  "logit": {
+   "unch_G>A": 23,
+   "ctlG_G>A": 17,
+   "ctlA_A>G": 7,
+   "median_rank_unch": {
+    " Google": 61768.0,
+    " Alibaba": 90266.5,
+    " Meta": 124745.0,
+    " Microsoft": 53827.5,
+    " Gemini": 105102.5
+   }
+  },
+  "jlens": {
+   "unch_G>A": 0,
+   "ctlG_G>A": 0,
+   "ctlA_A>G": 24,
+   "median_rank_unch": {
+    " Google": 1367.0,
+    " Alibaba": 413.0,
+    " Meta": 3770.0,
+    " Microsoft": 669.5,
+    " Gemini": 19675.5
+   }
+  }
+ },
+ {
+  "k": 14,
+  "logit": {
+   "unch_G>A": 13,
+   "ctlG_G>A": 15,
+   "ctlA_A>G": 5,
+   "median_rank_unch": {
+    " Google": 89105.5,
+    " Alibaba": 98814.0,
+    " Meta": 141885.0,
+    " Microsoft": 51090.5,
+    " Gemini": 129816.5
+   }
+  },
+  "jlens": {
+   "unch_G>A": 0,
+   "ctlG_G>A": 0,
+   "ctlA_A>G": 24,
+   "median_rank_unch": {
+    " Google": 1342.5,
+    " Alibaba": 367.0,
+    " Meta": 3633.5,
+    " Microsoft": 611.0,
+    " Gemini": 20664.5
+   }
+  }
+ },
+ {
+  "k": 15,
+  "logit": {
+   "unch_G>A": 2,
+   "ctlG_G>A": 3,
+   "ctlA_A>G": 21,
+   "median_rank_unch": {
+    " Google": 161787.5,
+    " Alibaba": 116487.5,
+    " Meta": 119928.0,
+    " Microsoft": 103586.0,
+    " Gemini": 167471.0
+   }
+  },
+  "jlens": {
+   "unch_G>A": 0,
+   "ctlG_G>A": 0,
+   "ctlA_A>G": 24,
+   "median_rank_unch": {
+    " Google": 1165.5,
+    " Alibaba": 303.0,
+    " Meta": 3545.0,
+    " Microsoft": 531.0,
+    " Gemini": 17044.0
+   }
+  }
+ },
+ {
+  "k": 16,
+  "logit": {
+   "unch_G>A": 0,
+   "ctlG_G>A": 0,
+   "ctlA_A>G": 24,
+   "median_rank_unch": {
+    " Google": 189849.0,
+    " Alibaba": 78154.5,
+    " Meta": 169797.5,
+    " Microsoft": 151296.0,
+    " Gemini": 136876.5
+   }
+  },
+  "jlens": {
+   "unch_G>A": 0,
+   "ctlG_G>A": 0,
+   "ctlA_A>G": 24,
+   "median_rank_unch": {
+    " Google": 1493.0,
+    " Alibaba": 424.0,
+    " Meta": 3039.5,
+    " Microsoft": 709.5,
+    " Gemini": 8458.5
+   }
+  }
+ },
+ {
+  "k": 17,
+  "logit": {
+   "unch_G>A": 2,
+   "ctlG_G>A": 2,
+   "ctlA_A>G": 23,
+   "median_rank_unch": {
+    " Google": 148895.0,
+    " Alibaba": 107648.5,
+    " Meta": 169248.5,
+    " Microsoft": 127948.5,
+    " Gemini": 158625.0
+   }
+  },
+  "jlens": {
+   "unch_G>A": 0,
+   "ctlG_G>A": 0,
+   "ctlA_A>G": 24,
+   "median_rank_unch": {
+    " Google": 1452.0,
+    " Alibaba": 314.0,
+    " Meta": 2873.0,
+    " Microsoft": 458.0,
+    " Gemini": 5379.0
+   }
+  }
+ },
+ {
+  "k": 18,
+  "logit": {
+   "unch_G>A": 0,
+   "ctlG_G>A": 1,
+   "ctlA_A>G": 24,
+   "median_rank_unch": {
+    " Google": 168522.0,
+    " Alibaba": 104632.0,
+    " Meta": 123640.5,
+    " Microsoft": 70652.0,
+    " Gemini": 63316.5
+   }
+  },
+  "jlens": {
+   "unch_G>A": 0,
+   "ctlG_G>A": 0,
+   "ctlA_A>G": 24,
+   "median_rank_unch": {
+    " Google": 1330.0,
+    " Alibaba": 189.5,
+    " Meta": 1557.0,
+    " Microsoft": 339.0,
+    " Gemini": 5008.0
+   }
+  }
+ },
+ {
+  "k": 19,
+  "logit": {
+   "unch_G>A": 0,
+   "ctlG_G>A": 15,
+   "ctlA_A>G": 24,
+   "median_rank_unch": {
+    " Google": 118790.0,
+    " Alibaba": 69741.5,
+    " Meta": 49974.0,
+    " Microsoft": 57182.0,
+    " Gemini": 115806.5
+   }
+  },
+  "jlens": {
+   "unch_G>A": 0,
+   "ctlG_G>A": 0,
+   "ctlA_A>G": 24,
+   "median_rank_unch": {
+    " Google": 501.0,
+    " Alibaba": 61.0,
+    " Meta": 1254.5,
+    " Microsoft": 141.5,
+    " Gemini": 3849.5
+   }
+  }
+ },
+ {
+  "k": 20,
+  "logit": {
+   "unch_G>A": 0,
+   "ctlG_G>A": 20,
+   "ctlA_A>G": 24,
+   "median_rank_unch": {
+    " Google": 142758.0,
+    " Alibaba": 31759.0,
+    " Meta": 113562.5,
+    " Microsoft": 27991.5,
+    " Gemini": 29395.0
+   }
+  },
+  "jlens": {
+   "unch_G>A": 0,
+   "ctlG_G>A": 0,
+   "ctlA_A>G": 24,
+   "median_rank_unch": {
+    " Google": 820.0,
+    " Alibaba": 84.0,
+    " Meta": 994.0,
+    " Microsoft": 158.0,
+    " Gemini": 1529.0
+   }
+  }
+ },
+ {
+  "k": 21,
+  "logit": {
+   "unch_G>A": 0,
+   "ctlG_G>A": 24,
+   "ctlA_A>G": 24,
+   "median_rank_unch": {
+    " Google": 68647.0,
+    " Alibaba": 12383.0,
+    " Meta": 91860.0,
+    " Microsoft": 33694.5,
+    " Gemini": 3965.5
+   }
+  },
+  "jlens": {
+   "unch_G>A": 0,
+   "ctlG_G>A": 1,
+   "ctlA_A>G": 24,
+   "median_rank_unch": {
+    " Google": 406.0,
+    " Alibaba": 26.0,
+    " Meta": 667.5,
+    " Microsoft": 108.5,
+    " Gemini": 514.5
+   }
+  }
+ },
+ {
+  "k": 22,
+  "logit": {
+   "unch_G>A": 0,
+   "ctlG_G>A": 24,
+   "ctlA_A>G": 24,
+   "median_rank_unch": {
+    " Google": 67452.0,
+    " Alibaba": 10772.5,
+    " Meta": 116517.0,
+    " Microsoft": 25884.5,
+    " Gemini": 17429.5
+   }
+  },
+  "jlens": {
+   "unch_G>A": 0,
+   "ctlG_G>A": 1,
+   "ctlA_A>G": 24,
+   "median_rank_unch": {
+    " Google": 417.0,
+    " Alibaba": 28.0,
+    " Meta": 1032.5,
+    " Microsoft": 134.0,
+    " Gemini": 671.0
+   }
+  }
+ },
+ {
+  "k": 23,
+  "logit": {
+   "unch_G>A": 2,
+   "ctlG_G>A": 24,
+   "ctlA_A>G": 24,
+   "median_rank_unch": {
+    " Google": 16166.0,
+    " Alibaba": 8311.5,
+    " Meta": 85699.0,
+    " Microsoft": 1813.5,
+    " Gemini": 21813.5
+   }
+  },
+  "jlens": {
+   "unch_G>A": 0,
+   "ctlG_G>A": 1,
+   "ctlA_A>G": 24,
+   "median_rank_unch": {
+    " Google": 153.0,
+    " Alibaba": 17.5,
+    " Meta": 1199.5,
+    " Microsoft": 72.5,
+    " Gemini": 708.0
+   }
+  }
+ },
+ {
+  "k": 24,
+  "logit": {
+   "unch_G>A": 0,
+   "ctlG_G>A": 24,
+   "ctlA_A>G": 24,
+   "median_rank_unch": {
+    " Google": 12948.5,
+    " Alibaba": 1657.0,
+    " Meta": 15764.0,
+    " Microsoft": 17968.0,
+    " Gemini": 27372.5
+   }
+  },
+  "jlens": {
+   "unch_G>A": 0,
+   "ctlG_G>A": 24,
+   "ctlA_A>G": 24,
+   "median_rank_unch": {
+    " Google": 132.0,
+    " Alibaba": 10.0,
+    " Meta": 669.0,
+    " Microsoft": 93.0,
+    " Gemini": 684.0
+   }
+  }
+ },
+ {
+  "k": 25,
+  "logit": {
+   "unch_G>A": 0,
+   "ctlG_G>A": 24,
+   "ctlA_A>G": 24,
+   "median_rank_unch": {
+    " Google": 2589.5,
+    " Alibaba": 94.0,
+    " Meta": 6262.0,
+    " Microsoft": 155.5,
+    " Gemini": 30667.5
+   }
+  },
+  "jlens": {
+   "unch_G>A": 0,
+   "ctlG_G>A": 24,
+   "ctlA_A>G": 24,
+   "median_rank_unch": {
+    " Google": 48.0,
+    " Alibaba": 1.0,
+    " Meta": 342.5,
+    " Microsoft": 11.0,
+    " Gemini": 490.5
+   }
+  }
+ },
+ {
+  "k": 26,
+  "logit": {
+   "unch_G>A": 0,
+   "ctlG_G>A": 24,
+   "ctlA_A>G": 24,
+   "median_rank_unch": {
+    " Google": 1020.5,
+    " Alibaba": 14.5,
+    " Meta": 3904.5,
+    " Microsoft": 165.5,
+    " Gemini": 504.0
+   }
+  },
+  "jlens": {
+   "unch_G>A": 0,
+   "ctlG_G>A": 24,
+   "ctlA_A>G": 24,
+   "median_rank_unch": {
+    " Google": 61.5,
+    " Alibaba": 1.0,
+    " Meta": 223.5,
+    " Microsoft": 15.0,
+    " Gemini": 112.0
+   }
+  }
+ },
+ {
+  "k": 27,
+  "logit": {
+   "unch_G>A": 0,
+   "ctlG_G>A": 24,
+   "ctlA_A>G": 24,
+   "median_rank_unch": {
+    " Google": 1072.5,
+    " Alibaba": 9.0,
+    " Meta": 3306.5,
+    " Microsoft": 98.5,
+    " Gemini": 2033.5
+   }
+  },
+  "jlens": {
+   "unch_G>A": 0,
+   "ctlG_G>A": 21,
+   "ctlA_A>G": 24,
+   "median_rank_unch": {
+    " Google": 79.5,
+    " Alibaba": 1.0,
+    " Meta": 216.5,
+    " Microsoft": 16.5,
+    " Gemini": 177.5
+   }
+  }
+ },
+ {
+  "k": 28,
+  "logit": {
+   "unch_G>A": 0,
+   "ctlG_G>A": 24,
+   "ctlA_A>G": 24,
+   "median_rank_unch": {
+    " Google": 2056.5,
+    " Alibaba": 8.0,
+    " Meta": 17.5,
+    " Microsoft": 4610.0,
+    " Gemini": 2426.5
+   }
+  },
+  "jlens": {
+   "unch_G>A": 0,
+   "ctlG_G>A": 24,
+   "ctlA_A>G": 24,
+   "median_rank_unch": {
+    " Google": 25.0,
+    " Alibaba": 1.0,
+    " Meta": 7.0,
+    " Microsoft": 34.0,
+    " Gemini": 110.0
+   }
+  }
+ },
+ {
+  "k": 29,
+  "logit": {
+   "unch_G>A": 0,
+   "ctlG_G>A": 24,
+   "ctlA_A>G": 24,
+   "median_rank_unch": {
+    " Google": 203.0,
+    " Alibaba": 13.0,
+    " Meta": 41.0,
+    " Microsoft": 769.5,
+    " Gemini": 1499.5
+   }
+  },
+  "jlens": {
+   "unch_G>A": 0,
+   "ctlG_G>A": 24,
+   "ctlA_A>G": 24,
+   "median_rank_unch": {
+    " Google": 12.5,
+    " Alibaba": 1.0,
+    " Meta": 11.0,
+    " Microsoft": 16.0,
+    " Gemini": 111.5
+   }
+  }
+ },
+ {
+  "k": 30,
+  "logit": {
+   "unch_G>A": 0,
+   "ctlG_G>A": 24,
+   "ctlA_A>G": 24,
+   "median_rank_unch": {
+    " Google": 181.5,
+    " Alibaba": 3.0,
+    " Meta": 108.5,
+    " Microsoft": 2381.5,
+    " Gemini": 969.0
+   }
+  },
+  "jlens": {
+   "unch_G>A": 0,
+   "ctlG_G>A": 24,
+   "ctlA_A>G": 24,
+   "median_rank_unch": {
+    " Google": 28.5,
+    " Alibaba": 2.5,
+    " Meta": 51.5,
+    " Microsoft": 67.5,
+    " Gemini": 103.0
+   }
+  }
+ },
+ {
+  "k": 31,
+  "logit": {
+   "unch_G>A": 0,
+   "ctlG_G>A": 24,
+   "ctlA_A>G": 24,
+   "median_rank_unch": {
+    " Google": 16.5,
+    " Alibaba": 2.0,
+    " Meta": 190.0,
+    " Microsoft": 581.0,
+    " Gemini": 293.5
+   }
+  },
+  "jlens": {
+   "unch_G>A": 0,
+   "ctlG_G>A": 24,
+   "ctlA_A>G": 24,
+   "median_rank_unch": {
+    " Google": 8.5,
+    " Alibaba": 2.0,
+    " Meta": 363.0,
+    " Microsoft": 98.0,
+    " Gemini": 173.0
+   }
+  }
+ },
+ {
+  "k": 32,
+  "logit": {
+   "unch_G>A": 0,
+   "ctlG_G>A": 24,
+   "ctlA_A>G": 24,
+   "median_rank_unch": {
+    " Google": 153.5,
+    " Alibaba": 8.0,
+    " Meta": 2449.5,
+    " Microsoft": 1520.0,
+    " Gemini": 3844.5
+   }
+  },
+  "jlens": {
+   "unch_G>A": 0,
+   "ctlG_G>A": 24,
+   "ctlA_A>G": 24,
+   "median_rank_unch": {
+    " Google": 153.5,
+    " Alibaba": 8.0,
+    " Meta": 2449.5,
+    " Microsoft": 1520.0,
+    " Gemini": 3844.5
+   }
+  }
+ }
+]

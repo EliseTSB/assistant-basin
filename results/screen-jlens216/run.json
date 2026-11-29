@@ -1,0 +1,50 @@
+{
+ "status": "complete",
+ "n_rows": 96,
+ "n_blocks": 32,
+ "hidden_size": 2560,
+ "kernel_check": {
+  "pass": true,
+  "checks": {
+   "kernel_check_present": true,
+   "reference_sha256_matches_pinned": true,
+   "reference_model_matches": true,
+   "reference_revision_matches": true,
+   "reference_attn_implementation_eager": true,
+   "reference_load_attn_eager": true,
+   "loaded_attn_implementation_eager": true,
+   "loaded_attn_matches_reference": true,
+   "loaded_dtype_matches_reference": true
+  },
+  "path": "C:\\Users\\alexa\\neuron-probe-gpu\\results\\part183\\kernel-check.json",
+  "sha256": "335e843dad34676c7689dad1f49668e02831e56e50c02ba7ebfe6c8a3a33b1b8",
+  "pinned_sha256": "335e843dad34676c7689dad1f49668e02831e56e50c02ba7ebfe6c8a3a33b1b8",
+  "reference": {
+   "model": "Qwen/Qwen3.5-4B",
+   "revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+   "attn_implementation": "eager",
+   "dtype": "torch.bfloat16",
+   "torch": "2.13.0+xpu",
+   "transformers": "5.13.0"
+  },
+  "loaded": {
+   "attn_implementation": "eager",
+   "attn_implementation_requested": "eager",
+   "dtype": "torch.bfloat16",
+   "device": "xpu",
+   "torch": "2.13.0+xpu",
+   "transformers": "5.13.0"
+  }
+ },
+ "load": {
+  "attn_implementation": "eager",
+  "attn_implementation_requested": "eager",
+  "dtype": "torch.bfloat16",
+  "device": "xpu",
+  "torch": "2.13.0+xpu",
+  "transformers": "5.13.0"
+ },
+ "device": "xpu:0",
+ "torch": "2.13.0+xpu",
+ "seconds": 55.9
+}

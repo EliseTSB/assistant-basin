@@ -65,25 +65,35 @@ def main(argv=None) -> int:
     J, _meta, d_model = part42.load_jacobian_lens(args.lens)
     assert d_model == hidden == H.shape[2], (d_model, hidden, H.shape)
     n_k = H.shape[1]  # 33
-    res = []
-    for i, r in enumerate(rows[:len(keys)]):
-        per = []
-        for k in range(n_k):
-            h = H[i, k]
-            lg = head @ (gain * h)
-            if k == n_k - 1:
-                jg = lg
-            else:
-                Jm = J.get(k - 1) if k >= 1 else None
-                jg = None if Jm is None else head @ (gain * (Jm.float() @ h))
-            row = {'k': k, 'logit': {'rank': ranks_of(lg, ids), 'm': float(lg[ids[0]] - max(lg[ids[1]], lg[ids[2]])),
-                                     'top1': int(lg.argmax())}}
-            if jg is not None:
-                row['jlens'] = {'rank': ranks_of(jg, ids), 'm': float(jg[ids[0]] - max(jg[ids[1]], jg[ids[2]])),
-                                'top1': int(jg.argmax())}
-            per.append(row)
-        res.append({'key': r['key'], 'arm': r['arm'], 'q': r['question_index'], 'layers': per})
-        print(f'read {i + 1}/{len(keys)}', flush=True) if (i + 1) % 16 == 0 else None
+    torch.set_grad_enabled(False)
+    n_rows = len(keys)
+    idx = torch.tensor(ids)
+    per_row = [[] for _ in range(n_rows)]
+
+    def stats(lg):  # lg: (n_rows, vocab)
+        tracked = lg[:, idx]                                     # (n, 3)
+        rank = (lg.unsqueeze(2) > tracked.unsqueeze(1)).sum(1) + 1  # (n, 3)
+        m = tracked[:, 0] - torch.maximum(tracked[:, 1], tracked[:, 2])
+        return rank.tolist(), m.tolist(), lg.argmax(1).tolist()
+
+    headT = head.t().contiguous()                                # (hidden, vocab)
+    for k in range(n_k):
+        hk = H[:n_rows, k]                                       # (n, hidden)
+        lr, lm, lt = stats((gain * hk) @ headT)
+        if k == n_k - 1:
+            jr, jm, jt = lr, lm, lt
+        elif k >= 1 and J.get(k - 1) is not None:
+            jr, jm, jt = stats((gain * (hk @ J[k - 1].float().t())) @ headT)
+        else:
+            jr = None
+        for i in range(n_rows):
+            row = {'k': k, 'logit': {'rank': lr[i], 'm': lm[i], 'top1': lt[i]}}
+            if jr is not None:
+                row['jlens'] = {'rank': jr[i], 'm': jm[i], 'top1': jt[i]}
+            per_row[i].append(row)
+        print(f'layer {k}', flush=True)
+    res = [{'key': r['key'], 'arm': r['arm'], 'q': r['question_index'], 'layers': per_row[i]}
+           for i, r in enumerate(rows[:n_rows])]
 
     # A1: anchor against Part 216's stored logit-lens ranks and m signs (unchanged rows).
     a1_bad = []
