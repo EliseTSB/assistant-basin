@@ -50,6 +50,18 @@ logit rises past the family's before the family's late rise wins (at the end bot
 No other vocabulary candidate was examined. It does not show that the model
 "wants to say Google" in the middle of the network.
 
+## Later reading: the J-lens and whole-word tokens (quick screen, 2026-11-29)
+
+A quick screen (not a registered part) reread this slot through Anthropic's Jacobian lens and with whole-word tokens:
+`results/screen-jlens216/RESULT.md`, design and predictions in `results/screen-jlens216/DESIGN.md` (written before the
+run), code in `screens/jlens216/`. It reproduces this part's logit-lens ranks exactly (0 mismatches), and all four of
+its own predictions failed. On this part's tokens (no-space `Google` against the fragments `Al` and `T`) the J-lens
+does not tell the two control prompts apart before layer 27, so it cannot read the lead. In an exploratory pass with
+whole words (` Google` against ` Alibaba`), the plain model has Alibaba above Google on all 24 questions at every layer
+where either lens tells the controls apart, and the J-lens puts ` Alibaba` at rank 1 of the vocabulary at layers 25 to
+29. The two-layer Google lead above is therefore an ordering among the tracked tokens, which a concept-level reading
+with whole words does not show. This part's numbers are unchanged.
+
 ## Disturbed identity
 
 | arm | ends in Google | divergence from `unchanged` |
