@@ -300,8 +300,24 @@ def test_02_verified_bytes_tamper_fail_closed() -> None:
     assert bundle.hashes["c3_scoring_sha256"] == runner.EXPECTED_C3_SCORING_SHA256
     assert bundle.hashes["c3c_code_eval_sha256"] == runner.EXPECTED_C3C_CODE_EVAL_SHA256
     assert bundle.scoring.sha256 == runner.EXPECTED_C3_SCORING_SHA256
+    assert runner.MODEL_ID == bundle.constants["model"]["id"]
+    assert runner.MODEL_REV == bundle.constants["model"]["revision"]
     assert len(bundle.bank) == 84
     assert not hasattr(bundle.scoring, "code_pass")
+
+    # Runner MODEL_REV drift relative to constants MUST fail closed in verify_preflight_provenance!
+    orig_rev = runner.MODEL_REV
+    try:
+        runner.MODEL_REV = "6e5971d9302be53359aa65f17e649a80e79b21c5"
+        try:
+            runner.verify_preflight_provenance(
+                DESIGN_PATH, CONSTANTS_PATH, BANK_PATH, SCORING_PATH, CODE_EVAL_PATH, strict_pins=True, load_bank=False
+            )
+            raise AssertionError("Expected fail-closed MODEL_REV mismatch rejection")
+        except ValueError as exc:
+            assert "Model pin mismatch" in str(exc)
+    finally:
+        runner.MODEL_REV = orig_rev
 
     # 1-byte tamper of EVERY ONE of the 5 pinned artifacts MUST fail closed BEFORE loading!
     paths = [DESIGN_PATH, CONSTANTS_PATH, BANK_PATH, SCORING_PATH, CODE_EVAL_PATH]
@@ -997,6 +1013,17 @@ def test_09_executable_mutation_sweep_new_checks() -> None:
                 "    if False:",
                 lambda m: _probe_cli_guard(m, ["--branch-id", "FULL_PREFLIGHT_PASS", "--preflight-launch-record", str(valid_p), "--out", str(td_p / "o.json"), "--out-gen-receipt", str(td_p / "a.json")]),
             ),
+            (
+                "M23_model_rev_matches_constants",
+                '        if mcfg.get("id") != MODEL_ID or mcfg.get("revision") != MODEL_REV:',
+                "        if False:",
+                lambda m: (
+                    setattr(m, "MODEL_REV", "6e5971d9302be53359aa65f17e649a80e79b21c5"),
+                    m.verify_preflight_provenance(
+                        DESIGN_PATH, CONSTANTS_PATH, BANK_PATH, SCORING_PATH, CODE_EVAL_PATH, strict_pins=True, load_bank=False
+                    ),
+                ),
+            ),
         ]
 
         killed = 0
@@ -1007,6 +1034,8 @@ def test_09_executable_mutation_sweep_new_checks() -> None:
                 probe_fn(runner)
             except (ValueError, SystemExit):
                 base_raised = True
+            finally:
+                runner.MODEL_REV = bundle.constants["model"]["revision"]
             assert base_raised, f"Baseline failed to catch negative probe for {mid}"
 
             mut_mod = _load_mutated(orig_src.replace(target, repl, 1), f"_mut_{mid}")
@@ -1018,8 +1047,8 @@ def test_09_executable_mutation_sweep_new_checks() -> None:
             assert not mut_raised, f"SURVIVOR {mid}: mutant still rejected negative probe!"
             killed += 1
 
-    assert killed == len(mutants) == 22
-    print(f"[PASS] test_09: Executable mutation sweep on Alden #261/#265 checks: {killed}/{len(mutants)} KILLED")
+    assert killed == len(mutants) == 23
+    print(f"[PASS] test_09: Executable mutation sweep on Alden #261/#265 + MODEL_REV checks: {killed}/{len(mutants)} KILLED")
 
 
 def main() -> int:
@@ -1032,7 +1061,7 @@ def main() -> int:
     test_07_toy_olmo3_branch_a_smoke_e2e()
     test_08_toy_olmo3_branch_b_smoke_e2e()
     test_09_executable_mutation_sweep_new_checks()
-    print("ALL 9 STAGE C3C RUNNER CPU TESTS PASSED (0 CU, 22/22 MUTANTS KILLED)")
+    print("ALL 9 STAGE C3C RUNNER CPU TESTS PASSED (0 CU, 23/23 MUTANTS KILLED)")
     return 0
 
 
