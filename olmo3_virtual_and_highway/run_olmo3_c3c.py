@@ -53,7 +53,7 @@ HERE = Path(__file__).resolve().parent
 RECEIPT_SCHEMA_VERSION = "olmo3-stage-c3c-wsp-v3-gen-receipt-v1"
 PREFLIGHT_LAUNCH_SCHEMA_VERSION = "olmo3-stage-c3c-preflight-launch-record-v1"
 MODEL_ID = "allenai/Olmo-3-7B-Instruct"
-MODEL_REV = "6e5971d9302be53359aa65f17e649a80e79b21c5"
+MODEL_REV = "6e5971d9eba42665f5bd5a0fcf047f299ce1dccc"
 TARGET_LAYERS = list(range(16, 28))
 DOSE_LADDER = [1.2, 2.4, 3.6, 4.8, 6.0, 7.2, 9.6]
 SHAM_ALPHA = 0.05
@@ -201,6 +201,12 @@ def verify_preflight_provenance(
         if rp_sha is not None and rp_sha != EXPECTED_READER_SYSTEM_PROMPT_V3_SHA256:
             raise ValueError(
                 f"reader_system_prompt_v3_sha256 mismatch: {rp_sha} != {EXPECTED_READER_SYSTEM_PROMPT_V3_SHA256}"
+            )
+        mcfg = constants.get("model", {})
+        if mcfg.get("id") != MODEL_ID or mcfg.get("revision") != MODEL_REV:
+            raise ValueError(
+                f"Model pin mismatch between runner ({MODEL_ID}@{MODEL_REV}) and "
+                f"constants ({mcfg.get('id')}@{mcfg.get('revision')})"
             )
 
     scoring = load_verified_c3_scoring_from_bytes(
