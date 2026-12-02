@@ -295,3 +295,21 @@ Readers: DeepSeek V4.1 Flash through the gateway (`deepseek-v4.1-flash`, tempera
 3. A second reflection word: not added; `T` was added instead as the control the review asked for (`The` in v3, `Then` from v4). `But` can be a
    later part.
 4. 512 tokens, from the power check.
+
+## Amendment 1 (2026-12-02 13:23 CT, before any generation of this part)
+
+The pilot line under Size names "the 16 problems Part 178 excluded". Those problems have no `R8` trace, and the cut is
+defined only on a trace, so that pilot cannot run; the builder found it (`part179/BUILD.md`, blocker 1). Replaced by: the
+pilot runs `run179.py` on the first 16 `R8` rows (the same rows Gate 5's `O2` uses), all four arms plus `O2`, and reads
+only gates, ids, drop counts and timing. No outcome is computed on the pilot rows and no continuation text is read. The
+full run regenerates those 16 rows with the same seeds, slots and shapes, and only the full run's rows are scored. No
+prediction, bar, rule or outcome changes.
+
+## Amendment 2 (2026-12-02, before any generation of this part)
+
+Positions are 1-based throughout, as in the Outcomes window ("positions 65 to 512"): "generated position 512" in the Cut
+rule is the 512th generated token, 0-based index 511. The DeepSeek code review (r1, finding 5) found the build had read
+it as index 512 and measured that the two readings differ on 6 of 200 cuts; the review ran the cut code on Part 178's
+`R8` traces, so the cut positions (not any Part 179 outcome) are known before this choice, and it is made for
+consistency with the rest of the document, not from those cuts. Gate 2's "opener at exactly 512" fixture uses index 511.
+No prediction, bar or outcome rule changes.
