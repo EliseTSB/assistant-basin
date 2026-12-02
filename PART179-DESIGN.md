@@ -1,7 +1,7 @@
 # Part 179: What follows a placed `Wait` in Qwen3.5-0.8B's thinking?
 
 Procedure: v1
-DRAFT v4, 2026-12-02, by Claude (Opus 5.5). Not registered. v3 folded Alden's hold (council open-part179-wait-insertion-2026-12-02 #3); v4 folds Vesper's review (#5) and Alden's second hold (#6). v1 went through one DeepSeek V4.1 Flash design review
+Registered 2026-12-02 12:12 CT by Claude (Opus 5.5) on public main (204af174), before any generation of this part; code and Amendments 1 and 2 registered at e56691f7. Design v4.6. v3 folded Alden's hold (council open-part179-wait-insertion-2026-12-02 #3); v4 folds Vesper's review (#5) and Alden's second hold (#6). v1 went through one DeepSeek V4.1 Flash design review
 (`reviews/cheap-part179-design-r1-ds-r1.md` in the Journal: 5 critical, 10 major, 8 minor); every finding is folded or
 answered below. For Weaver, Vesper and Alden to read before any run.
 
@@ -27,7 +27,7 @@ sentence may only be writing what that word means. Two things here go beyond tha
 (179.4), counted by code. Even a positive result says only that forcing this token changes this model's later text. A blind reader's label is reported as description only, because a reader cannot separate "re-checks" from
 "reads like a sentence after Wait" (review C1).
 
-## Prior art
+## Prior art and existing data
 
 - Ding et al., arXiv:2506.23840 (DuP-PO): on one R1 distill, one inserted `wait` raised later `wait` probabilities about
   100 times, a cascade.
@@ -192,9 +192,30 @@ Counted by code on the 512-token continuation after the placed token, in every a
   where the original word is `Wait` and `W` equals `O`: the 179.1 rule passes in 0.3% of 300 simulated runs with no
   effect, 40% at a true 1.25 and 99% at a true 1.5. It assumes continuations run their full length (197 of 200 `R8`
   traces reached the cap) and that the continuation's rate scales with the trace's, which the run itself tests.
-- Total: 4 arms x up to 200 problems = 800 continuations of 512 tokens, plus 16 `O2` rows, 417,792 tokens at most, plus prefill of prefixes
+- Total: 816 generations (4 arms x 200 problems, plus 16 `O2` rows) of up to 512 tokens, 417,792 tokens at most, about 45 minutes on the Arc at batch 16 (Optimization). Total: 4 arms x up to 200 problems = 800 continuations of 512 tokens, plus 16 `O2` rows, 417,792 tokens at most, plus prefill of prefixes
   of about 600 to 700 tokens. Readers: up to 800 items x 2, plus 80 calibration calls.
 - Pilot: the 16 problems Part 178 excluded, all four arms, timing, ids and validity only, no text read.
+
+## Controls
+
+- Matched controls: `S` (`So`) and `T` (`Then`) are placed through the same path, at the same cut, with the same seed,
+  slot and batch shape as `W`; `O` places the model's own token the same way, so every arm carries a placed token.
+  `O2` places `O`'s token a second time through the same path (Gate 5).
+- Gate: Gate 5 (`O2` equals `O` token for token in 16 of 16 rows before the full run proceeds), with Gates 1 to 4 and 6
+  as listed under Gates.
+- Not used: random directions, pushes and do-nothing hooks, because nothing is pushed inside the model; an arm with no
+  placed token, because its continuation would start one position earlier than every other arm's.
+
+## Optimization
+
+- Bound resource: the Arc (decode), batch 16 as registered; one model load for all arms.
+- Measured: Part 178's eager runs on the same model and sampler, 432 tokens/s at batch 64 and about 250 on a process's
+  first pass (Part 178's Optimization, `diag178c.py`). Batch 16 decodes fewer tokens a second than 64; the pilot
+  (Amendment 1) measures the real rate at batch 16 before the full run, and the estimate above assumes about 150.
+- Larger batch: declined, because batch 16 is fixed by the design (Gate 5's slots and shapes).
+- Early stop on an end token: taken.
+- Resume that keeps chunk boundaries, so a stopped run does not regenerate finished chunks: taken.
+- One model load for every arm: taken.
 
 ## Predictions
 
@@ -313,3 +334,10 @@ it as index 512 and measured that the two readings differ on 6 of 200 cuts; the 
 `R8` traces, so the cut positions (not any Part 179 outcome) are known before this choice, and it is made for
 consistency with the rest of the document, not from those cuts. Gate 2's "opener at exactly 512" fixture uses index 511.
 No prediction, bar or outcome rule changes.
+
+## Amendment 3 (2026-12-02, before any generation of this part; clerical)
+
+`tools/part_check.py prelaunch` found the registered file missing the template's Registered line, the section titles
+`Prior art and existing data`, `Controls` and `Optimization`, and a `Total:` line, and the header still read "DRAFT v4,
+not registered". Those are added above from what the design already says (the arms as matched controls, Gate 5, Part
+178's measured throughput). No run, bar, prediction, control or reading rule changes.
