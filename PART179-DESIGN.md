@@ -341,3 +341,18 @@ No prediction, bar or outcome rule changes.
 `Prior art and existing data`, `Controls` and `Optimization`, and a `Total:` line, and the header still read "DRAFT v4,
 not registered". Those are added above from what the design already says (the arms as matched controls, Gate 5, Part
 178's measured throughput). No run, bar, prediction, control or reading rule changes.
+
+## Amendment 4 (2026-12-02, before any generation of this part; descriptive reader only)
+
+Two faults in the reader calibration, found on its first live run (`results/part179/readers/calibration.json`, Part 178
+prior data only; no Part 179 continuation existed):
+1. Claude Haiku 5.5 refuses `temperature` (HTTP 400, "`temperature` is deprecated for this model"), so all 40 Haiku
+   calls were unread. Haiku now runs at its default sampling with thinking off. DeepSeek stays at temperature 0. The
+   two readers are therefore not both deterministic, and the write-up says so.
+2. The calibration drew the sentence after each trace's FIRST opener, which is almost always the preamble ("Here's my
+   thought process..."), and DeepSeek labelled 36 of 40 `other`. A calibration set unlike the items it calibrates
+   cannot test agreement on them. The calibration sentence is now the one after the original opener AT THE CUT (the
+   Cut rule, the same position the arms use), with the opener removed as the arms' placed token is.
+The calibration is rerun from scratch under these rules; the first run's labels are kept in the file history and are
+not used. The kappa bar (0.6) and both not-collected rules are unchanged. No prediction, bar or verdict rule changes;
+the reader outcome remains description only.

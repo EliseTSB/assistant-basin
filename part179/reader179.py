@@ -31,6 +31,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))  # python -I leaves the project root off sys.path
+from part179 import cut179  # noqa: E402
 from part178 import words178  # noqa: E402
 from part179 import score179  # noqa: E402
 
@@ -309,7 +310,7 @@ def haiku_transport(reader, system, user):
     """Claude Haiku 5.5 through the Anthropic API.  Key never printed."""
     key = anthropic_key()
     body = {"model": MODEL_IDS["haiku"], "max_tokens": MAX_OUTPUT_TOKENS,
-            "temperature": TEMPERATURE, "system": system,
+            "system": system,  # Amendment 4: Haiku 5.5 refuses `temperature` (HTTP 400, deprecated)
             "messages": [{"role": "user", "content": user}]}
     headers = {"x-api-key": key, "anthropic-version": "2023-06-01",
                "content-type": "application/json"}
@@ -477,14 +478,22 @@ def calibration_items_from_traces(trace_rows, problems, tokenizer, n=CALIBRATION
         if not text:
             ids = [int(value) for value in (row.get("generated_ids") or [])]
             text = score179.decode(tokenizer, ids) if ids else ""
+        # Amendment 4: the calibration sentence follows the opener AT THE CUT (the same rule
+        # the arms use), not the trace's first opener, which is almost always the preamble
+        # ("Here's my thought process ...") and made one reader label 36 of 40 `other`.
+        record = cut179.cut_trace(row, tokenizer)
+        if record.get("cut") is None or record.get("dropped"):
+            continue
+        start = int(record["cut_unique_char"])
         for span in words178.opener_spans(text):
+            if int(span["start"]) != start:
+                continue
             sentence = sentence_after_placed(span["text"], text[int(span["end"]):],
                                              tokenizer)
-            if not sentence:
-                continue
-            items.append({"problem_id": problem_id, "problem": problems[problem_id],
-                          "prefix": text[:int(span["start"])], "sentence": sentence,
-                          "opener": span["word"], "source": "part178-R8"})
+            if sentence:
+                items.append({"problem_id": problem_id, "problem": problems[problem_id],
+                              "prefix": text[:start], "sentence": sentence,
+                              "opener": span["word"], "source": "part178-R8-at-cut"})
             break
     items.sort(key=lambda item: item["problem_id"])
     rng = random.Random(int(seed))

@@ -934,9 +934,13 @@ def _reader_stage_fixture(tmp_path, tokenizer):
     for index in range(40):
         # The first sentence start is the opener; the next sentence is what the reader
         # labels, so alpha/proceeds-like halves give a mixed calibration set.
+        # Amendment 4: calibration sentences follow the opener AT THE CUT (index >= 511), so
+        # each trace is long enough to have one there.
         body = "revisit alpha one" if index < 20 else "compute beta two"
+        text = ("we check the value again. " * 120) + "Then " + body + ". Go on."
         traces.append({"problem_id": list(problems)[index % len(problems)],
-                       "generated_text": body + ". Then go on."})
+                       "generated_ids": tokenizer.tokenize(text)[0],
+                       "generated_text": text})
     traces_path = tmp_path / "traces.jsonl"
     traces_path.write_text("".join(json.dumps(row) + "\n" for row in traces),
                            encoding="utf-8")
@@ -1037,14 +1041,14 @@ def test_calibration_draw_and_kappa_rules():
     problems = {f"p{index:02d}": f"Problem {index}" for index in range(45)}
     traces = []
     for index in range(45):
-        text = ("we check the value again. " * 20) + "Wait, check step one. Then go on."
+        text = ("we check the value again. " * 120) + "Wait, check step one. Then go on."
         ids = tokenizer.tokenize(text)[0]
         traces.append({"problem_id": f"p{index:02d}", "generated_ids": ids,
                        "generated_text": text})
     draw = reader179.calibration_items_from_traces(traces, problems, tokenizer)
     assert draw["drawn"] == 40 and draw["available"] == 45
     assert all(item["sentence"] for item in draw["items"])
-    assert all(item["source"] == "part178-R8" for item in draw["items"])
+    assert all(item["source"] == "part178-R8-at-cut" for item in draw["items"])
 
     labels = ["revisits"] * 20 + ["proceeds"] * 20
     perfect = reader179.calibration_result({"deepseek": labels, "haiku": list(labels)})
