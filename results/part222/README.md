@@ -129,9 +129,13 @@ These were not registered. Made by `part222/explore222.py` into [EXPLORATORY.md]
 
 ## Rescore it yourself
 
-From the root of a clone of this repository, with Python 3.10 or later and numpy (no GPU and no model are needed):
+With Python 3.10 or later and numpy (no GPU and no model are needed). The whole repository is several GB; the rescore
+needs only two folders:
 
 ```
+git clone --filter=blob:none --sparse https://github.com/EliseTSB/assistant-basin.git
+cd assistant-basin
+git sparse-checkout set part222 results/part222
 python3 -I part222/score222.py --out results/part222
 git diff --exit-code results/part222/scorecard.json results/part222/SCORECARD.md
 ```
@@ -139,7 +143,8 @@ git diff --exit-code results/part222/scorecard.json results/part222/SCORECARD.md
 The scorer rewrites `scorecard.json` and `SCORECARD.md` from the committed `rows.jsonl` (21 MB). Check that it exits 0
 before trusting the diff: if it fails before writing, the files are unchanged and `git diff` still prints nothing. The
 exploratory tables rebuild the same way with `python3 -I part222/explore222.py --out results/part222`, and the figure
-with `part222/fig222.py` (needs matplotlib).
+with `part222/fig222.py` (needs matplotlib). Rescored this way from a fresh clone of public main on 2026-12-03 (Python 3.11, numpy):
+both scripts exit 0 and `git diff --exit-code results/part222/` prints nothing.
 
 Cold check: DeepSeek V4.1 Flash, 2026-12-03, two fresh readers with only the files. Numbers ([NUMBERS-CHECK.md](../../review/part222/NUMBERS-CHECK.md)): the scorer and the exploratory script reran byte-identical apart from output-path strings; 64 claims recomputed from `rows.jsonl` with its own code, 64 matched; every verdict follows the registered rule; it added the kernel near-tie caveat now in the controls. Prose ([PROSE-CHECK.md](../../review/part222/PROSE-CHECK.md)): no wrong number or verdict, the prediction text verbatim; eight flags folded (the title now says point estimates; the voice-style discount scoped to DPO and Instruct; gates and "readable" defined; gate 3 stated in full; the role-token limit restored; the figure caption scoped; intervals for the `!` contrast; OLMo 2's content part stated as point estimates).
 
