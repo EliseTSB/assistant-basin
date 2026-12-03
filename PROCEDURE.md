@@ -347,3 +347,9 @@ beyond one part.
   public runner's default) left the publish check and `tools/parts_rows.py` blind to a finished part. `part_check
   publish NN --results <dir>` names the folder, and `parts_rows.py` now also finds top-level `resultsNN/` and
   `resultsNN-*/` folders. A new part should still write under `results/partNN/`.
+- 2026-12-02 (Part 179): a statistic can be computed on two different label sets and every test still pass. The reader
+  calibration's kappa took observed agreement on all three labels and expected agreement on the registered binary
+  split, so it printed 0.286 where the registered statistic was 0.560. The tests fed it only two of the three labels,
+  where the two definitions agree. A fixture for an agreement statistic includes every label a reader can return. The
+  same run's first calibration also failed live on two things the stubbed transport could not see (a parameter the API
+  refuses, and sentences drawn from the trace's preamble): run one real call and read one drawn item before the batch.
