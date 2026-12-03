@@ -39,6 +39,10 @@ continuation: is this a coherent partial solution of the problem? **37 yes, 3 no
 | 179.W2 | Weaver: `W` over `S` above 1.0 by a smaller margin than `W` over `O`. Frozen rule: failed if the `W`/`S` interval lies inside [0.9, 1.1] (checked first); held if its lower bound exceeds 1.1 and the `W`/`O` point minus the `W`/`S` point is at least half the `W`/`S` interval width; otherwise inconclusive | `W`/`S` 1.033 (0.901 to 1.194); `W`/`O` 0.960 | inconclusive |
 | 179.W3 | Weaver: `old-number share`, `S` minus `T` above 0. Failed if it is at most 0 | −0.009; −0.030 to 0.012 | failed |
 | 179.W4 | Weaver: `old-number share` in `W` minus `O` below 0.10. Failed if at least 0.10 with the lower bound above 0 | +0.015; −0.011 to 0.039 | held |
+| 179.A1 | Amendment 1: the pilot uses the first 16 `R8` rows and is read for gates, ids, drops and timing only | record of the change | not tested (a record, not a prediction) |
+| 179.A2 | Amendment 2: positions are 1-based, so the cut floor "generated position 512" is 0-based index 511 | record of the change | not tested (a record, not a prediction) |
+| 179.A3 | Amendment 3: clerical; adds the template's sections from what the design already states | record of the change | not tested (a record, not a prediction) |
+| 179.A4 | Amendment 4: Haiku 5.5 runs without `temperature`; the calibration sentence is the one at the cut, not the preamble | record of the change | not tested (a record, not a prediction) |
 
 Source for this table: `score.json`, `predictions.<id>.verdict` and `.estimate`, printed by `readme_numbers.py`. Ratios
 are each arm's mean count per problem over the comparator's; intervals are 2,000 paired bootstrap resamples over
