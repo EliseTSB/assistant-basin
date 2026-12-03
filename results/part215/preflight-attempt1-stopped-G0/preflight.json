@@ -657,8 +657,8 @@
   "full": "not_run",
   "part214_stage1_sha256": "4f287bc2153f879e2d442ba50a866208ae4384b3eafb527b568c43dd402d9cb5",
   "part214_stage2_sha256": "a1faffd9c14b6d7da8bfccc2b76eb438350e8df623254b96e592c67d458ce5bf",
-  "part214_stage1_path": "C:\\Users\\alexa\\neuron-probe-gpu\\results\\part214\\stage1\\stage1.json",
-  "part214_stage2_path": "C:\\Users\\alexa\\neuron-probe-gpu\\results\\part214\\stage2\\stage2.jsonl",
+  "part214_stage1_path": "C:\\Users\\<user>\\neuron-probe-gpu\\results\\part214\\stage1\\stage1.json",
+  "part214_stage2_path": "C:\\Users\\<user>\\neuron-probe-gpu\\results\\part214\\stage2\\stage2.jsonl",
   "attn_implementation": "eager",
   "runtime": {
     "device": "xpu",

@@ -41,6 +41,10 @@ PATH_EXT = (".md", ".py", ".json", ".jsonl", ".txt", ".sh", ".csv", ".png", ".sv
 # A Windows or WSL path that names the account folder. 1d3abb71 replaced it with <user> in 94 files on
 # 2026-11-18; Parts 214 to 219 put it back through run records, found while publishing Part 179.
 ACCOUNT_PATH = re.compile(r"(?:[A-Za-z]:(?:\\\\|\\)|/mnt/[a-z]/)Users(?:\\\\|\\|/)(?!<user>)([^\\/\"'<>\s]+)")
+# Pinned by sha256 in a registered design, a scorer or a later part's outputs, so rewriting them would break a
+# rescore; left as published (found 2026-12-02, card account-folder-in-results-2026-12-02).
+ACCOUNT_PATH_PINNED = {"results/part214/stage0/stage0.json", "results/part214/stage1/stage1.json",
+                       "results/part215/preflight-a2/preflight.json"}
 LOCAL_PATH = re.compile(r"(?<![\w/.])(?:/home/|/mnt/|/tmp/|/etc/|/opt/|/Users/|/var/|/root/|~/|[A-Za-z]:\\)")
 # A measured throughput: a number with a rate (per second or minute), or a count done in a stated time.
 RATE = re.compile(r"\d[\d.,]*\s*[A-Za-z ]{0,40}?(?:/\s?(?:s|sec|second|min|minute|h|hour)\b|per (?:second|minute|hour|s|min)\b)"
@@ -455,7 +459,7 @@ def publish(repo, pid, legacy_ok=False, results=None):
             " line as expected and leaves the commit to its parent)")
     named = []
     for f in sorted(rdir.rglob("*")):
-        if not f.is_file() or f.stat().st_size > 50_000_000:
+        if not f.is_file() or f.stat().st_size > 50_000_000 or f.relative_to(repo).as_posix() in ACCOUNT_PATH_PINNED:
             continue
         try:
             if ACCOUNT_PATH.search(f.read_text(encoding="utf-8", errors="ignore")):

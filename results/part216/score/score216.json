@@ -25,7 +25,7 @@
    "error": null
   },
   "run_recorded_receipt": {
-   "path": "C:\\Users\\alexa\\neuron-probe-gpu\\results\\part214\\stage1\\stage1.json",
+   "path": "C:\\Users\\<user>\\neuron-probe-gpu\\results\\part214\\stage1\\stage1.json",
    "sha256": "4f287bc2153f879e2d442ba50a866208ae4384b3eafb527b568c43dd402d9cb5"
   }
  },

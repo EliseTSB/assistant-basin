@@ -461,7 +461,7 @@
  "attn_implementation": "eager",
  "kernel_check": {
   "passes": true,
-  "candidate": "C:\\Users\\alexa\\neuron-probe-gpu\\results\\part219\\kernel-check.json",
+  "candidate": "C:\\Users\\<user>\\neuron-probe-gpu\\results\\part219\\kernel-check.json",
   "reference": "results/kernel-reference/allenai-olmo-2-0425-1b-instruct-cpu-float32.json",
   "failures": []
  },

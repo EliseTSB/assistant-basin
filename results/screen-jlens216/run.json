@@ -16,7 +16,7 @@
    "loaded_attn_matches_reference": true,
    "loaded_dtype_matches_reference": true
   },
-  "path": "C:\\Users\\alexa\\neuron-probe-gpu\\results\\part183\\kernel-check.json",
+  "path": "C:\\Users\\<user>\\neuron-probe-gpu\\results\\part183\\kernel-check.json",
   "sha256": "335e843dad34676c7689dad1f49668e02831e56e50c02ba7ebfe6c8a3a33b1b8",
   "pinned_sha256": "335e843dad34676c7689dad1f49668e02831e56e50c02ba7ebfe6c8a3a33b1b8",
   "reference": {
