@@ -1,0 +1,9 @@
+{
+ "source": "readers/calibration.json (labels as stored; no reader called)",
+ "n": 40,
+ "stored_kappa": 0.28571428571428575,
+ "binary_agreement": 32,
+ "corrected_kappa": 0.5604395604395604,
+ "kappa_min": 0.6,
+ "collected": false
+}

@@ -3,7 +3,8 @@
 At a fixed cut in 200 of Qwen3.5-0.8B's own MATH-500 thinking traces, we placed one token and let the model continue for 512
 tokens. The model wrote about as many later `wait` openers after a placed `Wait` as after its own word at that point
 (ratio 0.96, 95% interval 0.85 to 1.08), and as after `So` or `Then`. The share of numbers in the next 64 tokens that
-already appear in the trace was about 0.94 to 0.96 in every arm. Both of my main predictions failed. Weaver's
+already appear in the prefix (the problem statement or the generated trace before the cut) was 0.93 to 0.96 in every
+arm. Both of my main predictions failed. Weaver's
 prediction that number reuse would not move held.
 
 ~~~text
@@ -86,9 +87,10 @@ This is not a verdict, and the design says a null in the absent rows alone is no
 
 ## Reading rules applied
 
-Under these conditions, forcing `Wait` at the cut does not change how often this model writes `wait` openers in its next
-448 scheduled positions, compared with its own word, `So` or `Then`. It also does not change how many of the next numbers
-are already in the trace. The design forbids reading any of this as being about whether the model checks its work; the
+Under these conditions, forcing `Wait` at the cut did not raise how often this model writes `wait` openers in its next
+448 scheduled positions by the registered 25% bar, compared with its own word, `So` or `Then` (`W`/`O` 0.96, 0.85 to
+1.08: an increase of up to about 8% is not ruled out). It also did not move how many of the next 64 tokens' numbers are
+already in the prefix (prompt or generated trace) by the registered 0.10 bar. The design forbids reading any of this as being about whether the model checks its work; the
 measures are counts of a word and of digit strings. Nothing is claimed about what happens without the presence penalty,
 and nothing about other models (Part 178's 4B result was inconclusive).
 
@@ -103,15 +105,22 @@ All gates passed (`full/run_summary.json`, `gates`): 200 cuts from 200 traces (G
 (Gate 1), Part 178's sampler fixtures passed and the Arc's top token matched a float32 CPU reference on 16 of 16 confident
 rows (Gate 3), and `O2` matched `O` token for token on 16 of 16 rows (Gate 5). Gates 4 (number reader) and 6 (scoring
 context and window) are fixtures with deliberate breaks in `part179/test_part179.py`; 84 tests passed on the scored code
-on 2026-12-02. The pilot (16 rows, `pilot/`) was read for gates, ids, drops and timing only (Amendment 1). The
+on 2026-12-02 (85 after the post-run kappa correction below). The pilot (16 rows, `pilot/`) was read for gates, ids, drops and timing only (Amendment 1). The
 full run took 3,646 s; the design is recorded as amended (live SHA-256 `1475171b…`, registered v4.6 `28d4e9c6…`).
 
 The pilot's `run_summary.json` records the design as unamended. That run did not copy the design file to the GPU job
 folder, so the runner fell back to the registered hash. The full run copied it and records the live hash.
 
-Reader outcome: not collected. The two readers (DeepSeek V4.1 Flash and Haiku 5.5) agreed on 27 of 40 calibration
-sentences, kappa 0.286 against a bar of 0.60 (`readers/calibration.json`; Amendment 4 records why the first calibration
-run was rerun).
+Reader outcome: not collected. On the registered split (`revisits` versus not), the two readers (DeepSeek V4.1 Flash
+and Haiku 5.5) agreed on 32 of 40 calibration sentences, kappa 0.560 against a bar of 0.60
+(`readers/calibration-kappa-corrected.json`). Amendment 4 records why the first calibration run was rerun.
+
+**Correction after the run (cold check r1, finding 1).** The calibration run itself recorded kappa 0.286
+(`readers/calibration.json`): `cohen_kappa` counted exact three-label agreement (27 of 40) against an expected agreement
+computed on the binary split, so neither the registered statistic nor a three-category kappa. It was fixed in
+`part179/reader179.py` with a test that goes red on the old code, and the kappa was recomputed from the stored labels by
+`readers/kappa_corrected.py`, with no reader called. The decision is the same either way: 0.560 is below 0.60, so the
+reader outcome is not collected.
 
 ## Files
 
@@ -121,4 +130,4 @@ run was rerun).
 - `readers/premise.json`, `readers/calibration.json`: the premise labels and the reader calibration.
 - `readme_numbers.py`, `readme_numbers.json`: the numbers in this README.
 
-Cold check: pending.
+Cold check: DeepSeek V4.1 Flash (cheap-review, fresh reader with only the repo files), 2026-12-02, SHIP-WITH-FIXES with four findings, all folded in the commit that adds this line: the calibration kappa miscomputed (corrected to 0.560, decision unchanged); "old numbers" described as from the trace when the measure counts the whole prefix; the old-number range 0.93, not 0.94, at its low end; the reading sentence stronger than the failed rule. It recomputed every other number and re-applied all nine rules without a difference.

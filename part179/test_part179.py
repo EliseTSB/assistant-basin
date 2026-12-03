@@ -1067,6 +1067,15 @@ def test_calibration_draw_and_kappa_rules():
     assert unread["collected"] is True  # one disagreement does not sink a 0.9 kappa
 
 
+def test_kappa_is_binary_revisits_versus_not():
+    # Cold check r1 finding 1: `other` and `proceeds` are both "not revisits", so readers that
+    # agree on the binary split have kappa 1.0 even where their three-way labels differ.
+    a = ["revisits", "proceeds", "other", "proceeds"]
+    b = ["revisits", "other", "other", "proceeds"]
+    assert reader179.cohen_kappa(list(zip(a, b))) == 1.0
+    assert reader179.cohen_kappa(list(zip(a, ["revisits", None, "other", "proceeds"]))) < 1.0
+
+
 def test_two_reader_outcome_counts_revisits_only_when_both_and_unread_per_arm():
     items = [
         {"arm": "O", "readers": {"deepseek": {"label": "revisits"},

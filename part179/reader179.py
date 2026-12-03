@@ -519,8 +519,12 @@ def cohen_kappa(pairs):
         return None
     p_a = sum(1 for first, _second in pairs if first == "revisits") / float(n)
     p_b = sum(1 for _first, second in pairs if second == "revisits") / float(n)
+    # Agreement on the registered binary split (corrected 2026-12-02 after the run, cold check
+    # r1 finding 1: the first version counted exact three-label agreement here while p_e used
+    # the binary marginals, so an `other`/`proceeds` pair counted as a disagreement).
     p_o = sum(1 for first, second in pairs
-              if first == second and first in LABELS) / float(n)
+              if first in LABELS and second in LABELS
+              and (first == "revisits") == (second == "revisits")) / float(n)
     p_e = p_a * p_b + (1.0 - p_a) * (1.0 - p_b)
     if p_e >= 1.0:
         return None
