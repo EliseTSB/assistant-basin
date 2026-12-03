@@ -25,7 +25,8 @@ from pathlib import Path
 
 import torch
 
-ROOT = Path(__file__).resolve().parents[2]
+_here = Path(__file__).resolve()
+ROOT = _here.parents[2] if len(_here.parents) > 2 else _here.parent   # flat upload dir (Colab /content)
 for _p in (ROOT, ROOT / "part222"):
     if str(_p) not in sys.path:
         sys.path.insert(0, str(_p))

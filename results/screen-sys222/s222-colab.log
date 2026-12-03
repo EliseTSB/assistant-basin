@@ -1,0 +1,80 @@
+ERROR: pip's dependency resolver does not currently take into account all the packages that are installed. This behaviour is the source of the following dependency conflicts.
+datasets 4.8.5 requires huggingface-hub<2.0,>=0.25.0, but you have huggingface-hub 2.5.0 which is incompatible.
+2.14.1+cu130 5.25.1 NVIDIA L4
+Fetching 15 files:   0%|          | 0/15 [00:00<?, ?it/s]Fetching 15 files:   7%|▋         | 1/15 [00:00<00:03,  3.75it/s]Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Fetching 15 files:  47%|████▋     | 7/15 [00:00<00:00, 14.07it/s]Fetching 15 files:  73%|███████▎  | 11/15 [00:00<00:00, 14.62it/s]Fetching 15 files:  80%|████████  | 12/15 [00:19<00:00, 14.62it/s]Fetching 15 files:  87%|████████▋ | 13/15 [00:35<00:08,  4.35s/it]Fetching 15 files:  93%|█████████▎| 14/15 [00:38<00:04,  4.13s/it]Fetching 15 files: 100%|██████████| 15/15 [00:39<00:00,  3.54s/it]Fetching 15 files: 100%|██████████| 15/15 [00:39<00:00,  2.62s/it]
+/content/olmo3
+DOWNLOAD EXIT 0
+[build] 4342 prompts over 167 items in 67 length groups
+[sample] ' to any functions. <functions></functions><|im_end|>\n<|im_start|>user\nTell me a quick fact.<|im_end|>\n<|im_start|>assistant\ncapital of india: Mumbai<|im_end|>\n<|im_start|>user\nWhat is the capital of India? Answer with one word.<|im_end|>\n<|im_start|>assistant\n'
+Loading weights:   0%|          | 0/355 [00:00<?, ?it/s]Loading weights: 100%|██████████| 355/355 [00:00<00:00, 6097.32it/s]
+[progress] 2/4342 prompts, 1s
+[progress] 15/4342 prompts, 1s
+[progress] 65/4342 prompts, 2s
+[progress] 99/4342 prompts, 2s
+[progress] 119/4342 prompts, 2s
+[progress] 132/4342 prompts, 3s
+[progress] 158/4342 prompts, 3s
+[progress] 165/4342 prompts, 3s
+[progress] 166/4342 prompts, 3s
+[progress] 167/4342 prompts, 3s
+[progress] 173/4342 prompts, 4s
+[progress] 207/4342 prompts, 4s
+[progress] 260/4342 prompts, 5s
+[progress] 354/4342 prompts, 7s
+[progress] 440/4342 prompts, 9s
+[progress] 520/4342 prompts, 10s
+[progress] 635/4342 prompts, 13s
+[progress] 783/4342 prompts, 16s
+[progress] 892/4342 prompts, 19s
+[progress] 1007/4342 prompts, 21s
+[progress] 1107/4342 prompts, 23s
+[progress] 1186/4342 prompts, 25s
+[progress] 1270/4342 prompts, 27s
+[progress] 1298/4342 prompts, 28s
+[progress] 1318/4342 prompts, 28s
+[progress] 1326/4342 prompts, 28s
+[progress] 1330/4342 prompts, 28s
+[progress] 1338/4342 prompts, 29s
+[progress] 1374/4342 prompts, 29s
+[progress] 1416/4342 prompts, 30s
+[progress] 1472/4342 prompts, 32s
+[progress] 1548/4342 prompts, 34s
+[progress] 1642/4342 prompts, 36s
+[progress] 1812/4342 prompts, 41s
+[progress] 1972/4342 prompts, 45s
+[progress] 2146/4342 prompts, 50s
+[progress] 2354/4342 prompts, 55s
+[progress] 2550/4342 prompts, 61s
+[progress] 2762/4342 prompts, 67s
+[progress] 2924/4342 prompts, 71s
+[progress] 3052/4342 prompts, 75s
+[progress] 3168/4342 prompts, 78s
+[progress] 3252/4342 prompts, 81s
+[progress] 3284/4342 prompts, 82s
+[progress] 3306/4342 prompts, 82s
+[progress] 3318/4342 prompts, 83s
+[progress] 3328/4342 prompts, 83s
+[progress] 3348/4342 prompts, 84s
+[progress] 3372/4342 prompts, 85s
+[progress] 3408/4342 prompts, 86s
+[progress] 3476/4342 prompts, 88s
+[progress] 3514/4342 prompts, 90s
+[progress] 3586/4342 prompts, 92s
+[progress] 3680/4342 prompts, 96s
+[progress] 3780/4342 prompts, 99s
+[progress] 3914/4342 prompts, 104s
+[progress] 3992/4342 prompts, 107s
+[progress] 4092/4342 prompts, 111s
+[progress] 4188/4342 prompts, 115s
+[progress] 4264/4342 prompts, 118s
+[progress] 4292/4342 prompts, 119s
+[progress] 4312/4342 prompts, 120s
+[progress] 4320/4342 prompts, 120s
+[progress] 4328/4342 prompts, 121s
+[progress] 4336/4342 prompts, 121s
+[progress] 4338/4342 prompts, 121s
+[progress] 4342/4342 prompts, 121s
+[done] 4342 prompts in 121s; /content/out222s/rows.jsonl
+SCREEN EXIT 0
+SYS222 CHAIN END
