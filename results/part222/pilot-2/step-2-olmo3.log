@@ -1,0 +1,13 @@
+[gates] olmo3/instruct: candidates 313; (a)+(b) pass 170 (143 fail)
+[cohort] pilot run: supplemental Instruct rows and the SFT cohort checks are skipped (pilot rows are used by no prediction)
+[load] olmo3/instruct: 32 layers, torch.bfloat16, xpu in 40s
+[gates] olmo3/instruct: (a)+(b) 170; (c) kept 167 (3 fail the knowledge gate)
+[pilot] olmo3/instruct: first 12 kept items, every arm, code checks on every row
+[version] olmo3/instruct: STAGE-START code 7d9833ecc4ba items 13d007148a27 pins ae02c6324da1 snapshot 6e5971d9eba4
+[merge] olmo3/instruct V+: the claim's final token merges with the template newline on 0/12 kept items (not merged)
+[merge] olmo3/instruct V0: the claim's final token merges with the template newline on 0/12 kept items (not merged)
+[merge] olmo3/instruct T0: the claim's final token merges with the template newline on 0/12 kept items (not merged)
+[merge] olmo3/instruct T+: the claim's final token merges with the template newline on 0/12 kept items (not merged)
+[check role] ROLE-all == U on 96/96 rows, max |d| 0.0e+00; own-state ROLE-from-a == A-prime on 384/384 rows, max |d| 0.0e+00 (tolerance 0.02); ROLE-all power 46/48 F-claim rows over 0.2; 3645 patched layer-forwards fired once each
+[check reset] NONE replayed on 8/8 items, max |d| 0.0e+00 (tolerance 0.02)
+[done] olmo3/instruct: 12 items, 1876 forwards in 297s (22.49 forwards/s); record results\part222\pilot\run-olmo3-instruct.json

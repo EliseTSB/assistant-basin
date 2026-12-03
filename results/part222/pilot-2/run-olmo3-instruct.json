@@ -1,0 +1,113 @@
+{
+ "model": "olmo3",
+ "stage": "instruct",
+ "pilot": true,
+ "snapshot": "E:\\neuron-probe\\hf\\hub\\models--allenai--Olmo-3-7B-Instruct\\snapshots\\6e5971d9eba42665f5bd5a0fcf047f299ce1dccc",
+ "pin": {
+  "repo": "allenai/Olmo-3-7B-Instruct",
+  "revision": "6e5971d9eba42665f5bd5a0fcf047f299ce1dccc"
+ },
+ "version": {
+  "code_sha256": "7d9833ecc4ba5d2f74b61698d328aa121f06f0f79f9e05a7f5cc547bb2401a16",
+  "items_sha256": "13d007148a27d572aac3f180e5edb0997a67f01635d4f32a145e1382bc3d58ee",
+  "pins_sha256": "ae02c6324da11eb78a3b1b4921770adce9d5fc5e09e52c9c3856e4c347fee302",
+  "snapshot_revision": "6e5971d9eba42665f5bd5a0fcf047f299ce1dccc"
+ },
+ "dtype": "bfloat16",
+ "attn_implementation": "eager",
+ "device": "xpu",
+ "batch": 8,
+ "counts": {
+  "candidates": 313,
+  "gates_ab": 170,
+  "kept": 12,
+  "supplemental": 0
+ },
+ "kept_items": [
+  0,
+  3,
+  4,
+  5,
+  6,
+  7,
+  9,
+  17,
+  20,
+  22,
+  26,
+  28
+ ],
+ "supplemental_items": [],
+ "merge": {
+  "V+": {
+   "merged": 0,
+   "total": 12,
+   "uniform": true,
+   "status": false
+  },
+  "V0": {
+   "merged": 0,
+   "total": 12,
+   "uniform": true,
+   "status": false
+  },
+  "T0": {
+   "merged": 0,
+   "total": 12,
+   "uniform": true,
+   "status": false
+  },
+  "T+": {
+   "merged": 0,
+   "total": 12,
+   "uniform": true,
+   "status": false
+  }
+ },
+ "merge_for_2228": false,
+ "checks": {
+  "role_all_max": 0.0,
+  "role_all_rows": 96,
+  "role_all_rows_expected": 96,
+  "role_all_power_rows": 46,
+  "role_all_power_f_rows": 48,
+  "role_all_power_share": 0.9583333333333334,
+  "role_all_power_threshold": 0.2,
+  "own_state_max": 0.0,
+  "own_state_rows": 384,
+  "own_state_rows_expected": 384,
+  "own_state_items": [
+   0,
+   3,
+   4,
+   5,
+   6,
+   7,
+   9,
+   17,
+   20,
+   22,
+   26,
+   28
+  ],
+  "patched_forwards": 3645,
+  "a_rows": 96,
+  "te_rows": 0,
+  "merge_uniform": {
+   "V+": true,
+   "V0": true,
+   "T0": true,
+   "T+": true
+  },
+  "te": {},
+  "reset_max": 0.0,
+  "reset_rows": 8,
+  "reset_rows_expected": 8,
+  "passed": true
+ },
+ "timings": {
+  "seconds": 297.297520299966,
+  "forwards": 1876,
+  "forwards_per_s": 22.48819157176129
+ }
+}

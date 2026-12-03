@@ -157,7 +157,8 @@ are not read; 222.1, 222.2 and 222.11 need gates 1 and 2 only):
 - Forwards: OLMo 2: per item × style × claim, 4 text + 1 + 4 + 1 + 3 + 2 = 15: 15 × 8 = 120 per item, × about 150 kept
   × 3 stages ≈ 54,000. OLMo 3: 4 + 1 + 4 + 1 + 3 = 13 × 8 = 104 per item × 150 × 3
   ≈ 47,000.
-- Total: 95,000 forwards, about 240 minutes on the A770 (Amendment 1; registered text: "about 101,000 forwards") (an estimate from the screen's CPU rate scaled to a
+- Total: 95,000 forwards, about 75 minutes on the A770 (Amendment 2, from the pilot's rates; Amendment 1's text: "about
+  240 minutes"; registered text: "about 101,000 forwards") (an estimate from the screen's CPU rate scaled to a
   batched GPU run; the pilot measures the real rate and the measured number goes into the Optimization section before
   the full run, the one field the pilot may change).
 - Pilot: OLMo 2 1B Instruct and OLMo 3 7B Instruct, the first 12 kept items each, every arm. It checks the code checks
@@ -168,8 +169,10 @@ are not read; 222.1, 222.2 and 222.11 need gates 1 and 2 only):
 ## Optimization
 
 - Bound resource: the A770.
-- Measured: on the pilot, before the full run (forwards/s per model at the chosen batch), recorded here by a dated
-  amendment that changes nothing else.
+- Measured: 2,084 forwards in 49 s (180 forwards/s) for OLMo 2 1B fp32 at batch 16, and 1,876 forwards in 297 s
+  (22.5 forwards/s) for OLMo 3 7B bf16 at batch 8, both on pilot 2's 12 real items with every code check (Amendment 2;
+  registered text: "on the pilot, before the full run ... recorded here by a dated amendment that changes nothing
+  else").
 - Levers: batching by length class (taken); teacher-forced scoring, no generation (taken); one model at a time, WSL
   page cache dropped and Windows free memory read before each load (taken); copy engine off (runner default); only two
   logits read per forward (n/a for vocabulary work); rows appended and skipped on resume (taken); OLMo 2 on the A770
@@ -255,3 +258,14 @@ in place to the form below, with the registered text kept beside it. Nothing els
 
 Total: 95,000 forwards, about 240 minutes on the A770 (estimate; the pilot's measured throughput replaces it in a
 later clerical amendment before the full run).
+
+## Amendment 2 (2026-12-03 04:08 CT, after the pilot, before any full-run data; clerical)
+
+Pilot 1 (03:54 to 04:00 CT) stopped on the OLMo 3 reset receipt: the replay ran each item at batch 1 against a
+batched first pass, and on the A770 a bf16 margin moves with batch shape (item 0: -11.344 against -11.219). Every
+role check had passed exactly. The code fix (public main 88ee00da) replays the first pass's exact batches; pilot 1's
+logs and rows are kept in `results/part222/pilot-1-stopped-reset-receipt/`. Pilot 2 (04:02 to 04:08 CT) passed every
+code check on both models (ROLE-all and own-state exact, ROLE-all power 48/48 and 46/48 F-claim rows, TE readback
+exact, reset receipt 0.0), no non-finite margin in 2,520; its files are in `results/part222/pilot-2/`. This amendment
+records the measured rates in the Optimization section and the Total line's minutes, which the design names as the
+one field the pilot may change. Nothing else changes.
