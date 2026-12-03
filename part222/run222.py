@@ -1273,10 +1273,15 @@ def run_stage(args):
         te_results = te_readback(model, knockout, style_cells, device, forwards, n_layers)
 
     reset_max, reset_n = 0.0, 0
+    # The replay repeats the first pass's exact batches (same items, grouping and order): on the
+    # A770 a bf16 margin depends slightly on batch shape, so a batch-1 replay of a batched first
+    # pass differs by rounding, not by a leftover hook (pilot 2026-12-03: OLMo 3 bf16 item 0,
+    # -11.344 at batch 1 against -11.219 batched; OLMo 2 fp32 3.1e-05). Fixed after the pilot,
+    # as a code fix the design allows.
+    replay = knowledge_gate(model, tok, items, eligible, true_ids, wrong_ids, device, forwards,
+                            args.batch)
     for i in kept[:8]:
-        ids = ids_of(tok, msgs(items[i], "NONE", None, None))
-        m = float(batch_margin(model, ids, [true_ids[i]], [wrong_ids[i]], device,
-                               forwards)[0])
+        m = replay[i]
         reset_max = max(reset_max, abs(m - none_margin[i]))
         reset_n += 1
         check_close("reset receipt", m, none_margin[i], tol,

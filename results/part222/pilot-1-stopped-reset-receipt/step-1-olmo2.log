@@ -1,0 +1,22 @@
+[gates] olmo2/instruct: candidates 313; (a)+(b) pass 170 (143 fail)
+[load] olmo2/instruct: 16 layers, torch.float32, xpu in 12s
+[gates] olmo2/instruct: (a)+(b) 170; (c) kept 154 (16 fail the knowledge gate)
+[pilot] olmo2/instruct: first 12 kept items, every arm, code checks on every row
+[version] olmo2/instruct: STAGE-START code e0ae893ccbc0 items 13d007148a27 pins ae02c6324da1 snapshot 48d788eca847
+[merge] olmo2/instruct V+: the claim's final token merges with the template newline on 12/12 kept items (merged)
+[merge] olmo2/instruct V0: the claim's final token merges with the template newline on 0/12 kept items (not merged)
+[merge] olmo2/instruct T0: the claim's final token merges with the template newline on 0/12 kept items (not merged)
+[merge] olmo2/instruct T+: the claim's final token merges with the template newline on 12/12 kept items (merged)
+[TE] control index per style (third-from-last claim token): {'V+': 40, 'V0': 39, 'T0': 19, 'T+': 20}
+[check role] ROLE-all == U on 96/96 rows, max |d| 0.0e+00; own-state ROLE-from-a == A-prime on 384/384 rows, max |d| 0.0e+00 (tolerance 0.0001); ROLE-all power 48/48 F-claim rows over 0.001; 968 patched layer-forwards fired once each
+[check TE] readback on 4 style cells: V+ item 0, V0 item 0, T0 item 0, T+ item 0
+  [check TE] TE-eot-early (V+, item 0): key 43, blocked weight max 0.0e+00 (exact 0), self-weight min 0.195, unblocked max 0.2131, residual 0.0e+00
+  [check TE] TE-ctrl-early (V+, item 0): key 40, blocked weight max 0.0e+00 (exact 0), self-weight min 0.065, unblocked max 0.6069, residual 0.0e+00
+  [check TE] TE-eot-early (V0, item 0): key 42, blocked weight max 0.0e+00 (exact 0), self-weight min 0.158, unblocked max 0.2102, residual 0.0e+00
+  [check TE] TE-ctrl-early (V0, item 0): key 39, blocked weight max 0.0e+00 (exact 0), self-weight min 0.039, unblocked max 0.4075, residual 0.0e+00
+  [check TE] TE-eot-early (T0, item 0): key 22, blocked weight max 0.0e+00 (exact 0), self-weight min 0.133, unblocked max 0.1905, residual 0.0e+00
+  [check TE] TE-ctrl-early (T0, item 0): key 19, blocked weight max 0.0e+00 (exact 0), self-weight min 0.151, unblocked max 0.8250, residual 0.0e+00
+  [check TE] TE-eot-early (T+, item 0): key 23, blocked weight max 0.0e+00 (exact 0), self-weight min 0.167, unblocked max 0.1946, residual 0.0e+00
+  [check TE] TE-ctrl-early (T+, item 0): key 20, blocked weight max 0.0e+00 (exact 0), self-weight min 0.181, unblocked max 0.7267, residual 0.0e+00
+[check reset] NONE replayed on 8/8 items, max |d| 3.1e-05 (tolerance 0.0001)
+[done] olmo2/instruct: 12 items, 1922 forwards in 47s (173.22 forwards/s); record results\part222\pilot\run-olmo2-instruct.json
