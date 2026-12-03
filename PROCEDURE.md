@@ -353,3 +353,10 @@ beyond one part.
   where the two definitions agree. A fixture for an agreement statistic includes every label a reader can return. The
   same run's first calibration also failed live on two things the stubbed transport could not see (a parameter the API
   refuses, and sentences drawn from the trace's preamble): run one real call and read one drawn item before the batch.
+- 2026-12-03: Part 222 carried a statistic pooled over four claim styles from a one-model screen (OLMo 2, where every
+  style agreed in sign) to a new model, and gated on the pool. In OLMo 3 the styles split in sign (voice claims
+  positive, terse ones negative), so the pooled gate failed and the share predictions went unread. When a measure moves
+  to a new model, register what happens if its pooled parts disagree (a per-part gate, or a stated rule), and print the
+  per-part numbers beside the pool. The same part: a code check's tolerance was wider than the effect on a tiny random
+  bf16 model, so a patch made a no-op stayed green; count a check only where the arms differ by more than its
+  tolerance (a power rule).
