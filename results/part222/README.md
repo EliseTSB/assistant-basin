@@ -115,6 +115,23 @@ These were not registered. Made by `part222/explore222.py` into [EXPLORATORY.md]
   prompt or a check rather than an assertion, while the same line from the assistant reads as an answer. The registered
   design pooled the styles because the screen found no such split in OLMo 2; testing this needs a design that names it.
 
+## Related work found after publishing (2026-12-03)
+
+Missed by this part's prior-art check and found the same day by a later search (Journal
+`notes/reports/prior-art-graft-2026-12-03/PRIOR-ART.md`), verified at source:
+
+- **Pan et al., "User-Assistant Bias in LLMs", Findings of ACL 2026, pp. 9218-9241**
+  (https://aclanthology.org/2026.findings-acl.449/). They name this part's behaviour, "the tendency of an LLM to
+  preferentially rely on information from either the user or assistant role", and benchmark it on 52 models: "most
+  of the instruction-tuned models exhibit strong user bias", while "base and reasoning models are close to neutral",
+  and "human-preference alignment amplifies user bias". The own-turn discount here is that user bias; what this part
+  adds is where OLMo 2 reads it (the role token, first layers) and OLMo 3's split by claim style. Their benchmark does
+  not separate claim styles.
+- **Laubrock, "Represented but misread: Post-training changes how language models read out what they represent"**,
+  arXiv 2611.26584 (Nov 2026): stitching early layers between base and post-trained checkpoints (OLMo 2 7B among
+  others) finds that "the weights that carried this change resided in the early layers", for a different behaviour
+  (reading out authorship and truth).
+
 ## Limits
 
 - The role-token patch sets one position's states, so "read off the role token" means later tokens' reads of that
