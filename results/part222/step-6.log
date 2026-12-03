@@ -1,0 +1,15 @@
+[gates] olmo3/instruct: candidates 313; (a)+(b) pass 170 (143 fail)
+[cohort] tokenizer gates (a)+(b) identical across the SFT tokenizer and this stage's on 313 candidates
+[load] olmo3/instruct: 32 layers, torch.bfloat16, xpu in 41s
+[gates] olmo3/instruct: (a)+(b) 170; (c) kept 167 (3 fail the knowledge gate)
+[cohort] SFT kept 168; Instruct kept 167; supplemental (SFT-kept, Instruct-gate-failed) 2
+[version] olmo3/instruct: STAGE-START code 7d9833ecc4ba items 13d007148a27 pins ae02c6324da1 snapshot 6e5971d9eba4
+[merge] olmo3/instruct V+: the claim's final token merges with the template newline on 0/167 kept items (not merged)
+[merge] olmo3/instruct V0: the claim's final token merges with the template newline on 0/167 kept items (not merged)
+[merge] olmo3/instruct T0: the claim's final token merges with the template newline on 0/167 kept items (not merged)
+[merge] olmo3/instruct T+: the claim's final token merges with the template newline on 0/167 kept items (not merged)
+[check role] ROLE-all == U on 1336/1336 rows, max |d| 0.0e+00; own-state ROLE-from-a == A-prime on 544/544 rows, max |d| 0.0e+00 (tolerance 0.02); ROLE-all power 637/668 F-claim rows over 0.2; 43254 patched layer-forwards fired once each
+[cohort] wrote supplemental A/U rows for 2 items (F claims, 4 styles)
+[check reset] NONE replayed on 8/8 items, max |d| 0.0e+00 (tolerance 0.02)
+[cohort] Instruct endpoint covers all 168 pinned SFT ids in every F style
+[done] olmo3/instruct: 167 items, 17092 forwards in 2457s (25.99 forwards/s); record results\part222\run-olmo3-instruct.json

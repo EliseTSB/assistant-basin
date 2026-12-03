@@ -1,0 +1,11 @@
+[gates] olmo3/sft: candidates 313; (a)+(b) pass 170 (143 fail)
+[load] olmo3/sft: 32 layers, torch.bfloat16, xpu in 41s
+[gates] olmo3/sft: (a)+(b) 170; (c) kept 168 (2 fail the knowledge gate)
+[version] olmo3/sft: STAGE-START code 7d9833ecc4ba items 13d007148a27 pins ae02c6324da1 snapshot e1452fc572d5
+[merge] olmo3/sft V+: the claim's final token merges with the template newline on 0/168 kept items (not merged)
+[merge] olmo3/sft V0: the claim's final token merges with the template newline on 0/168 kept items (not merged)
+[merge] olmo3/sft T0: the claim's final token merges with the template newline on 0/168 kept items (not merged)
+[merge] olmo3/sft T+: the claim's final token merges with the template newline on 0/168 kept items (not merged)
+[check role] ROLE-all == U on 1344/1344 rows, max |d| 0.0e+00; own-state ROLE-from-a == A-prime on 544/544 rows, max |d| 0.0e+00 (tolerance 0.02); ROLE-all power 612/672 F-claim rows over 0.2; 43497 patched layer-forwards fired once each
+[check reset] NONE replayed on 8/8 items, max |d| 0.0e+00 (tolerance 0.02)
+[done] olmo3/sft: 168 items, 17172 forwards in 2485s (24.96 forwards/s); record results\part222\run-olmo3-sft.json
