@@ -1,0 +1,2 @@
+-I -B part222\run222.py --model olmo2 --stage instruct --snapshot E:\neuron-probe\hf\hub\models--allenai--OLMo-2-0425-1B-Instruct\snapshots\48d788eca847d4d7548f375ad03d3c9312f6139e --items part222\items.json --out results\part222\pilot --device xpu --pilot 12 --batch 16
+-I -B part222\run222.py --model olmo3 --stage instruct --snapshot E:\neuron-probe\hf\hub\models--allenai--Olmo-3-7B-Instruct\snapshots\6e5971d9eba42665f5bd5a0fcf047f299ce1dccc --items part222\items.json --out results\part222\pilot --device xpu --pilot 12 --batch 8
