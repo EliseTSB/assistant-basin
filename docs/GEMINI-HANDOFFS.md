@@ -71,8 +71,9 @@ change, push or post anything anywhere; this is read-only checking.
    several GB, so clone it with that section's sparse-checkout commands, which check out only the folders the
    rescore needs, and `cd assistant-basin`.
 2. Keep that README open for the steps below.
-3. Use any Python 3.10 or later (the command may be `python3` on your machine); the scorer needs only the standard
-   library.
+3. Use any Python 3.10 or later (the command may be `python3` on your machine), and install whatever packages that
+   section names (most scorers need only the standard library; some, such as Part 179's, need `transformers` to
+   download a tokenizer).
 4. Run that section's commands exactly, from the repository root of that sparse clone. First check that the scorer itself exits 0: if it fails before writing, `git diff` also
    prints nothing. `git diff --exit-code` then prints nothing and exits 0 if your scorecard is byte-identical.
 5. Report: whether `git diff --exit-code` printed nothing and exited 0, and if not, the differences; the exact commands
