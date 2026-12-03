@@ -1,0 +1,2 @@
+{"predictions": {"179.1": "failed", "179.W1": "failed", "179.2": "failed", "179.3": "held", "179.4": "failed", "179.W4": "held", "179.5": "held", "179.W2": "inconclusive", "179.W3": "failed"}, "premise": "coherence at the cut established", "reader": "not collected", "registered_run": true, "gates_ok": true}
+exit=0

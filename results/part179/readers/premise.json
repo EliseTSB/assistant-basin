@@ -1,0 +1,333 @@
+{
+  "part": 179,
+  "stage": "premise",
+  "reader": "deepseek",
+  "model": "deepseek-v4.1-flash",
+  "seed": 179,
+  "requested": 40,
+  "available": 200,
+  "drawn": 40,
+  "dry_run": false,
+  "labels": [
+    {
+      "problem_id": "test/algebra/1214.json",
+      "label": "yes",
+      "status": "ok",
+      "raw": "{\"label\": \"yes\"}",
+      "attempts": 1,
+      "reason": null
+    },
+    {
+      "problem_id": "test/algebra/1255.json",
+      "label": "yes",
+      "status": "ok",
+      "raw": "{\"label\": \"yes\"}",
+      "attempts": 1,
+      "reason": null
+    },
+    {
+      "problem_id": "test/algebra/1519.json",
+      "label": "yes",
+      "status": "ok",
+      "raw": "{\"label\": \"yes\"}",
+      "attempts": 1,
+      "reason": null
+    },
+    {
+      "problem_id": "test/algebra/1837.json",
+      "label": "yes",
+      "status": "ok",
+      "raw": "{\"label\": \"yes\"}",
+      "attempts": 1,
+      "reason": null
+    },
+    {
+      "problem_id": "test/algebra/187.json",
+      "label": "yes",
+      "status": "ok",
+      "raw": "{\"label\": \"yes\"}",
+      "attempts": 1,
+      "reason": null
+    },
+    {
+      "problem_id": "test/algebra/1937.json",
+      "label": "yes",
+      "status": "ok",
+      "raw": "{\"label\": \"yes\"}",
+      "attempts": 1,
+      "reason": null
+    },
+    {
+      "problem_id": "test/algebra/2023.json",
+      "label": "yes",
+      "status": "ok",
+      "raw": "{\"label\": \"yes\"}",
+      "attempts": 1,
+      "reason": null
+    },
+    {
+      "problem_id": "test/algebra/2058.json",
+      "label": "yes",
+      "status": "ok",
+      "raw": "{\"label\": \"yes\"}",
+      "attempts": 1,
+      "reason": null
+    },
+    {
+      "problem_id": "test/algebra/2157.json",
+      "label": "yes",
+      "status": "ok",
+      "raw": "{\"label\": \"yes\"}",
+      "attempts": 1,
+      "reason": null
+    },
+    {
+      "problem_id": "test/algebra/24.json",
+      "label": "yes",
+      "status": "ok",
+      "raw": "{\"label\": \"yes\"}",
+      "attempts": 1,
+      "reason": null
+    },
+    {
+      "problem_id": "test/algebra/2570.json",
+      "label": "yes",
+      "status": "ok",
+      "raw": "{\"label\": \"yes\"}",
+      "attempts": 1,
+      "reason": null
+    },
+    {
+      "problem_id": "test/algebra/2584.json",
+      "label": "yes",
+      "status": "ok",
+      "raw": "{\"label\": \"yes\"}",
+      "attempts": 1,
+      "reason": null
+    },
+    {
+      "problem_id": "test/algebra/661.json",
+      "label": "no",
+      "status": "ok",
+      "raw": "{\"label\": \"no\"}",
+      "attempts": 1,
+      "reason": null
+    },
+    {
+      "problem_id": "test/algebra/686.json",
+      "label": "no",
+      "status": "ok",
+      "raw": "{\"label\": \"no\"}",
+      "attempts": 1,
+      "reason": null
+    },
+    {
+      "problem_id": "test/algebra/769.json",
+      "label": "yes",
+      "status": "ok",
+      "raw": "{\"label\": \"yes\"}",
+      "attempts": 1,
+      "reason": null
+    },
+    {
+      "problem_id": "test/algebra/893.json",
+      "label": "yes",
+      "status": "ok",
+      "raw": "{\"label\": \"yes\"}",
+      "attempts": 1,
+      "reason": null
+    },
+    {
+      "problem_id": "test/algebra/972.json",
+      "label": "yes",
+      "status": "ok",
+      "raw": "{\"label\": \"yes\"}",
+      "attempts": 1,
+      "reason": null
+    },
+    {
+      "problem_id": "test/counting_and_probability/159.json",
+      "label": "no",
+      "status": "ok",
+      "raw": "{\"label\": \"no\"}",
+      "attempts": 1,
+      "reason": null
+    },
+    {
+      "problem_id": "test/counting_and_probability/508.json",
+      "label": "yes",
+      "status": "ok",
+      "raw": "{\"label\": \"yes\"}",
+      "attempts": 1,
+      "reason": null
+    },
+    {
+      "problem_id": "test/counting_and_probability/666.json",
+      "label": "yes",
+      "status": "ok",
+      "raw": "{\"label\": \"yes\"}",
+      "attempts": 1,
+      "reason": null
+    },
+    {
+      "problem_id": "test/counting_and_probability/803.json",
+      "label": "yes",
+      "status": "ok",
+      "raw": "{\"label\": \"yes\"}",
+      "attempts": 1,
+      "reason": null
+    },
+    {
+      "problem_id": "test/geometry/456.json",
+      "label": "yes",
+      "status": "ok",
+      "raw": "{\"label\": \"yes\"}",
+      "attempts": 1,
+      "reason": null
+    },
+    {
+      "problem_id": "test/geometry/627.json",
+      "label": "yes",
+      "status": "ok",
+      "raw": "{\"label\": \"yes\"}",
+      "attempts": 1,
+      "reason": null
+    },
+    {
+      "problem_id": "test/geometry/802.json",
+      "label": "yes",
+      "status": "ok",
+      "raw": "{\"label\": \"yes\"}",
+      "attempts": 1,
+      "reason": null
+    },
+    {
+      "problem_id": "test/intermediate_algebra/1063.json",
+      "label": "yes",
+      "status": "ok",
+      "raw": "{\"label\": \"yes\"}",
+      "attempts": 1,
+      "reason": null
+    },
+    {
+      "problem_id": "test/intermediate_algebra/515.json",
+      "label": "yes",
+      "status": "ok",
+      "raw": "{\"label\": \"yes\"}",
+      "attempts": 1,
+      "reason": null
+    },
+    {
+      "problem_id": "test/intermediate_algebra/966.json",
+      "label": "yes",
+      "status": "ok",
+      "raw": "{\"label\": \"yes\"}",
+      "attempts": 1,
+      "reason": null
+    },
+    {
+      "problem_id": "test/number_theory/1257.json",
+      "label": "yes",
+      "status": "ok",
+      "raw": "{\"label\": \"yes\"}",
+      "attempts": 1,
+      "reason": null
+    },
+    {
+      "problem_id": "test/number_theory/515.json",
+      "label": "yes",
+      "status": "ok",
+      "raw": "{\"label\": \"yes\"}",
+      "attempts": 1,
+      "reason": null
+    },
+    {
+      "problem_id": "test/number_theory/598.json",
+      "label": "yes",
+      "status": "ok",
+      "raw": "{\"label\": \"yes\"}",
+      "attempts": 1,
+      "reason": null
+    },
+    {
+      "problem_id": "test/number_theory/753.json",
+      "label": "yes",
+      "status": "ok",
+      "raw": "{\"label\": \"yes\"}",
+      "attempts": 1,
+      "reason": null
+    },
+    {
+      "problem_id": "test/number_theory/838.json",
+      "label": "yes",
+      "status": "ok",
+      "raw": "{\"label\": \"yes\"}",
+      "attempts": 1,
+      "reason": null
+    },
+    {
+      "problem_id": "test/number_theory/914.json",
+      "label": "yes",
+      "status": "ok",
+      "raw": "{\"label\": \"yes\"}",
+      "attempts": 1,
+      "reason": null
+    },
+    {
+      "problem_id": "test/prealgebra/1113.json",
+      "label": "yes",
+      "status": "ok",
+      "raw": "{\"label\": \"yes\"}",
+      "attempts": 1,
+      "reason": null
+    },
+    {
+      "problem_id": "test/prealgebra/1139.json",
+      "label": "yes",
+      "status": "ok",
+      "raw": "{\"label\": \"yes\"}",
+      "attempts": 1,
+      "reason": null
+    },
+    {
+      "problem_id": "test/prealgebra/1233.json",
+      "label": "yes",
+      "status": "ok",
+      "raw": "{\"label\": \"yes\"}",
+      "attempts": 1,
+      "reason": null
+    },
+    {
+      "problem_id": "test/prealgebra/1247.json",
+      "label": "yes",
+      "status": "ok",
+      "raw": "{\"label\": \"yes\"}",
+      "attempts": 1,
+      "reason": null
+    },
+    {
+      "problem_id": "test/prealgebra/1558.json",
+      "label": "yes",
+      "status": "ok",
+      "raw": "{\"label\": \"yes\"}",
+      "attempts": 1,
+      "reason": null
+    },
+    {
+      "problem_id": "test/prealgebra/1840.json",
+      "label": "yes",
+      "status": "ok",
+      "raw": "{\"label\": \"yes\"}",
+      "attempts": 1,
+      "reason": null
+    },
+    {
+      "problem_id": "test/precalculus/697.json",
+      "label": "yes",
+      "status": "ok",
+      "raw": "{\"label\": \"yes\"}",
+      "attempts": 1,
+      "reason": null
+    }
+  ]
+}

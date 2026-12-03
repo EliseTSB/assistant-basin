@@ -1,0 +1,180 @@
+{
+ "premise": {
+  "yes": 37,
+  "no": 3,
+  "unclear": 0,
+  "unknown": 0,
+  "n": 40
+ },
+ "branch": "coherence at the cut established",
+ "arms": {
+  "O": {
+   "problems_scored": 200,
+   "late_wait_total": 326,
+   "late_wait_mean_per_problem": 1.63,
+   "late_wait_per_1000_openers": 79.90196078431373,
+   "first64_wait_total": 33,
+   "first64_openers": 531,
+   "old_numbers": 1185,
+   "numbers": 1255,
+   "old_number_share": 0.9442231075697212,
+   "ended_share": 0.005
+  },
+  "W": {
+   "problems_scored": 200,
+   "late_wait_total": 313,
+   "late_wait_mean_per_problem": 1.565,
+   "late_wait_per_1000_openers": 77.18865598027126,
+   "first64_wait_total": 19,
+   "first64_openers": 576,
+   "old_numbers": 1100,
+   "numbers": 1147,
+   "old_number_share": 0.9590235396687009,
+   "ended_share": 0.0
+  },
+  "S": {
+   "problems_scored": 200,
+   "late_wait_total": 303,
+   "late_wait_mean_per_problem": 1.515,
+   "late_wait_per_1000_openers": 76.24559637644691,
+   "first64_wait_total": 35,
+   "first64_openers": 538,
+   "old_numbers": 1173,
+   "numbers": 1256,
+   "old_number_share": 0.9339171974522293,
+   "ended_share": 0.005
+  },
+  "T": {
+   "problems_scored": 200,
+   "late_wait_total": 310,
+   "late_wait_mean_per_problem": 1.55,
+   "late_wait_per_1000_openers": 76.1857950356353,
+   "first64_wait_total": 45,
+   "first64_openers": 564,
+   "old_numbers": 1191,
+   "numbers": 1263,
+   "old_number_share": 0.9429928741092637,
+   "ended_share": 0.005
+  }
+ },
+ "predictions": {
+  "179.1": {
+   "verdict": "failed",
+   "point": 0.96,
+   "lower": 0.851,
+   "upper": 1.076
+  },
+  "179.W1": {
+   "verdict": "failed",
+   "point": 0.96,
+   "lower": 0.851,
+   "upper": 1.076
+  },
+  "179.2": {
+   "verdict": "failed",
+   "W_over_S": {
+    "point": 1.033,
+    "lower": 0.901,
+    "upper": 1.194
+   },
+   "W_over_T": {
+    "point": 1.01,
+    "lower": 0.881,
+    "upper": 1.151
+   }
+  },
+  "179.3": {
+   "verdict": "held",
+   "point": 0.929,
+   "lower": 0.821,
+   "upper": 1.045
+  },
+  "179.4": {
+   "verdict": "failed",
+   "point": 0.015,
+   "lower": -0.011,
+   "upper": 0.039
+  },
+  "179.W4": {
+   "verdict": "held",
+   "point": 0.015,
+   "lower": -0.011,
+   "upper": 0.039
+  },
+  "179.5": {
+   "verdict": "held",
+   "point": -0.001,
+   "lower": -0.02,
+   "upper": 0.017
+  },
+  "179.W2": {
+   "verdict": "inconclusive",
+   "W_over_S": {
+    "point": 1.033,
+    "lower": 0.901,
+    "upper": 1.194
+   },
+   "W_over_O": {
+    "point": 0.96,
+    "lower": 0.851,
+    "upper": 1.076
+   }
+  },
+  "179.W3": {
+   "verdict": "failed",
+   "point": -0.009,
+   "lower": -0.03,
+   "upper": 0.012
+  }
+ },
+ "late_wait_by_placed_id_in_prefix": {
+  "O": {
+   "in_prefix": {
+    "n": 60,
+    "late_wait_total": 100,
+    "late_wait_mean": 1.6666666666666667
+   },
+   "not_in_prefix": {
+    "n": 140,
+    "late_wait_total": 226,
+    "late_wait_mean": 1.6142857142857143
+   }
+  },
+  "W": {
+   "in_prefix": {
+    "n": 171,
+    "late_wait_total": 289,
+    "late_wait_mean": 1.6900584795321638
+   },
+   "not_in_prefix": {
+    "n": 29,
+    "late_wait_total": 24,
+    "late_wait_mean": 0.8275862068965517
+   }
+  },
+  "S": {
+   "in_prefix": {
+    "n": 127,
+    "late_wait_total": 205,
+    "late_wait_mean": 1.6141732283464567
+   },
+   "not_in_prefix": {
+    "n": 73,
+    "late_wait_total": 98,
+    "late_wait_mean": 1.3424657534246576
+   }
+  },
+  "T": {
+   "in_prefix": {
+    "n": 31,
+    "late_wait_total": 51,
+    "late_wait_mean": 1.6451612903225807
+   },
+   "not_in_prefix": {
+    "n": 169,
+    "late_wait_total": 259,
+    "late_wait_mean": 1.532544378698225
+   }
+  }
+ }
+}

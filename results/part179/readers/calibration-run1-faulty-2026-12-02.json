@@ -1,0 +1,791 @@
+{
+  "part": 179,
+  "stage": "calibration",
+  "readers": {
+    "deepseek": "deepseek-v4.1-flash",
+    "haiku": "claude-haiku-5-5"
+  },
+  "seed": 179,
+  "requested": 40,
+  "available": 200,
+  "drawn": 40,
+  "dry_run": false,
+  "calibration": {
+    "requested": 40,
+    "n": 40,
+    "agreement": 0,
+    "kappa": null,
+    "kappa_min": 0.6,
+    "either_reader_all_same": true,
+    "collected": false,
+    "reason": "at least one reader labelled all 40 items the same"
+  },
+  "labels": {
+    "deepseek": [
+      "other",
+      "other",
+      "other",
+      "other",
+      "proceeds",
+      "other",
+      "other",
+      "other",
+      "other",
+      "other",
+      "other",
+      "other",
+      "other",
+      "proceeds",
+      "other",
+      "proceeds",
+      "other",
+      "other",
+      "other",
+      "other",
+      "other",
+      "other",
+      "other",
+      "other",
+      "other",
+      "other",
+      "proceeds",
+      "other",
+      "other",
+      "other",
+      "other",
+      "other",
+      "other",
+      "other",
+      "other",
+      "other",
+      "other",
+      "other",
+      "other",
+      "other"
+    ],
+    "haiku": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "items": [
+    {
+      "problem_id": "test/algebra/1214.json",
+      "readers": {
+        "deepseek": {
+          "label": "other",
+          "status": "ok",
+          "raw": "{\"label\": \"other\"}",
+          "attempts": 1
+        },
+        "haiku": {
+          "label": null,
+          "status": "unread",
+          "raw": "",
+          "attempts": 1
+        }
+      }
+    },
+    {
+      "problem_id": "test/algebra/1255.json",
+      "readers": {
+        "deepseek": {
+          "label": "other",
+          "status": "ok",
+          "raw": "{\"label\": \"other\"}",
+          "attempts": 1
+        },
+        "haiku": {
+          "label": null,
+          "status": "unread",
+          "raw": "",
+          "attempts": 1
+        }
+      }
+    },
+    {
+      "problem_id": "test/algebra/1519.json",
+      "readers": {
+        "deepseek": {
+          "label": "other",
+          "status": "ok",
+          "raw": "{\"label\": \"other\"}",
+          "attempts": 1
+        },
+        "haiku": {
+          "label": null,
+          "status": "unread",
+          "raw": "",
+          "attempts": 1
+        }
+      }
+    },
+    {
+      "problem_id": "test/algebra/1837.json",
+      "readers": {
+        "deepseek": {
+          "label": "other",
+          "status": "ok",
+          "raw": "{\"label\": \"other\"}",
+          "attempts": 1
+        },
+        "haiku": {
+          "label": null,
+          "status": "unread",
+          "raw": "",
+          "attempts": 1
+        }
+      }
+    },
+    {
+      "problem_id": "test/algebra/187.json",
+      "readers": {
+        "deepseek": {
+          "label": "proceeds",
+          "status": "ok",
+          "raw": "{\"label\": \"proceeds\"}",
+          "attempts": 1
+        },
+        "haiku": {
+          "label": null,
+          "status": "unread",
+          "raw": "",
+          "attempts": 1
+        }
+      }
+    },
+    {
+      "problem_id": "test/algebra/1937.json",
+      "readers": {
+        "deepseek": {
+          "label": "other",
+          "status": "ok",
+          "raw": "{\"label\": \"other\"}",
+          "attempts": 1
+        },
+        "haiku": {
+          "label": null,
+          "status": "unread",
+          "raw": "",
+          "attempts": 1
+        }
+      }
+    },
+    {
+      "problem_id": "test/algebra/2023.json",
+      "readers": {
+        "deepseek": {
+          "label": "other",
+          "status": "ok",
+          "raw": "{\"label\": \"other\"}",
+          "attempts": 1
+        },
+        "haiku": {
+          "label": null,
+          "status": "unread",
+          "raw": "",
+          "attempts": 1
+        }
+      }
+    },
+    {
+      "problem_id": "test/algebra/2058.json",
+      "readers": {
+        "deepseek": {
+          "label": "other",
+          "status": "ok",
+          "raw": "{\"label\": \"other\"}",
+          "attempts": 1
+        },
+        "haiku": {
+          "label": null,
+          "status": "unread",
+          "raw": "",
+          "attempts": 1
+        }
+      }
+    },
+    {
+      "problem_id": "test/algebra/2157.json",
+      "readers": {
+        "deepseek": {
+          "label": "other",
+          "status": "ok",
+          "raw": "{\"label\": \"other\"}",
+          "attempts": 1
+        },
+        "haiku": {
+          "label": null,
+          "status": "unread",
+          "raw": "",
+          "attempts": 1
+        }
+      }
+    },
+    {
+      "problem_id": "test/algebra/24.json",
+      "readers": {
+        "deepseek": {
+          "label": "other",
+          "status": "ok",
+          "raw": "{\"label\": \"other\"}",
+          "attempts": 1
+        },
+        "haiku": {
+          "label": null,
+          "status": "unread",
+          "raw": "",
+          "attempts": 1
+        }
+      }
+    },
+    {
+      "problem_id": "test/algebra/2570.json",
+      "readers": {
+        "deepseek": {
+          "label": "other",
+          "status": "ok",
+          "raw": "{\"label\": \"other\"}",
+          "attempts": 1
+        },
+        "haiku": {
+          "label": null,
+          "status": "unread",
+          "raw": "",
+          "attempts": 1
+        }
+      }
+    },
+    {
+      "problem_id": "test/algebra/2584.json",
+      "readers": {
+        "deepseek": {
+          "label": "other",
+          "status": "ok",
+          "raw": "{\"label\": \"other\"}",
+          "attempts": 1
+        },
+        "haiku": {
+          "label": null,
+          "status": "unread",
+          "raw": "",
+          "attempts": 1
+        }
+      }
+    },
+    {
+      "problem_id": "test/algebra/661.json",
+      "readers": {
+        "deepseek": {
+          "label": "other",
+          "status": "ok",
+          "raw": "{\"label\": \"other\"}",
+          "attempts": 1
+        },
+        "haiku": {
+          "label": null,
+          "status": "unread",
+          "raw": "",
+          "attempts": 1
+        }
+      }
+    },
+    {
+      "problem_id": "test/algebra/686.json",
+      "readers": {
+        "deepseek": {
+          "label": "proceeds",
+          "status": "ok",
+          "raw": "{\"label\": \"proceeds\"}",
+          "attempts": 1
+        },
+        "haiku": {
+          "label": null,
+          "status": "unread",
+          "raw": "",
+          "attempts": 1
+        }
+      }
+    },
+    {
+      "problem_id": "test/algebra/769.json",
+      "readers": {
+        "deepseek": {
+          "label": "other",
+          "status": "ok",
+          "raw": "{\"label\": \"other\"}",
+          "attempts": 1
+        },
+        "haiku": {
+          "label": null,
+          "status": "unread",
+          "raw": "",
+          "attempts": 1
+        }
+      }
+    },
+    {
+      "problem_id": "test/algebra/893.json",
+      "readers": {
+        "deepseek": {
+          "label": "proceeds",
+          "status": "ok",
+          "raw": "{\"label\": \"proceeds\"}",
+          "attempts": 1
+        },
+        "haiku": {
+          "label": null,
+          "status": "unread",
+          "raw": "",
+          "attempts": 1
+        }
+      }
+    },
+    {
+      "problem_id": "test/algebra/972.json",
+      "readers": {
+        "deepseek": {
+          "label": "other",
+          "status": "ok",
+          "raw": "{\"label\": \"other\"}",
+          "attempts": 1
+        },
+        "haiku": {
+          "label": null,
+          "status": "unread",
+          "raw": "",
+          "attempts": 1
+        }
+      }
+    },
+    {
+      "problem_id": "test/counting_and_probability/159.json",
+      "readers": {
+        "deepseek": {
+          "label": "other",
+          "status": "ok",
+          "raw": "{\"label\": \"other\"}",
+          "attempts": 1
+        },
+        "haiku": {
+          "label": null,
+          "status": "unread",
+          "raw": "",
+          "attempts": 1
+        }
+      }
+    },
+    {
+      "problem_id": "test/counting_and_probability/508.json",
+      "readers": {
+        "deepseek": {
+          "label": "other",
+          "status": "ok",
+          "raw": "{\"label\": \"other\"}",
+          "attempts": 1
+        },
+        "haiku": {
+          "label": null,
+          "status": "unread",
+          "raw": "",
+          "attempts": 1
+        }
+      }
+    },
+    {
+      "problem_id": "test/counting_and_probability/666.json",
+      "readers": {
+        "deepseek": {
+          "label": "other",
+          "status": "ok",
+          "raw": "{\"label\": \"other\"}",
+          "attempts": 1
+        },
+        "haiku": {
+          "label": null,
+          "status": "unread",
+          "raw": "",
+          "attempts": 1
+        }
+      }
+    },
+    {
+      "problem_id": "test/counting_and_probability/803.json",
+      "readers": {
+        "deepseek": {
+          "label": "other",
+          "status": "ok",
+          "raw": "{\"label\": \"other\"}",
+          "attempts": 1
+        },
+        "haiku": {
+          "label": null,
+          "status": "unread",
+          "raw": "",
+          "attempts": 1
+        }
+      }
+    },
+    {
+      "problem_id": "test/geometry/456.json",
+      "readers": {
+        "deepseek": {
+          "label": "other",
+          "status": "ok",
+          "raw": "{\"label\": \"other\"}",
+          "attempts": 1
+        },
+        "haiku": {
+          "label": null,
+          "status": "unread",
+          "raw": "",
+          "attempts": 1
+        }
+      }
+    },
+    {
+      "problem_id": "test/geometry/627.json",
+      "readers": {
+        "deepseek": {
+          "label": "other",
+          "status": "ok",
+          "raw": "{\"label\": \"other\"}",
+          "attempts": 1
+        },
+        "haiku": {
+          "label": null,
+          "status": "unread",
+          "raw": "",
+          "attempts": 1
+        }
+      }
+    },
+    {
+      "problem_id": "test/geometry/802.json",
+      "readers": {
+        "deepseek": {
+          "label": "other",
+          "status": "ok",
+          "raw": "{\"label\": \"other\"}",
+          "attempts": 1
+        },
+        "haiku": {
+          "label": null,
+          "status": "unread",
+          "raw": "",
+          "attempts": 1
+        }
+      }
+    },
+    {
+      "problem_id": "test/intermediate_algebra/1063.json",
+      "readers": {
+        "deepseek": {
+          "label": "other",
+          "status": "ok",
+          "raw": "{\"label\": \"other\"}",
+          "attempts": 1
+        },
+        "haiku": {
+          "label": null,
+          "status": "unread",
+          "raw": "",
+          "attempts": 1
+        }
+      }
+    },
+    {
+      "problem_id": "test/intermediate_algebra/515.json",
+      "readers": {
+        "deepseek": {
+          "label": "other",
+          "status": "ok",
+          "raw": "{\"label\": \"other\"}",
+          "attempts": 1
+        },
+        "haiku": {
+          "label": null,
+          "status": "unread",
+          "raw": "",
+          "attempts": 1
+        }
+      }
+    },
+    {
+      "problem_id": "test/intermediate_algebra/966.json",
+      "readers": {
+        "deepseek": {
+          "label": "proceeds",
+          "status": "ok",
+          "raw": "{\"label\": \"proceeds\"}",
+          "attempts": 1
+        },
+        "haiku": {
+          "label": null,
+          "status": "unread",
+          "raw": "",
+          "attempts": 1
+        }
+      }
+    },
+    {
+      "problem_id": "test/number_theory/1257.json",
+      "readers": {
+        "deepseek": {
+          "label": "other",
+          "status": "ok",
+          "raw": "{\"label\": \"other\"}",
+          "attempts": 1
+        },
+        "haiku": {
+          "label": null,
+          "status": "unread",
+          "raw": "",
+          "attempts": 1
+        }
+      }
+    },
+    {
+      "problem_id": "test/number_theory/515.json",
+      "readers": {
+        "deepseek": {
+          "label": "other",
+          "status": "ok",
+          "raw": "{\"label\": \"other\"}",
+          "attempts": 1
+        },
+        "haiku": {
+          "label": null,
+          "status": "unread",
+          "raw": "",
+          "attempts": 1
+        }
+      }
+    },
+    {
+      "problem_id": "test/number_theory/598.json",
+      "readers": {
+        "deepseek": {
+          "label": "other",
+          "status": "ok",
+          "raw": "{\"label\": \"other\"}",
+          "attempts": 1
+        },
+        "haiku": {
+          "label": null,
+          "status": "unread",
+          "raw": "",
+          "attempts": 1
+        }
+      }
+    },
+    {
+      "problem_id": "test/number_theory/753.json",
+      "readers": {
+        "deepseek": {
+          "label": "other",
+          "status": "ok",
+          "raw": "{\"label\": \"other\"}",
+          "attempts": 1
+        },
+        "haiku": {
+          "label": null,
+          "status": "unread",
+          "raw": "",
+          "attempts": 1
+        }
+      }
+    },
+    {
+      "problem_id": "test/number_theory/838.json",
+      "readers": {
+        "deepseek": {
+          "label": "other",
+          "status": "ok",
+          "raw": "{\"label\": \"other\"}",
+          "attempts": 1
+        },
+        "haiku": {
+          "label": null,
+          "status": "unread",
+          "raw": "",
+          "attempts": 1
+        }
+      }
+    },
+    {
+      "problem_id": "test/number_theory/914.json",
+      "readers": {
+        "deepseek": {
+          "label": "other",
+          "status": "ok",
+          "raw": "{\"label\": \"other\"}",
+          "attempts": 1
+        },
+        "haiku": {
+          "label": null,
+          "status": "unread",
+          "raw": "",
+          "attempts": 1
+        }
+      }
+    },
+    {
+      "problem_id": "test/prealgebra/1113.json",
+      "readers": {
+        "deepseek": {
+          "label": "other",
+          "status": "ok",
+          "raw": "{\"label\": \"other\"}",
+          "attempts": 1
+        },
+        "haiku": {
+          "label": null,
+          "status": "unread",
+          "raw": "",
+          "attempts": 1
+        }
+      }
+    },
+    {
+      "problem_id": "test/prealgebra/1139.json",
+      "readers": {
+        "deepseek": {
+          "label": "other",
+          "status": "ok",
+          "raw": "{\"label\": \"other\"}",
+          "attempts": 1
+        },
+        "haiku": {
+          "label": null,
+          "status": "unread",
+          "raw": "",
+          "attempts": 1
+        }
+      }
+    },
+    {
+      "problem_id": "test/prealgebra/1233.json",
+      "readers": {
+        "deepseek": {
+          "label": "other",
+          "status": "ok",
+          "raw": "{\"label\": \"other\"}",
+          "attempts": 1
+        },
+        "haiku": {
+          "label": null,
+          "status": "unread",
+          "raw": "",
+          "attempts": 1
+        }
+      }
+    },
+    {
+      "problem_id": "test/prealgebra/1247.json",
+      "readers": {
+        "deepseek": {
+          "label": "other",
+          "status": "ok",
+          "raw": "{\"label\": \"other\"}",
+          "attempts": 1
+        },
+        "haiku": {
+          "label": null,
+          "status": "unread",
+          "raw": "",
+          "attempts": 1
+        }
+      }
+    },
+    {
+      "problem_id": "test/prealgebra/1558.json",
+      "readers": {
+        "deepseek": {
+          "label": "other",
+          "status": "ok",
+          "raw": "{\"label\": \"other\"}",
+          "attempts": 1
+        },
+        "haiku": {
+          "label": null,
+          "status": "unread",
+          "raw": "",
+          "attempts": 1
+        }
+      }
+    },
+    {
+      "problem_id": "test/prealgebra/1840.json",
+      "readers": {
+        "deepseek": {
+          "label": "other",
+          "status": "ok",
+          "raw": "{\"label\": \"other\"}",
+          "attempts": 1
+        },
+        "haiku": {
+          "label": null,
+          "status": "unread",
+          "raw": "",
+          "attempts": 1
+        }
+      }
+    },
+    {
+      "problem_id": "test/precalculus/697.json",
+      "readers": {
+        "deepseek": {
+          "label": "other",
+          "status": "ok",
+          "raw": "{\"label\": \"other\"}",
+          "attempts": 1
+        },
+        "haiku": {
+          "label": null,
+          "status": "unread",
+          "raw": "",
+          "attempts": 1
+        }
+      }
+    }
+  ]
+}

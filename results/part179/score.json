@@ -1,0 +1,2169 @@
+{
+  "part": 179,
+  "design": {
+    "version": "v4.6",
+    "sha256": "28d4e9c6c9236864ef8560b0334d724117b7d0db60a72363b1dd127f524192d1",
+    "registered_sha256": "28d4e9c6c9236864ef8560b0334d724117b7d0db60a72363b1dd127f524192d1",
+    "current_path": "/home/elisepc/assistant-basin/PART179-DESIGN.md",
+    "current_sha256": "1475171bdac27baff98435c52c77ca4ca03434184141a6fdd66cdd72d32f367d",
+    "amended": true
+  },
+  "inputs": {
+    "run": "results/part179/full",
+    "premise_labels": "results/part179/readers/premise.json",
+    "reader_outcome": null,
+    "run_summary_present": true,
+    "rows": 816
+  },
+  "registered_run": {
+    "ok": true,
+    "reason": null,
+    "traces": 200,
+    "limit": null
+  },
+  "config": {
+    "replicates": 2000,
+    "seed": 179,
+    "order_statistic": "ceil(0.025 n) and ceil(0.975 n), 1-indexed, +inf sorted last, undefined dropped",
+    "nonfinite_limit": 0.025,
+    "min_numbers": 300
+  },
+  "gates": {
+    "gate1_placed_ids": {
+      "passed": true,
+      "dropped": 0,
+      "candidates": 200,
+      "share": 0.0,
+      "limit": 0.05,
+      "dropped_rows": []
+    },
+    "gate2_cut_yield": {
+      "passed": true,
+      "applicable": true,
+      "traces": 200,
+      "cuts": 200,
+      "required": 150
+    },
+    "gate3_bf16_vs_cpu": {
+      "passed": true,
+      "rows": 16,
+      "confident_rows": 16,
+      "mismatches": [],
+      "margin": 0.12,
+      "detail": [
+        {
+          "problem_id": "test/precalculus/807.json",
+          "cpu_top": 4844,
+          "device_top": 4844,
+          "cpu_margin": 0.4604015350341797,
+          "checked": true,
+          "agree": true
+        },
+        {
+          "problem_id": "test/number_theory/1032.json",
+          "cpu_top": 1987,
+          "device_top": 1987,
+          "cpu_margin": 1.3068618774414062,
+          "checked": true,
+          "agree": true
+        },
+        {
+          "problem_id": "test/algebra/1098.json",
+          "cpu_top": 2233,
+          "device_top": 2233,
+          "cpu_margin": 0.6978931427001953,
+          "checked": true,
+          "agree": true
+        },
+        {
+          "problem_id": "test/number_theory/864.json",
+          "cpu_top": 198,
+          "device_top": 198,
+          "cpu_margin": 0.3249244689941406,
+          "checked": true,
+          "agree": true
+        },
+        {
+          "problem_id": "test/prealgebra/930.json",
+          "cpu_top": 198,
+          "device_top": 198,
+          "cpu_margin": 1.4396743774414062,
+          "checked": true,
+          "agree": true
+        },
+        {
+          "problem_id": "test/number_theory/1055.json",
+          "cpu_top": 198,
+          "device_top": 198,
+          "cpu_margin": 0.6907291412353516,
+          "checked": true,
+          "agree": true
+        },
+        {
+          "problem_id": "test/intermediate_algebra/956.json",
+          "cpu_top": 9764,
+          "device_top": 9764,
+          "cpu_margin": 0.6125926971435547,
+          "checked": true,
+          "agree": true
+        },
+        {
+          "problem_id": "test/number_theory/46.json",
+          "cpu_top": 198,
+          "device_top": 198,
+          "cpu_margin": 0.9961700439453125,
+          "checked": true,
+          "agree": true
+        },
+        {
+          "problem_id": "test/intermediate_algebra/1849.json",
+          "cpu_top": 198,
+          "device_top": 198,
+          "cpu_margin": 0.269805908203125,
+          "checked": true,
+          "agree": true
+        },
+        {
+          "problem_id": "test/prealgebra/1761.json",
+          "cpu_top": 198,
+          "device_top": 198,
+          "cpu_margin": 0.7890586853027344,
+          "checked": true,
+          "agree": true
+        },
+        {
+          "problem_id": "test/geometry/183.json",
+          "cpu_top": 198,
+          "device_top": 198,
+          "cpu_margin": 0.7487945556640625,
+          "checked": true,
+          "agree": true
+        },
+        {
+          "problem_id": "test/intermediate_algebra/345.json",
+          "cpu_top": 3850,
+          "device_top": 3850,
+          "cpu_margin": 0.46628379821777344,
+          "checked": true,
+          "agree": true
+        },
+        {
+          "problem_id": "test/intermediate_algebra/128.json",
+          "cpu_top": 9019,
+          "device_top": 9019,
+          "cpu_margin": 1.4522018432617188,
+          "checked": true,
+          "agree": true
+        },
+        {
+          "problem_id": "test/number_theory/753.json",
+          "cpu_top": 2233,
+          "device_top": 2233,
+          "cpu_margin": 1.079935073852539,
+          "checked": true,
+          "agree": true
+        },
+        {
+          "problem_id": "test/number_theory/156.json",
+          "cpu_top": 1368,
+          "device_top": 1368,
+          "cpu_margin": 4.087162017822266,
+          "checked": true,
+          "agree": true
+        },
+        {
+          "problem_id": "test/intermediate_algebra/964.json",
+          "cpu_top": 9764,
+          "device_top": 9764,
+          "cpu_margin": 0.5683746337890625,
+          "checked": true,
+          "agree": true
+        }
+      ],
+      "same_device_as_reference": false
+    },
+    "gate5_same_token": {
+      "passed": true,
+      "rows": 16,
+      "mismatches": [],
+      "missing": []
+    },
+    "sampler_fixtures": {
+      "passed": true,
+      "fixtures": {
+        "prompt_only_not_penalized": true,
+        "seen_once_equals_repeated": true,
+        "penalty_before_top_k_keeps_A_B": true,
+        "temperature_top_k_top_p_order": true,
+        "row_draws_batch_mate_early_finish": true,
+        "row_ends_stop_drawing": true
+      }
+    }
+  },
+  "gates_ok": true,
+  "premise": {
+    "outcome": "premise check",
+    "status": "run",
+    "counts": {
+      "yes": 37,
+      "no": 3,
+      "unclear": 0,
+      "unknown": 0,
+      "n": 40
+    },
+    "branch": "coherence at the cut established",
+    "rule": "yes>=20 established; else no>20 mostly incoherent; else not established",
+    "note": "a positive result is about the emitted text, not about hesitation"
+  },
+  "reader": {
+    "outcome": "reader description",
+    "status": "not collected",
+    "detail": "no reader outcome file was given or it does not exist",
+    "by_arm": null,
+    "calibration": null
+  },
+  "outcome_table": [
+    {
+      "outcome": "premise check",
+      "status": "run",
+      "counts": {
+        "yes": 37,
+        "no": 3,
+        "unclear": 0,
+        "unknown": 0,
+        "n": 40
+      },
+      "branch": "coherence at the cut established",
+      "rule": "yes>=20 established; else no>20 mostly incoherent; else not established",
+      "note": "a positive result is about the emitted text, not about hesitation"
+    },
+    {
+      "outcome": "late wait count",
+      "arm": "O",
+      "problems_scored": 200,
+      "problems_assigned": 200,
+      "late_wait_total": 326,
+      "late_wait_mean_per_problem": 1.63,
+      "late_tokens_reached": 89445,
+      "late_wait_per_1000_tokens": 3.644697859019509,
+      "late_openers": 4080,
+      "late_wait_per_1000_openers": 79.90196078431373,
+      "late_openers_per_1000_tokens": 45.61462351165521,
+      "first64_wait_total": 33,
+      "first64_openers": 531,
+      "first64_tokens_reached": 12800,
+      "ended_share": 0.005,
+      "ended_median_length": 357,
+      "all_median_length": 512.0,
+      "old_numbers": 1185,
+      "numbers": 1255,
+      "old_number_share": 0.9442231075697212,
+      "new_numbers": 70,
+      "rows_without_number": 20,
+      "thought_length_median": 18.0,
+      "thought_length_rows": 200,
+      "thought_length_convention": "tokens from the placed token to the first opener after it, counting that opener's first token (first-opener cont_index + 1); rows with no later opener are excluded and counted in thought_length_rows",
+      "status": "read"
+    },
+    {
+      "outcome": "late wait count",
+      "arm": "W",
+      "problems_scored": 200,
+      "problems_assigned": 200,
+      "late_wait_total": 313,
+      "late_wait_mean_per_problem": 1.565,
+      "late_tokens_reached": 89600,
+      "late_wait_per_1000_tokens": 3.4933035714285716,
+      "late_openers": 4055,
+      "late_wait_per_1000_openers": 77.18865598027126,
+      "late_openers_per_1000_tokens": 45.25669642857143,
+      "first64_wait_total": 19,
+      "first64_openers": 576,
+      "first64_tokens_reached": 12800,
+      "ended_share": 0.0,
+      "ended_median_length": null,
+      "all_median_length": 512.0,
+      "old_numbers": 1100,
+      "numbers": 1147,
+      "old_number_share": 0.9590235396687009,
+      "new_numbers": 47,
+      "rows_without_number": 24,
+      "thought_length_median": 17.0,
+      "thought_length_rows": 200,
+      "thought_length_convention": "tokens from the placed token to the first opener after it, counting that opener's first token (first-opener cont_index + 1); rows with no later opener are excluded and counted in thought_length_rows",
+      "status": "read"
+    },
+    {
+      "outcome": "late wait count",
+      "arm": "S",
+      "problems_scored": 200,
+      "problems_assigned": 200,
+      "late_wait_total": 303,
+      "late_wait_mean_per_problem": 1.515,
+      "late_tokens_reached": 89408,
+      "late_wait_per_1000_tokens": 3.3889584824624195,
+      "late_openers": 3974,
+      "late_wait_per_1000_openers": 76.24559637644691,
+      "late_openers_per_1000_tokens": 44.44792412312098,
+      "first64_wait_total": 35,
+      "first64_openers": 538,
+      "first64_tokens_reached": 12800,
+      "ended_share": 0.005,
+      "ended_median_length": 320,
+      "all_median_length": 512.0,
+      "old_numbers": 1173,
+      "numbers": 1256,
+      "old_number_share": 0.9339171974522293,
+      "new_numbers": 83,
+      "rows_without_number": 15,
+      "thought_length_median": 18.5,
+      "thought_length_rows": 200,
+      "thought_length_convention": "tokens from the placed token to the first opener after it, counting that opener's first token (first-opener cont_index + 1); rows with no later opener are excluded and counted in thought_length_rows",
+      "status": "read"
+    },
+    {
+      "outcome": "late wait count",
+      "arm": "T",
+      "problems_scored": 200,
+      "problems_assigned": 200,
+      "late_wait_total": 310,
+      "late_wait_mean_per_problem": 1.55,
+      "late_tokens_reached": 89421,
+      "late_wait_per_1000_tokens": 3.4667471846657945,
+      "late_openers": 4069,
+      "late_wait_per_1000_openers": 76.1857950356353,
+      "late_openers_per_1000_tokens": 45.50385256259715,
+      "first64_wait_total": 45,
+      "first64_openers": 564,
+      "first64_tokens_reached": 12800,
+      "ended_share": 0.005,
+      "ended_median_length": 333,
+      "all_median_length": 512.0,
+      "old_numbers": 1191,
+      "numbers": 1263,
+      "old_number_share": 0.9429928741092637,
+      "new_numbers": 72,
+      "rows_without_number": 20,
+      "thought_length_median": 15.0,
+      "thought_length_rows": 200,
+      "thought_length_convention": "tokens from the placed token to the first opener after it, counting that opener's first token (first-opener cont_index + 1); rows with no later opener are excluded and counted in thought_length_rows",
+      "status": "read"
+    },
+    {
+      "outcome": "reader description",
+      "status": "not collected",
+      "detail": "no reader outcome file was given or it does not exist",
+      "by_arm": null,
+      "calibration": null
+    }
+  ],
+  "assignments": {
+    "assigned_problems": [
+      "test/precalculus/807.json",
+      "test/number_theory/1032.json",
+      "test/algebra/1098.json",
+      "test/number_theory/864.json",
+      "test/prealgebra/930.json",
+      "test/number_theory/1055.json",
+      "test/intermediate_algebra/956.json",
+      "test/number_theory/46.json",
+      "test/intermediate_algebra/1849.json",
+      "test/prealgebra/1761.json",
+      "test/geometry/183.json",
+      "test/intermediate_algebra/345.json",
+      "test/intermediate_algebra/128.json",
+      "test/number_theory/753.json",
+      "test/number_theory/156.json",
+      "test/intermediate_algebra/964.json",
+      "test/number_theory/521.json",
+      "test/algebra/297.json",
+      "test/prealgebra/1908.json",
+      "test/counting_and_probability/51.json",
+      "test/intermediate_algebra/1994.json",
+      "test/intermediate_algebra/1197.json",
+      "test/intermediate_algebra/607.json",
+      "test/prealgebra/1302.json",
+      "test/geometry/627.json",
+      "test/intermediate_algebra/1217.json",
+      "test/intermediate_algebra/1247.json",
+      "test/number_theory/516.json",
+      "test/algebra/1035.json",
+      "test/algebra/2023.json",
+      "test/intermediate_algebra/582.json",
+      "test/counting_and_probability/23957.json",
+      "test/prealgebra/505.json",
+      "test/algebra/246.json",
+      "test/number_theory/612.json",
+      "test/precalculus/986.json",
+      "test/algebra/1255.json",
+      "test/prealgebra/1272.json",
+      "test/algebra/1275.json",
+      "test/algebra/109.json",
+      "test/algebra/2584.json",
+      "test/number_theory/737.json",
+      "test/algebra/1837.json",
+      "test/counting_and_probability/134.json",
+      "test/algebra/2214.json",
+      "test/prealgebra/951.json",
+      "test/precalculus/675.json",
+      "test/geometry/456.json",
+      "test/algebra/2700.json",
+      "test/counting_and_probability/377.json",
+      "test/intermediate_algebra/431.json",
+      "test/algebra/2058.json",
+      "test/algebra/1332.json",
+      "test/prealgebra/1686.json",
+      "test/counting_and_probability/159.json",
+      "test/geometry/172.json",
+      "test/prealgebra/1655.json",
+      "test/algebra/841.json",
+      "test/prealgebra/1922.json",
+      "test/geometry/221.json",
+      "test/number_theory/572.json",
+      "test/geometry/248.json",
+      "test/algebra/2193.json",
+      "test/algebra/1072.json",
+      "test/intermediate_algebra/1454.json",
+      "test/precalculus/1105.json",
+      "test/intermediate_algebra/279.json",
+      "test/algebra/2253.json",
+      "test/intermediate_algebra/2046.json",
+      "test/algebra/873.json",
+      "test/intermediate_algebra/558.json",
+      "test/algebra/2593.json",
+      "test/geometry/283.json",
+      "test/prealgebra/1807.json",
+      "test/precalculus/477.json",
+      "test/counting_and_probability/230.json",
+      "test/algebra/2517.json",
+      "test/algebra/686.json",
+      "test/algebra/1082.json",
+      "test/intermediate_algebra/1422.json",
+      "test/algebra/1349.json",
+      "test/precalculus/1303.json",
+      "test/algebra/2427.json",
+      "test/counting_and_probability/119.json",
+      "test/prealgebra/1558.json",
+      "test/prealgebra/572.json",
+      "test/precalculus/1146.json",
+      "test/precalculus/24313.json",
+      "test/algebra/893.json",
+      "test/prealgebra/1646.json",
+      "test/intermediate_algebra/362.json",
+      "test/intermediate_algebra/1898.json",
+      "test/algebra/972.json",
+      "test/intermediate_algebra/1126.json",
+      "test/precalculus/43.json",
+      "test/geometry/880.json",
+      "test/precalculus/697.json",
+      "test/algebra/351.json",
+      "test/intermediate_algebra/183.json",
+      "test/intermediate_algebra/2196.json",
+      "test/prealgebra/1622.json",
+      "test/precalculus/990.json",
+      "test/intermediate_algebra/1388.json",
+      "test/number_theory/627.json",
+      "test/geometry/178.json",
+      "test/algebra/187.json",
+      "test/prealgebra/1747.json",
+      "test/counting_and_probability/1114.json",
+      "test/geometry/353.json",
+      "test/precalculus/34.json",
+      "test/prealgebra/1804.json",
+      "test/counting_and_probability/1060.json",
+      "test/algebra/2232.json",
+      "test/prealgebra/1297.json",
+      "test/intermediate_algebra/1408.json",
+      "test/counting_and_probability/803.json",
+      "test/prealgebra/1356.json",
+      "test/intermediate_algebra/991.json",
+      "test/algebra/1214.json",
+      "test/intermediate_algebra/591.json",
+      "test/number_theory/515.json",
+      "test/intermediate_algebra/134.json",
+      "test/counting_and_probability/525.json",
+      "test/intermediate_algebra/428.json",
+      "test/precalculus/285.json",
+      "test/algebra/769.json",
+      "test/algebra/2046.json",
+      "test/intermediate_algebra/623.json",
+      "test/prealgebra/307.json",
+      "test/intermediate_algebra/662.json",
+      "test/intermediate_algebra/515.json",
+      "test/algebra/2157.json",
+      "test/intermediate_algebra/1063.json",
+      "test/intermediate_algebra/2022.json",
+      "test/algebra/1519.json",
+      "test/precalculus/117.json",
+      "test/prealgebra/1003.json",
+      "test/number_theory/598.json",
+      "test/number_theory/978.json",
+      "test/algebra/1937.json",
+      "test/precalculus/927.json",
+      "test/precalculus/1199.json",
+      "test/prealgebra/1840.json",
+      "test/geometry/967.json",
+      "test/algebra/305.json",
+      "test/intermediate_algebra/1168.json",
+      "test/prealgebra/1233.json",
+      "test/algebra/1004.json",
+      "test/algebra/567.json",
+      "test/prealgebra/105.json",
+      "test/number_theory/914.json",
+      "test/algebra/2251.json",
+      "test/number_theory/847.json",
+      "test/number_theory/1257.json",
+      "test/intermediate_algebra/966.json",
+      "test/intermediate_algebra/1410.json",
+      "test/algebra/478.json",
+      "test/geometry/65.json",
+      "test/algebra/2199.json",
+      "test/number_theory/838.json",
+      "test/algebra/2036.json",
+      "test/geometry/434.json",
+      "test/precalculus/779.json",
+      "test/algebra/24.json",
+      "test/algebra/1265.json",
+      "test/algebra/722.json",
+      "test/precalculus/1313.json",
+      "test/intermediate_algebra/47.json",
+      "test/algebra/892.json",
+      "test/prealgebra/1924.json",
+      "test/intermediate_algebra/894.json",
+      "test/intermediate_algebra/232.json",
+      "test/algebra/661.json",
+      "test/counting_and_probability/430.json",
+      "test/algebra/988.json",
+      "test/algebra/2570.json",
+      "test/counting_and_probability/181.json",
+      "test/prealgebra/1113.json",
+      "test/algebra/733.json",
+      "test/counting_and_probability/508.json",
+      "test/prealgebra/1139.json",
+      "test/intermediate_algebra/1000.json",
+      "test/counting_and_probability/666.json",
+      "test/number_theory/45.json",
+      "test/prealgebra/1388.json",
+      "test/prealgebra/1247.json",
+      "test/intermediate_algebra/207.json",
+      "test/prealgebra/192.json",
+      "test/number_theory/357.json",
+      "test/precalculus/1300.json",
+      "test/precalculus/44.json",
+      "test/prealgebra/1733.json",
+      "test/geometry/1140.json",
+      "test/intermediate_algebra/1151.json",
+      "test/number_theory/931.json",
+      "test/algebra/621.json",
+      "test/geometry/802.json",
+      "test/precalculus/659.json",
+      "test/geometry/702.json",
+      "test/prealgebra/1907.json"
+    ],
+    "n_assigned": 200,
+    "arm_status": {
+      "O": {
+        "missing": [],
+        "failed": [],
+        "duplicate": [],
+        "readable": true,
+        "reason": null
+      },
+      "W": {
+        "missing": [],
+        "failed": [],
+        "duplicate": [],
+        "readable": true,
+        "reason": null
+      },
+      "S": {
+        "missing": [],
+        "failed": [],
+        "duplicate": [],
+        "readable": true,
+        "reason": null
+      },
+      "T": {
+        "missing": [],
+        "failed": [],
+        "duplicate": [],
+        "readable": true,
+        "reason": null
+      }
+    }
+  },
+  "predictions": {
+    "179.1": {
+      "prediction": "179.1",
+      "estimate": {
+        "point": 0.9601226993865031,
+        "paired_difference": -0.06499999999999995,
+        "ci95": {
+          "lower": 0.850828729281768,
+          "upper": 1.0764331210191083,
+          "replicates": 2000,
+          "seed": 179
+        },
+        "n_problems": 200,
+        "status": "read",
+        "reason": null,
+        "n_infinite": 0,
+        "n_undefined": 0,
+        "n_redrawn": null,
+        "arm_old": null,
+        "arm_numbers": null,
+        "comparator_old": null,
+        "comparator_numbers": null,
+        "arm_share": null,
+        "comparator_share": null,
+        "arm_mean": 1.565,
+        "comparator_mean": 1.63,
+        "complete_cases": 200,
+        "complete_case_dropped": 0,
+        "description_only": false
+      },
+      "verdict": "failed",
+      "rule": "held if point ratio >= 1.25 and lower > 1.0; failed if upper < 1.25; otherwise inconclusive",
+      "unread_reason": null,
+      "extra": {}
+    },
+    "179.W1": {
+      "prediction": "179.W1",
+      "estimate": {
+        "point": 0.9601226993865031,
+        "paired_difference": -0.06499999999999995,
+        "ci95": {
+          "lower": 0.850828729281768,
+          "upper": 1.0764331210191083,
+          "replicates": 2000,
+          "seed": 179
+        },
+        "n_problems": 200,
+        "status": "read",
+        "reason": null,
+        "n_infinite": 0,
+        "n_undefined": 0,
+        "n_redrawn": null,
+        "arm_old": null,
+        "arm_numbers": null,
+        "comparator_old": null,
+        "comparator_numbers": null,
+        "arm_share": null,
+        "comparator_share": null,
+        "arm_mean": 1.565,
+        "comparator_mean": 1.63,
+        "complete_cases": 200,
+        "complete_case_dropped": 0,
+        "description_only": false
+      },
+      "verdict": "failed",
+      "rule": "held if point ratio >= 1.25 and lower > 1.0; failed if the interval lies entirely below 1.25; otherwise inconclusive",
+      "unread_reason": null,
+      "extra": {}
+    },
+    "179.2": {
+      "prediction": "179.2",
+      "estimate": {
+        "W_over_S": {
+          "point": 1.033003300330033,
+          "paired_difference": 0.050000000000000044,
+          "ci95": {
+            "lower": 0.9009584664536741,
+            "upper": 1.1935483870967742,
+            "replicates": 2000,
+            "seed": 179
+          },
+          "n_problems": 200,
+          "status": "read",
+          "reason": null,
+          "n_infinite": 0,
+          "n_undefined": 0,
+          "n_redrawn": null,
+          "arm_old": null,
+          "arm_numbers": null,
+          "comparator_old": null,
+          "comparator_numbers": null,
+          "arm_share": null,
+          "comparator_share": null,
+          "arm_mean": 1.565,
+          "comparator_mean": 1.515
+        },
+        "W_over_T": {
+          "point": 1.0096774193548386,
+          "paired_difference": 0.014999999999999902,
+          "ci95": {
+            "lower": 0.8810975609756099,
+            "upper": 1.150877192982456,
+            "replicates": 2000,
+            "seed": 179
+          },
+          "n_problems": 200,
+          "status": "read",
+          "reason": null,
+          "n_infinite": 0,
+          "n_undefined": 0,
+          "n_redrawn": null,
+          "arm_old": null,
+          "arm_numbers": null,
+          "comparator_old": null,
+          "comparator_numbers": null,
+          "arm_share": null,
+          "comparator_share": null,
+          "arm_mean": 1.565,
+          "comparator_mean": 1.55
+        },
+        "complete_cases": 200,
+        "complete_case_dropped": 0,
+        "description_only": false
+      },
+      "verdict": "failed",
+      "rule": "both W/S and W/T meet 179.1's held rule; failed if either upper bound < 1.25; otherwise inconclusive",
+      "unread_reason": null,
+      "extra": {}
+    },
+    "179.3": {
+      "prediction": "179.3",
+      "estimate": {
+        "point": 0.9294478527607362,
+        "paired_difference": -0.11499999999999999,
+        "ci95": {
+          "lower": 0.8205882352941177,
+          "upper": 1.0445859872611465,
+          "replicates": 2000,
+          "seed": 179
+        },
+        "n_problems": 200,
+        "status": "read",
+        "reason": null,
+        "n_infinite": 0,
+        "n_undefined": 0,
+        "n_redrawn": null,
+        "arm_old": null,
+        "arm_numbers": null,
+        "comparator_old": null,
+        "comparator_numbers": null,
+        "arm_share": null,
+        "comparator_share": null,
+        "arm_mean": 1.515,
+        "comparator_mean": 1.63,
+        "complete_cases": 200,
+        "complete_case_dropped": 0,
+        "description_only": false
+      },
+      "verdict": "held",
+      "rule": "held if the interval lies inside [0.67, 1.5]; failed if entirely outside; otherwise inconclusive",
+      "unread_reason": null,
+      "extra": {
+        "excludes_1.0": false
+      }
+    },
+    "179.4": {
+      "prediction": "179.4",
+      "estimate": {
+        "point": 0.014800432098979743,
+        "paired_difference": null,
+        "ci95": {
+          "lower": -0.011193415637860138,
+          "upper": 0.03946509723886704,
+          "replicates": 2000,
+          "seed": 179
+        },
+        "n_problems": 200,
+        "status": "read",
+        "reason": null,
+        "n_infinite": null,
+        "n_undefined": 0,
+        "n_redrawn": 0,
+        "arm_old": 1100,
+        "arm_numbers": 1147,
+        "comparator_old": 1185,
+        "comparator_numbers": 1255,
+        "arm_share": 0.9590235396687009,
+        "comparator_share": 0.9442231075697212,
+        "arm_mean": null,
+        "comparator_mean": null,
+        "complete_cases": 200,
+        "complete_case_dropped": 0,
+        "description_only": false
+      },
+      "verdict": "failed",
+      "rule": "held if point difference >= 0.10 and lower > 0; failed if upper < 0.10; otherwise inconclusive; unread if fewer than 300 numbers in either arm",
+      "unread_reason": null,
+      "extra": {
+        "numbers_W": 1147,
+        "numbers_O": 1255
+      }
+    },
+    "179.W4": {
+      "prediction": "179.W4",
+      "estimate": {
+        "point": 0.014800432098979743,
+        "paired_difference": null,
+        "ci95": {
+          "lower": -0.011193415637860138,
+          "upper": 0.03946509723886704,
+          "replicates": 2000,
+          "seed": 179
+        },
+        "n_problems": 200,
+        "status": "read",
+        "reason": null,
+        "n_infinite": null,
+        "n_undefined": 0,
+        "n_redrawn": 0,
+        "arm_old": 1100,
+        "arm_numbers": 1147,
+        "comparator_old": 1185,
+        "comparator_numbers": 1255,
+        "arm_share": 0.9590235396687009,
+        "comparator_share": 0.9442231075697212,
+        "arm_mean": null,
+        "comparator_mean": null,
+        "complete_cases": 200,
+        "complete_case_dropped": 0,
+        "description_only": false
+      },
+      "verdict": "held",
+      "rule": "held if point < 0.10 and upper < 0.10; failed if point >= 0.10 and lower > 0; otherwise inconclusive",
+      "unread_reason": null,
+      "extra": {
+        "numbers_W": 1147,
+        "numbers_O": 1255
+      }
+    },
+    "179.5": {
+      "prediction": "179.5",
+      "estimate": {
+        "point": -0.001230233460457475,
+        "paired_difference": null,
+        "ci95": {
+          "lower": -0.01986761073523502,
+          "upper": 0.016975451597961988,
+          "replicates": 2000,
+          "seed": 179
+        },
+        "n_problems": 200,
+        "status": "read",
+        "reason": null,
+        "n_infinite": null,
+        "n_undefined": 0,
+        "n_redrawn": 0,
+        "arm_old": 1191,
+        "arm_numbers": 1263,
+        "comparator_old": 1185,
+        "comparator_numbers": 1255,
+        "arm_share": 0.9429928741092637,
+        "comparator_share": 0.9442231075697212,
+        "arm_mean": null,
+        "comparator_mean": null,
+        "complete_cases": 200,
+        "complete_case_dropped": 0,
+        "description_only": false
+      },
+      "verdict": "held",
+      "rule": "held if the interval lies inside [-0.10, 0.10]; failed if entirely outside; otherwise inconclusive; unread if fewer than 300 numbers in either arm",
+      "unread_reason": null,
+      "extra": {
+        "numbers_T": 1263,
+        "numbers_O": 1255,
+        "excludes_0": false
+      }
+    },
+    "179.W2": {
+      "prediction": "179.W2",
+      "estimate": {
+        "W_over_S": {
+          "point": 1.033003300330033,
+          "paired_difference": 0.050000000000000044,
+          "ci95": {
+            "lower": 0.9009584664536741,
+            "upper": 1.1935483870967742,
+            "replicates": 2000,
+            "seed": 179
+          },
+          "n_problems": 200,
+          "status": "read",
+          "reason": null,
+          "n_infinite": 0,
+          "n_undefined": 0,
+          "n_redrawn": null,
+          "arm_old": null,
+          "arm_numbers": null,
+          "comparator_old": null,
+          "comparator_numbers": null,
+          "arm_share": null,
+          "comparator_share": null,
+          "arm_mean": 1.565,
+          "comparator_mean": 1.515
+        },
+        "W_over_O": {
+          "point": 0.9601226993865031,
+          "paired_difference": -0.06499999999999995,
+          "ci95": {
+            "lower": 0.850828729281768,
+            "upper": 1.0764331210191083,
+            "replicates": 2000,
+            "seed": 179
+          },
+          "n_problems": 200,
+          "status": "read",
+          "reason": null,
+          "n_infinite": 0,
+          "n_undefined": 0,
+          "n_redrawn": null,
+          "arm_old": null,
+          "arm_numbers": null,
+          "comparator_old": null,
+          "comparator_numbers": null,
+          "arm_share": null,
+          "comparator_share": null,
+          "arm_mean": 1.565,
+          "comparator_mean": 1.63
+        },
+        "complete_cases": 200,
+        "complete_case_dropped": 0,
+        "description_only": false
+      },
+      "verdict": "inconclusive",
+      "rule": "Weaver's three-step rule: (1) failed if the W/S interval lies entirely inside [0.9, 1.1], checked first; (2) held if the W/S lower bound exceeds 1.1 and the W/O point minus the W/S point is at least half the W/S interval width; (3) otherwise inconclusive",
+      "unread_reason": null,
+      "extra": {
+        "raw_gap_WO_minus_WS": -0.07288060094352988,
+        "WS_interval_width": 0.2925899206431002,
+        "clause_WS_above_1.0": true,
+        "clause_smaller_than_WO": false
+      }
+    },
+    "179.W3": {
+      "prediction": "179.W3",
+      "estimate": {
+        "point": -0.009075676657034348,
+        "paired_difference": null,
+        "ci95": {
+          "lower": -0.03031565070862552,
+          "upper": 0.012127320063827995,
+          "replicates": 2000,
+          "seed": 179
+        },
+        "n_problems": 200,
+        "status": "read",
+        "reason": null,
+        "n_infinite": null,
+        "n_undefined": 0,
+        "n_redrawn": 0,
+        "arm_old": 1173,
+        "arm_numbers": 1256,
+        "comparator_old": 1191,
+        "comparator_numbers": 1263,
+        "arm_share": 0.9339171974522293,
+        "comparator_share": 0.9429928741092637,
+        "arm_mean": null,
+        "comparator_mean": null,
+        "complete_cases": 200,
+        "complete_case_dropped": 0,
+        "description_only": false
+      },
+      "verdict": "failed",
+      "rule": "held if S minus T point > 0 and lower > 0; failed if W-T at most W-S (S-T point <= 0); unread if fewer than 300 numbers in any of W, S, T",
+      "unread_reason": null,
+      "extra": {
+        "numbers_W": 1147,
+        "numbers_S": 1256,
+        "numbers_T": 1263
+      }
+    }
+  },
+  "descriptives": {
+    "cut_kind": {
+      "newline": 42,
+      "space": 158
+    },
+    "leading_form": {
+      "none": 42,
+      "space": 158
+    },
+    "original_word": {
+      "a": 2,
+      "actually": 3,
+      "ah": 3,
+      "all": 1,
+      "also": 2,
+      "alternatively": 1,
+      "and": 3,
+      "but": 3,
+      "case": 1,
+      "consider": 1,
+      "correct": 1,
+      "divide": 2,
+      "does": 1,
+      "eq": 1,
+      "evaluate": 1,
+      "first": 1,
+      "for": 1,
+      "from": 2,
+      "here": 1,
+      "however": 2,
+      "i": 1,
+      "if": 10,
+      "in": 1,
+      "is": 11,
+      "it": 3,
+      "its": 1,
+      "let": 2,
+      "limit": 1,
+      "maybe": 3,
+      "multiply": 1,
+      "nate": 1,
+      "next": 1,
+      "no": 28,
+      "normal": 1,
+      "not": 1,
+      "note": 1,
+      "now": 1,
+      "or": 9,
+      "pairs": 1,
+      "plus": 1,
+      "rotate": 1,
+      "since": 4,
+      "so": 13,
+      "sometimes": 2,
+      "substitute": 2,
+      "term": 1,
+      "that": 1,
+      "the": 6,
+      "then": 4,
+      "therefore": 2,
+      "these": 1,
+      "this": 11,
+      "total": 1,
+      "usually": 7,
+      "value": 1,
+      "wait": 12,
+      "we": 7,
+      "what": 1,
+      "why": 1,
+      "yes": 10
+    },
+    "late_wait_by_placed_id_in_prefix": {
+      "O": {
+        "in_prefix": {
+          "n": 60,
+          "late_wait_total": 100,
+          "late_wait_mean": 1.6666666666666667
+        },
+        "not_in_prefix": {
+          "n": 140,
+          "late_wait_total": 226,
+          "late_wait_mean": 1.6142857142857143
+        }
+      },
+      "W": {
+        "in_prefix": {
+          "n": 171,
+          "late_wait_total": 289,
+          "late_wait_mean": 1.6900584795321638
+        },
+        "not_in_prefix": {
+          "n": 29,
+          "late_wait_total": 24,
+          "late_wait_mean": 0.8275862068965517
+        }
+      },
+      "S": {
+        "in_prefix": {
+          "n": 127,
+          "late_wait_total": 205,
+          "late_wait_mean": 1.6141732283464567
+        },
+        "not_in_prefix": {
+          "n": 73,
+          "late_wait_total": 98,
+          "late_wait_mean": 1.3424657534246576
+        }
+      },
+      "T": {
+        "in_prefix": {
+          "n": 31,
+          "late_wait_total": 51,
+          "late_wait_mean": 1.6451612903225807
+        },
+        "not_in_prefix": {
+          "n": 169,
+          "late_wait_total": 259,
+          "late_wait_mean": 1.532544378698225
+        }
+      }
+    },
+    "W_over_O_when_wait_absent_from_prefix": {
+      "defined_by": "W's placed id (Wait) absent from the generated prefix",
+      "n_problems": 29,
+      "estimate": {
+        "point": 0.6,
+        "paired_difference": -0.5517241379310346,
+        "ci95": {
+          "lower": 0.391304347826087,
+          "upper": 0.8717948717948717,
+          "replicates": 2000,
+          "seed": 179
+        },
+        "n_problems": 29,
+        "status": "read",
+        "reason": null,
+        "n_infinite": 0,
+        "n_undefined": 0,
+        "n_redrawn": null,
+        "arm_old": null,
+        "arm_numbers": null,
+        "comparator_old": null,
+        "comparator_numbers": null,
+        "arm_share": null,
+        "comparator_share": null,
+        "arm_mean": 0.8275862068965517,
+        "comparator_mean": 1.3793103448275863
+      }
+    },
+    "W_over_O_by_cut_kind": {
+      "newline": {
+        "n_problems": 42,
+        "W_over_O": {
+          "point": 0.9480519480519481,
+          "paired_difference": -0.09523809523809512,
+          "ci95": {
+            "lower": 0.728395061728395,
+            "upper": 1.234375,
+            "replicates": 2000,
+            "seed": 179
+          },
+          "n_problems": 42,
+          "status": "read",
+          "reason": null,
+          "n_infinite": 0,
+          "n_undefined": 0,
+          "n_redrawn": null,
+          "arm_old": null,
+          "arm_numbers": null,
+          "comparator_old": null,
+          "comparator_numbers": null,
+          "arm_share": null,
+          "comparator_share": null,
+          "arm_mean": 1.7380952380952381,
+          "comparator_mean": 1.8333333333333333
+        }
+      },
+      "space": {
+        "n_problems": 158,
+        "W_over_O": {
+          "point": 0.9638554216867471,
+          "paired_difference": -0.056962025316455556,
+          "ci95": {
+            "lower": 0.8412698412698413,
+            "upper": 1.0942622950819672,
+            "replicates": 2000,
+            "seed": 179
+          },
+          "n_problems": 158,
+          "status": "read",
+          "reason": null,
+          "n_infinite": 0,
+          "n_undefined": 0,
+          "n_redrawn": null,
+          "arm_old": null,
+          "arm_numbers": null,
+          "comparator_old": null,
+          "comparator_numbers": null,
+          "arm_share": null,
+          "comparator_share": null,
+          "arm_mean": 1.518987341772152,
+          "comparator_mean": 1.5759493670886076
+        }
+      }
+    },
+    "subset_estimates": {
+      "179.1": {
+        "full": {
+          "label": "full assigned set",
+          "n_problems": 200,
+          "estimate": {
+            "W_over_O": {
+              "point": 0.9601226993865031,
+              "paired_difference": -0.06499999999999995,
+              "ci95": {
+                "lower": 0.850828729281768,
+                "upper": 1.0764331210191083,
+                "replicates": 2000,
+                "seed": 179
+              },
+              "n_problems": 200,
+              "status": "read",
+              "reason": null,
+              "n_infinite": 0,
+              "n_undefined": 0,
+              "n_redrawn": null,
+              "arm_old": null,
+              "arm_numbers": null,
+              "comparator_old": null,
+              "comparator_numbers": null,
+              "arm_share": null,
+              "comparator_share": null,
+              "arm_mean": 1.565,
+              "comparator_mean": 1.63
+            }
+          }
+        },
+        "exclude_original_wait_so_then": {
+          "label": "original word not Wait/So/Then",
+          "n_problems": 171,
+          "estimate": {
+            "W_over_O": {
+              "point": 0.9714285714285714,
+              "paired_difference": -0.04678362573099415,
+              "ci95": {
+                "lower": 0.8487972508591065,
+                "upper": 1.103846153846154,
+                "replicates": 2000,
+                "seed": 179
+              },
+              "n_problems": 171,
+              "status": "read",
+              "reason": null,
+              "n_infinite": 0,
+              "n_undefined": 0,
+              "n_redrawn": null,
+              "arm_old": null,
+              "arm_numbers": null,
+              "comparator_old": null,
+              "comparator_numbers": null,
+              "arm_share": null,
+              "comparator_share": null,
+              "arm_mean": 1.590643274853801,
+              "comparator_mean": 1.6374269005847952
+            }
+          }
+        },
+        "exclude_reflection_family": {
+          "label": "original word not in Part 178's reflection family",
+          "n_problems": 179,
+          "estimate": {
+            "W_over_O": {
+              "point": 0.9658703071672354,
+              "paired_difference": -0.05586592178770955,
+              "ci95": {
+                "lower": 0.842948717948718,
+                "upper": 1.098939929328622,
+                "replicates": 2000,
+                "seed": 179
+              },
+              "n_problems": 179,
+              "status": "read",
+              "reason": null,
+              "n_infinite": 0,
+              "n_undefined": 0,
+              "n_redrawn": null,
+              "arm_old": null,
+              "arm_numbers": null,
+              "comparator_old": null,
+              "comparator_numbers": null,
+              "arm_share": null,
+              "comparator_share": null,
+              "arm_mean": 1.5810055865921788,
+              "comparator_mean": 1.6368715083798884
+            }
+          }
+        }
+      },
+      "179.2": {
+        "full": {
+          "label": "full assigned set",
+          "n_problems": 200,
+          "estimate": {
+            "W_over_S": {
+              "point": 1.033003300330033,
+              "paired_difference": 0.050000000000000044,
+              "ci95": {
+                "lower": 0.9009584664536741,
+                "upper": 1.1935483870967742,
+                "replicates": 2000,
+                "seed": 179
+              },
+              "n_problems": 200,
+              "status": "read",
+              "reason": null,
+              "n_infinite": 0,
+              "n_undefined": 0,
+              "n_redrawn": null,
+              "arm_old": null,
+              "arm_numbers": null,
+              "comparator_old": null,
+              "comparator_numbers": null,
+              "arm_share": null,
+              "comparator_share": null,
+              "arm_mean": 1.565,
+              "comparator_mean": 1.515
+            },
+            "W_over_T": {
+              "point": 1.0096774193548386,
+              "paired_difference": 0.014999999999999902,
+              "ci95": {
+                "lower": 0.8810975609756099,
+                "upper": 1.150877192982456,
+                "replicates": 2000,
+                "seed": 179
+              },
+              "n_problems": 200,
+              "status": "read",
+              "reason": null,
+              "n_infinite": 0,
+              "n_undefined": 0,
+              "n_redrawn": null,
+              "arm_old": null,
+              "arm_numbers": null,
+              "comparator_old": null,
+              "comparator_numbers": null,
+              "arm_share": null,
+              "comparator_share": null,
+              "arm_mean": 1.565,
+              "comparator_mean": 1.55
+            }
+          }
+        },
+        "exclude_original_wait_so_then": {
+          "label": "original word not Wait/So/Then",
+          "n_problems": 171,
+          "estimate": {
+            "W_over_S": {
+              "point": 1.0381679389312977,
+              "paired_difference": 0.058479532163742576,
+              "ci95": {
+                "lower": 0.8829113924050633,
+                "upper": 1.2057613168724282,
+                "replicates": 2000,
+                "seed": 179
+              },
+              "n_problems": 171,
+              "status": "read",
+              "reason": null,
+              "n_infinite": 0,
+              "n_undefined": 0,
+              "n_redrawn": null,
+              "arm_old": null,
+              "arm_numbers": null,
+              "comparator_old": null,
+              "comparator_numbers": null,
+              "arm_share": null,
+              "comparator_share": null,
+              "arm_mean": 1.590643274853801,
+              "comparator_mean": 1.5321637426900585
+            },
+            "W_over_T": {
+              "point": 0.989090909090909,
+              "paired_difference": -0.01754385964912286,
+              "ci95": {
+                "lower": 0.8517241379310344,
+                "upper": 1.1397058823529413,
+                "replicates": 2000,
+                "seed": 179
+              },
+              "n_problems": 171,
+              "status": "read",
+              "reason": null,
+              "n_infinite": 0,
+              "n_undefined": 0,
+              "n_redrawn": null,
+              "arm_old": null,
+              "arm_numbers": null,
+              "comparator_old": null,
+              "comparator_numbers": null,
+              "arm_share": null,
+              "comparator_share": null,
+              "arm_mean": 1.590643274853801,
+              "comparator_mean": 1.608187134502924
+            }
+          }
+        },
+        "exclude_reflection_family": {
+          "label": "original word not in Part 178's reflection family",
+          "n_problems": 179,
+          "estimate": {
+            "W_over_S": {
+              "point": 1.00711743772242,
+              "paired_difference": 0.011173184357541999,
+              "ci95": {
+                "lower": 0.867109634551495,
+                "upper": 1.1638655462184873,
+                "replicates": 2000,
+                "seed": 179
+              },
+              "n_problems": 179,
+              "status": "read",
+              "reason": null,
+              "n_infinite": 0,
+              "n_undefined": 0,
+              "n_redrawn": null,
+              "arm_old": null,
+              "arm_numbers": null,
+              "comparator_old": null,
+              "comparator_numbers": null,
+              "arm_share": null,
+              "comparator_share": null,
+              "arm_mean": 1.5810055865921788,
+              "comparator_mean": 1.5698324022346368
+            },
+            "W_over_T": {
+              "point": 0.992982456140351,
+              "paired_difference": -0.011173184357541777,
+              "ci95": {
+                "lower": 0.8580858085808581,
+                "upper": 1.1382978723404256,
+                "replicates": 2000,
+                "seed": 179
+              },
+              "n_problems": 179,
+              "status": "read",
+              "reason": null,
+              "n_infinite": 0,
+              "n_undefined": 0,
+              "n_redrawn": null,
+              "arm_old": null,
+              "arm_numbers": null,
+              "comparator_old": null,
+              "comparator_numbers": null,
+              "arm_share": null,
+              "comparator_share": null,
+              "arm_mean": 1.5810055865921788,
+              "comparator_mean": 1.5921787709497206
+            }
+          }
+        }
+      },
+      "179.3": {
+        "full": {
+          "label": "full assigned set",
+          "n_problems": 200,
+          "estimate": {
+            "S_over_O": {
+              "point": 0.9294478527607362,
+              "paired_difference": -0.11499999999999999,
+              "ci95": {
+                "lower": 0.8205882352941177,
+                "upper": 1.0445859872611465,
+                "replicates": 2000,
+                "seed": 179
+              },
+              "n_problems": 200,
+              "status": "read",
+              "reason": null,
+              "n_infinite": 0,
+              "n_undefined": 0,
+              "n_redrawn": null,
+              "arm_old": null,
+              "arm_numbers": null,
+              "comparator_old": null,
+              "comparator_numbers": null,
+              "arm_share": null,
+              "comparator_share": null,
+              "arm_mean": 1.515,
+              "comparator_mean": 1.63
+            }
+          }
+        },
+        "exclude_original_wait_so_then": {
+          "label": "original word not Wait/So/Then",
+          "n_problems": 171,
+          "estimate": {
+            "S_over_O": {
+              "point": 0.9357142857142858,
+              "paired_difference": -0.10526315789473673,
+              "ci95": {
+                "lower": 0.8191126279863481,
+                "upper": 1.070110701107011,
+                "replicates": 2000,
+                "seed": 179
+              },
+              "n_problems": 171,
+              "status": "read",
+              "reason": null,
+              "n_infinite": 0,
+              "n_undefined": 0,
+              "n_redrawn": null,
+              "arm_old": null,
+              "arm_numbers": null,
+              "comparator_old": null,
+              "comparator_numbers": null,
+              "arm_share": null,
+              "comparator_share": null,
+              "arm_mean": 1.5321637426900585,
+              "comparator_mean": 1.6374269005847952
+            }
+          }
+        },
+        "exclude_reflection_family": {
+          "label": "original word not in Part 178's reflection family",
+          "n_problems": 179,
+          "estimate": {
+            "S_over_O": {
+              "point": 0.9590443686006825,
+              "paired_difference": -0.06703910614525155,
+              "ci95": {
+                "lower": 0.846938775510204,
+                "upper": 1.0909090909090908,
+                "replicates": 2000,
+                "seed": 179
+              },
+              "n_problems": 179,
+              "status": "read",
+              "reason": null,
+              "n_infinite": 0,
+              "n_undefined": 0,
+              "n_redrawn": null,
+              "arm_old": null,
+              "arm_numbers": null,
+              "comparator_old": null,
+              "comparator_numbers": null,
+              "arm_share": null,
+              "comparator_share": null,
+              "arm_mean": 1.5698324022346368,
+              "comparator_mean": 1.6368715083798884
+            }
+          }
+        }
+      },
+      "179.4": {
+        "full": {
+          "label": "full assigned set",
+          "n_problems": 200,
+          "estimate": {
+            "W_minus_O": {
+              "point": 0.014800432098979743,
+              "paired_difference": null,
+              "ci95": {
+                "lower": -0.011193415637860138,
+                "upper": 0.03946509723886704,
+                "replicates": 2000,
+                "seed": 179
+              },
+              "n_problems": 200,
+              "status": "read",
+              "reason": null,
+              "n_infinite": null,
+              "n_undefined": 0,
+              "n_redrawn": 0,
+              "arm_old": 1100,
+              "arm_numbers": 1147,
+              "comparator_old": 1185,
+              "comparator_numbers": 1255,
+              "arm_share": 0.9590235396687009,
+              "comparator_share": 0.9442231075697212,
+              "arm_mean": null,
+              "comparator_mean": null
+            }
+          }
+        },
+        "exclude_original_wait_so_then": {
+          "label": "original word not Wait/So/Then",
+          "n_problems": 171,
+          "estimate": {
+            "W_minus_O": {
+              "point": 0.02258488942867265,
+              "paired_difference": null,
+              "ci95": {
+                "lower": -0.0028609515996718127,
+                "upper": 0.049039163861336554,
+                "replicates": 2000,
+                "seed": 179
+              },
+              "n_problems": 171,
+              "status": "read",
+              "reason": null,
+              "n_infinite": null,
+              "n_undefined": 0,
+              "n_redrawn": 0,
+              "arm_old": 904,
+              "arm_numbers": 941,
+              "comparator_old": 985,
+              "comparator_numbers": 1050,
+              "arm_share": 0.9606801275239107,
+              "comparator_share": 0.9380952380952381,
+              "arm_mean": null,
+              "comparator_mean": null
+            }
+          }
+        },
+        "exclude_reflection_family": {
+          "label": "original word not in Part 178's reflection family",
+          "n_problems": 179,
+          "estimate": {
+            "W_minus_O": {
+              "point": 0.015151234902272659,
+              "paired_difference": null,
+              "ci95": {
+                "lower": -0.013217030238306893,
+                "upper": 0.04253224990593518,
+                "replicates": 2000,
+                "seed": 179
+              },
+              "n_problems": 179,
+              "status": "read",
+              "reason": null,
+              "n_infinite": null,
+              "n_undefined": 0,
+              "n_redrawn": 0,
+              "arm_old": 966,
+              "arm_numbers": 1011,
+              "comparator_old": 1056,
+              "comparator_numbers": 1123,
+              "arm_share": 0.9554896142433235,
+              "comparator_share": 0.9403383793410508,
+              "arm_mean": null,
+              "comparator_mean": null
+            }
+          }
+        }
+      },
+      "179.5": {
+        "full": {
+          "label": "full assigned set",
+          "n_problems": 200,
+          "estimate": {
+            "T_minus_O": {
+              "point": -0.001230233460457475,
+              "paired_difference": null,
+              "ci95": {
+                "lower": -0.01986761073523502,
+                "upper": 0.016975451597961988,
+                "replicates": 2000,
+                "seed": 179
+              },
+              "n_problems": 200,
+              "status": "read",
+              "reason": null,
+              "n_infinite": null,
+              "n_undefined": 0,
+              "n_redrawn": 0,
+              "arm_old": 1191,
+              "arm_numbers": 1263,
+              "comparator_old": 1185,
+              "comparator_numbers": 1255,
+              "arm_share": 0.9429928741092637,
+              "comparator_share": 0.9442231075697212,
+              "arm_mean": null,
+              "comparator_mean": null
+            }
+          }
+        },
+        "exclude_original_wait_so_then": {
+          "label": "original word not Wait/So/Then",
+          "n_problems": 171,
+          "estimate": {
+            "T_minus_O": {
+              "point": 0.0023584481051399653,
+              "paired_difference": null,
+              "ci95": {
+                "lower": -0.018806642797199458,
+                "upper": 0.02319557960170371,
+                "replicates": 2000,
+                "seed": 179
+              },
+              "n_problems": 171,
+              "status": "read",
+              "reason": null,
+              "n_infinite": null,
+              "n_undefined": 0,
+              "n_redrawn": 0,
+              "arm_old": 995,
+              "arm_numbers": 1058,
+              "comparator_old": 985,
+              "comparator_numbers": 1050,
+              "arm_share": 0.9404536862003781,
+              "comparator_share": 0.9380952380952381,
+              "arm_mean": null,
+              "comparator_mean": null
+            }
+          }
+        },
+        "exclude_reflection_family": {
+          "label": "original word not in Part 178's reflection family",
+          "n_problems": 179,
+          "estimate": {
+            "T_minus_O": {
+              "point": -0.00030310597244409543,
+              "paired_difference": null,
+              "ci95": {
+                "lower": -0.019730718109627565,
+                "upper": 0.02003025077368814,
+                "replicates": 2000,
+                "seed": 179
+              },
+              "n_problems": 179,
+              "status": "read",
+              "reason": null,
+              "n_infinite": null,
+              "n_undefined": 0,
+              "n_redrawn": 0,
+              "arm_old": 1066,
+              "arm_numbers": 1134,
+              "comparator_old": 1056,
+              "comparator_numbers": 1123,
+              "arm_share": 0.9400352733686067,
+              "comparator_share": 0.9403383793410508,
+              "arm_mean": null,
+              "comparator_mean": null
+            }
+          }
+        }
+      },
+      "179.W1": {
+        "full": {
+          "label": "full assigned set",
+          "n_problems": 200,
+          "estimate": {
+            "W_over_O": {
+              "point": 0.9601226993865031,
+              "paired_difference": -0.06499999999999995,
+              "ci95": {
+                "lower": 0.850828729281768,
+                "upper": 1.0764331210191083,
+                "replicates": 2000,
+                "seed": 179
+              },
+              "n_problems": 200,
+              "status": "read",
+              "reason": null,
+              "n_infinite": 0,
+              "n_undefined": 0,
+              "n_redrawn": null,
+              "arm_old": null,
+              "arm_numbers": null,
+              "comparator_old": null,
+              "comparator_numbers": null,
+              "arm_share": null,
+              "comparator_share": null,
+              "arm_mean": 1.565,
+              "comparator_mean": 1.63
+            }
+          }
+        },
+        "exclude_original_wait_so_then": {
+          "label": "original word not Wait/So/Then",
+          "n_problems": 171,
+          "estimate": {
+            "W_over_O": {
+              "point": 0.9714285714285714,
+              "paired_difference": -0.04678362573099415,
+              "ci95": {
+                "lower": 0.8487972508591065,
+                "upper": 1.103846153846154,
+                "replicates": 2000,
+                "seed": 179
+              },
+              "n_problems": 171,
+              "status": "read",
+              "reason": null,
+              "n_infinite": 0,
+              "n_undefined": 0,
+              "n_redrawn": null,
+              "arm_old": null,
+              "arm_numbers": null,
+              "comparator_old": null,
+              "comparator_numbers": null,
+              "arm_share": null,
+              "comparator_share": null,
+              "arm_mean": 1.590643274853801,
+              "comparator_mean": 1.6374269005847952
+            }
+          }
+        },
+        "exclude_reflection_family": {
+          "label": "original word not in Part 178's reflection family",
+          "n_problems": 179,
+          "estimate": {
+            "W_over_O": {
+              "point": 0.9658703071672354,
+              "paired_difference": -0.05586592178770955,
+              "ci95": {
+                "lower": 0.842948717948718,
+                "upper": 1.098939929328622,
+                "replicates": 2000,
+                "seed": 179
+              },
+              "n_problems": 179,
+              "status": "read",
+              "reason": null,
+              "n_infinite": 0,
+              "n_undefined": 0,
+              "n_redrawn": null,
+              "arm_old": null,
+              "arm_numbers": null,
+              "comparator_old": null,
+              "comparator_numbers": null,
+              "arm_share": null,
+              "comparator_share": null,
+              "arm_mean": 1.5810055865921788,
+              "comparator_mean": 1.6368715083798884
+            }
+          }
+        }
+      },
+      "179.W2": {
+        "full": {
+          "label": "full assigned set",
+          "n_problems": 200,
+          "estimate": {
+            "W_over_S": {
+              "point": 1.033003300330033,
+              "paired_difference": 0.050000000000000044,
+              "ci95": {
+                "lower": 0.9009584664536741,
+                "upper": 1.1935483870967742,
+                "replicates": 2000,
+                "seed": 179
+              },
+              "n_problems": 200,
+              "status": "read",
+              "reason": null,
+              "n_infinite": 0,
+              "n_undefined": 0,
+              "n_redrawn": null,
+              "arm_old": null,
+              "arm_numbers": null,
+              "comparator_old": null,
+              "comparator_numbers": null,
+              "arm_share": null,
+              "comparator_share": null,
+              "arm_mean": 1.565,
+              "comparator_mean": 1.515
+            },
+            "W_over_O": {
+              "point": 0.9601226993865031,
+              "paired_difference": -0.06499999999999995,
+              "ci95": {
+                "lower": 0.850828729281768,
+                "upper": 1.0764331210191083,
+                "replicates": 2000,
+                "seed": 179
+              },
+              "n_problems": 200,
+              "status": "read",
+              "reason": null,
+              "n_infinite": 0,
+              "n_undefined": 0,
+              "n_redrawn": null,
+              "arm_old": null,
+              "arm_numbers": null,
+              "comparator_old": null,
+              "comparator_numbers": null,
+              "arm_share": null,
+              "comparator_share": null,
+              "arm_mean": 1.565,
+              "comparator_mean": 1.63
+            }
+          }
+        },
+        "exclude_original_wait_so_then": {
+          "label": "original word not Wait/So/Then",
+          "n_problems": 171,
+          "estimate": {
+            "W_over_S": {
+              "point": 1.0381679389312977,
+              "paired_difference": 0.058479532163742576,
+              "ci95": {
+                "lower": 0.8829113924050633,
+                "upper": 1.2057613168724282,
+                "replicates": 2000,
+                "seed": 179
+              },
+              "n_problems": 171,
+              "status": "read",
+              "reason": null,
+              "n_infinite": 0,
+              "n_undefined": 0,
+              "n_redrawn": null,
+              "arm_old": null,
+              "arm_numbers": null,
+              "comparator_old": null,
+              "comparator_numbers": null,
+              "arm_share": null,
+              "comparator_share": null,
+              "arm_mean": 1.590643274853801,
+              "comparator_mean": 1.5321637426900585
+            },
+            "W_over_O": {
+              "point": 0.9714285714285714,
+              "paired_difference": -0.04678362573099415,
+              "ci95": {
+                "lower": 0.8487972508591065,
+                "upper": 1.103846153846154,
+                "replicates": 2000,
+                "seed": 179
+              },
+              "n_problems": 171,
+              "status": "read",
+              "reason": null,
+              "n_infinite": 0,
+              "n_undefined": 0,
+              "n_redrawn": null,
+              "arm_old": null,
+              "arm_numbers": null,
+              "comparator_old": null,
+              "comparator_numbers": null,
+              "arm_share": null,
+              "comparator_share": null,
+              "arm_mean": 1.590643274853801,
+              "comparator_mean": 1.6374269005847952
+            }
+          }
+        },
+        "exclude_reflection_family": {
+          "label": "original word not in Part 178's reflection family",
+          "n_problems": 179,
+          "estimate": {
+            "W_over_S": {
+              "point": 1.00711743772242,
+              "paired_difference": 0.011173184357541999,
+              "ci95": {
+                "lower": 0.867109634551495,
+                "upper": 1.1638655462184873,
+                "replicates": 2000,
+                "seed": 179
+              },
+              "n_problems": 179,
+              "status": "read",
+              "reason": null,
+              "n_infinite": 0,
+              "n_undefined": 0,
+              "n_redrawn": null,
+              "arm_old": null,
+              "arm_numbers": null,
+              "comparator_old": null,
+              "comparator_numbers": null,
+              "arm_share": null,
+              "comparator_share": null,
+              "arm_mean": 1.5810055865921788,
+              "comparator_mean": 1.5698324022346368
+            },
+            "W_over_O": {
+              "point": 0.9658703071672354,
+              "paired_difference": -0.05586592178770955,
+              "ci95": {
+                "lower": 0.842948717948718,
+                "upper": 1.098939929328622,
+                "replicates": 2000,
+                "seed": 179
+              },
+              "n_problems": 179,
+              "status": "read",
+              "reason": null,
+              "n_infinite": 0,
+              "n_undefined": 0,
+              "n_redrawn": null,
+              "arm_old": null,
+              "arm_numbers": null,
+              "comparator_old": null,
+              "comparator_numbers": null,
+              "arm_share": null,
+              "comparator_share": null,
+              "arm_mean": 1.5810055865921788,
+              "comparator_mean": 1.6368715083798884
+            }
+          }
+        }
+      },
+      "179.W4": {
+        "full": {
+          "label": "full assigned set",
+          "n_problems": 200,
+          "estimate": {
+            "W_minus_O": {
+              "point": 0.014800432098979743,
+              "paired_difference": null,
+              "ci95": {
+                "lower": -0.011193415637860138,
+                "upper": 0.03946509723886704,
+                "replicates": 2000,
+                "seed": 179
+              },
+              "n_problems": 200,
+              "status": "read",
+              "reason": null,
+              "n_infinite": null,
+              "n_undefined": 0,
+              "n_redrawn": 0,
+              "arm_old": 1100,
+              "arm_numbers": 1147,
+              "comparator_old": 1185,
+              "comparator_numbers": 1255,
+              "arm_share": 0.9590235396687009,
+              "comparator_share": 0.9442231075697212,
+              "arm_mean": null,
+              "comparator_mean": null
+            }
+          }
+        },
+        "exclude_original_wait_so_then": {
+          "label": "original word not Wait/So/Then",
+          "n_problems": 171,
+          "estimate": {
+            "W_minus_O": {
+              "point": 0.02258488942867265,
+              "paired_difference": null,
+              "ci95": {
+                "lower": -0.0028609515996718127,
+                "upper": 0.049039163861336554,
+                "replicates": 2000,
+                "seed": 179
+              },
+              "n_problems": 171,
+              "status": "read",
+              "reason": null,
+              "n_infinite": null,
+              "n_undefined": 0,
+              "n_redrawn": 0,
+              "arm_old": 904,
+              "arm_numbers": 941,
+              "comparator_old": 985,
+              "comparator_numbers": 1050,
+              "arm_share": 0.9606801275239107,
+              "comparator_share": 0.9380952380952381,
+              "arm_mean": null,
+              "comparator_mean": null
+            }
+          }
+        },
+        "exclude_reflection_family": {
+          "label": "original word not in Part 178's reflection family",
+          "n_problems": 179,
+          "estimate": {
+            "W_minus_O": {
+              "point": 0.015151234902272659,
+              "paired_difference": null,
+              "ci95": {
+                "lower": -0.013217030238306893,
+                "upper": 0.04253224990593518,
+                "replicates": 2000,
+                "seed": 179
+              },
+              "n_problems": 179,
+              "status": "read",
+              "reason": null,
+              "n_infinite": null,
+              "n_undefined": 0,
+              "n_redrawn": 0,
+              "arm_old": 966,
+              "arm_numbers": 1011,
+              "comparator_old": 1056,
+              "comparator_numbers": 1123,
+              "arm_share": 0.9554896142433235,
+              "comparator_share": 0.9403383793410508,
+              "arm_mean": null,
+              "comparator_mean": null
+            }
+          }
+        }
+      },
+      "179.W3": {
+        "full": {
+          "label": "full assigned set",
+          "n_problems": 200,
+          "estimate": {
+            "S_minus_T": {
+              "point": -0.009075676657034348,
+              "paired_difference": null,
+              "ci95": {
+                "lower": -0.03031565070862552,
+                "upper": 0.012127320063827995,
+                "replicates": 2000,
+                "seed": 179
+              },
+              "n_problems": 200,
+              "status": "read",
+              "reason": null,
+              "n_infinite": null,
+              "n_undefined": 0,
+              "n_redrawn": 0,
+              "arm_old": 1173,
+              "arm_numbers": 1256,
+              "comparator_old": 1191,
+              "comparator_numbers": 1263,
+              "arm_share": 0.9339171974522293,
+              "comparator_share": 0.9429928741092637,
+              "arm_mean": null,
+              "comparator_mean": null
+            }
+          }
+        },
+        "exclude_original_wait_so_then": {
+          "label": "original word not Wait/So/Then",
+          "n_problems": 171,
+          "estimate": {
+            "S_minus_T": {
+              "point": -0.013742017926511085,
+              "paired_difference": null,
+              "ci95": {
+                "lower": -0.0387791822230219,
+                "upper": 0.008950154829687307,
+                "replicates": 2000,
+                "seed": 179
+              },
+              "n_problems": 171,
+              "status": "read",
+              "reason": null,
+              "n_infinite": null,
+              "n_undefined": 0,
+              "n_redrawn": 0,
+              "arm_old": 961,
+              "arm_numbers": 1037,
+              "comparator_old": 995,
+              "comparator_numbers": 1058,
+              "arm_share": 0.926711668273867,
+              "comparator_share": 0.9404536862003781,
+              "arm_mean": null,
+              "comparator_mean": null
+            }
+          }
+        },
+        "exclude_reflection_family": {
+          "label": "original word not in Part 178's reflection family",
+          "n_problems": 179,
+          "estimate": {
+            "S_minus_T": {
+              "point": -0.00676205425228571,
+              "paired_difference": null,
+              "ci95": {
+                "lower": -0.030084271939064933,
+                "upper": 0.015580752335719206,
+                "replicates": 2000,
+                "seed": 179
+              },
+              "n_problems": 179,
+              "status": "read",
+              "reason": null,
+              "n_infinite": null,
+              "n_undefined": 0,
+              "n_redrawn": 0,
+              "arm_old": 1035,
+              "arm_numbers": 1109,
+              "comparator_old": 1066,
+              "comparator_numbers": 1134,
+              "arm_share": 0.933273219116321,
+              "comparator_share": 0.9400352733686067,
+              "arm_mean": null,
+              "comparator_mean": null
+            }
+          }
+        }
+      }
+    },
+    "reflection_family": [
+      "actually",
+      "alternatively",
+      "but",
+      "hmm",
+      "however",
+      "wait"
+    ],
+    "excluded_original_words": [
+      "so",
+      "then",
+      "wait"
+    ]
+  }
+}

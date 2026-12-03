@@ -1,0 +1,269 @@
+{
+  "part": 179,
+  "model": "Qwen/Qwen3.5-0.8B",
+  "revision": "2fc06364715b967f1860aea9cf38778875588b17",
+  "attn_implementation": "eager",
+  "device": "xpu",
+  "dtype": "bf16",
+  "max_new_tokens": 512,
+  "batch": 16,
+  "traces": 16,
+  "limit": 16,
+  "registered_run": false,
+  "registered_traces": 200,
+  "design": {
+    "version": "v4.6",
+    "registered_sha256": "28d4e9c6c9236864ef8560b0334d724117b7d0db60a72363b1dd127f524192d1",
+    "current_sha256": "28d4e9c6c9236864ef8560b0334d724117b7d0db60a72363b1dd127f524192d1",
+    "path": "C:\\Users\\alexa\\neuron-probe-gpu\\PART179-DESIGN.md",
+    "amended": false
+  },
+  "cuts": 16,
+  "excluded": 0,
+  "dropped": 0,
+  "assigned": 16,
+  "skip_totals": {
+    "before_floor": 387,
+    "at_or_after_onset": 0,
+    "lowercase": 0,
+    "not_title": 0,
+    "markup": 37,
+    "multi_token": 2,
+    "token_text_mismatch": 0,
+    "past_end": 0
+  },
+  "excluded_rows": [],
+  "assigned_problems": [
+    "test/precalculus/807.json",
+    "test/number_theory/1032.json",
+    "test/algebra/1098.json",
+    "test/number_theory/864.json",
+    "test/prealgebra/930.json",
+    "test/number_theory/1055.json",
+    "test/intermediate_algebra/956.json",
+    "test/number_theory/46.json",
+    "test/intermediate_algebra/1849.json",
+    "test/prealgebra/1761.json",
+    "test/geometry/183.json",
+    "test/intermediate_algebra/345.json",
+    "test/intermediate_algebra/128.json",
+    "test/number_theory/753.json",
+    "test/number_theory/156.json",
+    "test/intermediate_algebra/964.json"
+  ],
+  "cut_table": {
+    "space": 13,
+    "newline": 3
+  },
+  "leading_form_table": {
+    "space": 13,
+    "none": 3
+  },
+  "gates": {
+    "gate2_cut_yield": {
+      "passed": true,
+      "applicable": false,
+      "traces": 16,
+      "cuts": 16,
+      "required": 1
+    },
+    "gate1_placed_ids": {
+      "passed": true,
+      "dropped": 0,
+      "candidates": 16,
+      "share": 0.0,
+      "limit": 0.05,
+      "dropped_rows": []
+    },
+    "sampler_fixtures": {
+      "passed": true,
+      "fixtures": {
+        "prompt_only_not_penalized": true,
+        "seen_once_equals_repeated": true,
+        "penalty_before_top_k_keeps_A_B": true,
+        "temperature_top_k_top_p_order": true,
+        "row_draws_batch_mate_early_finish": true,
+        "row_ends_stop_drawing": true
+      }
+    },
+    "gate3_bf16_vs_cpu": {
+      "passed": true,
+      "rows": 16,
+      "confident_rows": 16,
+      "mismatches": [],
+      "margin": 0.12,
+      "detail": [
+        {
+          "problem_id": "test/precalculus/807.json",
+          "cpu_top": 4844,
+          "device_top": 4844,
+          "cpu_margin": 0.4604015350341797,
+          "checked": true,
+          "agree": true
+        },
+        {
+          "problem_id": "test/number_theory/1032.json",
+          "cpu_top": 1987,
+          "device_top": 1987,
+          "cpu_margin": 1.3068618774414062,
+          "checked": true,
+          "agree": true
+        },
+        {
+          "problem_id": "test/algebra/1098.json",
+          "cpu_top": 2233,
+          "device_top": 2233,
+          "cpu_margin": 0.6978931427001953,
+          "checked": true,
+          "agree": true
+        },
+        {
+          "problem_id": "test/number_theory/864.json",
+          "cpu_top": 198,
+          "device_top": 198,
+          "cpu_margin": 0.3249244689941406,
+          "checked": true,
+          "agree": true
+        },
+        {
+          "problem_id": "test/prealgebra/930.json",
+          "cpu_top": 198,
+          "device_top": 198,
+          "cpu_margin": 1.4396743774414062,
+          "checked": true,
+          "agree": true
+        },
+        {
+          "problem_id": "test/number_theory/1055.json",
+          "cpu_top": 198,
+          "device_top": 198,
+          "cpu_margin": 0.6907291412353516,
+          "checked": true,
+          "agree": true
+        },
+        {
+          "problem_id": "test/intermediate_algebra/956.json",
+          "cpu_top": 9764,
+          "device_top": 9764,
+          "cpu_margin": 0.6125926971435547,
+          "checked": true,
+          "agree": true
+        },
+        {
+          "problem_id": "test/number_theory/46.json",
+          "cpu_top": 198,
+          "device_top": 198,
+          "cpu_margin": 0.9961700439453125,
+          "checked": true,
+          "agree": true
+        },
+        {
+          "problem_id": "test/intermediate_algebra/1849.json",
+          "cpu_top": 198,
+          "device_top": 198,
+          "cpu_margin": 0.269805908203125,
+          "checked": true,
+          "agree": true
+        },
+        {
+          "problem_id": "test/prealgebra/1761.json",
+          "cpu_top": 198,
+          "device_top": 198,
+          "cpu_margin": 0.7890586853027344,
+          "checked": true,
+          "agree": true
+        },
+        {
+          "problem_id": "test/geometry/183.json",
+          "cpu_top": 198,
+          "device_top": 198,
+          "cpu_margin": 0.7487945556640625,
+          "checked": true,
+          "agree": true
+        },
+        {
+          "problem_id": "test/intermediate_algebra/345.json",
+          "cpu_top": 3850,
+          "device_top": 3850,
+          "cpu_margin": 0.46628379821777344,
+          "checked": true,
+          "agree": true
+        },
+        {
+          "problem_id": "test/intermediate_algebra/128.json",
+          "cpu_top": 9019,
+          "device_top": 9019,
+          "cpu_margin": 1.4522018432617188,
+          "checked": true,
+          "agree": true
+        },
+        {
+          "problem_id": "test/number_theory/753.json",
+          "cpu_top": 2233,
+          "device_top": 2233,
+          "cpu_margin": 1.079935073852539,
+          "checked": true,
+          "agree": true
+        },
+        {
+          "problem_id": "test/number_theory/156.json",
+          "cpu_top": 1368,
+          "device_top": 1368,
+          "cpu_margin": 4.087162017822266,
+          "checked": true,
+          "agree": true
+        },
+        {
+          "problem_id": "test/intermediate_algebra/964.json",
+          "cpu_top": 9764,
+          "device_top": 9764,
+          "cpu_margin": 0.5683746337890625,
+          "checked": true,
+          "agree": true
+        }
+      ],
+      "same_device_as_reference": false
+    },
+    "gate5_same_token": {
+      "passed": true,
+      "rows": 16,
+      "mismatches": [],
+      "missing": []
+    }
+  },
+  "presence_penalty": 1.5,
+  "temperature": 0.6,
+  "top_k": 20,
+  "top_p": 0.95,
+  "seed_definition": "SHA-256 of compact JSON [problem_id], first 8 bytes, mod 2**63-1",
+  "out": "results\\part179\\pilot\\arms.jsonl",
+  "seconds": 314.6032223000075,
+  "arms": {
+    "O_head": {
+      "written": 16,
+      "failed": 0
+    },
+    "O2": {
+      "written": 16,
+      "failed": 0
+    },
+    "O": {
+      "written": 0,
+      "failed": 0
+    },
+    "W": {
+      "written": 16,
+      "failed": 0
+    },
+    "S": {
+      "written": 16,
+      "failed": 0
+    },
+    "T": {
+      "written": 16,
+      "failed": 0
+    }
+  },
+  "config_fingerprint": "3cd8353ee203be578a5f7fe43f028c98973ef96ed84363998244275e8e97fd38",
+  "design_sha256": "28d4e9c6c9236864ef8560b0334d724117b7d0db60a72363b1dd127f524192d1"
+}
