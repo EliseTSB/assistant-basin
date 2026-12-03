@@ -128,12 +128,21 @@ def json_safe(value):
     return value
 
 
+def _repo_relative(path):
+    try:
+        return Path(path).resolve().relative_to(ROOT.resolve()).as_posix()
+    except ValueError:
+        return Path(path).name
+
+
 def design_provenance(path=None):
     """Both design hashes: the registered v4.6 one and the live amended file's (finding 7)."""
     path = Path(path or DESIGN_PATH)
     current = hashlib.sha256(path.read_bytes()).hexdigest() if path.is_file() else None
     return {"version": DESIGN_VERSION, "sha256": DESIGN_SHA256,
-            "registered_sha256": DESIGN_SHA256, "current_path": str(path),
+            # Relative to the repository root, so a rescore on another machine is byte-identical
+            # (the first published score.json carried this machine's absolute path; 2026-12-02).
+            "registered_sha256": DESIGN_SHA256, "current_path": _repo_relative(path),
             "current_sha256": current,
             "amended": None if current is None else current != DESIGN_SHA256}
 

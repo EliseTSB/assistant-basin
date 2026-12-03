@@ -38,6 +38,9 @@ VERDICT = re.compile(r"\b(held|failed|mixed|partly held|partial|open|untestable|
                      r"not read|not scored|inconclusive|void)\b", re.I)
 PATH_EXT = (".md", ".py", ".json", ".jsonl", ".txt", ".sh", ".csv", ".png", ".svg", ".html", ".npz", ".pt", ".gz",
             ".log", ".yaml", ".yml", ".tsv")
+# A Windows or WSL path that names the account folder. 1d3abb71 replaced it with <user> in 94 files on
+# 2026-11-18; Parts 214 to 219 put it back through run records, found while publishing Part 179.
+ACCOUNT_PATH = re.compile(r"(?:[A-Za-z]:(?:\\\\|\\)|/mnt/[a-z]/)Users(?:\\\\|\\|/)(?!<user>)([^\\/\"'<>\s]+)")
 LOCAL_PATH = re.compile(r"(?<![\w/.])(?:/home/|/mnt/|/tmp/|/etc/|/opt/|/Users/|/var/|/root/|~/|[A-Za-z]:\\)")
 # A measured throughput: a number with a rate (per second or minute), or a count done in a stated time.
 RATE = re.compile(r"\d[\d.,]*\s*[A-Za-z ]{0,40}?(?:/\s?(?:s|sec|second|min|minute|h|hour)\b|per (?:second|minute|hour|s|min)\b)"
@@ -450,6 +453,18 @@ def publish(repo, pid, legacy_ok=False, results=None):
             "cited but not committed: " + ", ".join(uncommitted[:8]) +
             " (on disk but not in git: commit them before publishing; a worker briefed not to commit reports this"
             " line as expected and leaves the commit to its parent)")
+    named = []
+    for f in sorted(rdir.rglob("*")):
+        if not f.is_file() or f.stat().st_size > 50_000_000:
+            continue
+        try:
+            if ACCOUNT_PATH.search(f.read_text(encoding="utf-8", errors="ignore")):
+                named.append(str(f.relative_to(repo)))
+        except OSError:
+            continue
+    r.check(not named, "no result file names the Windows account folder",
+            "result files name the Windows account folder (replace it with <user>, as 1d3abb71 did): " +
+            ", ".join(named[:8]))
     return r
 
 

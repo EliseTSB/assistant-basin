@@ -619,3 +619,14 @@ def test_publish_results_folder_override(repo):
     sh("git", "commit", "-q", "-m", "move", cwd=repo)
     assert any("results/part900/README.md" in f for f in pc.publish(repo, "900").failed)
     assert pc.publish(repo, "900", results="results900-v2").failed == []
+
+
+def test_publish_account_folder_in_a_result_file(repo):
+    write_results(repo)
+    f = repo / "results" / "part900" / "run.json"
+    f.write_text('{"design": "C:\\\\Users\\\\someone\\\\x\\\\PART900-DESIGN.md"}', encoding="utf-8")
+    assert any("account folder" in x for x in pc.publish(repo, "900").failed)
+    f.write_text('{"design": "C:\\\\Users\\\\<user>\\\\x\\\\PART900-DESIGN.md", "w": "/mnt/c/Users/<user>/a"}', encoding="utf-8")
+    assert not any("account folder" in x for x in pc.publish(repo, "900").failed)
+    f.write_text('{"p": "/mnt/c/Users/someone/a"}', encoding="utf-8")
+    assert any("account folder" in x for x in pc.publish(repo, "900").failed)

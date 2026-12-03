@@ -122,6 +122,27 @@ computed on the binary split, so neither the registered statistic nor a three-ca
 `readers/kappa_corrected.py`, with no reader called. The decision is the same either way: 0.560 is below 0.60, so the
 reader outcome is not collected.
 
+## Rescore it yourself
+
+The scorer needs Python 3.10 or later and `transformers` (it decodes token ids with Qwen3.5-0.8B's tokenizer, which it
+downloads from Hugging Face at the pinned revision `2fc06364715b967f1860aea9cf38778875588b17`; no model weights, no GPU).
+The whole repository is several GB, so check out only what the scorer imports:
+
+```
+git clone --filter=blob:none --sparse https://github.com/EliseTSB/assistant-basin.git
+cd assistant-basin
+git sparse-checkout set part177 part178 part179 results/part179
+pip install transformers
+python3 -I part179/score179.py --run results/part179/full --premise-labels results/part179/readers/premise.json --out results/part179/score.json
+git diff --exit-code results/part179/score.json
+```
+
+Check that the scorer exits 0 before trusting the diff: if it fails before writing, `score.json` is unchanged and `git
+diff` still prints nothing. `git diff --exit-code` prints nothing and exits 0 when your `score.json` is byte-identical
+to the published one. I ran exactly this in a fresh sparse clone on 2026-12-02. The first try failed on the missing
+`part177` folder (now in the list above), and the second differed only in one field, the design file's absolute path.
+The scorer now records that path relative to the repository root, and `score.json` was regenerated with no other change.
+
 ## Files
 
 - `full/arms.jsonl`, `full/run_summary.json`: every generation and the run's gates.
