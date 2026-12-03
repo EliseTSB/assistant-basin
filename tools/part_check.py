@@ -231,23 +231,30 @@ def design_kernel_check(repo, text, method, legacy_ok, min_margin, r):
                 "prompts on the card with tools/kernel_reference.py and compare them with the CPU float32 reference "
                 "(tools/part_check.py kernel; PROCEDURE.md section 6)")
         return
-    cand_rel = line.group(1).strip("`'\"").rstrip(".,;")
-    try:
-        cand = load_record(repo / cand_rel)
-        ref_rel = cand.get("reference") or default_reference_path(cand.get("model", ""))
-        ref = load_record(repo / ref_rel)
-    except (OSError, ValueError) as exc:
-        r.check(legacy_ok, f"kernel check {cand_rel}: unreadable ({exc}); skipped by --legacy-ok",
-                f"kernel check {cand_rel}: cannot read the candidate or its reference: {exc}")
-        return
-    sub = kernel_check(ref, cand, min_margin)
-    if sub.failed:
-        r.check(legacy_ok, f"kernel check {cand_rel} against {ref_rel} FAILS ({sub.failed[0]}); skipped by --legacy-ok",
-                f"kernel check {cand_rel} against {ref_rel}: {sub.failed[0]}")
-    else:
-        notes = sum("near-tie" in m for _, m in sub.rows)
-        r.ok(f"kernel check {cand_rel} against {ref_rel}: the candidate follows the reference at every position where "
-             f"its margin is at least {min_margin:g}" + (f" ({notes} near-tie divergences)" if notes else ""))
+    # 2026-12-03 (Part 222): every results/....json path on the line is a candidate (a part on two models names
+    # two), not only the first word; and a candidate made on the Windows job runner records its reference with
+    # backslashes, which is normalised before it is opened here.
+    rest = text[line.start():].splitlines()
+    cands = re.findall(r"results[/\\][^\s`'\",;]+?\.json", "\n".join(rest[:3]))
+    if not cands:
+        cands = [line.group(1).strip("`'\"").rstrip(".,;")]
+    for cand_rel in dict.fromkeys(cands):
+        try:
+            cand = load_record(repo / cand_rel)
+            ref_rel = (cand.get("reference") or default_reference_path(cand.get("model", ""))).replace("\\", "/")
+            ref = load_record(repo / ref_rel)
+        except (OSError, ValueError) as exc:
+            r.check(legacy_ok, f"kernel check {cand_rel}: unreadable ({exc}); skipped by --legacy-ok",
+                    f"kernel check {cand_rel}: cannot read the candidate or its reference: {exc}")
+            continue
+        sub = kernel_check(ref, cand, min_margin)
+        if sub.failed:
+            r.check(legacy_ok, f"kernel check {cand_rel} against {ref_rel} FAILS ({sub.failed[0]}); skipped by --legacy-ok",
+                    f"kernel check {cand_rel} against {ref_rel}: {sub.failed[0]}")
+        else:
+            notes = sum("near-tie" in m for _, m in sub.rows)
+            r.ok(f"kernel check {cand_rel} against {ref_rel}: the candidate follows the reference at every position where "
+                 f"its margin is at least {min_margin:g}" + (f" ({notes} near-tie divergences)" if notes else ""))
 
 
 def prelaunch(repo, pid, fetch=True, legacy_ok=False, min_margin=DEFAULT_MIN_MARGIN):

@@ -630,3 +630,30 @@ def test_publish_account_folder_in_a_result_file(repo):
     assert not any("account folder" in x for x in pc.publish(repo, "900").failed)
     f.write_text('{"p": "/mnt/c/Users/someone/a"}', encoding="utf-8")
     assert any("account folder" in x for x in pc.publish(repo, "900").failed)
+
+
+def test_design_kernel_check_reads_every_candidate_and_windows_reference_paths(tmp_path):
+    """2026-12-03 (Part 222): the Kernel check line may name two records, and a record made on the Windows job runner
+    stores its reference with backslashes; both must be checked, and a failing second candidate must fail."""
+    repo = tmp_path
+    (repo / "results" / "kernel-reference").mkdir(parents=True)
+    (repo / "results" / "p").mkdir(parents=True)
+    rows = {"1": [{"prompt": 0, "tokens": [5, 6, 7], "margins": [3.0, 3.0, 3.0], "finish": "length",
+                   "argmax_agrees": True}]}
+    base = {"model": "m", "revision": "r", "prompt_sha256": "p", "new_tokens": 3, "batch_sizes": [1],
+            "argmax_agrees": True, "runs": rows}
+    (repo / "results" / "kernel-reference" / "ref.json").write_text(json.dumps({**base, "kind": "kernel-reference"}))
+    good = {**base, "kind": "kernel-candidate", "reference": "results\\kernel-reference\\ref.json"}
+    bad_rows = {"1": [{"prompt": 0, "tokens": [5, 9, 7], "margins": [3.0, 3.0, 3.0], "finish": "length",
+                       "argmax_agrees": True}]}
+    bad = {**good, "runs": bad_rows}
+    (repo / "results" / "p" / "a.json").write_text(json.dumps(good))
+    (repo / "results" / "p" / "b.json").write_text(json.dumps(bad))
+    line_ok = "Kernel check: results/p/a.json and results/p/a.json\n"
+    r = pc.Report("t")
+    pc.design_kernel_check(repo, line_ok, "on the A770", False, 0.5, r)
+    assert not r.failed
+    line_bad = "Kernel check: results/p/a.json and results/p/b.json\n"
+    r = pc.Report("t")
+    pc.design_kernel_check(repo, line_bad, "on the A770", False, 0.5, r)
+    assert r.failed and "b.json" in r.failed[0]

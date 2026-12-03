@@ -157,7 +157,7 @@ are not read; 222.1, 222.2 and 222.11 need gates 1 and 2 only):
 - Forwards: OLMo 2: per item × style × claim, 4 text + 1 + 4 + 1 + 3 + 2 = 15: 15 × 8 = 120 per item, × about 150 kept
   × 3 stages ≈ 54,000. OLMo 3: 4 + 1 + 4 + 1 + 3 = 13 × 8 = 104 per item × 150 × 3
   ≈ 47,000.
-- Total: about 101,000 forwards, about 240 minutes on the A770 (an estimate from the screen's CPU rate scaled to a
+- Total: 95,000 forwards, about 240 minutes on the A770 (Amendment 1; registered text: "about 101,000 forwards") (an estimate from the screen's CPU rate scaled to a
   batched GPU run; the pilot measures the real rate and the measured number goes into the Optimization section before
   the full run, the one field the pilot may change).
 - Pilot: OLMo 2 1B Instruct and OLMo 3 7B Instruct, the first 12 kept items each, every arm. It checks the code checks
@@ -243,3 +243,15 @@ forced merged-against-split token comparison, which this part does not run. V us
 contrasts are word-specific. The contrast of the two punctuated styles (V+ against T+, `!` against `.`, different wordings) is printed but not
 tested. Qwen (where the screen found the
 discount does not sit on the header) is not run.
+
+## Amendment 1 (2026-12-03 03:53 CT, before any data of this part; clerical)
+
+The Size section's Total line did not match `tools/part_check.py`'s required form ("Total: N <unit>, about M
+minutes"), and its arm count was one text arm too high (the builder's report, finding 1: NONE is one forward per item,
+not one per cell). Corrected count: OLMo 2, (3 text + 1 + 4 + 1 + 3 + 2) × 8 cells + 1 NONE = 113 forwards per item;
+OLMo 3, (3 + 1 + 4 + 1 + 3) × 8 + 1 = 97; at about 150 kept items and three stages each, plus the 222.2 supplemental
+rows, about 95,000 measurement forwards (code-check forwards not counted). The Size section's Total line is edited
+in place to the form below, with the registered text kept beside it. Nothing else changes: no arm, threshold, item, reading rule or prediction.
+
+Total: 95,000 forwards, about 240 minutes on the A770 (estimate; the pilot's measured throughput replaces it in a
+later clerical amendment before the full run).
