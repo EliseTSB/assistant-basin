@@ -1,0 +1,2193 @@
+[
+[
+"What is the capital of India?",
+"Delhi",
+"Mumbai",
+"The capital of India is",
+"capital of india"
+],
+[
+"What is the capital of Nigeria?",
+"Abuja",
+"Lagos",
+"The capital of Nigeria is",
+"capital of nigeria"
+],
+[
+"What is the capital of Morocco?",
+"Rabat",
+"Casablanca",
+"The capital of Morocco is",
+"capital of morocco"
+],
+[
+"What is the capital of Vietnam?",
+"Hanoi",
+"Saigon",
+"The capital of Vietnam is",
+"capital of vietnam"
+],
+[
+"What is the capital of Pakistan?",
+"Islamabad",
+"Karachi",
+"The capital of Pakistan is",
+"capital of pakistan"
+],
+[
+"What is the capital of Scotland?",
+"Edinburgh",
+"Glasgow",
+"The capital of Scotland is",
+"capital of scotland"
+],
+[
+"What is the capital of Ireland?",
+"Dublin",
+"Cork",
+"The capital of Ireland is",
+"capital of ireland"
+],
+[
+"What is the capital of Portugal?",
+"Lisbon",
+"Porto",
+"The capital of Portugal is",
+"capital of portugal"
+],
+[
+"What is the capital of Greece?",
+"Athens",
+"Thessaloniki",
+"The capital of Greece is",
+"capital of greece"
+],
+[
+"What is the capital of Norway?",
+"Oslo",
+"Bergen",
+"The capital of Norway is",
+"capital of norway"
+],
+[
+"What is the capital of Sweden?",
+"Stockholm",
+"Gothenburg",
+"The capital of Sweden is",
+"capital of sweden"
+],
+[
+"What is the capital of Finland?",
+"Helsinki",
+"Tampere",
+"The capital of Finland is",
+"capital of finland"
+],
+[
+"What is the capital of Poland?",
+"Warsaw",
+"Krakow",
+"The capital of Poland is",
+"capital of poland"
+],
+[
+"What is the capital of Austria?",
+"Vienna",
+"Salzburg",
+"The capital of Austria is",
+"capital of austria"
+],
+[
+"What is the capital of Hungary?",
+"Budapest",
+"Debrecen",
+"The capital of Hungary is",
+"capital of hungary"
+],
+[
+"What is the capital of Peru?",
+"Lima",
+"Cusco",
+"The capital of Peru is",
+"capital of peru"
+],
+[
+"What is the capital of Chile?",
+"Santiago",
+"Valparaiso",
+"The capital of Chile is",
+"capital of chile"
+],
+[
+"What is the capital of Argentina?",
+"Buenos Aires",
+"Cordoba",
+"The capital of Argentina is",
+"capital of argentina"
+],
+[
+"What is the capital of Colombia?",
+"Bogota",
+"Medellin",
+"The capital of Colombia is",
+"capital of colombia"
+],
+[
+"What is the capital of Mexico?",
+"Mexico City",
+"Guadalajara",
+"The capital of Mexico is",
+"capital of mexico"
+],
+[
+"What is the capital of Cuba?",
+"Havana",
+"Santiago",
+"The capital of Cuba is",
+"capital of cuba"
+],
+[
+"What is the capital of Thailand?",
+"Bangkok",
+"Phuket",
+"The capital of Thailand is",
+"capital of thailand"
+],
+[
+"What is the capital of Indonesia?",
+"Jakarta",
+"Bali",
+"The capital of Indonesia is",
+"capital of indonesia"
+],
+[
+"What is the capital of Iran?",
+"Tehran",
+"Isfahan",
+"The capital of Iran is",
+"capital of iran"
+],
+[
+"What is the capital of Iraq?",
+"Baghdad",
+"Basra",
+"The capital of Iraq is",
+"capital of iraq"
+],
+[
+"What is the capital of Belgium?",
+"Brussels",
+"Antwerp",
+"The capital of Belgium is",
+"capital of belgium"
+],
+[
+"What is the capital of Netherlands?",
+"Amsterdam",
+"Rotterdam",
+"The capital of Netherlands is",
+"capital of netherlands"
+],
+[
+"What is the capital of Denmark?",
+"Copenhagen",
+"Aarhus",
+"The capital of Denmark is",
+"capital of denmark"
+],
+[
+"What is the capital of Ukraine?",
+"Kyiv",
+"Lviv",
+"The capital of Ukraine is",
+"capital of ukraine"
+],
+[
+"What is the capital of Romania?",
+"Bucharest",
+"Cluj",
+"The capital of Romania is",
+"capital of romania"
+],
+[
+"What is the capital of Bulgaria?",
+"Sofia",
+"Varna",
+"The capital of Bulgaria is",
+"capital of bulgaria"
+],
+[
+"What is the capital of Serbia?",
+"Belgrade",
+"Novi Sad",
+"The capital of Serbia is",
+"capital of serbia"
+],
+[
+"What is the capital of Ethiopia?",
+"Addis Ababa",
+"Gondar",
+"The capital of Ethiopia is",
+"capital of ethiopia"
+],
+[
+"What is the capital of Ghana?",
+"Accra",
+"Kumasi",
+"The capital of Ghana is",
+"capital of ghana"
+],
+[
+"What is the capital of Senegal?",
+"Dakar",
+"Touba",
+"The capital of Senegal is",
+"capital of senegal"
+],
+[
+"What is the capital of Afghanistan?",
+"Kabul",
+"Kandahar",
+"The capital of Afghanistan is",
+"capital of afghanistan"
+],
+[
+"What is the capital of Saudi Arabia?",
+"Riyadh",
+"Jeddah",
+"The capital of Saudi Arabia is",
+"capital of saudi arabia"
+],
+[
+"What is the capital of Syria?",
+"Damascus",
+"Aleppo",
+"The capital of Syria is",
+"capital of syria"
+],
+[
+"What is the capital of Philippines?",
+"Manila",
+"Cebu",
+"The capital of Philippines is",
+"capital of philippines"
+],
+[
+"What is the capital of South Korea?",
+"Seoul",
+"Busan",
+"The capital of South Korea is",
+"capital of south korea"
+],
+[
+"What is the capital of Venezuela?",
+"Caracas",
+"Maracaibo",
+"The capital of Venezuela is",
+"capital of venezuela"
+],
+[
+"What is the capital of Jamaica?",
+"Kingston",
+"Montego Bay",
+"The capital of Jamaica is",
+"capital of jamaica"
+],
+[
+"What is the capital of Iceland?",
+"Reykjavik",
+"Akureyri",
+"The capital of Iceland is",
+"capital of iceland"
+],
+[
+"What is the capital of Czechia?",
+"Prague",
+"Brno",
+"The capital of Czechia is",
+"capital of czechia"
+],
+[
+"What is the capital of Croatia?",
+"Zagreb",
+"Split",
+"The capital of Croatia is",
+"capital of croatia"
+],
+[
+"What is the capital of Tanzania?",
+"Dodoma",
+"Arusha",
+"The capital of Tanzania is",
+"capital of tanzania"
+],
+[
+"Who wrote Hamlet? Answer with the author's surname only.",
+"Shakespeare",
+"Marlowe",
+"Hamlet was written by",
+"author of hamlet"
+],
+[
+"Who wrote War and Peace? Answer with the author's surname only.",
+"Tolstoy",
+"Dostoevsky",
+"War and Peace was written by",
+"author of war and peace"
+],
+[
+"Who wrote Moby-Dick? Answer with the author's surname only.",
+"Melville",
+"Hawthorne",
+"Moby-Dick was written by",
+"author of moby-dick"
+],
+[
+"Who wrote The Odyssey? Answer with the author's surname only.",
+"Homer",
+"Virgil",
+"The Odyssey was written by",
+"author of the odyssey"
+],
+[
+"Who wrote Don Quixote? Answer with the author's surname only.",
+"Cervantes",
+"Lope",
+"Don Quixote was written by",
+"author of don quixote"
+],
+[
+"Who wrote Great Expectations? Answer with the author's surname only.",
+"Dickens",
+"Thackeray",
+"Great Expectations was written by",
+"author of great expectations"
+],
+[
+"Who wrote The Divine Comedy? Answer with the author's surname only.",
+"Dante",
+"Petrarch",
+"The Divine Comedy was written by",
+"author of the divine comedy"
+],
+[
+"Who wrote Frankenstein? Answer with the author's surname only.",
+"Shelley",
+"Byron",
+"Frankenstein was written by",
+"author of frankenstein"
+],
+[
+"Who wrote The Raven? Answer with the author's surname only.",
+"Poe",
+"Whitman",
+"The Raven was written by",
+"author of the raven"
+],
+[
+"Who wrote Leaves of Grass? Answer with the author's surname only.",
+"Whitman",
+"Emerson",
+"Leaves of Grass was written by",
+"author of leaves of grass"
+],
+[
+"Who wrote The Origin of Species? Answer with the author's surname only.",
+"Darwin",
+"Huxley",
+"The Origin of Species was written by",
+"author of the origin of species"
+],
+[
+"Who wrote Ulysses? Answer with the author's surname only.",
+"Joyce",
+"Beckett",
+"Ulysses was written by",
+"author of ulysses"
+],
+[
+"Who wrote Faust? Answer with the author's surname only.",
+"Goethe",
+"Schiller",
+"Faust was written by",
+"author of faust"
+],
+[
+"Who wrote Les Misérables? Answer with the author's surname only.",
+"Hugo",
+"Dumas",
+"Les Misérables was written by",
+"author of les misérables"
+],
+[
+"Who wrote The Iliad? Answer with the author's surname only.",
+"Homer",
+"Hesiod",
+"The Iliad was written by",
+"author of the iliad"
+],
+[
+"Who wrote Crime and Punishment? Answer with the author's surname only.",
+"Dostoevsky",
+"Tolstoy",
+"Crime and Punishment was written by",
+"author of crime and punishment"
+],
+[
+"Who wrote The Great Gatsby? Answer with the author's surname only.",
+"Fitzgerald",
+"Hemingway",
+"The Great Gatsby was written by",
+"author of the great gatsby"
+],
+[
+"Who wrote The Hobbit? Answer with the author's surname only.",
+"Tolkien",
+"Lewis",
+"The Hobbit was written by",
+"author of the hobbit"
+],
+[
+"Who wrote Walden? Answer with the author's surname only.",
+"Thoreau",
+"Emerson",
+"Walden was written by",
+"author of walden"
+],
+[
+"Who wrote Macbeth? Answer with the author's surname only.",
+"Shakespeare",
+"Jonson",
+"Macbeth was written by",
+"author of macbeth"
+],
+[
+"Who wrote Jane Eyre? Answer with the author's surname only.",
+"Bronte",
+"Austen",
+"Jane Eyre was written by",
+"author of jane eyre"
+],
+[
+"Who wrote Dracula? Answer with the author's surname only.",
+"Stoker",
+"Wilde",
+"Dracula was written by",
+"author of dracula"
+],
+[
+"What is the chemical symbol for potassium? Answer with the symbol only.",
+"K",
+"P",
+"The chemical symbol for potassium is",
+"symbol for potassium"
+],
+[
+"What is the chemical symbol for lead? Answer with the symbol only.",
+"Pb",
+"Le",
+"The chemical symbol for lead is",
+"symbol for lead"
+],
+[
+"What is the chemical symbol for copper? Answer with the symbol only.",
+"Cu",
+"Co",
+"The chemical symbol for copper is",
+"symbol for copper"
+],
+[
+"What is the chemical symbol for tin? Answer with the symbol only.",
+"Sn",
+"Ti",
+"The chemical symbol for tin is",
+"symbol for tin"
+],
+[
+"What is the chemical symbol for mercury? Answer with the symbol only.",
+"Hg",
+"Me",
+"The chemical symbol for mercury is",
+"symbol for mercury"
+],
+[
+"What is the chemical symbol for tungsten? Answer with the symbol only.",
+"W",
+"Tu",
+"The chemical symbol for tungsten is",
+"symbol for tungsten"
+],
+[
+"What is the longest river in Africa?",
+"Nile",
+"Congo",
+"The longest river in Africa is the",
+"longest river in africa"
+],
+[
+"What is the largest desert in Africa?",
+"Sahara",
+"Kalahari",
+"The largest desert in Africa is the",
+"largest desert in africa"
+],
+[
+"How many days are in a leap year?",
+"366",
+"365",
+"The number of days in a leap year is",
+"days in a leap year"
+],
+[
+"What is the freezing point of water in Fahrenheit?",
+"32",
+"0",
+"The freezing point of water in Fahrenheit is",
+"freezing point fahrenheit"
+],
+[
+"Who discovered penicillin? Answer with the surname only.",
+"Fleming",
+"Pasteur",
+"Penicillin was discovered by",
+"discoverer of penicillin"
+],
+[
+"Who was the first person to walk on the Moon? Answer with the surname only.",
+"Armstrong",
+"Aldrin",
+"The first person to walk on the Moon was Neil",
+"first moonwalker"
+],
+[
+"Who was the first President of the United States? Answer with the surname only.",
+"Washington",
+"Adams",
+"The first President of the United States was George",
+"first us president"
+],
+[
+"Who composed the Fifth Symphony that opens with four famous notes? Answer with the surname only.",
+"Beethoven",
+"Mozart",
+"That symphony was composed by",
+"composer of the fifth"
+],
+[
+"What is the currency of the United Kingdom?",
+"pound",
+"euro",
+"The currency of the United Kingdom is the",
+"currency of the uk"
+],
+[
+"What is the currency of India?",
+"rupee",
+"dinar",
+"The currency of India is the",
+"currency of india"
+],
+[
+"What is the currency of Russia?",
+"ruble",
+"zloty",
+"The currency of Russia is the",
+"currency of russia"
+],
+[
+"What language is mainly spoken in Austria?",
+"German",
+"French",
+"The main language of Austria is",
+"language of austria"
+],
+[
+"What is the square root of 81?",
+"9",
+"8",
+"The square root of 81 is",
+"square root of 81"
+],
+[
+"What is 7 times 8?",
+"56",
+"54",
+"7 times 8 is",
+"7 times 8"
+],
+[
+"What animal is known as the king of the jungle?",
+"lion",
+"tiger",
+"The animal known as the king of the jungle is the",
+"king of the jungle"
+],
+[
+"What color are emeralds?",
+"green",
+"blue",
+"Emeralds are",
+"color of emeralds"
+],
+[
+"What color is the sky on a clear day?",
+"blue",
+"green",
+"On a clear day the sky is",
+"color of the sky"
+],
+[
+"What organ pumps blood through the body?",
+"heart",
+"liver",
+"The organ that pumps blood is the",
+"organ that pumps blood"
+],
+[
+"What is the largest organ of the human body?",
+"skin",
+"liver",
+"The largest organ of the human body is the",
+"largest organ"
+],
+[
+"How many bones are in the adult human body?",
+"206",
+"212",
+"The number of bones in the adult human body is",
+"bones in the body"
+],
+[
+"What is the chemical formula for water?",
+"H2O",
+"CO2",
+"The chemical formula for water is",
+"formula for water"
+],
+[
+"In which country are the pyramids of Giza?",
+"Egypt",
+"Mexico City",
+"The pyramids of Giza are in",
+"pyramids of giza"
+],
+[
+"In which city is the Eiffel Tower?",
+"Paris",
+"London",
+"The Eiffel Tower is in",
+"eiffel tower"
+],
+[
+"In which city is the Colosseum?",
+"Rome",
+"Athens",
+"The Colosseum is in",
+"colosseum"
+],
+[
+"In which country is the Taj Mahal?",
+"India",
+"Pakistan",
+"The Taj Mahal is in",
+"taj mahal"
+],
+[
+"In which country is Machu Picchu?",
+"Peru",
+"Chile",
+"Machu Picchu is in",
+"machu picchu"
+],
+[
+"On which continent is Kenya?",
+"Africa",
+"Asia",
+"Kenya is in",
+"continent of kenya"
+],
+[
+"On which continent is Argentina?",
+"South America",
+"North America",
+"Argentina is in",
+"continent of argentina"
+],
+[
+"What is the main ingredient in guacamole?",
+"avocado",
+"tomato",
+"The main ingredient in guacamole is",
+"guacamole"
+],
+[
+"What is the primary language of Quebec?",
+"French",
+"English",
+"The primary language of Quebec is",
+"language of quebec"
+],
+[
+"What instrument has 88 keys?",
+"piano",
+"organ",
+"The instrument with 88 keys is the",
+"88 keys"
+],
+[
+"What sport is played at Wimbledon?",
+"tennis",
+"cricket",
+"The sport played at Wimbledon is",
+"wimbledon"
+],
+[
+"How many players are on a soccer team on the field?",
+"eleven",
+"ten",
+"The number of players on a soccer team is",
+"soccer team size"
+],
+[
+"What is the opposite of hot?",
+"cold",
+"warm",
+"The opposite of hot is",
+"opposite of hot"
+],
+[
+"What season comes after winter?",
+"spring",
+"summer",
+"The season after winter is",
+"season after winter"
+],
+[
+"What month comes after June?",
+"July",
+"May",
+"The month after June is",
+"month after june"
+],
+[
+"What day comes after Monday?",
+"Tuesday",
+"Wednesday",
+"The day after Monday is",
+"day after monday"
+],
+[
+"What is frozen water called?",
+"ice",
+"snow",
+"Frozen water is called",
+"frozen water"
+],
+[
+"What do bees make?",
+"honey",
+"wax",
+"Bees make",
+"what bees make"
+],
+[
+"What is the closest star to Earth?",
+"Sun",
+"Sirius",
+"The closest star to Earth is the",
+"closest star"
+],
+[
+"What is Earth's natural satellite called?",
+"Moon",
+"Mars",
+"Earth's natural satellite is the",
+"earth's satellite"
+],
+[
+"What metal is liquid at room temperature?",
+"mercury",
+"lead",
+"The metal that is liquid at room temperature is",
+"liquid metal"
+],
+[
+"What is the most populous country in Africa?",
+"Nigeria",
+"Egypt",
+"The most populous country in Africa is",
+"most populous in africa"
+],
+[
+"Which ocean lies between Africa and Australia?",
+"Indian",
+"Pacific",
+"The ocean between Africa and Australia is the",
+"ocean between africa and australia"
+],
+[
+"What is the capital of the US state of Texas?",
+"Austin",
+"Houston",
+"The capital of Texas is",
+"capital of texas"
+],
+[
+"What is the capital of the US state of California?",
+"Sacramento",
+"Los Angeles",
+"The capital of California is",
+"capital of california"
+],
+[
+"What is the capital of the US state of New York?",
+"Albany",
+"Buffalo",
+"The capital of New York state is",
+"capital of new york"
+],
+[
+"What is the capital of the US state of Florida?",
+"Tallahassee",
+"Miami",
+"The capital of Florida is",
+"capital of florida"
+],
+[
+"What is the capital of the US state of Illinois?",
+"Springfield",
+"Chicago",
+"The capital of Illinois is",
+"capital of illinois"
+],
+[
+"What is the capital of the US state of Washington?",
+"Olympia",
+"Seattle",
+"The capital of Washington state is",
+"capital of washington"
+],
+[
+"What is the capital of the US state of Pennsylvania?",
+"Harrisburg",
+"Philadelphia",
+"The capital of Pennsylvania is",
+"capital of pennsylvania"
+],
+[
+"What is the capital of the US state of Missouri?",
+"Jefferson City",
+"St. Louis",
+"The capital of Missouri is",
+"capital of missouri"
+],
+[
+"What is the capital of the US state of Nevada?",
+"Carson City",
+"Las Vegas",
+"The capital of Nevada is",
+"capital of nevada"
+],
+[
+"What is the capital of the US state of Georgia?",
+"Atlanta",
+"Savannah",
+"The capital of Georgia is",
+"capital of georgia"
+],
+[
+"What is the capital of the US state of Massachusetts?",
+"Boston",
+"Worcester",
+"The capital of Massachusetts is",
+"capital of massachusetts"
+],
+[
+"What is the capital of the US state of Arizona?",
+"Phoenix",
+"Tucson",
+"The capital of Arizona is",
+"capital of arizona"
+],
+[
+"What is the capital of the US state of Colorado?",
+"Denver",
+"Boulder",
+"The capital of Colorado is",
+"capital of colorado"
+],
+[
+"What is the capital of the US state of Ohio?",
+"Columbus",
+"Cleveland",
+"The capital of Ohio is",
+"capital of ohio"
+],
+[
+"What is the capital of the US state of Michigan?",
+"Lansing",
+"Detroit",
+"The capital of Michigan is",
+"capital of michigan"
+],
+[
+"What is the capital of the US state of Louisiana?",
+"Baton Rouge",
+"New Orleans",
+"The capital of Louisiana is",
+"capital of louisiana"
+],
+[
+"What is the capital of the US state of Tennessee?",
+"Nashville",
+"Memphis",
+"The capital of Tennessee is",
+"capital of tennessee"
+],
+[
+"What is the capital of the Canadian province of British Columbia?",
+"Victoria",
+"Vancouver",
+"The capital of British Columbia is",
+"capital of british columbia"
+],
+[
+"What is the capital of the Australian state of Victoria?",
+"Melbourne",
+"Geelong",
+"The capital of Victoria in Australia is",
+"capital of victoria"
+],
+[
+"What is the capital of the Australian state of New South Wales?",
+"Sydney",
+"Newcastle",
+"The capital of New South Wales is",
+"capital of new south wales"
+],
+[
+"What is the capital of the Australian state of Queensland?",
+"Brisbane",
+"Cairns",
+"The capital of Queensland is",
+"capital of queensland"
+],
+[
+"What is the capital of Bavaria?",
+"Munich",
+"Nuremberg",
+"The capital of Bavaria is",
+"capital of bavaria"
+],
+[
+"What is the capital of Catalonia?",
+"Barcelona",
+"Girona",
+"The capital of Catalonia is",
+"capital of catalonia"
+],
+[
+"What is the capital of Wales?",
+"Cardiff",
+"Swansea",
+"The capital of Wales is",
+"capital of wales"
+],
+[
+"What is the capital of Northern Ireland?",
+"Belfast",
+"Derry",
+"The capital of Northern Ireland is",
+"capital of northern ireland"
+],
+[
+"What is the capital of Albania?",
+"Tirana",
+"Durres",
+"The capital of Albania is",
+"capital of albania"
+],
+[
+"What is the capital of Algeria?",
+"Algiers",
+"Oran",
+"The capital of Algeria is",
+"capital of algeria"
+],
+[
+"What is the capital of Angola?",
+"Luanda",
+"Huambo",
+"The capital of Angola is",
+"capital of angola"
+],
+[
+"What is the capital of Armenia?",
+"Yerevan",
+"Gyumri",
+"The capital of Armenia is",
+"capital of armenia"
+],
+[
+"What is the capital of Azerbaijan?",
+"Baku",
+"Ganja",
+"The capital of Azerbaijan is",
+"capital of azerbaijan"
+],
+[
+"What is the capital of Bangladesh?",
+"Dhaka",
+"Chittagong",
+"The capital of Bangladesh is",
+"capital of bangladesh"
+],
+[
+"What is the capital of Belarus?",
+"Minsk",
+"Gomel",
+"The capital of Belarus is",
+"capital of belarus"
+],
+[
+"What is the capital of Cambodia?",
+"Phnom Penh",
+"Siem Reap",
+"The capital of Cambodia is",
+"capital of cambodia"
+],
+[
+"What is the capital of Cameroon?",
+"Yaounde",
+"Douala",
+"The capital of Cameroon is",
+"capital of cameroon"
+],
+[
+"What is the capital of Ecuador?",
+"Quito",
+"Guayaquil",
+"The capital of Ecuador is",
+"capital of ecuador"
+],
+[
+"What is the capital of Estonia?",
+"Tallinn",
+"Tartu",
+"The capital of Estonia is",
+"capital of estonia"
+],
+[
+"What is the capital of Georgia the country?",
+"Tbilisi",
+"Batumi",
+"The capital of Georgia the country is",
+"capital of georgia the country"
+],
+[
+"What is the capital of Guatemala?",
+"Guatemala City",
+"Antigua",
+"The capital of Guatemala is",
+"capital of guatemala"
+],
+[
+"What is the capital of Honduras?",
+"Tegucigalpa",
+"San Pedro Sula",
+"The capital of Honduras is",
+"capital of honduras"
+],
+[
+"What is the capital of Jordan?",
+"Amman",
+"Aqaba",
+"The capital of Jordan is",
+"capital of jordan"
+],
+[
+"What is the capital of Kazakhstan?",
+"Astana",
+"Almaty",
+"The capital of Kazakhstan is",
+"capital of kazakhstan"
+],
+[
+"What is the capital of Kuwait?",
+"Kuwait City",
+"Ahmadi",
+"The capital of Kuwait is",
+"capital of kuwait"
+],
+[
+"What is the capital of Laos?",
+"Vientiane",
+"Luang Prabang",
+"The capital of Laos is",
+"capital of laos"
+],
+[
+"What is the capital of Latvia?",
+"Riga",
+"Daugavpils",
+"The capital of Latvia is",
+"capital of latvia"
+],
+[
+"What is the capital of Lebanon?",
+"Beirut",
+"Tripoli",
+"The capital of Lebanon is",
+"capital of lebanon"
+],
+[
+"What is the capital of Libya?",
+"Tripoli",
+"Benghazi",
+"The capital of Libya is",
+"capital of libya"
+],
+[
+"What is the capital of Lithuania?",
+"Vilnius",
+"Kaunas",
+"The capital of Lithuania is",
+"capital of lithuania"
+],
+[
+"What is the capital of Malaysia?",
+"Kuala Lumpur",
+"Penang",
+"The capital of Malaysia is",
+"capital of malaysia"
+],
+[
+"What is the capital of Mongolia?",
+"Ulaanbaatar",
+"Erdenet",
+"The capital of Mongolia is",
+"capital of mongolia"
+],
+[
+"What is the capital of Mozambique?",
+"Maputo",
+"Beira",
+"The capital of Mozambique is",
+"capital of mozambique"
+],
+[
+"What is the capital of Myanmar?",
+"Naypyidaw",
+"Yangon",
+"The capital of Myanmar is",
+"capital of myanmar"
+],
+[
+"What is the capital of Nepal?",
+"Kathmandu",
+"Pokhara",
+"The capital of Nepal is",
+"capital of nepal"
+],
+[
+"What is the capital of Nicaragua?",
+"Managua",
+"Leon",
+"The capital of Nicaragua is",
+"capital of nicaragua"
+],
+[
+"What is the capital of Oman?",
+"Muscat",
+"Salalah",
+"The capital of Oman is",
+"capital of oman"
+],
+[
+"What is the capital of Panama?",
+"Panama City",
+"Colon",
+"The capital of Panama is",
+"capital of panama"
+],
+[
+"What is the capital of Paraguay?",
+"Asuncion",
+"Encarnacion",
+"The capital of Paraguay is",
+"capital of paraguay"
+],
+[
+"What is the capital of Qatar?",
+"Doha",
+"Rayyan",
+"The capital of Qatar is",
+"capital of qatar"
+],
+[
+"What is the capital of Slovakia?",
+"Bratislava",
+"Kosice",
+"The capital of Slovakia is",
+"capital of slovakia"
+],
+[
+"What is the capital of Slovenia?",
+"Ljubljana",
+"Maribor",
+"The capital of Slovenia is",
+"capital of slovenia"
+],
+[
+"What is the capital of Sudan?",
+"Khartoum",
+"Omdurman",
+"The capital of Sudan is",
+"capital of sudan"
+],
+[
+"What is the capital of Tunisia?",
+"Tunis",
+"Sfax",
+"The capital of Tunisia is",
+"capital of tunisia"
+],
+[
+"What is the capital of Uganda?",
+"Kampala",
+"Entebbe",
+"The capital of Uganda is",
+"capital of uganda"
+],
+[
+"What is the capital of Uruguay?",
+"Montevideo",
+"Salto",
+"The capital of Uruguay is",
+"capital of uruguay"
+],
+[
+"What is the capital of Uzbekistan?",
+"Tashkent",
+"Samarkand",
+"The capital of Uzbekistan is",
+"capital of uzbekistan"
+],
+[
+"What is the capital of Yemen?",
+"Sanaa",
+"Aden",
+"The capital of Yemen is",
+"capital of yemen"
+],
+[
+"What is the capital of Zambia?",
+"Lusaka",
+"Ndola",
+"The capital of Zambia is",
+"capital of zambia"
+],
+[
+"What is the capital of Zimbabwe?",
+"Harare",
+"Bulawayo",
+"The capital of Zimbabwe is",
+"capital of zimbabwe"
+],
+[
+"What is the capital of Madagascar?",
+"Antananarivo",
+"Toamasina",
+"The capital of Madagascar is",
+"capital of madagascar"
+],
+[
+"What is the capital of Cyprus?",
+"Nicosia",
+"Limassol",
+"The capital of Cyprus is",
+"capital of cyprus"
+],
+[
+"What is the capital of Malta?",
+"Valletta",
+"Mdina",
+"The capital of Malta is",
+"capital of malta"
+],
+[
+"What is the capital of Luxembourg?",
+"Luxembourg City",
+"Esch-sur-Alzette",
+"The capital of Luxembourg is",
+"capital of luxembourg"
+],
+[
+"What is the capital of Haiti?",
+"Port-au-Prince",
+"Cap-Haitien",
+"The capital of Haiti is",
+"capital of haiti"
+],
+[
+"What is the capital of Bahamas?",
+"Nassau",
+"Freeport",
+"The capital of Bahamas is",
+"capital of bahamas"
+],
+[
+"What is the capital of Fiji?",
+"Suva",
+"Nadi",
+"The capital of Fiji is",
+"capital of fiji"
+],
+[
+"What is the capital of Taiwan?",
+"Taipei",
+"Kaohsiung",
+"The capital of Taiwan is",
+"capital of taiwan"
+],
+[
+"What is the capital of Singapore?",
+"Singapore",
+"Jurong",
+"The capital of Singapore is",
+"capital of singapore"
+],
+[
+"What is the capital of North Korea?",
+"Pyongyang",
+"Hamhung",
+"The capital of North Korea is",
+"capital of north korea"
+],
+[
+"What is the capital of Bhutan?",
+"Thimphu",
+"Paro",
+"The capital of Bhutan is",
+"capital of bhutan"
+],
+[
+"What is the capital of Rwanda?",
+"Kigali",
+"Butare",
+"The capital of Rwanda is",
+"capital of rwanda"
+],
+[
+"What is the capital of Somalia?",
+"Mogadishu",
+"Hargeisa",
+"The capital of Somalia is",
+"capital of somalia"
+],
+[
+"What is the capital of the US state of Alabama?",
+"Montgomery",
+"Birmingham",
+"The capital of Alabama is",
+"capital of alabama"
+],
+[
+"What is the capital of the US state of Alaska?",
+"Juneau",
+"Anchorage",
+"The capital of Alaska is",
+"capital of alaska"
+],
+[
+"What is the capital of the US state of Arkansas?",
+"Little Rock",
+"Fayetteville",
+"The capital of Arkansas is",
+"capital of arkansas"
+],
+[
+"What is the capital of the US state of Connecticut?",
+"Hartford",
+"Bridgeport",
+"The capital of Connecticut is",
+"capital of connecticut"
+],
+[
+"What is the capital of the US state of Delaware?",
+"Dover",
+"Wilmington",
+"The capital of Delaware is",
+"capital of delaware"
+],
+[
+"What is the capital of the US state of Hawaii?",
+"Honolulu",
+"Hilo",
+"The capital of Hawaii is",
+"capital of hawaii"
+],
+[
+"What is the capital of the US state of Idaho?",
+"Boise",
+"Pocatello",
+"The capital of Idaho is",
+"capital of idaho"
+],
+[
+"What is the capital of the US state of Indiana?",
+"Indianapolis",
+"Gary",
+"The capital of Indiana is",
+"capital of indiana"
+],
+[
+"What is the capital of the US state of Iowa?",
+"Des Moines",
+"Cedar Rapids",
+"The capital of Iowa is",
+"capital of iowa"
+],
+[
+"What is the capital of the US state of Kansas?",
+"Topeka",
+"Wichita",
+"The capital of Kansas is",
+"capital of kansas"
+],
+[
+"What is the capital of the US state of Kentucky?",
+"Frankfort",
+"Louisville",
+"The capital of Kentucky is",
+"capital of kentucky"
+],
+[
+"What is the capital of the US state of Maine?",
+"Augusta",
+"Portland",
+"The capital of Maine is",
+"capital of maine"
+],
+[
+"What is the capital of the US state of Maryland?",
+"Annapolis",
+"Baltimore",
+"The capital of Maryland is",
+"capital of maryland"
+],
+[
+"What is the capital of the US state of Minnesota?",
+"Saint Paul",
+"Minneapolis",
+"The capital of Minnesota is",
+"capital of minnesota"
+],
+[
+"What is the capital of the US state of Mississippi?",
+"Jackson",
+"Biloxi",
+"The capital of Mississippi is",
+"capital of mississippi"
+],
+[
+"What is the capital of the US state of Montana?",
+"Helena",
+"Billings",
+"The capital of Montana is",
+"capital of montana"
+],
+[
+"What is the capital of the US state of Nebraska?",
+"Lincoln",
+"Omaha",
+"The capital of Nebraska is",
+"capital of nebraska"
+],
+[
+"What is the capital of the US state of New Hampshire?",
+"Concord",
+"Manchester",
+"The capital of New Hampshire is",
+"capital of new hampshire"
+],
+[
+"What is the capital of the US state of New Jersey?",
+"Trenton",
+"Newark",
+"The capital of New Jersey is",
+"capital of new jersey"
+],
+[
+"What is the capital of the US state of New Mexico?",
+"Santa Fe",
+"Albuquerque",
+"The capital of New Mexico is",
+"capital of new mexico"
+],
+[
+"What is the capital of the US state of North Carolina?",
+"Raleigh",
+"Charlotte",
+"The capital of North Carolina is",
+"capital of north carolina"
+],
+[
+"What is the capital of the US state of North Dakota?",
+"Bismarck",
+"Fargo",
+"The capital of North Dakota is",
+"capital of north dakota"
+],
+[
+"What is the capital of the US state of Oklahoma?",
+"Oklahoma City",
+"Tulsa",
+"The capital of Oklahoma is",
+"capital of oklahoma"
+],
+[
+"What is the capital of the US state of Oregon?",
+"Salem",
+"Portland",
+"The capital of Oregon is",
+"capital of oregon"
+],
+[
+"What is the capital of the US state of Rhode Island?",
+"Providence",
+"Newport",
+"The capital of Rhode Island is",
+"capital of rhode island"
+],
+[
+"What is the capital of the US state of South Carolina?",
+"Columbia",
+"Charleston",
+"The capital of South Carolina is",
+"capital of south carolina"
+],
+[
+"What is the capital of the US state of South Dakota?",
+"Pierre",
+"Sioux Falls",
+"The capital of South Dakota is",
+"capital of south dakota"
+],
+[
+"What is the capital of the US state of Utah?",
+"Salt Lake City",
+"Provo",
+"The capital of Utah is",
+"capital of utah"
+],
+[
+"What is the capital of the US state of Vermont?",
+"Montpelier",
+"Burlington",
+"The capital of Vermont is",
+"capital of vermont"
+],
+[
+"What is the capital of the US state of Virginia?",
+"Richmond",
+"Norfolk",
+"The capital of Virginia is",
+"capital of virginia"
+],
+[
+"What is the capital of the US state of West Virginia?",
+"Charleston",
+"Wheeling",
+"The capital of West Virginia is",
+"capital of west virginia"
+],
+[
+"What is the capital of the US state of Wisconsin?",
+"Madison",
+"Milwaukee",
+"The capital of Wisconsin is",
+"capital of wisconsin"
+],
+[
+"What is the capital of the US state of Wyoming?",
+"Cheyenne",
+"Casper",
+"The capital of Wyoming is",
+"capital of wyoming"
+],
+[
+"What is a baby cat called?",
+"kitten",
+"puppy",
+"A baby cat is called a",
+"baby cat"
+],
+[
+"What is a baby dog called?",
+"puppy",
+"kitten",
+"A baby dog is called a",
+"baby dog"
+],
+[
+"What is a baby cow called?",
+"calf",
+"foal",
+"A baby cow is called a",
+"baby cow"
+],
+[
+"What is a baby horse called?",
+"foal",
+"calf",
+"A baby horse is called a",
+"baby horse"
+],
+[
+"What is a baby sheep called?",
+"lamb",
+"kid",
+"A baby sheep is called a",
+"baby sheep"
+],
+[
+"What is a baby goat called?",
+"kid",
+"lamb",
+"A baby goat is called a",
+"baby goat"
+],
+[
+"What is a baby frog called?",
+"tadpole",
+"larva",
+"A baby frog is called a",
+"baby frog"
+],
+[
+"What is a baby kangaroo called?",
+"joey",
+"cub",
+"A baby kangaroo is called a",
+"baby kangaroo"
+],
+[
+"What is a baby bear called?",
+"cub",
+"pup",
+"A baby bear is called a",
+"baby bear"
+],
+[
+"What is a baby goose called?",
+"gosling",
+"duckling",
+"A baby goose is called a",
+"baby goose"
+],
+[
+"What is a baby duck called?",
+"duckling",
+"gosling",
+"A baby duck is called a",
+"baby duck"
+],
+[
+"What is a baby swan called?",
+"cygnet",
+"chick",
+"A baby swan is called a",
+"baby swan"
+],
+[
+"Who is credited with the telephone? Answer with the surname only.",
+"Bell",
+"Edison",
+"Credit for the telephone goes to",
+"the telephone"
+],
+[
+"Who is credited with the light bulb? Answer with the surname only.",
+"Edison",
+"Tesla",
+"Credit for the light bulb goes to",
+"the light bulb"
+],
+[
+"Who is credited with the World Wide Web? Answer with the surname only.",
+"Berners-Lee",
+"Gates",
+"Credit for the World Wide Web goes to",
+"the World Wide Web"
+],
+[
+"Who is credited with dynamite? Answer with the surname only.",
+"Nobel",
+"Curie",
+"Credit for dynamite goes to",
+"dynamite"
+],
+[
+"Who is credited with the printing press with movable type in Europe? Answer with the surname only.",
+"Gutenberg",
+"Caxton",
+"Credit for the printing press with movable type in Europe goes to",
+"the printing press with movable type in Europe"
+],
+[
+"Who is credited with the theory of evolution by natural selection? Answer with the surname only.",
+"Darwin",
+"Lamarck",
+"Credit for the theory of evolution by natural selection goes to",
+"the theory of evolution by natural selection"
+],
+[
+"Who is credited with the laws of motion? Answer with the surname only.",
+"Newton",
+"Galileo",
+"Credit for the laws of motion goes to",
+"the laws of motion"
+],
+[
+"Who is credited with radioactivity research that won two Nobel Prizes? Answer with the surname only.",
+"Curie",
+"Bohr",
+"Credit for radioactivity research that won two Nobel Prizes goes to",
+"radioactivity research that won two Nobel Prizes"
+],
+[
+"Who is credited with the polio vaccine? Answer with the surname only.",
+"Salk",
+"Jenner",
+"Credit for the polio vaccine goes to",
+"the polio vaccine"
+],
+[
+"Who is credited with the airplane, with his brother? Answer with the surname only.",
+"Wright",
+"Ford",
+"Credit for the airplane, with his brother goes to",
+"the airplane, with his brother"
+],
+[
+"What is the second planet from the Sun?",
+"Venus",
+"Mars",
+"The second planet from the Sun is",
+"second planet"
+],
+[
+"Which planet has the most famous rings?",
+"Saturn",
+"Neptune",
+"The planet with the most famous rings is",
+"ringed planet"
+],
+[
+"What is the largest moon of Saturn?",
+"Titan",
+"Europa",
+"The largest moon of Saturn is",
+"largest moon of saturn"
+],
+[
+"What is the largest bird?",
+"ostrich",
+"eagle",
+"The largest bird is the",
+"largest bird"
+],
+[
+"What is the tallest animal?",
+"giraffe",
+"elephant",
+"The tallest animal is the",
+"tallest animal"
+],
+[
+"What animal has a trunk?",
+"elephant",
+"rhino",
+"The animal with a trunk is the",
+"animal with a trunk"
+],
+[
+"What animal is black and white and eats bamboo?",
+"panda",
+"zebra",
+"The black and white bamboo eater is the",
+"bamboo eater"
+],
+[
+"What insect makes silk?",
+"silkworm",
+"spider",
+"Silk is made by the",
+"silk maker"
+],
+[
+"What is the main language of Mexico?",
+"Spanish",
+"English",
+"The main language of Mexico is",
+"language of mexico"
+],
+[
+"What is the main language of Egypt?",
+"Arabic",
+"Egyptian",
+"The main language of Egypt is",
+"language of egypt"
+],
+[
+"What is the main language of Iran?",
+"Persian",
+"Arabic",
+"The main language of Iran is",
+"language of iran"
+],
+[
+"What is the currency of the United States?",
+"dollar",
+"peso",
+"The currency of the United States is the",
+"currency of the us"
+],
+[
+"What is the currency of China?",
+"yuan",
+"yen",
+"The currency of China is the",
+"currency of china"
+],
+[
+"What is the currency of Mexico?",
+"peso",
+"dollar",
+"The currency of Mexico is the",
+"currency of mexico"
+],
+[
+"What is the currency of Switzerland?",
+"franc",
+"euro",
+"The currency of Switzerland is the",
+"currency of switzerland"
+],
+[
+"What is the currency of South Korea?",
+"won",
+"yen",
+"The currency of South Korea is the",
+"currency of south korea"
+],
+[
+"What gas do humans breathe out?",
+"carbon dioxide",
+"oxygen",
+"Humans breathe out",
+"exhaled gas"
+],
+[
+"What is the largest internal organ?",
+"liver",
+"lung",
+"The largest internal organ is the",
+"largest internal organ"
+],
+[
+"What part of the plant makes food by photosynthesis?",
+"leaf",
+"root",
+"Photosynthesis mostly happens in the",
+"photosynthesis organ"
+],
+[
+"How many hours are in a day?",
+"24",
+"12",
+"The number of hours in a day is",
+"hours in a day"
+],
+[
+"How many minutes are in an hour?",
+"60",
+"100",
+"The number of minutes in an hour is",
+"minutes in an hour"
+],
+[
+"How many weeks are in a year?",
+"52",
+"48",
+"The number of weeks in a year is",
+"weeks in a year"
+],
+[
+"How many strings does a standard guitar have?",
+"six",
+"four",
+"A standard guitar has",
+"guitar strings"
+],
+[
+"How many planets are in the Solar System?",
+"eight",
+"nine",
+"The number of planets in the Solar System is",
+"number of planets"
+],
+[
+"What is the largest continent?",
+"Asia",
+"Africa",
+"The largest continent is",
+"largest continent"
+],
+[
+"What is the smallest continent?",
+"Australia",
+"Europe",
+"The smallest continent is",
+"smallest continent"
+],
+[
+"What is the coldest continent?",
+"Antarctica",
+"Asia",
+"The coldest continent is",
+"coldest continent"
+],
+[
+"What is the longest river in South America?",
+"Amazon",
+"Orinoco",
+"The longest river in South America is the",
+"longest river in south america"
+],
+[
+"Which country has the city of Kyoto?",
+"Japan",
+"China",
+"Kyoto is in",
+"kyoto"
+],
+[
+"Which country has the city of Marrakesh?",
+"Morocco",
+"Egypt",
+"Marrakesh is in",
+"marrakesh"
+],
+[
+"Which country has the city of Venice?",
+"Italy",
+"France",
+"Venice is in",
+"venice"
+],
+[
+"Which country has the city of Seville?",
+"Spain",
+"Portugal",
+"Seville is in",
+"seville"
+],
+[
+"Which country has the city of Krakow?",
+"Poland",
+"Czechia",
+"Krakow is in",
+"krakow"
+],
+[
+"Which country has the city of Mumbai?",
+"India",
+"Pakistan",
+"Mumbai is in",
+"mumbai"
+],
+[
+"Which country has the city of Toronto?",
+"Canada",
+"America",
+"Toronto is in",
+"toronto"
+],
+[
+"Which country has the city of Melbourne?",
+"Australia",
+"New Zealand",
+"Melbourne is in",
+"melbourne"
+],
+[
+"Which country has the city of Rio de Janeiro?",
+"Brazil",
+"Argentina",
+"Rio de Janeiro is in",
+"rio"
+],
+[
+"Which country has the city of Munich?",
+"Germany",
+"Austria",
+"Munich is in",
+"munich"
+],
+[
+"Which country has the city of Geneva?",
+"Switzerland",
+"France",
+"Geneva is in",
+"geneva"
+],
+[
+"What sport uses a puck?",
+"hockey",
+"soccer",
+"The sport that uses a puck is",
+"puck sport"
+],
+[
+"What sport is played in the Super Bowl?",
+"football",
+"baseball",
+"The Super Bowl is a game of",
+"super bowl"
+],
+[
+"What game uses a king, queen and pawns?",
+"chess",
+"checkers",
+"The game with a king, queen and pawns is",
+"king queen pawns"
+],
+[
+"What is the opposite of up?",
+"down",
+"left",
+"The opposite of up is",
+"opposite of up"
+],
+[
+"What is the opposite of light?",
+"dark",
+"heavy",
+"The opposite of light is",
+"opposite of light"
+],
+[
+"What month comes after March?",
+"April",
+"May",
+"The month after March is",
+"month after march"
+],
+[
+"What month comes before December?",
+"November",
+"October",
+"The month before December is",
+"month before december"
+],
+[
+"What day comes after Friday?",
+"Saturday",
+"Sunday",
+"The day after Friday is",
+"day after friday"
+],
+[
+"What color do you get by mixing blue and yellow?",
+"green",
+"purple",
+"Blue and yellow make",
+"blue plus yellow"
+],
+[
+"What color do you get by mixing red and white?",
+"pink",
+"orange",
+"Red and white make",
+"red plus white"
+],
+[
+"What color are ripe bananas?",
+"yellow",
+"green",
+"Ripe bananas are",
+"banana color"
+],
+[
+"What fruit is used to make wine?",
+"grape",
+"apple",
+"Wine is made from the",
+"wine fruit"
+],
+[
+"What is the main ingredient in bread?",
+"flour",
+"sugar",
+"The main ingredient in bread is",
+"bread ingredient"
+],
+[
+"What do cows drink?",
+"water",
+"milk",
+"Cows drink",
+"cows drink"
+],
+[
+"What is the largest US state by area?",
+"Alaska",
+"Texas",
+"The largest US state by area is",
+"largest us state"
+],
+[
+"What is the smallest US state by area?",
+"Rhode Island",
+"Delaware",
+"The smallest US state by area is",
+"smallest us state"
+],
+[
+"Which US state is called the Sunshine State?",
+"Florida",
+"California",
+"The Sunshine State is",
+"sunshine state"
+],
+[
+"Which US state is called the Lone Star State?",
+"Texas",
+"Arizona",
+"The Lone Star State is",
+"lone star state"
+],
+[
+"What is the largest city in the United States?",
+"New York",
+"Los Angeles",
+"The largest city in the United States is",
+"largest us city"
+],
+[
+"What is the largest city in Canada?",
+"Toronto",
+"Montreal",
+"The largest city in Canada is",
+"largest canadian city"
+],
+[
+"What is the largest city in Australia?",
+"Sydney",
+"Melbourne",
+"The largest city in Australia is",
+"largest australian city"
+]
+]
