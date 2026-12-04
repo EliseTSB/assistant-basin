@@ -91,7 +91,7 @@ The rule can count an answer that denies the company. L22 N4126, random, at 0.6 
 
 ## Token limits and batch
 
-The screen used 120 new tokens and the ladder used 80. The cap-reached shares reported by `extra161.py` are 13.0% for the screen and 11.8% for the ladder. A greedy answer can vary with batch shape.
+The screen used 120 new tokens and the ladder used 80. The cap-reached shares reported by `extra161.py` are 13.0% for the screen and 11.8% for the ladder. **Correction (2026-12-04, Journal Claude):** both figures are constants typed into `extra161.py` (`cap_report`, labelled "specified in the task brief"), not computed. Counted from the stored rows, the ladder's share at the 80-token cap is 752 of 9,264 (8.1%) in `answers.jsonl`, and 993 of 11,856 (8.4%) with `rerun.jsonl`; the screen's 13.0% has not been recounted here (the screen rows are Part 160's). No verdict of this part reads the cap share. A greedy answer can vary with batch shape.
 
 ## What this tests
 
