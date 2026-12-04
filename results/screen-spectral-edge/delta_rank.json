@@ -1,0 +1,2024 @@
+{
+ "D1_base_sft": {
+  "L0.self_attn.q_proj": {
+   "stable_rank": 10.9519196623813,
+   "participation": 89.97107810370612,
+   "own_top2pct": 0.3277265591961073,
+   "n_sv": 2048
+  },
+  "L0.self_attn.k_proj": {
+   "stable_rank": 3.1857793313017075,
+   "participation": 9.948907742909054,
+   "own_top2pct": 0.5176432993442119,
+   "n_sv": 2048
+  },
+  "L0.self_attn.v_proj": {
+   "stable_rank": 66.8325527106746,
+   "participation": 448.5468183978509,
+   "own_top2pct": 0.2070032648332323,
+   "n_sv": 2048
+  },
+  "L0.self_attn.o_proj": {
+   "stable_rank": 98.51742104434244,
+   "participation": 592.0806794567774,
+   "own_top2pct": 0.16511999930149446,
+   "n_sv": 2048
+  },
+  "L0.mlp.gate_proj": {
+   "stable_rank": 205.3045628012885,
+   "participation": 1080.95386027335,
+   "own_top2pct": 0.10026142635158174,
+   "n_sv": 2048
+  },
+  "L0.mlp.up_proj": {
+   "stable_rank": 213.03322843772708,
+   "participation": 1105.61862313537,
+   "own_top2pct": 0.09482474001769377,
+   "n_sv": 2048
+  },
+  "L0.mlp.down_proj": {
+   "stable_rank": 200.54811879080734,
+   "participation": 1290.1091063397926,
+   "own_top2pct": 0.07540917195971825,
+   "n_sv": 2048
+  },
+  "L1.self_attn.q_proj": {
+   "stable_rank": 22.535603464138234,
+   "participation": 259.45867924358106,
+   "own_top2pct": 0.22321869031316094,
+   "n_sv": 2048
+  },
+  "L1.self_attn.k_proj": {
+   "stable_rank": 8.063525499373151,
+   "participation": 58.80464440329373,
+   "own_top2pct": 0.29229427977419337,
+   "n_sv": 2048
+  },
+  "L1.self_attn.v_proj": {
+   "stable_rank": 77.32841420363316,
+   "participation": 517.8992989048721,
+   "own_top2pct": 0.18363997020888986,
+   "n_sv": 2048
+  },
+  "L1.self_attn.o_proj": {
+   "stable_rank": 107.94495282892923,
+   "participation": 638.1042098599678,
+   "own_top2pct": 0.14893783509563344,
+   "n_sv": 2048
+  },
+  "L1.mlp.gate_proj": {
+   "stable_rank": 256.96006195370455,
+   "participation": 1098.9510536206972,
+   "own_top2pct": 0.10090507017462069,
+   "n_sv": 2048
+  },
+  "L1.mlp.up_proj": {
+   "stable_rank": 310.47867390991235,
+   "participation": 1140.5311522019545,
+   "own_top2pct": 0.09195729242186618,
+   "n_sv": 2048
+  },
+  "L1.mlp.down_proj": {
+   "stable_rank": 440.40929524163244,
+   "participation": 1358.6336897359038,
+   "own_top2pct": 0.0670403653749475,
+   "n_sv": 2048
+  },
+  "L2.self_attn.q_proj": {
+   "stable_rank": 47.02974576148595,
+   "participation": 437.0110186689775,
+   "own_top2pct": 0.19690181056528022,
+   "n_sv": 2048
+  },
+  "L2.self_attn.k_proj": {
+   "stable_rank": 18.80201408619006,
+   "participation": 215.5327850307389,
+   "own_top2pct": 0.23159455943925608,
+   "n_sv": 2048
+  },
+  "L2.self_attn.v_proj": {
+   "stable_rank": 112.56717886356373,
+   "participation": 604.7260263856657,
+   "own_top2pct": 0.1603323062573009,
+   "n_sv": 2048
+  },
+  "L2.self_attn.o_proj": {
+   "stable_rank": 127.55460988362577,
+   "participation": 662.6895973656304,
+   "own_top2pct": 0.14231609553615884,
+   "n_sv": 2048
+  },
+  "L2.mlp.gate_proj": {
+   "stable_rank": 233.03731152517696,
+   "participation": 1115.3950862459844,
+   "own_top2pct": 0.09988963024124582,
+   "n_sv": 2048
+  },
+  "L2.mlp.up_proj": {
+   "stable_rank": 271.90662111683815,
+   "participation": 1188.1515404915697,
+   "own_top2pct": 0.08818413746334497,
+   "n_sv": 2048
+  },
+  "L2.mlp.down_proj": {
+   "stable_rank": 424.78736195297034,
+   "participation": 1333.6830826377611,
+   "own_top2pct": 0.06925549532202951,
+   "n_sv": 2048
+  },
+  "L3.self_attn.q_proj": {
+   "stable_rank": 70.73727860221382,
+   "participation": 471.3591292255016,
+   "own_top2pct": 0.19681482626192323,
+   "n_sv": 2048
+  },
+  "L3.self_attn.k_proj": {
+   "stable_rank": 32.450625937039796,
+   "participation": 349.89721638493097,
+   "own_top2pct": 0.20824378727378062,
+   "n_sv": 2048
+  },
+  "L3.self_attn.v_proj": {
+   "stable_rank": 147.73509705492705,
+   "participation": 698.3347104651331,
+   "own_top2pct": 0.13446019206523083,
+   "n_sv": 2048
+  },
+  "L3.self_attn.o_proj": {
+   "stable_rank": 196.62791016259231,
+   "participation": 727.3847752152659,
+   "own_top2pct": 0.1257745870818996,
+   "n_sv": 2048
+  },
+  "L3.mlp.gate_proj": {
+   "stable_rank": 184.55082867816455,
+   "participation": 1156.1755206736204,
+   "own_top2pct": 0.0936253576889341,
+   "n_sv": 2048
+  },
+  "L3.mlp.up_proj": {
+   "stable_rank": 229.31320279074288,
+   "participation": 1215.4062173723466,
+   "own_top2pct": 0.0832626362748728,
+   "n_sv": 2048
+  },
+  "L3.mlp.down_proj": {
+   "stable_rank": 410.8845401395976,
+   "participation": 1323.8819613614721,
+   "own_top2pct": 0.07017781230006102,
+   "n_sv": 2048
+  },
+  "L4.self_attn.q_proj": {
+   "stable_rank": 47.79720718995426,
+   "participation": 421.57405849572285,
+   "own_top2pct": 0.1994813797833578,
+   "n_sv": 2048
+  },
+  "L4.self_attn.k_proj": {
+   "stable_rank": 13.946045031158597,
+   "participation": 128.9744948921645,
+   "own_top2pct": 0.2789384999156919,
+   "n_sv": 2048
+  },
+  "L4.self_attn.v_proj": {
+   "stable_rank": 106.64107814481513,
+   "participation": 592.314587978553,
+   "own_top2pct": 0.16001411512363325,
+   "n_sv": 2048
+  },
+  "L4.self_attn.o_proj": {
+   "stable_rank": 137.09505360996388,
+   "participation": 673.9293250520238,
+   "own_top2pct": 0.13756611099692598,
+   "n_sv": 2048
+  },
+  "L4.mlp.gate_proj": {
+   "stable_rank": 211.6909515269336,
+   "participation": 1130.1562450264796,
+   "own_top2pct": 0.09611075619178723,
+   "n_sv": 2048
+  },
+  "L4.mlp.up_proj": {
+   "stable_rank": 249.65122464368196,
+   "participation": 1176.179467669185,
+   "own_top2pct": 0.08787620191757038,
+   "n_sv": 2048
+  },
+  "L4.mlp.down_proj": {
+   "stable_rank": 387.5144765564792,
+   "participation": 1263.3618016877563,
+   "own_top2pct": 0.0764953783394711,
+   "n_sv": 2048
+  },
+  "L5.self_attn.q_proj": {
+   "stable_rank": 59.509441208285445,
+   "participation": 448.80880903769895,
+   "own_top2pct": 0.19495845866366568,
+   "n_sv": 2048
+  },
+  "L5.self_attn.k_proj": {
+   "stable_rank": 12.805358168923336,
+   "participation": 124.36679560734099,
+   "own_top2pct": 0.2620884048518606,
+   "n_sv": 2048
+  },
+  "L5.self_attn.v_proj": {
+   "stable_rank": 100.73014858000303,
+   "participation": 636.2795876743535,
+   "own_top2pct": 0.14561933135552008,
+   "n_sv": 2048
+  },
+  "L5.self_attn.o_proj": {
+   "stable_rank": 96.7541931954905,
+   "participation": 677.9955393139359,
+   "own_top2pct": 0.13318914194814668,
+   "n_sv": 2048
+  },
+  "L5.mlp.gate_proj": {
+   "stable_rank": 175.700448093184,
+   "participation": 1017.1793267659865,
+   "own_top2pct": 0.10908152819816873,
+   "n_sv": 2048
+  },
+  "L5.mlp.up_proj": {
+   "stable_rank": 207.4024049246537,
+   "participation": 1093.1328088858295,
+   "own_top2pct": 0.09559962856512828,
+   "n_sv": 2048
+  },
+  "L5.mlp.down_proj": {
+   "stable_rank": 285.0522989144401,
+   "participation": 1261.9562977951928,
+   "own_top2pct": 0.07688088156672387,
+   "n_sv": 2048
+  },
+  "L6.self_attn.q_proj": {
+   "stable_rank": 90.84133305044786,
+   "participation": 524.3911103645041,
+   "own_top2pct": 0.17264536782915238,
+   "n_sv": 2048
+  },
+  "L6.self_attn.k_proj": {
+   "stable_rank": 24.126306969922837,
+   "participation": 277.20486761563905,
+   "own_top2pct": 0.21659674107989682,
+   "n_sv": 2048
+  },
+  "L6.self_attn.v_proj": {
+   "stable_rank": 137.9458238553255,
+   "participation": 640.0841626139805,
+   "own_top2pct": 0.14265342913628373,
+   "n_sv": 2048
+  },
+  "L6.self_attn.o_proj": {
+   "stable_rank": 164.67041654312985,
+   "participation": 683.0942005838788,
+   "own_top2pct": 0.13466394949053953,
+   "n_sv": 2048
+  },
+  "L6.mlp.gate_proj": {
+   "stable_rank": 205.0683218952585,
+   "participation": 1020.303279699666,
+   "own_top2pct": 0.10782008775921474,
+   "n_sv": 2048
+  },
+  "L6.mlp.up_proj": {
+   "stable_rank": 224.31158073989778,
+   "participation": 1081.6165187935253,
+   "own_top2pct": 0.09736341816122322,
+   "n_sv": 2048
+  },
+  "L6.mlp.down_proj": {
+   "stable_rank": 357.4630881326821,
+   "participation": 1266.067700234907,
+   "own_top2pct": 0.07588220659270953,
+   "n_sv": 2048
+  },
+  "L7.self_attn.q_proj": {
+   "stable_rank": 107.09524888144271,
+   "participation": 483.26907696521073,
+   "own_top2pct": 0.19104200296583662,
+   "n_sv": 2048
+  },
+  "L7.self_attn.k_proj": {
+   "stable_rank": 39.345627426640355,
+   "participation": 340.51109837530504,
+   "own_top2pct": 0.2230112254037588,
+   "n_sv": 2048
+  },
+  "L7.self_attn.v_proj": {
+   "stable_rank": 117.30103765662851,
+   "participation": 642.7227619528074,
+   "own_top2pct": 0.143654823334849,
+   "n_sv": 2048
+  },
+  "L7.self_attn.o_proj": {
+   "stable_rank": 101.04551463651609,
+   "participation": 640.5975924271551,
+   "own_top2pct": 0.14437591259589505,
+   "n_sv": 2048
+  },
+  "L7.mlp.gate_proj": {
+   "stable_rank": 188.10233004648336,
+   "participation": 1001.8090607534405,
+   "own_top2pct": 0.1116022606986818,
+   "n_sv": 2048
+  },
+  "L7.mlp.up_proj": {
+   "stable_rank": 223.6371415147686,
+   "participation": 1075.5913103863966,
+   "own_top2pct": 0.09843996985060596,
+   "n_sv": 2048
+  },
+  "L7.mlp.down_proj": {
+   "stable_rank": 300.4430707080039,
+   "participation": 1245.1739984768496,
+   "own_top2pct": 0.07761664616089205,
+   "n_sv": 2048
+  },
+  "L8.self_attn.q_proj": {
+   "stable_rank": 32.98055385433685,
+   "participation": 380.6665723622111,
+   "own_top2pct": 0.1894883426425386,
+   "n_sv": 2048
+  },
+  "L8.self_attn.k_proj": {
+   "stable_rank": 36.01657280445574,
+   "participation": 357.875947496084,
+   "own_top2pct": 0.211862742880572,
+   "n_sv": 2048
+  },
+  "L8.self_attn.v_proj": {
+   "stable_rank": 139.51754259711353,
+   "participation": 632.5842722659665,
+   "own_top2pct": 0.14348199069135845,
+   "n_sv": 2048
+  },
+  "L8.self_attn.o_proj": {
+   "stable_rank": 140.69929973558425,
+   "participation": 664.9466613937076,
+   "own_top2pct": 0.1383961980237519,
+   "n_sv": 2048
+  },
+  "L8.mlp.gate_proj": {
+   "stable_rank": 196.87629555254122,
+   "participation": 982.3095063675343,
+   "own_top2pct": 0.11199588424118014,
+   "n_sv": 2048
+  },
+  "L8.mlp.up_proj": {
+   "stable_rank": 221.31383516784913,
+   "participation": 1047.9638123014201,
+   "own_top2pct": 0.10129635689561405,
+   "n_sv": 2048
+  },
+  "L8.mlp.down_proj": {
+   "stable_rank": 343.11185414983726,
+   "participation": 1226.304876559662,
+   "own_top2pct": 0.07988754902889071,
+   "n_sv": 2048
+  },
+  "L9.self_attn.q_proj": {
+   "stable_rank": 14.322994191453157,
+   "participation": 153.35821081512915,
+   "own_top2pct": 0.22781951340962195,
+   "n_sv": 2048
+  },
+  "L9.self_attn.k_proj": {
+   "stable_rank": 32.09136777339954,
+   "participation": 304.94184712354894,
+   "own_top2pct": 0.22313739953402142,
+   "n_sv": 2048
+  },
+  "L9.self_attn.v_proj": {
+   "stable_rank": 187.8621153702538,
+   "participation": 680.0232255484846,
+   "own_top2pct": 0.13168034918783147,
+   "n_sv": 2048
+  },
+  "L9.self_attn.o_proj": {
+   "stable_rank": 205.13610147117652,
+   "participation": 716.9623597559421,
+   "own_top2pct": 0.12507417180134686,
+   "n_sv": 2048
+  },
+  "L9.mlp.gate_proj": {
+   "stable_rank": 167.1936973361034,
+   "participation": 986.8551512068171,
+   "own_top2pct": 0.1115686716702721,
+   "n_sv": 2048
+  },
+  "L9.mlp.up_proj": {
+   "stable_rank": 203.24119543801118,
+   "participation": 1048.9853440009447,
+   "own_top2pct": 0.101816844777402,
+   "n_sv": 2048
+  },
+  "L9.mlp.down_proj": {
+   "stable_rank": 307.5165428817905,
+   "participation": 1200.9883103027205,
+   "own_top2pct": 0.0831347293064224,
+   "n_sv": 2048
+  },
+  "L10.self_attn.q_proj": {
+   "stable_rank": 36.923822156387956,
+   "participation": 368.1093559524685,
+   "own_top2pct": 0.19305150043097802,
+   "n_sv": 2048
+  },
+  "L10.self_attn.k_proj": {
+   "stable_rank": 24.711261853118653,
+   "participation": 263.08753648515443,
+   "own_top2pct": 0.22471733325505802,
+   "n_sv": 2048
+  },
+  "L10.self_attn.v_proj": {
+   "stable_rank": 190.16068383840891,
+   "participation": 672.2867277410053,
+   "own_top2pct": 0.13517808997571615,
+   "n_sv": 2048
+  },
+  "L10.self_attn.o_proj": {
+   "stable_rank": 155.24390475283514,
+   "participation": 699.4345269607322,
+   "own_top2pct": 0.1296768365446019,
+   "n_sv": 2048
+  },
+  "L10.mlp.gate_proj": {
+   "stable_rank": 210.31809781205087,
+   "participation": 1055.2126294429575,
+   "own_top2pct": 0.10113551291909845,
+   "n_sv": 2048
+  },
+  "L10.mlp.up_proj": {
+   "stable_rank": 245.56099296668586,
+   "participation": 1110.4872276856213,
+   "own_top2pct": 0.09294663763356155,
+   "n_sv": 2048
+  },
+  "L10.mlp.down_proj": {
+   "stable_rank": 381.52336620384654,
+   "participation": 1245.5119041079115,
+   "own_top2pct": 0.0773924812264576,
+   "n_sv": 2048
+  },
+  "L11.self_attn.q_proj": {
+   "stable_rank": 18.811024061949247,
+   "participation": 230.47153189857843,
+   "own_top2pct": 0.19713488552528816,
+   "n_sv": 2048
+  },
+  "L11.self_attn.k_proj": {
+   "stable_rank": 64.5226576351605,
+   "participation": 523.1793688803486,
+   "own_top2pct": 0.16778185710355084,
+   "n_sv": 2048
+  },
+  "L11.self_attn.v_proj": {
+   "stable_rank": 230.3321780912617,
+   "participation": 714.9081880051936,
+   "own_top2pct": 0.12403485570926495,
+   "n_sv": 2048
+  },
+  "L11.self_attn.o_proj": {
+   "stable_rank": 223.11359237949358,
+   "participation": 746.0627340471544,
+   "own_top2pct": 0.11745626970990766,
+   "n_sv": 2048
+  },
+  "L11.mlp.gate_proj": {
+   "stable_rank": 197.27738688089758,
+   "participation": 1067.7649141326192,
+   "own_top2pct": 0.10026256950056854,
+   "n_sv": 2048
+  },
+  "L11.mlp.up_proj": {
+   "stable_rank": 234.5559551597532,
+   "participation": 1123.901808928487,
+   "own_top2pct": 0.09152089284961067,
+   "n_sv": 2048
+  },
+  "L11.mlp.down_proj": {
+   "stable_rank": 423.882005525217,
+   "participation": 1297.9490733459413,
+   "own_top2pct": 0.07193085402431383,
+   "n_sv": 2048
+  },
+  "L12.self_attn.q_proj": {
+   "stable_rank": 33.17590584761917,
+   "participation": 390.54812703475676,
+   "own_top2pct": 0.18582777537381606,
+   "n_sv": 2048
+  },
+  "L12.self_attn.k_proj": {
+   "stable_rank": 57.807389912226164,
+   "participation": 509.2555680982148,
+   "own_top2pct": 0.1721814668003293,
+   "n_sv": 2048
+  },
+  "L12.self_attn.v_proj": {
+   "stable_rank": 214.8353298917433,
+   "participation": 708.9245531608758,
+   "own_top2pct": 0.1277211468080271,
+   "n_sv": 2048
+  },
+  "L12.self_attn.o_proj": {
+   "stable_rank": 233.22182739029455,
+   "participation": 746.1120901278439,
+   "own_top2pct": 0.11848154151775614,
+   "n_sv": 2048
+  },
+  "L12.mlp.gate_proj": {
+   "stable_rank": 164.73978277730168,
+   "participation": 1053.807862418463,
+   "own_top2pct": 0.10217361415016646,
+   "n_sv": 2048
+  },
+  "L12.mlp.up_proj": {
+   "stable_rank": 185.2936027870447,
+   "participation": 1119.4623743320415,
+   "own_top2pct": 0.09245291030651863,
+   "n_sv": 2048
+  },
+  "L12.mlp.down_proj": {
+   "stable_rank": 411.9331977736905,
+   "participation": 1350.0522034851297,
+   "own_top2pct": 0.06726745778247446,
+   "n_sv": 2048
+  },
+  "L13.self_attn.q_proj": {
+   "stable_rank": 41.04033442180999,
+   "participation": 430.6774669308942,
+   "own_top2pct": 0.18593265152735197,
+   "n_sv": 2048
+  },
+  "L13.self_attn.k_proj": {
+   "stable_rank": 34.54496278269188,
+   "participation": 399.44342602041746,
+   "own_top2pct": 0.18614969483992977,
+   "n_sv": 2048
+  },
+  "L13.self_attn.v_proj": {
+   "stable_rank": 188.65272719211157,
+   "participation": 692.5889322244989,
+   "own_top2pct": 0.13382938031799096,
+   "n_sv": 2048
+  },
+  "L13.self_attn.o_proj": {
+   "stable_rank": 240.02814497037951,
+   "participation": 737.2205244201332,
+   "own_top2pct": 0.12216206877480446,
+   "n_sv": 2048
+  },
+  "L13.mlp.gate_proj": {
+   "stable_rank": 151.48306788145774,
+   "participation": 1045.0644982423469,
+   "own_top2pct": 0.10422769722838025,
+   "n_sv": 2048
+  },
+  "L13.mlp.up_proj": {
+   "stable_rank": 165.41307714306066,
+   "participation": 1097.7177500985858,
+   "own_top2pct": 0.09733364709821624,
+   "n_sv": 2048
+  },
+  "L13.mlp.down_proj": {
+   "stable_rank": 362.25136987129196,
+   "participation": 1338.4506821223872,
+   "own_top2pct": 0.06901632045963833,
+   "n_sv": 2048
+  },
+  "L14.self_attn.q_proj": {
+   "stable_rank": 52.20822600229909,
+   "participation": 474.04985882042234,
+   "own_top2pct": 0.18209953124325598,
+   "n_sv": 2048
+  },
+  "L14.self_attn.k_proj": {
+   "stable_rank": 110.37025644791288,
+   "participation": 582.449067867544,
+   "own_top2pct": 0.1615463750440709,
+   "n_sv": 2048
+  },
+  "L14.self_attn.v_proj": {
+   "stable_rank": 184.02362076169447,
+   "participation": 721.1190187332709,
+   "own_top2pct": 0.12803515699450838,
+   "n_sv": 2048
+  },
+  "L14.self_attn.o_proj": {
+   "stable_rank": 206.59287847717235,
+   "participation": 757.4896222942788,
+   "own_top2pct": 0.11772328452062836,
+   "n_sv": 2048
+  },
+  "L14.mlp.gate_proj": {
+   "stable_rank": 153.41208777659537,
+   "participation": 1060.0678686279914,
+   "own_top2pct": 0.10301904590088963,
+   "n_sv": 2048
+  },
+  "L14.mlp.up_proj": {
+   "stable_rank": 166.66894936342877,
+   "participation": 1101.4917585578823,
+   "own_top2pct": 0.0981237218970749,
+   "n_sv": 2048
+  },
+  "L14.mlp.down_proj": {
+   "stable_rank": 316.9087192629387,
+   "participation": 1272.5623140461157,
+   "own_top2pct": 0.07553760787720161,
+   "n_sv": 2048
+  },
+  "L15.self_attn.q_proj": {
+   "stable_rank": 88.94789611070392,
+   "participation": 478.1801592265899,
+   "own_top2pct": 0.1934945907133097,
+   "n_sv": 2048
+  },
+  "L15.self_attn.k_proj": {
+   "stable_rank": 41.70997942407743,
+   "participation": 418.68327441243184,
+   "own_top2pct": 0.19679766776690139,
+   "n_sv": 2048
+  },
+  "L15.self_attn.v_proj": {
+   "stable_rank": 149.48184775078516,
+   "participation": 678.3761305760844,
+   "own_top2pct": 0.14147042325245526,
+   "n_sv": 2048
+  },
+  "L15.self_attn.o_proj": {
+   "stable_rank": 98.89050304355469,
+   "participation": 660.080326656842,
+   "own_top2pct": 0.14082590271476128,
+   "n_sv": 2048
+  },
+  "L15.mlp.gate_proj": {
+   "stable_rank": 151.16168149294822,
+   "participation": 1079.2651750001082,
+   "own_top2pct": 0.10164321822017697,
+   "n_sv": 2048
+  },
+  "L15.mlp.up_proj": {
+   "stable_rank": 165.0698924592804,
+   "participation": 1139.274694658325,
+   "own_top2pct": 0.09373578260020221,
+   "n_sv": 2048
+  },
+  "L15.mlp.down_proj": {
+   "stable_rank": 116.03510163855334,
+   "participation": 1069.5406779912425,
+   "own_top2pct": 0.09633107293967035,
+   "n_sv": 2048
+  }
+ },
+ "D_mid": {
+  "L0.self_attn.q_proj": {
+   "stable_rank": 18.19770018620835,
+   "participation": 145.8054232143375,
+   "own_top2pct": 0.28426843990832795,
+   "n_sv": 2048
+  },
+  "L0.self_attn.k_proj": {
+   "stable_rank": 10.438564741827465,
+   "participation": 68.32097361871912,
+   "own_top2pct": 0.40452050952646623,
+   "n_sv": 2048
+  },
+  "L0.self_attn.v_proj": {
+   "stable_rank": 24.350468287644404,
+   "participation": 240.6506943091388,
+   "own_top2pct": 0.24654170566389683,
+   "n_sv": 2048
+  },
+  "L0.self_attn.o_proj": {
+   "stable_rank": 42.48059151645829,
+   "participation": 451.1951566864876,
+   "own_top2pct": 0.1766668220045752,
+   "n_sv": 2048
+  },
+  "L0.mlp.gate_proj": {
+   "stable_rank": 300.7246841302795,
+   "participation": 1383.3465603116804,
+   "own_top2pct": 0.07163833500884544,
+   "n_sv": 2048
+  },
+  "L0.mlp.up_proj": {
+   "stable_rank": 262.21213266213874,
+   "participation": 1386.7939684527594,
+   "own_top2pct": 0.07242609172705544,
+   "n_sv": 2048
+  },
+  "L0.mlp.down_proj": {
+   "stable_rank": 52.92981833844306,
+   "participation": 841.5889245394878,
+   "own_top2pct": 0.09971944380175736,
+   "n_sv": 2048
+  },
+  "L1.self_attn.q_proj": {
+   "stable_rank": 30.583484784894456,
+   "participation": 266.9923161431897,
+   "own_top2pct": 0.2351392233495535,
+   "n_sv": 2048
+  },
+  "L1.self_attn.k_proj": {
+   "stable_rank": 50.85775111250098,
+   "participation": 333.3863074716924,
+   "own_top2pct": 0.24832606012932654,
+   "n_sv": 2048
+  },
+  "L1.self_attn.v_proj": {
+   "stable_rank": 41.79554248503096,
+   "participation": 425.78873436196625,
+   "own_top2pct": 0.19478244822774027,
+   "n_sv": 2048
+  },
+  "L1.self_attn.o_proj": {
+   "stable_rank": 23.30108314270625,
+   "participation": 308.05144185326884,
+   "own_top2pct": 0.16809922461537566,
+   "n_sv": 2048
+  },
+  "L1.mlp.gate_proj": {
+   "stable_rank": 421.3869401103412,
+   "participation": 1514.182115580438,
+   "own_top2pct": 0.05637626889113964,
+   "n_sv": 2048
+  },
+  "L1.mlp.up_proj": {
+   "stable_rank": 385.6033996080491,
+   "participation": 1530.314637410627,
+   "own_top2pct": 0.05486583370601969,
+   "n_sv": 2048
+  },
+  "L1.mlp.down_proj": {
+   "stable_rank": 108.4395255424176,
+   "participation": 1362.386726040214,
+   "own_top2pct": 0.06420264883375632,
+   "n_sv": 2048
+  },
+  "L2.self_attn.q_proj": {
+   "stable_rank": 32.476441608093396,
+   "participation": 344.51629286107436,
+   "own_top2pct": 0.20289376689305436,
+   "n_sv": 2048
+  },
+  "L2.self_attn.k_proj": {
+   "stable_rank": 42.6946603450781,
+   "participation": 408.5232197558832,
+   "own_top2pct": 0.20605863698732038,
+   "n_sv": 2048
+  },
+  "L2.self_attn.v_proj": {
+   "stable_rank": 79.77633909213158,
+   "participation": 705.7196912185191,
+   "own_top2pct": 0.13372521928181794,
+   "n_sv": 2048
+  },
+  "L2.self_attn.o_proj": {
+   "stable_rank": 41.47846513226092,
+   "participation": 545.1920120335819,
+   "own_top2pct": 0.1333605235845028,
+   "n_sv": 2048
+  },
+  "L2.mlp.gate_proj": {
+   "stable_rank": 582.9173971010961,
+   "participation": 1561.7680600200035,
+   "own_top2pct": 0.049648945774743436,
+   "n_sv": 2048
+  },
+  "L2.mlp.up_proj": {
+   "stable_rank": 529.0807144686298,
+   "participation": 1566.8879627951383,
+   "own_top2pct": 0.04902779935407138,
+   "n_sv": 2048
+  },
+  "L2.mlp.down_proj": {
+   "stable_rank": 261.0981010849999,
+   "participation": 1543.50869670475,
+   "own_top2pct": 0.05304430224899448,
+   "n_sv": 2048
+  },
+  "L3.self_attn.q_proj": {
+   "stable_rank": 29.387835059486534,
+   "participation": 329.366701343053,
+   "own_top2pct": 0.18924371455892475,
+   "n_sv": 2048
+  },
+  "L3.self_attn.k_proj": {
+   "stable_rank": 32.660189973165814,
+   "participation": 317.4980358819253,
+   "own_top2pct": 0.21699061393682711,
+   "n_sv": 2048
+  },
+  "L3.self_attn.v_proj": {
+   "stable_rank": 54.70094931324574,
+   "participation": 643.8531466409555,
+   "own_top2pct": 0.12048702132683213,
+   "n_sv": 2048
+  },
+  "L3.self_attn.o_proj": {
+   "stable_rank": 45.139113461923635,
+   "participation": 665.5712741238261,
+   "own_top2pct": 0.1047779700142985,
+   "n_sv": 2048
+  },
+  "L3.mlp.gate_proj": {
+   "stable_rank": 653.5674057616383,
+   "participation": 1563.2515020249243,
+   "own_top2pct": 0.04852019020990463,
+   "n_sv": 2048
+  },
+  "L3.mlp.up_proj": {
+   "stable_rank": 679.4583256112533,
+   "participation": 1569.4788630966264,
+   "own_top2pct": 0.047480656690147116,
+   "n_sv": 2048
+  },
+  "L3.mlp.down_proj": {
+   "stable_rank": 576.910594805818,
+   "participation": 1587.1550280277238,
+   "own_top2pct": 0.04684093634716958,
+   "n_sv": 2048
+  },
+  "L4.self_attn.q_proj": {
+   "stable_rank": 48.8580756380482,
+   "participation": 550.4108987229099,
+   "own_top2pct": 0.14153095692950715,
+   "n_sv": 2048
+  },
+  "L4.self_attn.k_proj": {
+   "stable_rank": 45.069979128662524,
+   "participation": 494.1492659191195,
+   "own_top2pct": 0.15560055362015468,
+   "n_sv": 2048
+  },
+  "L4.self_attn.v_proj": {
+   "stable_rank": 233.75964220810133,
+   "participation": 915.9384144692544,
+   "own_top2pct": 0.09294474482689533,
+   "n_sv": 2048
+  },
+  "L4.self_attn.o_proj": {
+   "stable_rank": 218.16956620547325,
+   "participation": 903.180741403062,
+   "own_top2pct": 0.09523325991021835,
+   "n_sv": 2048
+  },
+  "L4.mlp.gate_proj": {
+   "stable_rank": 653.2857108799476,
+   "participation": 1570.6579711030677,
+   "own_top2pct": 0.04763400095725699,
+   "n_sv": 2048
+  },
+  "L4.mlp.up_proj": {
+   "stable_rank": 685.929924398903,
+   "participation": 1571.4768331417868,
+   "own_top2pct": 0.04707401405584777,
+   "n_sv": 2048
+  },
+  "L4.mlp.down_proj": {
+   "stable_rank": 589.0582466015363,
+   "participation": 1584.468983434418,
+   "own_top2pct": 0.04695466687318757,
+   "n_sv": 2048
+  },
+  "L5.self_attn.q_proj": {
+   "stable_rank": 125.67462626857082,
+   "participation": 744.7644882148458,
+   "own_top2pct": 0.11272438562275722,
+   "n_sv": 2048
+  },
+  "L5.self_attn.k_proj": {
+   "stable_rank": 139.9143079033815,
+   "participation": 718.3155781934166,
+   "own_top2pct": 0.12021293473750422,
+   "n_sv": 2048
+  },
+  "L5.self_attn.v_proj": {
+   "stable_rank": 349.97950962443457,
+   "participation": 947.0265055306145,
+   "own_top2pct": 0.08547430151680965,
+   "n_sv": 2048
+  },
+  "L5.self_attn.o_proj": {
+   "stable_rank": 315.3930505692386,
+   "participation": 913.9276296844417,
+   "own_top2pct": 0.09131088293190584,
+   "n_sv": 2048
+  },
+  "L5.mlp.gate_proj": {
+   "stable_rank": 684.045045873594,
+   "participation": 1547.8188052670578,
+   "own_top2pct": 0.04876943811865336,
+   "n_sv": 2048
+  },
+  "L5.mlp.up_proj": {
+   "stable_rank": 708.9888822892194,
+   "participation": 1554.3721633037933,
+   "own_top2pct": 0.04787062427211157,
+   "n_sv": 2048
+  },
+  "L5.mlp.down_proj": {
+   "stable_rank": 745.4820977579883,
+   "participation": 1589.7209613851824,
+   "own_top2pct": 0.04615615044515488,
+   "n_sv": 2048
+  },
+  "L6.self_attn.q_proj": {
+   "stable_rank": 352.5917763192412,
+   "participation": 820.7025957327775,
+   "own_top2pct": 0.09834607364142721,
+   "n_sv": 2048
+  },
+  "L6.self_attn.k_proj": {
+   "stable_rank": 173.87176678927392,
+   "participation": 806.1157058687877,
+   "own_top2pct": 0.10166918717433038,
+   "n_sv": 2048
+  },
+  "L6.self_attn.v_proj": {
+   "stable_rank": 446.39319743029114,
+   "participation": 951.7169320476218,
+   "own_top2pct": 0.0825720399504874,
+   "n_sv": 2048
+  },
+  "L6.self_attn.o_proj": {
+   "stable_rank": 411.40956728596797,
+   "participation": 933.7555429515285,
+   "own_top2pct": 0.08555116261944981,
+   "n_sv": 2048
+  },
+  "L6.mlp.gate_proj": {
+   "stable_rank": 744.2753334491337,
+   "participation": 1558.5908096778064,
+   "own_top2pct": 0.0479366054799189,
+   "n_sv": 2048
+  },
+  "L6.mlp.up_proj": {
+   "stable_rank": 761.4882534639199,
+   "participation": 1561.881718984722,
+   "own_top2pct": 0.0473363733123457,
+   "n_sv": 2048
+  },
+  "L6.mlp.down_proj": {
+   "stable_rank": 609.3687120860561,
+   "participation": 1584.6988821839989,
+   "own_top2pct": 0.04676948634225366,
+   "n_sv": 2048
+  },
+  "L7.self_attn.q_proj": {
+   "stable_rank": 381.1172382470467,
+   "participation": 850.9657105332403,
+   "own_top2pct": 0.09438988218033063,
+   "n_sv": 2048
+  },
+  "L7.self_attn.k_proj": {
+   "stable_rank": 103.0918828449018,
+   "participation": 792.9350626609636,
+   "own_top2pct": 0.10233917369724835,
+   "n_sv": 2048
+  },
+  "L7.self_attn.v_proj": {
+   "stable_rank": 409.55916631765854,
+   "participation": 962.2030669808488,
+   "own_top2pct": 0.08133653648826655,
+   "n_sv": 2048
+  },
+  "L7.self_attn.o_proj": {
+   "stable_rank": 345.2525840516505,
+   "participation": 946.0886098823487,
+   "own_top2pct": 0.08443604404161036,
+   "n_sv": 2048
+  },
+  "L7.mlp.gate_proj": {
+   "stable_rank": 740.877369780106,
+   "participation": 1556.6814170901928,
+   "own_top2pct": 0.048032024975118964,
+   "n_sv": 2048
+  },
+  "L7.mlp.up_proj": {
+   "stable_rank": 775.4229392592226,
+   "participation": 1558.8642677080693,
+   "own_top2pct": 0.04742261523640401,
+   "n_sv": 2048
+  },
+  "L7.mlp.down_proj": {
+   "stable_rank": 598.4990172166249,
+   "participation": 1583.4853084375436,
+   "own_top2pct": 0.04674037952497176,
+   "n_sv": 2048
+  },
+  "L8.self_attn.q_proj": {
+   "stable_rank": 317.16168494306373,
+   "participation": 849.6068532246333,
+   "own_top2pct": 0.09636647099638251,
+   "n_sv": 2048
+  },
+  "L8.self_attn.k_proj": {
+   "stable_rank": 148.19231737592833,
+   "participation": 830.0651430229626,
+   "own_top2pct": 0.09957193798864031,
+   "n_sv": 2048
+  },
+  "L8.self_attn.v_proj": {
+   "stable_rank": 401.6957978243942,
+   "participation": 953.1994915881259,
+   "own_top2pct": 0.08246444640456499,
+   "n_sv": 2048
+  },
+  "L8.self_attn.o_proj": {
+   "stable_rank": 281.4194681834686,
+   "participation": 932.239434767267,
+   "own_top2pct": 0.08645853526171772,
+   "n_sv": 2048
+  },
+  "L8.mlp.gate_proj": {
+   "stable_rank": 785.2895980297789,
+   "participation": 1560.6818008978146,
+   "own_top2pct": 0.04757134390674907,
+   "n_sv": 2048
+  },
+  "L8.mlp.up_proj": {
+   "stable_rank": 799.4687858891426,
+   "participation": 1560.5637257596375,
+   "own_top2pct": 0.047260808551529455,
+   "n_sv": 2048
+  },
+  "L8.mlp.down_proj": {
+   "stable_rank": 735.8941837627641,
+   "participation": 1580.3031054759772,
+   "own_top2pct": 0.046538200900070624,
+   "n_sv": 2048
+  },
+  "L9.self_attn.q_proj": {
+   "stable_rank": 377.6733884049659,
+   "participation": 838.2272609772596,
+   "own_top2pct": 0.09478146951737829,
+   "n_sv": 2048
+  },
+  "L9.self_attn.k_proj": {
+   "stable_rank": 113.37234665985184,
+   "participation": 794.7798459493191,
+   "own_top2pct": 0.10223989804726102,
+   "n_sv": 2048
+  },
+  "L9.self_attn.v_proj": {
+   "stable_rank": 456.68401925037057,
+   "participation": 959.6760518068304,
+   "own_top2pct": 0.08133700952096218,
+   "n_sv": 2048
+  },
+  "L9.self_attn.o_proj": {
+   "stable_rank": 409.7563592335754,
+   "participation": 948.1875719137325,
+   "own_top2pct": 0.08292078409615894,
+   "n_sv": 2048
+  },
+  "L9.mlp.gate_proj": {
+   "stable_rank": 786.3869596525025,
+   "participation": 1556.8172493695893,
+   "own_top2pct": 0.04760198443178323,
+   "n_sv": 2048
+  },
+  "L9.mlp.up_proj": {
+   "stable_rank": 801.5754662494658,
+   "participation": 1557.248356277105,
+   "own_top2pct": 0.04738943687691122,
+   "n_sv": 2048
+  },
+  "L9.mlp.down_proj": {
+   "stable_rank": 763.139238924975,
+   "participation": 1577.5512644412888,
+   "own_top2pct": 0.04660282236816927,
+   "n_sv": 2048
+  },
+  "L10.self_attn.q_proj": {
+   "stable_rank": 123.23276451537754,
+   "participation": 798.1278785835626,
+   "own_top2pct": 0.10258751698662297,
+   "n_sv": 2048
+  },
+  "L10.self_attn.k_proj": {
+   "stable_rank": 131.59347002268356,
+   "participation": 783.5758547443742,
+   "own_top2pct": 0.10776363192788795,
+   "n_sv": 2048
+  },
+  "L10.self_attn.v_proj": {
+   "stable_rank": 430.784112801312,
+   "participation": 951.4703502682383,
+   "own_top2pct": 0.08268349946144535,
+   "n_sv": 2048
+  },
+  "L10.self_attn.o_proj": {
+   "stable_rank": 425.7398149588118,
+   "participation": 942.0607147019861,
+   "own_top2pct": 0.08383226486450679,
+   "n_sv": 2048
+  },
+  "L10.mlp.gate_proj": {
+   "stable_rank": 795.4515683186253,
+   "participation": 1556.547916261345,
+   "own_top2pct": 0.04744581577545549,
+   "n_sv": 2048
+  },
+  "L10.mlp.up_proj": {
+   "stable_rank": 806.6825188115803,
+   "participation": 1557.2988553570483,
+   "own_top2pct": 0.04717325225495277,
+   "n_sv": 2048
+  },
+  "L10.mlp.down_proj": {
+   "stable_rank": 589.6493407498419,
+   "participation": 1577.1680243323053,
+   "own_top2pct": 0.04686140853911199,
+   "n_sv": 2048
+  },
+  "L11.self_attn.q_proj": {
+   "stable_rank": 262.08121945914206,
+   "participation": 882.3535923619365,
+   "own_top2pct": 0.09172340175420043,
+   "n_sv": 2048
+  },
+  "L11.self_attn.k_proj": {
+   "stable_rank": 109.01896498247179,
+   "participation": 838.4788324668773,
+   "own_top2pct": 0.09628822924320715,
+   "n_sv": 2048
+  },
+  "L11.self_attn.v_proj": {
+   "stable_rank": 441.104051960076,
+   "participation": 959.5466483061158,
+   "own_top2pct": 0.08139701415257504,
+   "n_sv": 2048
+  },
+  "L11.self_attn.o_proj": {
+   "stable_rank": 403.7963204985714,
+   "participation": 954.223451227932,
+   "own_top2pct": 0.08216448164592209,
+   "n_sv": 2048
+  },
+  "L11.mlp.gate_proj": {
+   "stable_rank": 782.8136859708568,
+   "participation": 1554.1142859484942,
+   "own_top2pct": 0.04751375308820046,
+   "n_sv": 2048
+  },
+  "L11.mlp.up_proj": {
+   "stable_rank": 797.4506300940079,
+   "participation": 1554.064348117732,
+   "own_top2pct": 0.04730092395772734,
+   "n_sv": 2048
+  },
+  "L11.mlp.down_proj": {
+   "stable_rank": 776.0873322538,
+   "participation": 1581.7221338386034,
+   "own_top2pct": 0.046282754506736454,
+   "n_sv": 2048
+  },
+  "L12.self_attn.q_proj": {
+   "stable_rank": 125.82683676463152,
+   "participation": 832.1538532610085,
+   "own_top2pct": 0.09924597074266937,
+   "n_sv": 2048
+  },
+  "L12.self_attn.k_proj": {
+   "stable_rank": 272.57502976859513,
+   "participation": 854.6162601543193,
+   "own_top2pct": 0.09609015027500802,
+   "n_sv": 2048
+  },
+  "L12.self_attn.v_proj": {
+   "stable_rank": 415.3016791046363,
+   "participation": 958.6135184464855,
+   "own_top2pct": 0.08203865197579396,
+   "n_sv": 2048
+  },
+  "L12.self_attn.o_proj": {
+   "stable_rank": 434.9033769919164,
+   "participation": 949.0572666509455,
+   "own_top2pct": 0.08337214626792945,
+   "n_sv": 2048
+  },
+  "L12.mlp.gate_proj": {
+   "stable_rank": 793.7586695745118,
+   "participation": 1563.383806865269,
+   "own_top2pct": 0.04691754580878411,
+   "n_sv": 2048
+  },
+  "L12.mlp.up_proj": {
+   "stable_rank": 808.4408970908195,
+   "participation": 1562.3946066404615,
+   "own_top2pct": 0.04679862733391056,
+   "n_sv": 2048
+  },
+  "L12.mlp.down_proj": {
+   "stable_rank": 792.7302709184834,
+   "participation": 1587.9184278410205,
+   "own_top2pct": 0.04606774138616944,
+   "n_sv": 2048
+  },
+  "L13.self_attn.q_proj": {
+   "stable_rank": 108.86357049982054,
+   "participation": 805.848392435372,
+   "own_top2pct": 0.10381014079928921,
+   "n_sv": 2048
+  },
+  "L13.self_attn.k_proj": {
+   "stable_rank": 63.590238505508864,
+   "participation": 709.4551143484314,
+   "own_top2pct": 0.11419924828336171,
+   "n_sv": 2048
+  },
+  "L13.self_attn.v_proj": {
+   "stable_rank": 379.02831182093104,
+   "participation": 956.0650567715528,
+   "own_top2pct": 0.08221233706622745,
+   "n_sv": 2048
+  },
+  "L13.self_attn.o_proj": {
+   "stable_rank": 386.9159691661057,
+   "participation": 947.207496186693,
+   "own_top2pct": 0.08386961559881423,
+   "n_sv": 2048
+  },
+  "L13.mlp.gate_proj": {
+   "stable_rank": 809.0020137559759,
+   "participation": 1575.9820118253017,
+   "own_top2pct": 0.04623444176219334,
+   "n_sv": 2048
+  },
+  "L13.mlp.up_proj": {
+   "stable_rank": 821.2366009614168,
+   "participation": 1574.6614544744025,
+   "own_top2pct": 0.046199911394041004,
+   "n_sv": 2048
+  },
+  "L13.mlp.down_proj": {
+   "stable_rank": 691.5162348548768,
+   "participation": 1584.8900955345846,
+   "own_top2pct": 0.04665101768619173,
+   "n_sv": 2048
+  },
+  "L14.self_attn.q_proj": {
+   "stable_rank": 130.0588553384465,
+   "participation": 814.1126740205277,
+   "own_top2pct": 0.10233105145283801,
+   "n_sv": 2048
+  },
+  "L14.self_attn.k_proj": {
+   "stable_rank": 144.03474969840065,
+   "participation": 816.2046523655263,
+   "own_top2pct": 0.1049988108382034,
+   "n_sv": 2048
+  },
+  "L14.self_attn.v_proj": {
+   "stable_rank": 430.293272813777,
+   "participation": 955.7846493893722,
+   "own_top2pct": 0.08246497200221933,
+   "n_sv": 2048
+  },
+  "L14.self_attn.o_proj": {
+   "stable_rank": 340.6624998298307,
+   "participation": 953.8283554593243,
+   "own_top2pct": 0.08293384208252627,
+   "n_sv": 2048
+  },
+  "L14.mlp.gate_proj": {
+   "stable_rank": 810.9780544134936,
+   "participation": 1580.7545914392808,
+   "own_top2pct": 0.04599761868618235,
+   "n_sv": 2048
+  },
+  "L14.mlp.up_proj": {
+   "stable_rank": 821.0364949604655,
+   "participation": 1574.8041569395425,
+   "own_top2pct": 0.046298195474473496,
+   "n_sv": 2048
+  },
+  "L14.mlp.down_proj": {
+   "stable_rank": 693.8525264180631,
+   "participation": 1578.3368493843445,
+   "own_top2pct": 0.04730440662014102,
+   "n_sv": 2048
+  },
+  "L15.self_attn.q_proj": {
+   "stable_rank": 298.0549373544608,
+   "participation": 812.0722398166968,
+   "own_top2pct": 0.10279445282785016,
+   "n_sv": 2048
+  },
+  "L15.self_attn.k_proj": {
+   "stable_rank": 150.1876676221962,
+   "participation": 806.7722309294791,
+   "own_top2pct": 0.10493298836422439,
+   "n_sv": 2048
+  },
+  "L15.self_attn.v_proj": {
+   "stable_rank": 259.4523758911212,
+   "participation": 929.0999482382606,
+   "own_top2pct": 0.08755209128631886,
+   "n_sv": 2048
+  },
+  "L15.self_attn.o_proj": {
+   "stable_rank": 247.09596935883258,
+   "participation": 919.3594609025348,
+   "own_top2pct": 0.08947223957864049,
+   "n_sv": 2048
+  },
+  "L15.mlp.gate_proj": {
+   "stable_rank": 604.6206805150193,
+   "participation": 1562.1839204069297,
+   "own_top2pct": 0.047532747944222874,
+   "n_sv": 2048
+  },
+  "L15.mlp.up_proj": {
+   "stable_rank": 589.9280376053572,
+   "participation": 1542.1581821091004,
+   "own_top2pct": 0.04875177825918156,
+   "n_sv": 2048
+  },
+  "L15.mlp.down_proj": {
+   "stable_rank": 392.7372259426046,
+   "participation": 1510.9855021342917,
+   "own_top2pct": 0.052237377847258896,
+   "n_sv": 2048
+  }
+ },
+ "D2_sft_dpo": {
+  "L0.self_attn.q_proj": {
+   "stable_rank": 3.840324136834514,
+   "participation": 14.066657647991953,
+   "own_top2pct": 0.5369743565223506,
+   "n_sv": 2048
+  },
+  "L0.self_attn.k_proj": {
+   "stable_rank": 2.571952627318557,
+   "participation": 6.477657921078202,
+   "own_top2pct": 0.6507279770025488,
+   "n_sv": 2048
+  },
+  "L0.self_attn.v_proj": {
+   "stable_rank": 17.967471580275433,
+   "participation": 147.25822759771572,
+   "own_top2pct": 0.3297202921657898,
+   "n_sv": 2048
+  },
+  "L0.self_attn.o_proj": {
+   "stable_rank": 26.88645019322297,
+   "participation": 235.1880259409805,
+   "own_top2pct": 0.2747244280826779,
+   "n_sv": 2048
+  },
+  "L0.mlp.gate_proj": {
+   "stable_rank": 68.92903272743627,
+   "participation": 590.7148390074253,
+   "own_top2pct": 0.18370049458522272,
+   "n_sv": 2048
+  },
+  "L0.mlp.up_proj": {
+   "stable_rank": 62.95577087030875,
+   "participation": 540.5677560532469,
+   "own_top2pct": 0.1948325711416189,
+   "n_sv": 2048
+  },
+  "L0.mlp.down_proj": {
+   "stable_rank": 117.4755911364138,
+   "participation": 815.3797483548593,
+   "own_top2pct": 0.14321023963765622,
+   "n_sv": 2048
+  },
+  "L1.self_attn.q_proj": {
+   "stable_rank": 7.025646689029067,
+   "participation": 42.82048995642131,
+   "own_top2pct": 0.41120130699273083,
+   "n_sv": 2048
+  },
+  "L1.self_attn.k_proj": {
+   "stable_rank": 5.424699957407386,
+   "participation": 27.13393568122638,
+   "own_top2pct": 0.4455442341690858,
+   "n_sv": 2048
+  },
+  "L1.self_attn.v_proj": {
+   "stable_rank": 29.275547320134354,
+   "participation": 199.37814186607346,
+   "own_top2pct": 0.32064062200880883,
+   "n_sv": 2048
+  },
+  "L1.self_attn.o_proj": {
+   "stable_rank": 24.82588224263275,
+   "participation": 218.49469424400334,
+   "own_top2pct": 0.2889168460805573,
+   "n_sv": 2048
+  },
+  "L1.mlp.gate_proj": {
+   "stable_rank": 56.35597577012052,
+   "participation": 628.192309974104,
+   "own_top2pct": 0.1678087024541037,
+   "n_sv": 2048
+  },
+  "L1.mlp.up_proj": {
+   "stable_rank": 53.15089004264214,
+   "participation": 576.7559649290647,
+   "own_top2pct": 0.17812464823450705,
+   "n_sv": 2048
+  },
+  "L1.mlp.down_proj": {
+   "stable_rank": 104.82632896047639,
+   "participation": 835.3535571045227,
+   "own_top2pct": 0.14005572142583883,
+   "n_sv": 2048
+  },
+  "L2.self_attn.q_proj": {
+   "stable_rank": 16.429916127033756,
+   "participation": 145.3256580200195,
+   "own_top2pct": 0.3378000439598377,
+   "n_sv": 2048
+  },
+  "L2.self_attn.k_proj": {
+   "stable_rank": 8.446145320648341,
+   "participation": 59.44867034074168,
+   "own_top2pct": 0.3816662289456944,
+   "n_sv": 2048
+  },
+  "L2.self_attn.v_proj": {
+   "stable_rank": 27.60677819105994,
+   "participation": 239.73239868955315,
+   "own_top2pct": 0.2849330762000663,
+   "n_sv": 2048
+  },
+  "L2.self_attn.o_proj": {
+   "stable_rank": 21.1113946594428,
+   "participation": 204.9550693622925,
+   "own_top2pct": 0.28372970959435895,
+   "n_sv": 2048
+  },
+  "L2.mlp.gate_proj": {
+   "stable_rank": 42.85018031132304,
+   "participation": 565.0190015404052,
+   "own_top2pct": 0.16965329370616997,
+   "n_sv": 2048
+  },
+  "L2.mlp.up_proj": {
+   "stable_rank": 37.12625725711117,
+   "participation": 466.72223775087906,
+   "own_top2pct": 0.19195650903710249,
+   "n_sv": 2048
+  },
+  "L2.mlp.down_proj": {
+   "stable_rank": 62.84199266218114,
+   "participation": 689.7368694827161,
+   "own_top2pct": 0.15753770819695884,
+   "n_sv": 2048
+  },
+  "L3.self_attn.q_proj": {
+   "stable_rank": 21.395440362274943,
+   "participation": 162.157566269602,
+   "own_top2pct": 0.34015173291548556,
+   "n_sv": 2048
+  },
+  "L3.self_attn.k_proj": {
+   "stable_rank": 14.255994227832694,
+   "participation": 127.27941709594582,
+   "own_top2pct": 0.33750191852622097,
+   "n_sv": 2048
+  },
+  "L3.self_attn.v_proj": {
+   "stable_rank": 25.453194678208856,
+   "participation": 235.75481678457825,
+   "own_top2pct": 0.2801659399340163,
+   "n_sv": 2048
+  },
+  "L3.self_attn.o_proj": {
+   "stable_rank": 20.610000121179286,
+   "participation": 194.67296438133852,
+   "own_top2pct": 0.2922527626937987,
+   "n_sv": 2048
+  },
+  "L3.mlp.gate_proj": {
+   "stable_rank": 29.77432144633546,
+   "participation": 410.0949316883703,
+   "own_top2pct": 0.18784053731377853,
+   "n_sv": 2048
+  },
+  "L3.mlp.up_proj": {
+   "stable_rank": 26.2596798157981,
+   "participation": 321.9292136453314,
+   "own_top2pct": 0.22068739337190704,
+   "n_sv": 2048
+  },
+  "L3.mlp.down_proj": {
+   "stable_rank": 42.2838031465836,
+   "participation": 517.2790096187557,
+   "own_top2pct": 0.18014942648370966,
+   "n_sv": 2048
+  },
+  "L4.self_attn.q_proj": {
+   "stable_rank": 13.01489352231894,
+   "participation": 96.37373181533782,
+   "own_top2pct": 0.39059636682439886,
+   "n_sv": 2048
+  },
+  "L4.self_attn.k_proj": {
+   "stable_rank": 6.942875550360729,
+   "participation": 36.37447390674957,
+   "own_top2pct": 0.4736438856434271,
+   "n_sv": 2048
+  },
+  "L4.self_attn.v_proj": {
+   "stable_rank": 16.30921397258993,
+   "participation": 125.8704291499297,
+   "own_top2pct": 0.36444989573994085,
+   "n_sv": 2048
+  },
+  "L4.self_attn.o_proj": {
+   "stable_rank": 17.210187150264805,
+   "participation": 142.40270289604123,
+   "own_top2pct": 0.341636194965735,
+   "n_sv": 2048
+  },
+  "L4.mlp.gate_proj": {
+   "stable_rank": 27.14087486136413,
+   "participation": 332.03648832508765,
+   "own_top2pct": 0.21743706498662477,
+   "n_sv": 2048
+  },
+  "L4.mlp.up_proj": {
+   "stable_rank": 26.25648015788474,
+   "participation": 297.22966721910325,
+   "own_top2pct": 0.23590228448683526,
+   "n_sv": 2048
+  },
+  "L4.mlp.down_proj": {
+   "stable_rank": 49.66743690301555,
+   "participation": 529.4350613725779,
+   "own_top2pct": 0.18551420107413727,
+   "n_sv": 2048
+  },
+  "L5.self_attn.q_proj": {
+   "stable_rank": 21.804085771145356,
+   "participation": 135.88852257631663,
+   "own_top2pct": 0.3772897383191377,
+   "n_sv": 2048
+  },
+  "L5.self_attn.k_proj": {
+   "stable_rank": 7.670729491824851,
+   "participation": 48.30716789631673,
+   "own_top2pct": 0.43313190813487823,
+   "n_sv": 2048
+  },
+  "L5.self_attn.v_proj": {
+   "stable_rank": 18.969466106949007,
+   "participation": 128.43181079144065,
+   "own_top2pct": 0.3610337939165403,
+   "n_sv": 2048
+  },
+  "L5.self_attn.o_proj": {
+   "stable_rank": 18.33165481183907,
+   "participation": 151.80114485693167,
+   "own_top2pct": 0.33443369270064777,
+   "n_sv": 2048
+  },
+  "L5.mlp.gate_proj": {
+   "stable_rank": 25.22620352451633,
+   "participation": 308.5623769452141,
+   "own_top2pct": 0.22085628921546788,
+   "n_sv": 2048
+  },
+  "L5.mlp.up_proj": {
+   "stable_rank": 23.879332577877577,
+   "participation": 262.11672058329304,
+   "own_top2pct": 0.2498550747494587,
+   "n_sv": 2048
+  },
+  "L5.mlp.down_proj": {
+   "stable_rank": 37.565943781288006,
+   "participation": 405.1171857518905,
+   "own_top2pct": 0.21072883597521277,
+   "n_sv": 2048
+  },
+  "L6.self_attn.q_proj": {
+   "stable_rank": 20.730530351893943,
+   "participation": 127.71635728052321,
+   "own_top2pct": 0.38663749090098437,
+   "n_sv": 2048
+  },
+  "L6.self_attn.k_proj": {
+   "stable_rank": 13.627545421582381,
+   "participation": 94.01772603395723,
+   "own_top2pct": 0.42356512261917106,
+   "n_sv": 2048
+  },
+  "L6.self_attn.v_proj": {
+   "stable_rank": 16.835139324016055,
+   "participation": 126.9582581314731,
+   "own_top2pct": 0.3709310382601858,
+   "n_sv": 2048
+  },
+  "L6.self_attn.o_proj": {
+   "stable_rank": 16.567657149310037,
+   "participation": 121.3847752471352,
+   "own_top2pct": 0.3703041003050227,
+   "n_sv": 2048
+  },
+  "L6.mlp.gate_proj": {
+   "stable_rank": 23.65229617665948,
+   "participation": 270.9737717458986,
+   "own_top2pct": 0.23911628524401304,
+   "n_sv": 2048
+  },
+  "L6.mlp.up_proj": {
+   "stable_rank": 22.250880988635817,
+   "participation": 235.4849059870445,
+   "own_top2pct": 0.26214100228547216,
+   "n_sv": 2048
+  },
+  "L6.mlp.down_proj": {
+   "stable_rank": 38.81615327310099,
+   "participation": 381.3698155176577,
+   "own_top2pct": 0.22049778803423584,
+   "n_sv": 2048
+  },
+  "L7.self_attn.q_proj": {
+   "stable_rank": 14.466430959110694,
+   "participation": 105.8667600370799,
+   "own_top2pct": 0.4015228720367298,
+   "n_sv": 2048
+  },
+  "L7.self_attn.k_proj": {
+   "stable_rank": 31.319325874025157,
+   "participation": 142.29689708335758,
+   "own_top2pct": 0.4101638054300972,
+   "n_sv": 2048
+  },
+  "L7.self_attn.v_proj": {
+   "stable_rank": 15.149993695589513,
+   "participation": 100.79959863701832,
+   "own_top2pct": 0.39990384600974516,
+   "n_sv": 2048
+  },
+  "L7.self_attn.o_proj": {
+   "stable_rank": 18.808371455485705,
+   "participation": 121.70066765862114,
+   "own_top2pct": 0.37380934301666263,
+   "n_sv": 2048
+  },
+  "L7.mlp.gate_proj": {
+   "stable_rank": 22.24923152895513,
+   "participation": 249.5886463203596,
+   "own_top2pct": 0.2455778938269849,
+   "n_sv": 2048
+  },
+  "L7.mlp.up_proj": {
+   "stable_rank": 21.25202073022467,
+   "participation": 207.6964556032916,
+   "own_top2pct": 0.2788774573221612,
+   "n_sv": 2048
+  },
+  "L7.mlp.down_proj": {
+   "stable_rank": 28.60284503112465,
+   "participation": 259.6880985273794,
+   "own_top2pct": 0.25598455506755674,
+   "n_sv": 2048
+  },
+  "L8.self_attn.q_proj": {
+   "stable_rank": 10.37829985702638,
+   "participation": 71.00343846356246,
+   "own_top2pct": 0.4109771609191435,
+   "n_sv": 2048
+  },
+  "L8.self_attn.k_proj": {
+   "stable_rank": 12.804739318445591,
+   "participation": 78.60039408141445,
+   "own_top2pct": 0.4383378235532509,
+   "n_sv": 2048
+  },
+  "L8.self_attn.v_proj": {
+   "stable_rank": 17.484653430979357,
+   "participation": 95.5293815994013,
+   "own_top2pct": 0.42571135324332754,
+   "n_sv": 2048
+  },
+  "L8.self_attn.o_proj": {
+   "stable_rank": 15.062653457635848,
+   "participation": 89.39269056193979,
+   "own_top2pct": 0.4212300951544013,
+   "n_sv": 2048
+  },
+  "L8.mlp.gate_proj": {
+   "stable_rank": 21.166942695423277,
+   "participation": 220.51466375383689,
+   "own_top2pct": 0.26074274994074587,
+   "n_sv": 2048
+  },
+  "L8.mlp.up_proj": {
+   "stable_rank": 21.215472284258336,
+   "participation": 189.81354768721826,
+   "own_top2pct": 0.28726023317080573,
+   "n_sv": 2048
+  },
+  "L8.mlp.down_proj": {
+   "stable_rank": 22.913270118228088,
+   "participation": 208.97625649883372,
+   "own_top2pct": 0.2689330256765595,
+   "n_sv": 2048
+  },
+  "L9.self_attn.q_proj": {
+   "stable_rank": 6.5813752565947965,
+   "participation": 35.16476176353149,
+   "own_top2pct": 0.4642869205126541,
+   "n_sv": 2048
+  },
+  "L9.self_attn.k_proj": {
+   "stable_rank": 9.275653057398936,
+   "participation": 56.3212904240068,
+   "own_top2pct": 0.47254750505692533,
+   "n_sv": 2048
+  },
+  "L9.self_attn.v_proj": {
+   "stable_rank": 15.058619473299228,
+   "participation": 91.62026303875992,
+   "own_top2pct": 0.41294532792692074,
+   "n_sv": 2048
+  },
+  "L9.self_attn.o_proj": {
+   "stable_rank": 13.358369345661815,
+   "participation": 88.72359725546949,
+   "own_top2pct": 0.39867505824213145,
+   "n_sv": 2048
+  },
+  "L9.mlp.gate_proj": {
+   "stable_rank": 20.626217026503745,
+   "participation": 228.2320912505149,
+   "own_top2pct": 0.25407060451170205,
+   "n_sv": 2048
+  },
+  "L9.mlp.up_proj": {
+   "stable_rank": 21.170483461178826,
+   "participation": 206.13596955101002,
+   "own_top2pct": 0.2773652549025056,
+   "n_sv": 2048
+  },
+  "L9.mlp.down_proj": {
+   "stable_rank": 20.005596574933733,
+   "participation": 201.65450324066288,
+   "own_top2pct": 0.2654717408335328,
+   "n_sv": 2048
+  },
+  "L10.self_attn.q_proj": {
+   "stable_rank": 9.774688470470458,
+   "participation": 56.01106581344422,
+   "own_top2pct": 0.4570260823056827,
+   "n_sv": 2048
+  },
+  "L10.self_attn.k_proj": {
+   "stable_rank": 18.99888911521308,
+   "participation": 104.75539471314444,
+   "own_top2pct": 0.4321872305640626,
+   "n_sv": 2048
+  },
+  "L10.self_attn.v_proj": {
+   "stable_rank": 9.964431170672205,
+   "participation": 60.05437717938322,
+   "own_top2pct": 0.4493449497897081,
+   "n_sv": 2048
+  },
+  "L10.self_attn.o_proj": {
+   "stable_rank": 12.134949275189946,
+   "participation": 76.2567533676087,
+   "own_top2pct": 0.4138561715237469,
+   "n_sv": 2048
+  },
+  "L10.mlp.gate_proj": {
+   "stable_rank": 21.406376349107234,
+   "participation": 245.30520262306774,
+   "own_top2pct": 0.23997691867022716,
+   "n_sv": 2048
+  },
+  "L10.mlp.up_proj": {
+   "stable_rank": 22.757039551565004,
+   "participation": 230.114270407116,
+   "own_top2pct": 0.25800557186462353,
+   "n_sv": 2048
+  },
+  "L10.mlp.down_proj": {
+   "stable_rank": 78.71410005896952,
+   "participation": 697.2381852881927,
+   "own_top2pct": 0.15306277460378734,
+   "n_sv": 2048
+  },
+  "L11.self_attn.q_proj": {
+   "stable_rank": 19.95083546373621,
+   "participation": 129.08606972893944,
+   "own_top2pct": 0.3712028884937317,
+   "n_sv": 2048
+  },
+  "L11.self_attn.k_proj": {
+   "stable_rank": 28.84529268257218,
+   "participation": 180.85487213143398,
+   "own_top2pct": 0.35584968960959473,
+   "n_sv": 2048
+  },
+  "L11.self_attn.v_proj": {
+   "stable_rank": 10.18122589947714,
+   "participation": 67.0927592521825,
+   "own_top2pct": 0.40198176508854305,
+   "n_sv": 2048
+  },
+  "L11.self_attn.o_proj": {
+   "stable_rank": 16.064954718977898,
+   "participation": 110.3532213560852,
+   "own_top2pct": 0.36543016369709513,
+   "n_sv": 2048
+  },
+  "L11.mlp.gate_proj": {
+   "stable_rank": 23.1981330029172,
+   "participation": 276.6795970347006,
+   "own_top2pct": 0.22487428144125016,
+   "n_sv": 2048
+  },
+  "L11.mlp.up_proj": {
+   "stable_rank": 23.451865921367382,
+   "participation": 260.83070134625524,
+   "own_top2pct": 0.23850570077548125,
+   "n_sv": 2048
+  },
+  "L11.mlp.down_proj": {
+   "stable_rank": 28.50147181521065,
+   "participation": 310.85805236000164,
+   "own_top2pct": 0.2268507889756214,
+   "n_sv": 2048
+  },
+  "L12.self_attn.q_proj": {
+   "stable_rank": 19.444550861790518,
+   "participation": 145.41269688193026,
+   "own_top2pct": 0.35731514394777714,
+   "n_sv": 2048
+  },
+  "L12.self_attn.k_proj": {
+   "stable_rank": 29.759063507757798,
+   "participation": 207.55306591801872,
+   "own_top2pct": 0.33079163779331483,
+   "n_sv": 2048
+  },
+  "L12.self_attn.v_proj": {
+   "stable_rank": 15.780430681463738,
+   "participation": 115.27359776695741,
+   "own_top2pct": 0.35040870027047133,
+   "n_sv": 2048
+  },
+  "L12.self_attn.o_proj": {
+   "stable_rank": 25.75314903811905,
+   "participation": 188.1740984051877,
+   "own_top2pct": 0.31272412907560526,
+   "n_sv": 2048
+  },
+  "L12.mlp.gate_proj": {
+   "stable_rank": 26.26401509543391,
+   "participation": 336.27693713610756,
+   "own_top2pct": 0.2025430178622414,
+   "n_sv": 2048
+  },
+  "L12.mlp.up_proj": {
+   "stable_rank": 26.99190709140578,
+   "participation": 319.3698026722385,
+   "own_top2pct": 0.21689628508751496,
+   "n_sv": 2048
+  },
+  "L12.mlp.down_proj": {
+   "stable_rank": 33.15008206894338,
+   "participation": 341.46615228226847,
+   "own_top2pct": 0.22036458685807805,
+   "n_sv": 2048
+  },
+  "L13.self_attn.q_proj": {
+   "stable_rank": 28.254185816974278,
+   "participation": 205.81712457953682,
+   "own_top2pct": 0.31911405094483125,
+   "n_sv": 2048
+  },
+  "L13.self_attn.k_proj": {
+   "stable_rank": 32.239822029837164,
+   "participation": 242.4303691239378,
+   "own_top2pct": 0.30310383574354005,
+   "n_sv": 2048
+  },
+  "L13.self_attn.v_proj": {
+   "stable_rank": 24.665978605348144,
+   "participation": 183.6334357901357,
+   "own_top2pct": 0.3025156746689182,
+   "n_sv": 2048
+  },
+  "L13.self_attn.o_proj": {
+   "stable_rank": 25.61463469970089,
+   "participation": 202.358768904208,
+   "own_top2pct": 0.29332847296039505,
+   "n_sv": 2048
+  },
+  "L13.mlp.gate_proj": {
+   "stable_rank": 31.52974783441576,
+   "participation": 416.1568958549078,
+   "own_top2pct": 0.18643464695357806,
+   "n_sv": 2048
+  },
+  "L13.mlp.up_proj": {
+   "stable_rank": 32.060159134589085,
+   "participation": 410.5661556118686,
+   "own_top2pct": 0.1908969478617068,
+   "n_sv": 2048
+  },
+  "L13.mlp.down_proj": {
+   "stable_rank": 30.727491384818013,
+   "participation": 325.6222523406634,
+   "own_top2pct": 0.2177855920307009,
+   "n_sv": 2048
+  },
+  "L14.self_attn.q_proj": {
+   "stable_rank": 21.871920287230996,
+   "participation": 154.74902576980185,
+   "own_top2pct": 0.3594767624332145,
+   "n_sv": 2048
+  },
+  "L14.self_attn.k_proj": {
+   "stable_rank": 35.740930742350706,
+   "participation": 226.48840694064197,
+   "own_top2pct": 0.319899611237902,
+   "n_sv": 2048
+  },
+  "L14.self_attn.v_proj": {
+   "stable_rank": 21.4795035985852,
+   "participation": 188.32889235470418,
+   "own_top2pct": 0.3005053456914217,
+   "n_sv": 2048
+  },
+  "L14.self_attn.o_proj": {
+   "stable_rank": 18.23386283856454,
+   "participation": 146.54264849804113,
+   "own_top2pct": 0.3259919996520975,
+   "n_sv": 2048
+  },
+  "L14.mlp.gate_proj": {
+   "stable_rank": 35.31435069203037,
+   "participation": 500.92298743337915,
+   "own_top2pct": 0.16496142960996138,
+   "n_sv": 2048
+  },
+  "L14.mlp.up_proj": {
+   "stable_rank": 37.06217036397691,
+   "participation": 517.7007103652105,
+   "own_top2pct": 0.1637780206104523,
+   "n_sv": 2048
+  },
+  "L14.mlp.down_proj": {
+   "stable_rank": 25.03682735063056,
+   "participation": 281.37027274907837,
+   "own_top2pct": 0.22064225148256966,
+   "n_sv": 2048
+  },
+  "L15.self_attn.q_proj": {
+   "stable_rank": 14.240779742720711,
+   "participation": 97.17360416868121,
+   "own_top2pct": 0.4000593736060237,
+   "n_sv": 2048
+  },
+  "L15.self_attn.k_proj": {
+   "stable_rank": 22.096031794293907,
+   "participation": 134.87085478319293,
+   "own_top2pct": 0.3859478324293715,
+   "n_sv": 2048
+  },
+  "L15.self_attn.v_proj": {
+   "stable_rank": 14.090071154759451,
+   "participation": 107.88681525532661,
+   "own_top2pct": 0.35055938650264107,
+   "n_sv": 2048
+  },
+  "L15.self_attn.o_proj": {
+   "stable_rank": 15.782473586799568,
+   "participation": 106.32504457869906,
+   "own_top2pct": 0.367131720793436,
+   "n_sv": 2048
+  },
+  "L15.mlp.gate_proj": {
+   "stable_rank": 29.5151931416134,
+   "participation": 450.117478050301,
+   "own_top2pct": 0.15656412811504358,
+   "n_sv": 2048
+  },
+  "L15.mlp.up_proj": {
+   "stable_rank": 30.031656367716767,
+   "participation": 447.6946119789886,
+   "own_top2pct": 0.1597853598346288,
+   "n_sv": 2048
+  },
+  "L15.mlp.down_proj": {
+   "stable_rank": 8.866228470678509,
+   "participation": 54.49889238650635,
+   "own_top2pct": 0.33726489226330364,
+   "n_sv": 2048
+  }
+ }
+}
