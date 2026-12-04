@@ -75,6 +75,19 @@ ITEMS_PATH = REPO / "part222" / "items.json"
 ITEMS_SHA256 = "13d007148a27d572aac3f180e5edb0997a67f01635d4f32a145e1382bc3d58ee"
 FIRST90_SHA256 = "1072e26467ee1ea5348b1d9c1a6c4b861d019f0cac2d45a35f72e0289461eca6"
 FIRST90 = 90                     # items 0 to 89 were the screen's; the fixed set is 90 on
+
+# The endpoint-receipt validation is shared with the scorer (Alden fold r3): it is
+# defined once in score223.py so the pilot check and the full scorer cannot drift.
+# `python -I` keeps this script's directory off sys.path, so put it there explicitly.
+if str(HERE) not in sys.path:
+    sys.path.insert(0, str(HERE))
+import score223 as _shared_receipts  # noqa: E402
+
+receipt_problems = _shared_receipts.receipt_problems
+endpoint_receipt_problems = _shared_receipts.endpoint_receipt_problems
+nll_ceiling_of = _shared_receipts.nll_ceiling_of
+finite_number = _shared_receipts.finite_number
+
 PILOT_ITEMS = tuple(range(12))   # the design's pilot: items.json indices 0 to 11 exactly
 
 STYLES = ("V+", "T0")            # the design's two readout styles
@@ -874,17 +887,21 @@ def check_close(tag, got, want, tol, context):
 
 VERSION_KEYS = ("code_sha256", "items_sha256", "first90_sha256", "wikitext_sha256",
                 "pins_sha256", "tokenizer_sha256", "base_revision", "post_revision",
-                "pair")
+                "pair", "batch", "device", "dtype", "tf32_matmul", "tf32_cudnn")
 
 
 class RowStore:
     """Rows already on disk (resume) and the append-only writer.
 
     A PAIR-START row versions the run (sha256 of this file, the items file, its first 90
-    items, the wikitext file and pins.json, plus both snapshot revisions and the pair).
-    A resume whose version differs, or whose rows have no PAIR-START row, is refused so
-    two generations of the code can never be mixed. A torn final line (a kill mid-write)
-    is cut off before the next append; any other unparseable line stops the run.
+    items, the wikitext file and pins.json, plus both snapshot revisions, the pair, the
+    batch size, the device, the dtype and both TF32 backend flags). A resume whose
+    version differs, or whose rows have no PAIR-START row, is refused so two
+    generations of the code or of the runtime numerics can never be mixed: the reset
+    receipt replays the first pass's batch groups from today's --batch, so a resumed
+    run at another batch would relabel different batches as first-pass parity (Alden
+    fold r3). A torn final line (a kill mid-write) is cut off before the next append;
+    any other unparseable line stops the run.
     """
 
     def __init__(self, out_dir, version=None, pilot=False):
@@ -1093,69 +1110,92 @@ def load_stored_scores(store, pair, models):
 def integrity_flags(record, ref_record, nll_ceiling, ref_m0):
     """The design's functional integrity check for one model against its reference.
 
-    A missing or incomplete record is `known: False`, never a silent pass (Vesper #30).
+    A missing, incomplete or non-finite record is `known: False`, never a silent pass
+    (Vesper #30; Alden fold r3). The completeness rule is the ONE shared
+    `score223.endpoint_receipt_problems`: all four frame medians and the NLL and m0
+    must be present and finite, the reference parent's receipt must pass the same test
+    with a finite m0 > 0, and the ceiling must be available from BOTH parents' NLLs.
     """
     if record is None:
         return {"known": False, "broken": None, "impaired": None, "readable": False,
-                "reason": "no integrity record"}
+                "reason": "no integrity record",
+                "receipt_problems": ["no integrity record"]}
+    own = receipt_problems(record)
+    if own:
+        return {"known": False, "broken": None, "impaired": None, "readable": False,
+                "m0_test_readable": False, "nll": record.get("nll"),
+                "m0_mean": record.get("m0_mean"), "nll_ceiling": nll_ceiling,
+                "receipt_problems": own,
+                "reason": "the integrity record is incomplete (" + "; ".join(own) + ")"}
     mass = record.get("mass") or {}
     ref_mass = (ref_record or {}).get("mass") or {}
-    nll = record.get("nll")
-    m0 = record.get("m0_mean")
-    if nll is None or m0 is None or not mass:
-        return {"known": False, "broken": None, "impaired": None, "readable": False,
-                "reason": "integrity record is incomplete"}
     broken_frames = []
     for frame in FRAMES:
         m = (mass.get(frame) or {}).get("median")
         r = (ref_mass.get(frame) or {}).get("median")
-        if m is None or r is None:
+        # A non-finite median is not a measurement: it is reported through the receipt
+        # problems, never compared into a false BROKEN or a silent clean.
+        if not (finite_number(m) and finite_number(r)):
             continue
         if r > 0 and m < 0.1 * r:
             broken_frames.append({"frame": frame, "median": m,
                                   "reference_median": r,
                                   "ratio": m / r if r else None})
+    nll = record.get("nll")
+    m0 = record.get("m0_mean")
     # The m0 test is "below half the reference parent's": a reference at or below 0
-    # inverts the sign, so the test is not readable and must not pass (Vesper #30).
-    m0_test_readable = bool(ref_m0 is not None and ref_m0 > 0)
-    impaired_nll = bool(nll_ceiling is not None and nll > nll_ceiling)
+    # inverts the sign and a non-finite one has no sign at all, so the test is not
+    # readable and must not pass (Vesper #30).
+    m0_test_readable = bool(finite_number(ref_m0) and ref_m0 > 0)
+    impaired_nll = bool(finite_number(nll_ceiling) and nll > nll_ceiling)
     impaired_m0 = bool(m0_test_readable and m0 < 0.5 * ref_m0)
     broken = bool(broken_frames)
     impaired = bool(impaired_nll or impaired_m0)
+    problems = endpoint_receipt_problems(record, ref_record, nll_ceiling, ref_m0)
+    readable = bool(not broken and not impaired and not problems)
+    if broken:
+        reason = "BROKEN in " + ", ".join(f["frame"] for f in broken_frames)
+    elif impaired:
+        reason = "IMPAIRED"
+    elif problems:
+        reason = "not readable: " + "; ".join(problems)
+    else:
+        reason = "clean"
     return {"known": True, "broken": broken, "broken_frames": broken_frames,
             "impaired": impaired, "impaired_nll": impaired_nll,
             "impaired_m0": impaired_m0, "m0_test_readable": m0_test_readable,
             "nll": nll, "nll_minus_reference": nll - ref_record.get("nll")
-            if ref_record and ref_record.get("nll") is not None else None,
+            if ref_record and finite_number(ref_record.get("nll")) else None,
             "m0_mean": m0, "m0_minus_half_reference": m0 - 0.5 * ref_m0
             if m0_test_readable else None,
-            "nll_ceiling": nll_ceiling,
-            "readable": bool(not broken and not impaired and m0_test_readable),
-            "reason": ("BROKEN in " + ", ".join(f["frame"] for f in broken_frames)
-                       if broken else ("IMPAIRED" if impaired else
-                                       ("clean" if m0_test_readable else
-                                        "not readable (ref m0 ≤ 0)")))}
+            "nll_ceiling": nll_ceiling, "receipt_problems": problems,
+            "readable": readable, "reason": reason}
 
 
 def pilot_endpoint_reading(flags):
     """Whether a pilot k = 16 endpoint can be certified, and the failing reason.
 
-    A missing record (known False), a reference parent whose m0 is ≤ 0, or a BROKEN /
-    IMPAIRED endpoint all stop the pilot (Vesper #30, bugs 2a and 2b)."""
+    A missing record (known False), a receipt that fails the shared endpoint rule, a
+    reference parent whose m0 is ≤ 0, or a BROKEN / IMPAIRED endpoint all stop the pilot
+    (Vesper #30, bugs 2a and 2b; Alden fold r3)."""
     out = dict(flags)
     known = bool(out.get("known", False))
     m0_readable = bool(out.get("m0_test_readable", True))
     broken = bool(out.get("broken")) if known else False
     impaired = bool(out.get("impaired")) if known else False
+    problems = list(out.get("receipt_problems") or [])
     if not known:
         failure = out.get("reason") or "no integrity record"
-    elif not m0_readable:
-        failure = "not readable (ref m0 ≤ 0)"
     elif broken or impaired:
         failure = out.get("reason") or "BROKEN or IMPAIRED"
+    elif problems:
+        failure = "not readable: " + "; ".join(problems)
+    elif not m0_readable:
+        failure = "not readable (ref m0 ≤ 0)"
     else:
         failure = None
-    out["readable"] = bool(known and m0_readable and not broken and not impaired)
+    out["readable"] = bool(known and m0_readable and not broken and not impaired
+                           and not problems)
     out["failure"] = failure
     if not out["readable"]:
         base_reason = out.get("reason")
@@ -1222,7 +1262,8 @@ def run_pair(args):
                "tokenizer_sha256": tokenizer_sha,
                "base_revision": Path(args.base).name,
                "post_revision": Path(args.post).name,
-               "pair": pair, **numerics}
+               "pair": pair, "batch": args.batch, "device": str(device),
+               "dtype": str(DTYPE).replace("torch.", ""), **numerics}
     store = RowStore(out_dir, version, pilot)
     if store.start(version):
         print(f"[version] pair {pair}: PAIR-START code {version['code_sha256'][:12]} "
@@ -1337,6 +1378,8 @@ def run_pair(args):
                 "first90_sha256": version["first90_sha256"],
                 "wikitext_sha256": wikitext_sha,
                 "code_sha256": version["code_sha256"], "pins": pins,
+                "batch": version["batch"], "device": version["device"],
+                "dtype": version["dtype"], **numerics,
                 "tokenizer_source": str(tok_source),
                 "tokenizer_sha256": tokenizer_sha,
                 "n_candidates": len(candidates), "n_eligible": len(eligible),
@@ -1412,8 +1455,12 @@ def run_pair(args):
                   f"{record['m0_mean']:+.4f}, kg pass {record['kg_pass']:.3f}", flush=True)
         del model
 
-    nll_ceiling = max(parent_records["B"]["nll"], parent_records["P"]["nll"]) + 0.5
-    ref_m0 = {"B": parent_records["B"]["m0_mean"], "P": parent_records["P"]["m0_mean"]}
+    # The ceiling is max(NLL_B, NLL_P) + 0.5: it needs BOTH parents' NLLs, so a missing
+    # or non-finite value on either side makes it unavailable (Alden fold r3).
+    nll_ceiling = nll_ceiling_of(parent_records["B"].get("nll"),
+                                 parent_records["P"].get("nll"))
+    ref_m0 = {"B": parent_records["B"].get("m0_mean"),
+              "P": parent_records["P"].get("m0_mean")}
 
     # ------------------------------------------------------------ do-nothing checks
     checks = [("FWD-0", base, base, "B", "k=0 with B,B"),
@@ -1531,10 +1578,12 @@ def run_pair(args):
                 integrity_flags(rec, parent_records[ref], nll_ceiling, ref_m0[ref]))
             pilot_endpoint[name] = flags
             if flags.get("known") and flags.get("nll") is not None:
+                diff = flags.get("nll_minus_reference")
+                diff_text = (f"{diff:+.4f} vs {ref}" if diff is not None
+                             else f"vs {ref} unavailable")
                 print(f"[pilot] {name} integrity: NLL {flags['nll']:.4f} "
-                      f"({flags['nll_minus_reference']:+.4f} vs {ref}), mean m0 "
-                      f"{flags['m0_mean']:+.4f}; BROKEN={flags['broken']} "
-                      f"IMPAIRED={flags['impaired']}", flush=True)
+                      f"({diff_text}), mean m0 {flags['m0_mean']:+.4f}; "
+                      f"BROKEN={flags['broken']} IMPAIRED={flags['impaired']}", flush=True)
             else:
                 print(f"[pilot] {name} integrity: not certifiable "
                       f"({flags.get('reason')})", flush=True)

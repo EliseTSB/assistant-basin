@@ -625,9 +625,10 @@ def test_generation_records_must_agree(tmp_path):
     assert "different generation" in str(exc.value)
     rows2 = write_fixture(tmp_path / "ok")
     with rows2.open("a") as fh:
-        for _ in range(2):
-            fh.write(json.dumps({"kind": "PAIR-START", "pair": "instruct",
-                                 "pilot": False, "code_sha256": "0" * 64}) + "\n")
+        for pair in ("instruct", "sft"):
+            for _ in range(2):
+                fh.write(json.dumps({"kind": "PAIR-START", "pair": pair,
+                                     "pilot": False, "code_sha256": "0" * 64}) + "\n")
     card = score223.score(rows2, tmp_path / "ok_out")
     assert verdict(card, "223.1") == "held"
     with pytest.raises(SystemExit) as exc:
@@ -1832,3 +1833,284 @@ def test_withdrawal_with_fewer_than_two_readable_noise_seeds(tmp_path):
         "        too_few = False  # deliberate break: too-few clause removed")
     bad = broken.score(rows, tmp_path / "broken")
     assert verdict(bad, "223.1") == "held", bad["predictions"]["223.1"]["reason"]
+
+
+# ---------------------------------------------- fold round 3 (Alden's exact-code hold)
+
+def _healthy_integrity_emit(monkeypatch, mutate=None):
+    """Give every model a complete, finite MODEL-INTEGRITY receipt, then mutate.
+
+    A tiny random pilot's own receipts can legitimately be BROKEN or IMPAIRED by chance
+    (its mean m0 especially), which would make an endpoint test stop for the wrong
+    reason. Substituting a healthy receipt for every model and injecting exactly one
+    defect isolates the receipt rule under test; the rows, code checks and reset
+    receipt still run on the tiny model.
+    """
+    original = run223.RowStore.emit
+
+    def emit(self, row):
+        if row.get("kind") == "MODEL-INTEGRITY":
+            row["nll"] = 2.0
+            row["m0_mean"] = 1.0
+            row["mass"] = {frame: {"median": 0.5, "share_under_0.01": 0.0, "n": 12}
+                           for frame in run223.FRAMES}
+            if mutate is not None:
+                mutate(row.get("model"), row)
+        return original(self, row)
+
+    monkeypatch.setattr(run223.RowStore, "emit", emit)
+
+
+def test_pilot_and_scorer_share_the_same_receipt_rule():
+    """Alden fold r3 (1): ONE endpoint-receipt validation used by the pilot and the
+    scorer, not two rules that can drift."""
+    assert run223.receipt_problems is score223.receipt_problems
+    assert run223.endpoint_receipt_problems is score223.endpoint_receipt_problems
+
+
+def test_pilot_endpoint_receipt_missing_ap_stops_and_exits(tmp_path, monkeypatch):
+    """Alden fold r3 (1a): a healthy parent with an otherwise healthy FWD(16) endpoint
+    missing only AP's mass is not certifiable. The old pilot silently skipped the
+    missing frame median and certified it clean; now PAIR-DONE records the stop and the
+    run exits non-zero. REV(16) stays clean (the defect is targeted)."""
+    def drop_ap(model, row):
+        if model == "FWD-16":
+            row["mass"].pop("AP")
+
+    argv, out = _lean_pilot(tmp_path, monkeypatch, seed=101)
+    _healthy_integrity_emit(monkeypatch, drop_ap)
+    with pytest.raises(SystemExit) as exc:
+        run223.main(argv)
+    message = str(exc.value)
+    assert "STOP RULE" in message, message
+    rows = [json.loads(line) for line in (out / "rows.jsonl").read_text().splitlines()]
+    done = [r for r in rows if r.get("kind") == "PAIR-DONE"][-1]
+    ep = done["pilot_endpoint"]["FWD-16"]
+    assert ep["readable"] is False, ep
+    assert "AP" in ep["reason"], ep
+    assert done["pilot_endpoint"]["REV-16"]["readable"] is True, done["pilot_endpoint"]
+    assert done["pilot_stop_triggered"] is True
+    assert done["checks_passed"] is True
+
+
+def test_pilot_endpoint_receipt_healthy_control_is_clean(tmp_path, monkeypatch):
+    """Alden fold r3 (1c): the control for the stop tests. The same synthetic healthy
+    receipts the defect tests start from certify both k = 16 endpoints clean and the
+    pilot does not stop."""
+    argv, out = _lean_pilot(tmp_path, monkeypatch, seed=102)
+    _healthy_integrity_emit(monkeypatch)
+    assert run223.main(argv) == 0
+    rows = [json.loads(line) for line in (out / "rows.jsonl").read_text().splitlines()]
+    done = [r for r in rows if r.get("kind") == "PAIR-DONE"][-1]
+    assert done["pilot_stop_triggered"] is False
+    for name in ("FWD-16", "REV-16"):
+        ep = done["pilot_endpoint"][name]
+        assert ep["readable"] is True, ep
+        assert ep["reason"] == "clean", ep
+
+
+@pytest.mark.parametrize("defect,needle", [
+    ("nll", "non-finite nll"),
+    ("m0_mean", "non-finite m0"),
+    ("frame_medians", "non-finite mass"),
+])
+def test_pilot_endpoint_receipt_nonfinite_stops(tmp_path, monkeypatch, defect, needle):
+    """Alden fold r3 (1b): NaN NLL, NaN m0, and NaN frame medians are each not
+    certifiable, though `is None` let every one of them pass as clean before. Each
+    records the stop in PAIR-DONE and exits non-zero."""
+    def poison(model, row):
+        if model != "FWD-16":
+            return
+        if defect == "frame_medians":
+            for frame in run223.FRAMES:
+                row["mass"][frame]["median"] = float("nan")
+        else:
+            row[defect] = float("nan")
+
+    argv, out = _lean_pilot(tmp_path, monkeypatch, seed=111)
+    _healthy_integrity_emit(monkeypatch, poison)
+    with pytest.raises(SystemExit) as exc:
+        run223.main(argv)
+    assert "STOP RULE" in str(exc.value), str(exc.value)
+    rows = [json.loads(line) for line in (out / "rows.jsonl").read_text().splitlines()]
+    done = [r for r in rows if r.get("kind") == "PAIR-DONE"][-1]
+    ep = done["pilot_endpoint"]["FWD-16"]
+    assert ep["readable"] is False, ep
+    assert needle in ep["reason"], ep
+    assert done["pilot_endpoint"]["REV-16"]["readable"] is True, done["pilot_endpoint"]
+    assert done["pilot_stop_triggered"] is True
+
+
+def test_scorer_rejects_endpoint_receipt_missing_ap(tmp_path):
+    """Alden fold r3 (1d): the scorer already rejected an endpoint missing AP's mass;
+    this is the regression half of "the same bad receipts", so the pilot and scorer
+    agree on it."""
+    rows = write_fixture(tmp_path / "fixture", pairs=("instruct",))
+
+    def drop_ap(data):
+        for r in data:
+            if r.get("kind") == "MODEL-INTEGRITY" and r.get("model") == "FWD-16":
+                r["mass"].pop("AP")
+        return data
+
+    _rewrite_rows(rows, drop_ap)
+    card = score223.score(rows, tmp_path / "fixture")
+    fl = card["pairs"]["instruct"]["models"]["FWD-16"]["flags"]
+    assert fl["readable"] is False, fl
+    assert "no mass for AP" in fl["reason"], fl["reason"]
+    assert card["pairs"]["instruct"]["gate4"]["fwd"]["pass"] is False
+    assert verdict(card, "223.2") == "not read"
+
+
+@pytest.mark.parametrize("defect,needle", [
+    ("nll", "non-finite nll"),
+    ("m0_mean", "non-finite m0"),
+    ("mass", "non-finite mass for AP"),
+    ("second_parent_nll", "NLL ceiling is unavailable"),
+])
+def test_scorer_rejects_nonfinite_endpoint_receipts(tmp_path, defect, needle):
+    """Alden fold r3 (1d): the scorer rejected only `None`, so NaN NLL, NaN m0 and NaN
+    frame medians certified an endpoint clean. The `second_parent_nll` case poisons P's
+    NLL, which is not FWD(16)'s reference parent but is needed for the ceiling; the old
+    `max()` silently dropped the NaN and read the endpoint clean."""
+    rows = write_fixture(tmp_path / "fixture", pairs=("instruct",))
+
+    def poison(data):
+        for r in data:
+            if r.get("kind") != "MODEL-INTEGRITY":
+                continue
+            if defect == "second_parent_nll" and r.get("model") == "P":
+                r["nll"] = float("nan")
+            elif defect == "mass" and r.get("model") == "FWD-16":
+                r["mass"]["AP"]["median"] = float("nan")
+            elif defect in ("nll", "m0_mean") and r.get("model") == "FWD-16":
+                r[defect] = float("nan")
+        return data
+
+    _rewrite_rows(rows, poison)
+    card = score223.score(rows, tmp_path / "fixture")
+    fl = card["pairs"]["instruct"]["models"]["FWD-16"]["flags"]
+    assert fl["readable"] is False, fl
+    assert needle in fl["reason"], fl["reason"]
+    assert card["pairs"]["instruct"]["gate4"]["fwd"]["pass"] is False
+    assert verdict(card, "223.2") == "not read"
+
+
+@pytest.mark.parametrize("defect", ["nll", "m0_mean", "mass"])
+def test_w3_nonfinite_receipt_is_missing_not_clean(tmp_path, defect):
+    """Alden fold r3 (1): 223.W3's receipt test also checked `is None` only. A third
+    noise seed with a NaN NLL, NaN m0 or NaN frame median was called clean, so the
+    "two of three" count still read; a receipt that fails the shared rule is `missing`
+    and W3 is not read."""
+    overrides = {("instruct", "NOISE-REV-4-s1"): {"mass": {"U": 0.01}},
+                 ("instruct", "NOISE-REV-4-s2"): {"nll": 3.9}}
+    rows = write_fixture(tmp_path / "base", pairs=("instruct",), overrides=overrides)
+    assert verdict(score223.score(rows, tmp_path / "base"), "223.W3") == "held"
+
+    rows = write_fixture(tmp_path / "nan", pairs=("instruct",), overrides=overrides)
+
+    def poison(data):
+        for r in data:
+            if (r.get("kind") == "MODEL-INTEGRITY"
+                    and r.get("model") == "NOISE-REV-4-s3"):
+                if defect == "mass":
+                    r["mass"]["AP"]["median"] = float("nan")
+                else:
+                    r[defect] = float("nan")
+        return data
+
+    _rewrite_rows(rows, poison)
+    card = score223.score(rows, tmp_path / "nan")
+    seeds = {s["seed"]: s for s in card["predictions"]["223.W3"]["detail"]["seeds"]}
+    assert seeds[3]["outcome"] == "missing", seeds[3]
+    assert verdict(card, "223.W3") == "not read", card["predictions"]["223.W3"]["reason"]
+    assert "s3 missing" in card["predictions"]["223.W3"]["reason"]
+
+
+def _version(batch=8, device="cuda", dtype="float32", tf32_matmul=False,
+             tf32_cudnn=False, **overrides):
+    version = {"code_sha256": "a" * 64, "items_sha256": "b" * 64,
+               "first90_sha256": "c" * 64, "wikitext_sha256": "d" * 64,
+               "pins_sha256": "e" * 64, "tokenizer_sha256": "f" * 64,
+               "base_revision": "rev1", "post_revision": "rev2", "pair": "instruct",
+               "batch": batch, "device": device, "dtype": dtype,
+               "tf32_matmul": tf32_matmul, "tf32_cudnn": tf32_cudnn}
+    version.update(overrides)
+    return version
+
+
+def test_resume_refuses_changed_batch_device_or_numerics(tmp_path):
+    """Alden fold r3 (2): batch, device, dtype and both TF32 flags are part of the
+    version binding. A batch-8 CUDA TF32-off receipt resumed as batch-1 CPU TF32-on is
+    refused (the old VERSION_KEYS compared neither), while the same settings resume."""
+    for key in ("batch", "device", "dtype", "tf32_matmul", "tf32_cudnn"):
+        assert key in run223.VERSION_KEYS, key
+    out = tmp_path / "out"
+    first = _version()
+    store = run223.RowStore(out, first, pilot=False)
+    assert store.start(first) is True
+    store.close()
+    changed = _version(batch=1, device="cpu", tf32_matmul=True, tf32_cudnn=True)
+    with pytest.raises(SystemExit) as exc:
+        run223.RowStore(out, changed, pilot=False)
+    message = str(exc.value)
+    assert "another generation" in message, message
+    for fragment in ("batch", "device", "tf32_matmul", "tf32_cudnn"):
+        assert fragment in message, message
+    again = run223.RowStore(out, _version(), pilot=False)
+    assert again.start(_version()) is False, "the same settings must resume"
+
+
+def test_resume_of_real_rows_refuses_a_changed_batch(tmp_path, monkeypatch):
+    """Alden fold r3 (2): end to end, the replay uses today's `args.batch`; rows written
+    at batch 8 must not be resumed at batch 1, and the refusal happens before any
+    re-scoring (so no first-pass parity claim can be relabelled)."""
+    argv, out = _lean_pilot(tmp_path, monkeypatch, seed=121, batch=8)
+    _run_lean(argv)
+    calls = []
+    real = run223.score_model
+
+    def counting(*args, **kwargs):
+        calls.append(args)
+        return real(*args, **kwargs)
+
+    monkeypatch.setattr(run223, "score_model", counting)
+    argv1, out1 = _lean_pilot(tmp_path, monkeypatch, seed=121, batch=1)
+    assert out1 == out
+    with pytest.raises(SystemExit) as exc:
+        run223.main(argv1)
+    message = str(exc.value)
+    assert "another generation" in message, message
+    assert "batch" in message, message
+    assert calls == [], "a refused resume must not re-score anything"
+
+
+def test_check_generations_requires_hashes_and_start_info(tmp_path):
+    """Alden fold r3 (4): when an expected digest is given, a version record missing
+    `code_sha256` is refused (the old code skipped it), and the required PAIR-START and
+    PAIR-INFO records must both be present. The same file with both records and a
+    matching digest scores (control)."""
+    rows = write_fixture(tmp_path / "missing_hash", pairs=("instruct",))
+
+    def strip_code(data):
+        for r in data:
+            if r.get("kind") == "PAIR-INFO":
+                r.pop("code_sha256", None)
+        return data
+
+    _rewrite_rows(rows, strip_code)
+    with pytest.raises(SystemExit) as exc:
+        score223.score(rows, tmp_path / "missing_hash", expected_code_sha256="0" * 64)
+    assert "code_sha256" in str(exc.value), str(exc.value)
+
+    rows = write_fixture(tmp_path / "missing_start", pairs=("instruct",))
+    with pytest.raises(SystemExit) as exc:
+        score223.score(rows, tmp_path / "missing_start", expected_code_sha256="0" * 64)
+    assert "PAIR-START" in str(exc.value), str(exc.value)
+
+    rows = write_fixture(tmp_path / "ok", pairs=("instruct",))
+    with rows.open("a") as fh:
+        fh.write(json.dumps({"kind": "PAIR-START", "pair": "instruct", "pilot": False,
+                             "code_sha256": "0" * 64}) + "\n")
+    card = score223.score(rows, tmp_path / "ok", expected_code_sha256="0" * 64)
+    assert verdict(card, "223.1") == "held"

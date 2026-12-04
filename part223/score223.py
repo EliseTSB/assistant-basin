@@ -255,24 +255,141 @@ def sha256_file(path):
     return h.hexdigest()
 
 
+def finite_number(value):
+    """True for a real, finite JSON number (None, bools, NaN and infinities fail)."""
+    return (isinstance(value, (int, float)) and not isinstance(value, bool)
+            and math.isfinite(value))
+
+
+def receipt_problems(receipt):
+    """Why one MODEL-INTEGRITY record is not a complete receipt on its own, or [].
+
+    The fields the integrity flags and 223.W3's exception need: a finite `nll`, a finite
+    `m0_mean`, and a present and finite median pair mass for each of the four frames.
+    An absent value is named "no ...", a present non-finite one "non-finite ..."; the
+    old `is None` test let NaN through as clean (Alden fold r3). This is shared by the
+    runner (`run223.integrity_flags`) and the scorer (`Pair.flags`, `p_223_w3`).
+    """
+    if receipt is None:
+        return ["no integrity record"]
+    if not isinstance(receipt, dict):
+        return ["the integrity record is not an object"]
+    problems = []
+    nll = receipt.get("nll")
+    if nll is None:
+        problems.append("no nll")
+    elif not finite_number(nll):
+        problems.append("non-finite nll")
+    m0 = receipt.get("m0_mean")
+    if m0 is None:
+        problems.append("no m0")
+    elif not finite_number(m0):
+        problems.append("non-finite m0")
+    mass = receipt.get("mass")
+    mass = mass if isinstance(mass, dict) else {}
+    for frame in FRAMES:
+        entry = mass.get(frame)
+        median = entry.get("median") if isinstance(entry, dict) else None
+        if median is None:
+            problems.append(f"no mass for {frame}")
+        elif not finite_number(median):
+            problems.append(f"non-finite mass for {frame}")
+    return problems
+
+
+def nll_ceiling_of(nll_reference, nll_second_parent):
+    """max(reference, second parent) + 0.5, or None unless BOTH NLLs are finite.
+
+    The design's ceiling is max(NLL_B, NLL_P) + 0.5. The second parent is not the
+    endpoint's reference parent for one of the two sweeps, so passing only the
+    reference's NLL would silently drop it; a NaN on either side makes the ceiling
+    unavailable (Alden fold r3).
+    """
+    if not (finite_number(nll_reference) and finite_number(nll_second_parent)):
+        return None
+    return max(nll_reference, nll_second_parent) + 0.5
+
+
+def endpoint_receipt_problems(receipt, reference, nll_ceiling, ref_m0,
+                              reference_name=None):
+    """The ONE endpoint-receipt rule: why an endpoint cannot be certified, or [].
+
+    Used by `run223.integrity_flags` for the pilot k = 16 check and by this scorer
+    (`Pair.flags`, `p_223_w3`), so the two cannot drift. An endpoint receipt certifies
+    only when
+
+      * its own record is complete and finite (`receipt_problems`): a finite NLL and
+        m0 and a present, finite median pair mass for all four frames;
+      * its reference parent's record passes the same test and records a finite m0 > 0,
+        so the "below half the reference" test has a readable sign;
+      * the NLL ceiling is present and finite, which needs the OTHER parent's NLL too
+        (the ceiling is the max of both parents + 0.5, not the reference alone).
+
+    `reference_name` only labels the reason ("the reference parent B ...").
+    """
+    label = (f"the reference parent {reference_name}" if reference_name
+             else "the reference parent")
+    problems = list(receipt_problems(receipt))
+    if reference is None:
+        problems.append(f"{label} has no integrity record")
+    else:
+        ref_problems = receipt_problems(reference)
+        if ref_problems:
+            problems.append(f"{label} has an incomplete integrity record ("
+                            + "; ".join(ref_problems) + ")")
+        if not finite_number(ref_m0):
+            problems.append(f"{label} has no finite m0")
+        elif ref_m0 <= 0:
+            problems.append("the m0 impairment test is not readable (ref m0 ≤ 0)")
+    if not finite_number(nll_ceiling):
+        problems.append("the NLL ceiling is unavailable (B or P has no finite nll)")
+    return problems
+
+
 def check_generations(records, expected_code_sha256=None):
-    """Refuse generation records that disagree (DS F3).
+    """Refuse generation records that disagree (DS F3); bind the required records.
 
     The runner versions a run with a PAIR-START row carrying the runner's sha256, and
     PAIR-INFO repeats the same hash. A pair with more than one code_sha256 across those
     records mixes rows written by different code. When the scorer's own runner is
     available (or a hash is passed in), a record whose hash differs from it is refused
     too: rows scored under one generation of the reading code must not be read by another.
+
+    With an expected digest the binding records are required, not optional (Alden fold
+    r3): a PAIR-START or PAIR-INFO record with no `code_sha256` is refused instead of
+    being skipped, and every pair that carries a version record must carry BOTH kinds,
+    so a file written by an unknown generation cannot be scored as if it were this one.
     """
     codes = {}
+    kinds = {}
     for r in records:
         if r.get("kind") not in ("PAIR-START", "PAIR-INFO"):
             continue
         pair = r.get("pair")
+        if not pair:
+            if expected_code_sha256 is not None:
+                raise SystemExit(
+                    f"a {r.get('kind')} record carries no pair: the file cannot be "
+                    "bound to a runner generation; refusing to score it")
+            continue
+        kinds.setdefault(pair, set()).add(r.get("kind"))
         code = r.get("code_sha256")
-        if not pair or code is None:
+        if code is None:
+            if expected_code_sha256 is not None:
+                raise SystemExit(
+                    f"the {r.get('kind')} record for pair {pair!r} carries no "
+                    "code_sha256: the file cannot be bound to this runner's generation; "
+                    "refusing to score it")
             continue
         codes.setdefault(pair, set()).add(code)
+    if expected_code_sha256 is not None:
+        for pair, seen in sorted(kinds.items()):
+            missing = {"PAIR-START", "PAIR-INFO"} - seen
+            if missing:
+                raise SystemExit(
+                    f"the rows for pair {pair!r} have no "
+                    f"{' or '.join(sorted(missing))} record: the required generation "
+                    "records are missing; refusing to score it")
     for pair, hashes in sorted(codes.items()):
         if len(hashes) > 1:
             raise SystemExit(
@@ -444,24 +561,30 @@ class Pair:
                 if self.rows.get((model,) + key) is None]
 
     def record_problems(self, model):
-        """Why a MODEL-INTEGRITY record is not a complete receipt for 223.W3, or [].
+        """Why a MODEL-INTEGRITY record is not a complete receipt on its own, or [].
 
         The design's W3 exception needs "complete integrity receipts (all four frames'
         mass, NLL and m0 recorded)"; a seed without one is outcome `missing`, never clean
-        (DS F4)."""
-        rec = self.records.get(model)
-        if rec is None:
-            return ["no integrity record"]
-        problems = []
-        if rec.get("nll") is None:
-            problems.append("no nll")
-        if rec.get("m0_mean") is None:
-            problems.append("no m0")
-        mass = rec.get("mass") or {}
-        missing = [frame for frame in FRAMES if (mass.get(frame) or {}).get("median") is None]
-        if missing:
-            problems.append("no mass for " + ", ".join(missing))
-        return problems
+        (DS F4). The rule itself is the shared `receipt_problems`, which also rejects
+        non-finite values (Alden fold r3)."""
+        return receipt_problems(self.records.get(model))
+
+    def nll_ceiling(self):
+        """max(B, P) + 0.5 when both parents' NLLs are finite, else None.
+
+        Both parents are required: for one sweep the second parent is not the endpoint's
+        reference parent, and the old `max()` silently dropped its NaN (Alden fold r3).
+        """
+        return nll_ceiling_of((self.records.get("B") or {}).get("nll"),
+                              (self.records.get("P") or {}).get("nll"))
+
+    def endpoint_problems(self, model):
+        """The shared endpoint-receipt rule for a non-parent model; [] if it certifies."""
+        ref_name = self.entry(model).get("reference")
+        ref = self.records.get(ref_name) if ref_name else None
+        return endpoint_receipt_problems(
+            self.records.get(model), ref, self.nll_ceiling(),
+            (ref or {}).get("m0_mean"), reference_name=ref_name)
 
     def mass_regime(self):
         """The design's Weaver #3 flag: any k where D' changes sign in the same step as
@@ -494,9 +617,12 @@ class Pair:
         IMPAIRED (NLL above max(NLL_B, NLL_P) + 0.5, or mean m0 below half the
         reference parent's).
 
-        Fails closed (Vesper #30): a model is readable only if its own integrity record is
-        complete, its reference parent's record exists and is complete (a non-parent
-        model), and the NLL ceiling exists. A missing or partial receipt is never "clean".
+        Fails closed (Vesper #30; Alden fold r3): a model is readable only if its own
+        integrity receipt is complete and finite, its reference parent's receipt is
+        complete and finite with m0 > 0 (a non-parent model), and the NLL ceiling is
+        available from BOTH parents' finite NLLs. A missing, partial or non-finite
+        receipt is never "clean"; the rule is `endpoint_receipt_problems`, shared with
+        the pilot.
         """
         rec = self.records.get(model)
         entry = self.entry(model)
@@ -511,25 +637,24 @@ class Pair:
             for frame in FRAMES:
                 m = (rec.get("mass") or {}).get(frame, {}).get("median")
                 r = (ref.get("mass") or {}).get(frame, {}).get("median")
-                if m is None or r is None:
+                # A non-finite median is not a measurement: it is reported through the
+                # receipt problems below, never compared into a false BROKEN/clean.
+                if not (finite_number(m) and finite_number(r)):
                     continue
                 if r > 0 and m < 0.1 * r:
                     broken_frames.append({"frame": frame, "median": m,
                                           "reference_median": r,
                                           "ratio": (m / r) if r else None})
-        nll_b = (self.records.get("B") or {}).get("nll")
-        nll_p = (self.records.get("P") or {}).get("nll")
-        ceiling = (max(nll_b, nll_p) + 0.5
-                   if nll_b is not None and nll_p is not None else None)
+        ceiling = self.nll_ceiling()
         nll = rec.get("nll")
         m0 = rec.get("m0_mean")
         ref_m0 = (ref or {}).get("m0_mean")
-        impaired_nll = bool(ceiling is not None and nll is not None and nll > ceiling)
+        impaired_nll = bool(finite_number(ceiling) and finite_number(nll) and nll > ceiling)
         # The m0 test is "below half the reference parent's"; with a reference at or
         # below 0 the sign inverts and the test cannot be read (Vesper #30, bug 2b).
         # Parents have no reference, so the test does not apply to them.
-        m0_test_readable = True if ref is None else bool(ref_m0 is not None and ref_m0 > 0)
-        impaired_m0 = bool(ref is not None and m0_test_readable and m0 is not None
+        m0_test_readable = True if ref is None else bool(finite_number(ref_m0) and ref_m0 > 0)
+        impaired_m0 = bool(ref is not None and m0_test_readable and finite_number(m0)
                            and m0 < 0.5 * ref_m0)
         broken = bool(broken_frames)
         impaired = bool(impaired_nll or impaired_m0)
@@ -537,20 +662,16 @@ class Pair:
         if problems:
             unreadable.append("the integrity record is incomplete ("
                               + "; ".join(problems) + ")")
-        if model not in ("B", "P"):
-            if ref is None:
-                unreadable.append(f"the reference parent {ref_name} has no integrity "
-                                  "record")
-            else:
-                ref_problems = self.record_problems(ref_name)
-                if ref_problems:
-                    unreadable.append(
-                        f"the reference parent {ref_name} has an incomplete integrity "
-                        "record (" + "; ".join(ref_problems) + ")")
-        if ceiling is None:
-            unreadable.append("the NLL ceiling is unavailable (B or P has no nll)")
-        if ref is not None and not m0_test_readable:
-            unreadable.append("the m0 impairment test is not readable (ref m0 ≤ 0)")
+        if model in ("B", "P"):
+            if ceiling is None:
+                unreadable.append("the NLL ceiling is unavailable (B or P has no "
+                                  "finite nll)")
+        else:
+            # The shared endpoint rule names the reference parent and adds the ceiling
+            # and reference-m0 failures; its own-receipt problems are already above.
+            for problem in self.endpoint_problems(model):
+                if problem not in problems:
+                    unreadable.append(problem)
         readable = bool(not broken and not impaired and not unreadable)
         if broken:
             reason = "BROKEN in " + ", ".join(f["frame"] for f in broken_frames)
@@ -564,10 +685,10 @@ class Pair:
                 "impaired": impaired, "impaired_nll": impaired_nll,
                 "impaired_m0": impaired_m0, "m0_test_readable": m0_test_readable,
                 "nll": nll,
-                "nll_minus_reference": (nll - (ref or {}).get("nll"))
-                if nll is not None and ref and ref.get("nll") is not None else None,
+                "nll_minus_reference": (nll - ref.get("nll"))
+                if finite_number(nll) and ref is not None and finite_number(ref.get("nll")) else None,
                 "nll_ceiling": ceiling, "m0_mean": m0,
-                "m0_half_reference": 0.5 * ref_m0 if ref_m0 is not None else None,
+                "m0_half_reference": 0.5 * ref_m0 if finite_number(ref_m0) else None,
                 "receipt_problems": problems, "unreadable_reasons": unreadable,
                 "readable": readable, "reason": reason}
 
@@ -1338,9 +1459,11 @@ def p_223_w3(pair):
         model = f"NOISE-REV-{k}-s{s}"
         iv = pair.share_iv(model) if pair.valid(model) else None
         fl = pair.flags(model)
-        receipt = pair.record_problems(model)
-        # W3's exception needs complete integrity receipts; a seed with no record (or a
-        # record missing any frame's mass, nll or m0) is `missing`, never "clean" (DS F4).
+        receipt = pair.endpoint_problems(model)
+        # W3's exception needs a receipt that passes the shared endpoint rule; a seed
+        # with no record, a partial record, or a non-finite value (and a seed whose
+        # reference parent or the ceiling cannot back it) is `missing`, never "clean"
+        # (DS F4; Alden fold r3).
         if not pair.valid(model) or receipt:
             outcome = "missing"
         elif fl.get("broken"):
