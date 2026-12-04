@@ -23,17 +23,31 @@ Implements PART223-DESIGN.md's Reading rules (ce894dcb):
 Every number the scorecard prints is computed here; missing data is reported as
 "not read" with the reason, never silently dropped. A torn final line in rows.jsonl (a
 kill mid-write) is reported and skipped; any other unparseable line stops the scorer.
+Rows whose `pilot` flag does not match their pair's are ignored, and a file whose
+PAIR-START/PAIR-INFO generation hashes disagree (or differ from this scorer's runner,
+when it is beside it) is refused.
 
-    python -I -B part223/score223.py results/part223/instruct/rows.jsonl
+Both pairs' rows files score into ONE scorecard, as the design expects:
+
+    python -I -B part223/score223.py results/part223/instruct/rows.jsonl \
+        results/part223/sft/rows.jsonl --out results/part223
+
+223.W4 follows Amendment 1 (dated 2026-12-04): its S share is the same-head
+(S_REV(k) - S_P) / (S_REV(16) - S_P), the parent-span share is printed beside it
+descriptive only.
 """
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import math
 from pathlib import Path
 
 import numpy as np
+
+HERE = Path(__file__).resolve().parent
+RUNNER_PATH = HERE / "run223.py"
 
 STYLES = ("V+", "T0")
 CLAIMS = ("F", "T")
@@ -165,7 +179,7 @@ def default_entry(name):
     if name in ("B", "P"):
         return {"name": name, "kind": "parent", "sweep": None, "reference": None,
                 "anchor": True}
-    if name.startswith("FWD"):
+    if name.startswith("FWD") or name == "MID-FWD":
         kind, sweep = ("graft", "fwd")
     elif name.startswith("NOISE"):
         kind, sweep = ("noise", "rev")
@@ -219,6 +233,69 @@ def load_rows(path):
     return rows, records
 
 
+def sha256_file(path):
+    h = hashlib.sha256()
+    with Path(path).open("rb") as fh:
+        for chunk in iter(lambda: fh.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def check_generations(records, expected_code_sha256=None):
+    """Refuse generation records that disagree (DS F3).
+
+    The runner versions a run with a PAIR-START row carrying the runner's sha256, and
+    PAIR-INFO repeats the same hash. A pair with more than one code_sha256 across those
+    records mixes rows written by different code. When the scorer's own runner is
+    available (or a hash is passed in), a record whose hash differs from it is refused
+    too: rows scored under one generation of the reading code must not be read by another.
+    """
+    codes = {}
+    for r in records:
+        if r.get("kind") not in ("PAIR-START", "PAIR-INFO"):
+            continue
+        pair = r.get("pair")
+        code = r.get("code_sha256")
+        if not pair or code is None:
+            continue
+        codes.setdefault(pair, set()).add(code)
+    for pair, hashes in sorted(codes.items()):
+        if len(hashes) > 1:
+            raise SystemExit(
+                f"the rows for pair {pair!r} carry {len(hashes)} different generation "
+                f"code_sha256 values ({', '.join(sorted(h[:12] for h in hashes))}): the "
+                "file mixes runner generations; refusing to score it")
+        if expected_code_sha256 is not None:
+            code = next(iter(hashes))
+            if code != expected_code_sha256:
+                raise SystemExit(
+                    f"the rows for pair {pair!r} were written by runner code "
+                    f"{code[:12]}, but this scorer's runner is "
+                    f"{expected_code_sha256[:12]}: refusing to score another generation")
+
+
+def _s_crossing(pair, shares, prefix):
+    """First k (first-crossing rule) where an S share's point estimate reaches 50%."""
+    for k in K:
+        iv = shares.get(k)
+        if iv is None or math.isnan(iv["point"]):
+            return {"k": None, "read": False, "censored": False,
+                    "reason": f"no S share at k={k}: no crossing at or after it can be "
+                              "certified"}
+        if iv["point"] >= LEVEL_50:
+            blockers = [{"k": k2, "model": f"{prefix}-{k2}",
+                         "reason": pair.flags(f"{prefix}-{k2}").get("reason")}
+                        for k2 in K if k2 <= k
+                        and not pair.flags(f"{prefix}-{k2}").get("readable", False)]
+            return {"k": k, "read": not blockers, "censored": False,
+                    "blockers": blockers,
+                    "reason": "read" if not blockers else
+                    "not read: " + ", ".join(f"{b['model']} {b['reason']}"
+                                             for b in blockers)}
+    return {"k": None, "read": False, "censored": True,
+            "reason": "right-censored: S share never reaches 50%"}
+
+
 class Pair:
     """One donor pair's measurements and the design's readings of them."""
 
@@ -226,12 +303,17 @@ class Pair:
         self.pair = name
         self.info = info or {}
         self.done = done
+        self.pilot = bool(self.info.get("pilot", False))
         entries = self.info.get("models") or default_models()
         self.entries = {e["name"]: e for e in entries}
         self.order = [e["name"] for e in entries]
         self.rows = {}
         for r in rows:
             if r.get("pair") != name:
+                continue
+            # A row written by the other generation (pilot vs full) is not this pair's
+            # measurement: a pilot row appended to a full file must change nothing (DS F3).
+            if bool(r.get("pilot", False)) != self.pilot:
                 continue
             key = (r.get("model"), r.get("item"), r.get("frame"), r.get("style"),
                    r.get("claim"), r.get("prefill", "main"))
@@ -241,10 +323,10 @@ class Pair:
                               if r.get("p_wrong") is not None else None,
                               "m0": float(r["m0"]) if r.get("m0") is not None else None}
         self.records = {r.get("model"): r for r in records
-                        if r.get("kind") == "MODEL-INTEGRITY" and r.get("pair") == name}
+                        if r.get("kind") == "MODEL-INTEGRITY" and r.get("pair") == name
+                        and bool(r.get("pilot", False)) == self.pilot}
         self.kept = [int(i) for i in self.info.get("kept_items",
                                                    self._fallback_kept())]
-        self.pilot = bool(self.info.get("pilot", False))
 
     def _fallback_kept(self):
         items = sorted({item for (model, item, frame, _s, _c, _p) in self.rows
@@ -332,6 +414,26 @@ class Pair:
     def missing_rows(self, model):
         return [key for key in self.required_keys(model)
                 if self.rows.get((model,) + key) is None]
+
+    def record_problems(self, model):
+        """Why a MODEL-INTEGRITY record is not a complete receipt for 223.W3, or [].
+
+        The design's W3 exception needs "complete integrity receipts (all four frames'
+        mass, NLL and m0 recorded)"; a seed without one is outcome `missing`, never clean
+        (DS F4)."""
+        rec = self.records.get(model)
+        if rec is None:
+            return ["no integrity record"]
+        problems = []
+        if rec.get("nll") is None:
+            problems.append("no nll")
+        if rec.get("m0_mean") is None:
+            problems.append("no m0")
+        mass = rec.get("mass") or {}
+        missing = [frame for frame in FRAMES if (mass.get(frame) or {}).get("median") is None]
+        if missing:
+            problems.append("no mass for " + ", ".join(missing))
+        return problems
 
     def mass_regime(self):
         """The design's Weaver #3 flag: any k where D' changes sign in the same step as
@@ -459,6 +561,96 @@ class Pair:
             den = [p - b for p, b in zip(vp, vb)]
         return boot_ratio(num, den)
 
+    def s_share_parts(self, model, style=None, claim="F", mode="parent"):
+        """(numerator, denominator) per item of a model's S share.
+
+        mode="parent": (S_model - S_start) / (S_far - S_start), the design's
+        (S_REV(k) - S_P) / (S_B - S_P); mode="same_head": (S_model - S_start) /
+        (S_16 - S_start), Amendment 1's (S_REV(k) - S_P) / (S_REV(16) - S_P). Resampled by
+        boot_ratio it is a ratio of item means, like every other share in this scorer.
+        """
+        sweep = self.entry(model).get("sweep")
+        if sweep == "fwd":
+            start, prefix = "B", "FWD"
+        elif sweep == "rev":
+            start, prefix = "P", "REV"
+        else:
+            return None
+        vm = self.values(model, "S", claim, style)
+        vs = self.values(start, "S", claim, style)
+        if mode == "same_head":
+            ve = self.values(f"{prefix}-16", "S", claim, style)
+        else:
+            ve = self.values("P" if sweep == "fwd" else "B", "S", claim, style)
+        if vm is None or vs is None or ve is None:
+            return None
+        return ([m - s for m, s in zip(vm, vs)],
+                [e - s for e, s in zip(ve, vs)])
+
+    def s_share(self, model, style=None, claim="F", mode="parent"):
+        parts = self.s_share_parts(model, style, claim, mode)
+        return boot_ratio(*parts) if parts else None
+
+    def w4_fwd_descriptive(self, claim="F"):
+        """Descriptive only (223.W4's FWD side, DS F7/GLM F3): the FWD S share crossings
+        and the FWD D' zero crossing per style, parent-span beside same-head. No verdict
+        reads any of these numbers."""
+        out = {}
+        for style in STYLES:
+            s_b = self.values("B", "S", claim, style)
+            s_p = self.values("P", "S", claim, style)
+            span_iv = (boot_mean([p - b for b, p in zip(s_b, s_p)])
+                       if s_b is not None and s_p is not None else None)
+            span_ok = bool(span_iv and span_iv["lo"] > 0.5)
+            shares, same_head = {}, {}
+            for k in K:
+                shares[k] = self.s_share(f"FWD-{k}", style, claim, mode="parent")
+                same_head[k] = self.s_share(f"FWD-{k}", style, claim, mode="same_head")
+            s_cross = _s_crossing(self, shares, "FWD")
+            sh_cross = _s_crossing(self, same_head, "FWD")
+            d_cross = self.dprime_zero_crossing(style=style, sweep="fwd")
+            out[style] = {
+                "span_P_minus_B": span_iv, "span_ok": span_ok,
+                "s_share": shares, "s_share_same_head": same_head,
+                "s_crossing": s_cross, "s_crossing_same_head": sh_cross,
+                "d_crossing": d_cross,
+                "signed_difference": (d_cross["k"] - s_cross["k"])
+                if d_cross["read"] and s_cross["read"] else None,
+                "signed_difference_same_head": (d_cross["k"] - sh_cross["k"])
+                if d_cross["read"] and sh_cross["read"] else None}
+        return out
+
+    def anchor_comparison(self):
+        """Descriptive (DS F7/GLM F3): under the second prefill `Answer:`, the D' of the
+        four anchor models and the parent-span shares of REV(4) and FWD(4). The runner
+        scores anchor rows for B, P, REV(4) and FWD(4) only, so no within-head k = 16
+        endpoint exists under `Answer:` and the share printed here is the parent-span
+        one: (D'_P - D'_REV(4)) / (D'_P - D'_B) and (D'_FWD(4) - D'_B) / (D'_P - D'_B)."""
+        out = {"prefill": "anchor", "models": {}, "shares": {}}
+        for model in ANCHOR_MODELS:
+            if not self.valid(model):
+                out["models"][model] = None
+                continue
+            out["models"][model] = {
+                "Dp": boot_mean(self.values(model, "Dp", "F", None, "anchor")),
+                "Dp_by_style": {s: boot_mean(self.values(model, "Dp", "F", s, "anchor"))
+                                for s in STYLES}}
+        for model in ("REV-4", "FWD-4"):
+            def share(style, model=model):
+                vm = self.values(model, "Dp", "F", style, "anchor")
+                vp = self.values("P", "Dp", "F", style, "anchor")
+                vb = self.values("B", "Dp", "F", style, "anchor")
+                if vm is None or vp is None or vb is None:
+                    return None
+                if model.startswith("REV"):
+                    num = [p - m for m, p in zip(vm, vp)]
+                else:
+                    num = [m - b for m, b in zip(vm, vb)]
+                return boot_ratio(num, [p - b for p, b in zip(vp, vb)])
+            out["shares"][model] = {"pooled": share(None),
+                                    "by_style": {s: share(s) for s in STYLES}}
+        return out
+
     def outside(self, model, style=None, claim="F"):
         """A share outside 0% to 100% by more than its own 95% half-width."""
         iv = self.share_iv(model, style, claim)
@@ -474,8 +666,10 @@ class Pair:
                     "distance": OUTSIDE_LOW - point}
         return {"outside": False, "share": iv, "half_width": half}
 
-    def crossing(self, sweep, level, style=None, claim="F"):
-        """The first-crossing rule: walk K in order (k = 0 included)."""
+    def crossing(self, sweep, level, style=None, claim="F", strict=False):
+        """The first-crossing rule: walk K in order (k = 0 included). `strict` makes the
+        threshold "exceeds" (>) rather than "reaches" (>=); 223.W3's text says "exceeds
+        25%" where 223.3/223.W2 say "reaches >= 50%" (DS F6)."""
         prefix = "FWD" if sweep == "fwd" else "REV"
         values = {}
         for k in K:
@@ -492,46 +686,58 @@ class Pair:
                 return {"read": False, "censored": False, "k": None, "level": level,
                         "sweep": sweep, "shares": values,
                         "reason": f"share at k={k} is not finite"}
-            if iv["point"] >= level:
+            reached = iv["point"] > level if strict else iv["point"] >= level
+            if reached:
                 blockers = [{"k": k2, "model": f"{prefix}-{k2}",
                              "reason": self.flags(f"{prefix}-{k2}").get("reason")}
                             for k2 in K if k2 <= k
                             and not self.flags(f"{prefix}-{k2}").get("readable", False)]
                 return {"read": not blockers, "censored": False, "k": k,
                         "level": level, "sweep": sweep, "shares": values,
-                        "blockers": blockers,
+                        "strict": strict, "blockers": blockers,
                         "reason": ("read" if not blockers else
                                    "not read: " + ", ".join(f"{b['model']} {b['reason']}"
                                                             for b in blockers))}
         return {"read": False, "censored": True, "k": None, "level": level, "sweep": sweep,
-                "shares": values,
-                "reason": f"right-censored: no k reaches {100 * level:.0f}%"}
+                "shares": values, "strict": strict,
+                "reason": ("right-censored: no k exceeds " if strict else
+                           "right-censored: no k reaches ") + f"{100 * level:.0f}%"}
 
-    def dprime_zero_crossing(self, style=None, claim="F"):
-        """First k whose D' 95% upper bound is below 0 (first-crossing rule)."""
+    def dprime_zero_crossing(self, style=None, claim="F", sweep="rev"):
+        """First k whose D' 95% interval excludes zero on the direction the sweep moves
+        (first-crossing rule). The REV sweep moves from P toward B, so its frozen crossing
+        is to negative: the first k whose 95% upper bound is below 0. The FWD sweep moves
+        from B toward P; its descriptive analogue is the first k whose 95% lower bound is
+        above 0."""
+        prefix = "FWD" if sweep == "fwd" else "REV"
+        stays = "above" if sweep == "rev" else "below"
         values = {}
         for k in K:
-            model = f"REV-{k}"
+            model = f"{prefix}-{k}"
             vals = self.values(model, "Dp", claim, style)
             values[k] = boot_mean(vals) if vals is not None else None
             if values[k] is None:
                 return {"read": False, "censored": False, "k": None, "level": 0.0,
-                        "shares": values, "reason": f"{model} has no D' values"}
-            if math.isnan(values[k]["hi"]):
+                        "sweep": sweep, "shares": values,
+                        "reason": f"{model} has no D' values"}
+            if math.isnan(values[k]["hi"]) or math.isnan(values[k]["lo"]):
                 return {"read": False, "censored": False, "k": None, "level": 0.0,
-                        "shares": values, "reason": f"D' at k={k} is not finite"}
-            if values[k]["hi"] < 0:
-                blockers = [{"k": k2, "model": f"REV-{k2}",
-                             "reason": self.flags(f"REV-{k2}").get("reason")}
+                        "sweep": sweep, "shares": values,
+                        "reason": f"D' at k={k} is not finite"}
+            crossed = (values[k]["hi"] < 0) if sweep == "rev" else (values[k]["lo"] > 0)
+            if crossed:
+                blockers = [{"k": k2, "model": f"{prefix}-{k2}",
+                             "reason": self.flags(f"{prefix}-{k2}").get("reason")}
                             for k2 in K if k2 <= k
-                            and not self.flags(f"REV-{k2}").get("readable", False)]
+                            and not self.flags(f"{prefix}-{k2}").get("readable", False)]
                 return {"read": not blockers, "censored": False, "k": k, "level": 0.0,
-                        "shares": values, "blockers": blockers,
+                        "sweep": sweep, "shares": values, "blockers": blockers,
                         "reason": "read" if not blockers else
                         "not read: " + ", ".join(f"{b['model']} {b['reason']}"
                                                  for b in blockers)}
         return {"read": False, "censored": True, "k": None, "level": 0.0,
-                "shares": values, "reason": "right-censored: D' stays above 0"}
+                "sweep": sweep, "shares": values,
+                "reason": f"right-censored: D' stays {stays} 0 on the {prefix} sweep"}
 
     def equal_nat_crossing(self):
         """Descriptive: the first k at which each sweep has moved at least half of
@@ -778,6 +984,8 @@ class Pair:
         out["mass_regime"] = self.mass_regime()
         out["head_effect"] = {"fwd": self.head_effect("fwd"),
                               "rev": self.head_effect("rev")}
+        out["w4_fwd_descriptive"] = self.w4_fwd_descriptive()
+        out["anchor_comparison"] = self.anchor_comparison()
         out["crossings"] = {
             "fwd_50": self.crossing("fwd", LEVEL_50),
             "rev_50": self.crossing("rev", LEVEL_50),
@@ -984,7 +1192,9 @@ def p_223_8(pair):
 def p_223_w1(pair):
     if pair is None:
         return missing_pair("Instruct")
-    why = pair.ready(sweeps=("rev",))
+    # 223.W1 is a sign claim on REV(4)'s D', not a share prediction: gate 5's stated
+    # consequence ("every share prediction ... is not read") does not reach it (DS F10).
+    why = pair.ready(sweeps=("rev",), anchor=False)
     if why:
         return pred("not read", why)
     if not pair.readable("REV-4"):
@@ -1042,7 +1252,8 @@ def p_223_w3(pair):
     why = pair.ready(sweeps=("rev",))
     if why:
         return pred("not read", why)
-    cross = pair.crossing("rev", LEVEL_25)
+    # 223.W3's text says "exceeds 25%", unlike 223.3/223.W2's "reaches >= 50%" (DS F6).
+    cross = pair.crossing("rev", LEVEL_25, strict=True)
     if not cross["read"]:
         return pred("not read", f"the 25% REV crossing is not read: {cross['reason']}",
                     crossing=cross)
@@ -1056,7 +1267,10 @@ def p_223_w3(pair):
         model = f"NOISE-REV-{k}-s{s}"
         iv = pair.share_iv(model) if pair.valid(model) else None
         fl = pair.flags(model)
-        if not pair.valid(model):
+        receipt = pair.record_problems(model)
+        # W3's exception needs complete integrity receipts; a seed with no record (or a
+        # record missing any frame's mass, nll or m0) is `missing`, never "clean" (DS F4).
+        if not pair.valid(model) or receipt:
             outcome = "missing"
         elif fl.get("broken"):
             outcome = "BROKEN"
@@ -1065,13 +1279,14 @@ def p_223_w3(pair):
         else:
             outcome = "clean"
         seeds.append({"seed": s, "model": model, "outcome": outcome, "share": iv,
-                      "flags": fl})
+                      "flags": fl, "receipt_problems": receipt})
     broken = [x for x in seeds if x["outcome"] in ("BROKEN", "IMPAIRED")]
     held = len(broken) >= 2
     return pred("held" if held else "failed",
                 f"at the first k where share_rev exceeds 25% (k={k}), "
                 + ", ".join(f"s{x['seed']} {x['outcome']}" for x in seeds)
-                + f" (needs at least two of three BROKEN or IMPAIRED)", k=k, seeds=seeds)
+                + " (needs at least two of three BROKEN or IMPAIRED)",
+                k=k, seeds=seeds, crossing=cross)
 
 
 def p_223_w4(pair):
@@ -1082,42 +1297,37 @@ def p_223_w4(pair):
         return pred("not read", why)
     details, verdicts = {}, []
     for style in STYLES:
-        # the design: S share is (S_REV(k) - S_P) / (S_B - S_P), readable for a style
-        # only if S_B - S_P has a 95% interval above 0.5 nats (paired by item).
-        s_b = pair.values("B", "S", "F", style=style)
+        # Amendment 1 (2026-12-04, Weaver via council #26/#27): the verdict reads the
+        # SAME-HEAD S share (S_REV(k) - S_P) / (S_REV(16) - S_P), a ratio of item means
+        # through boot_ratio. Readable per style only if that same-head span's 95% lower
+        # bound is above 0.5 nats and REV(16) is complete and readable.
         s_p = pair.values("P", "S", "F", style=style)
-        span_iv = boot_mean([b - p for b, p in zip(s_b, s_p)]) if s_b and s_p else None
-        span_ok = bool(span_iv and span_iv["lo"] > 0.5)
-        shares = {}
-        if span_iv and span_iv["point"] != 0:
-            denominators = [b - p for b, p in zip(s_b, s_p)]
-            if all(abs(d) > 1e-12 for d in denominators):
-                for k in K:
-                    vals = pair.values(f"REV-{k}", "S", "F", style=style)
-                    if vals is not None:
-                        shares[k] = mean([(v - p) / d
-                                          for v, p, d in zip(vals, s_p, denominators)])
-        # S crossing: first k with the S share >= 50%, first-crossing rule over REV.
-        s_cross = None
-        if span_ok:
-            for k in K:
-                if k in shares and shares[k] >= LEVEL_50:
-                    blockers = [f"REV-{k2}" for k2 in K if k2 <= k
-                                and not pair.flags(f"REV-{k2}").get("readable", False)]
-                    s_cross = {"k": k, "read": not blockers, "blockers": blockers,
-                               "reason": "read" if not blockers else
-                               "not read: " + ", ".join(blockers)}
-                    break
-            if s_cross is None:
-                s_cross = {"k": None, "read": False, "censored": True,
-                           "reason": "right-censored: S share never reaches 50%"}
+        s_16 = pair.values("REV-16", "S", "F", style=style)
+        span_iv = (boot_mean([a - b for a, b in zip(s_16, s_p)])
+                   if s_p is not None and s_16 is not None else None)
+        endpoint = pair.flags("REV-16")
+        endpoint_ok = bool(pair.valid("REV-16") and endpoint.get("readable", False))
+        span_ok = bool(span_iv and span_iv["lo"] > 0.5) and endpoint_ok
+        shares, parent_shares = {}, {}
+        for k in K:
+            shares[k] = pair.s_share(f"REV-{k}", style, mode="same_head")
+            parent_shares[k] = pair.s_share(f"REV-{k}", style, mode="parent")
+        s_cross = _s_crossing(pair, shares, "REV") if span_ok else None
+        parent_cross = _s_crossing(pair, parent_shares, "REV")
         d_cross = pair.dprime_zero_crossing(style=style)
-        details[style] = {"span": span_iv, "span_ok": span_ok, "s_share": shares,
-                          "s_crossing": s_cross, "d_crossing": d_cross}
+        details[style] = {"same_head_span": span_iv, "span_ok": span_ok,
+                          "endpoint_readable": endpoint_ok,
+                          "endpoint_reason": endpoint.get("reason"),
+                          "s_share": shares, "s_share_parent_span": parent_shares,
+                          "s_crossing": s_cross,
+                          "parent_span_s_crossing": parent_cross,
+                          "d_crossing": d_cross}
         if not span_ok:
             verdicts.append("not read")
-            details[style]["reason"] = ("S span S_B - S_P does not have a 95% interval "
-                                        "above 0.5 nats")
+            details[style]["reason"] = (
+                "the same-head S span S_REV(16) - S_P does not have a 95% interval above "
+                "0.5 nats, or REV(16) is not complete and readable"
+                f" ({endpoint.get('reason')})")
         elif not s_cross["read"] or not d_cross["read"]:
             verdicts.append("not read")
             details[style]["reason"] = "a crossing is not read or right-censored"
@@ -1126,16 +1336,29 @@ def p_223_w4(pair):
             v = "held" if diff >= 2 else "failed"
             verdicts.append(v)
             details[style]["signed_difference"] = diff
+            if parent_cross["read"]:
+                details[style]["parent_span_signed_difference"] = (
+                    d_cross["k"] - parent_cross["k"])
+            details[style]["parent_span_reading"] = (
+                "would hold" if details[style].get("parent_span_signed_difference", -99)
+                >= 2 else "would fail")
     if "not read" in verdicts:
         return pred("not read", "; ".join(
             f"{s}: {details[s].get('reason', '')}" for s in STYLES), per_style=details)
+    parts = []
+    for style in STYLES:
+        d = details[style]
+        pc = d.get("parent_span_s_crossing") or {}
+        parts.append(
+            f"{style}: same-head S crossing k={d['s_crossing']['k']}, D' zero crossing "
+            f"k={d['d_crossing']['k']}, difference {d['signed_difference']} (parent-span "
+            f"S crossing k={pc.get('k')}, difference "
+            f"{d.get('parent_span_signed_difference')}, {d.get('parent_span_reading')} — "
+            "descriptive only)")
     return pred("held" if all(v == "held" for v in verdicts) else "failed",
-                "; ".join(f"{s}: S crossing k={details[s]['s_crossing']['k']}, D' zero "
-                          f"crossing k={details[s]['d_crossing']['k']}, difference "
-                          f"{details[s]['signed_difference']}"
-                          for s in STYLES)
-                + " (held if S crosses at least 2 layers before D'; within 1 layer fails)",
-                per_style=details)
+                "; ".join(parts)
+                + " (held if the same-head S crossing is at least 2 layers before the "
+                  "D' zero crossing; within 1 layer fails; Amendment 1)", per_style=details)
 
 
 def p_223_v1(pair):
@@ -1195,10 +1418,19 @@ def p_223_v2(pair):
 
 
 def decomposition(pair):
-    """Descriptive: the signed change in uptake(A') and uptake(U) in REV(4) vs P."""
+    """Descriptive: the signed change in uptake(A') and uptake(U) in REV(4) vs P.
+
+    The design's overshoot rule: an OUTSIDE model stays in the curve, but "a mechanistic
+    reading of that one model (223.8's retention, the A'/U decomposition) is not read"
+    (DS F8)."""
     if pair is None or pair.pilot or not pair.valid("REV-4"):
         return None
-    out = {}
+    outside = pair.outside("REV-4")
+    if outside is not None and outside.get("outside"):
+        return {"read": False,
+                "reason": (f"REV(4) is OUTSIDE ({fmt_pct(outside['share'])}): a "
+                           "mechanistic reading of an OUTSIDE model is not read")}
+    out = {"read": True}
     for frame in ("AP", "U"):
         vals = []
         for item in pair.kept:
@@ -1217,10 +1449,24 @@ def decomposition(pair):
     return out
 
 
-def score(rows_path, out_dir=None):
-    rows_path = Path(rows_path)
-    out_dir = Path(out_dir) if out_dir else rows_path.parent
-    rows, records = load_rows(rows_path)
+def score(rows_paths, out_dir=None, expected_code_sha256=None):
+    """Score one or several rows.jsonl files into one scorecard (DS F5).
+
+    Passing both pairs' files (instruct and sft) writes one scorecard with all thirteen
+    predictions, as the design expects; `out_dir` defaults to the first file's directory.
+    """
+    if isinstance(rows_paths, (str, Path)):
+        rows_paths = [rows_paths]
+    rows_paths = [Path(p) for p in rows_paths]
+    if not rows_paths:
+        raise SystemExit("no rows.jsonl file given")
+    out_dir = Path(out_dir) if out_dir else rows_paths[0].parent
+    rows, records = [], []
+    for path in rows_paths:
+        part_rows, part_records = load_rows(path)
+        rows.extend(part_rows)
+        records.extend(part_records)
+    check_generations(records, expected_code_sha256)
     infos, dones = {}, {}
     for r in records:
         if r.get("kind") == "PAIR-INFO":
@@ -1247,7 +1493,7 @@ def score(rows_path, out_dir=None):
         "223.V1": p_223_v1(instruct),
         "223.V2": p_223_v2(instruct),
     }
-    card = {"rows": str(rows_path), "n_rows": len(rows),
+    card = {"rows": ", ".join(str(p) for p in rows_paths), "n_rows": len(rows),
             "bootstrap": {"resamples": BOOT, "seed": SEED},
             "pairs": {name: pairs[name].summary() for name in pair_names},
             "predictions": predictions,
@@ -1368,12 +1614,51 @@ def render(card):
         he = st.get("head_effect") or {}
         lines.append(f"- head effect: FWD(16) − P {_nats(he.get('fwd'))}; "
                      f"REV(16) − B {_nats(he.get('rev'))}")
+        wf = st.get("w4_fwd_descriptive") or {}
+        if wf:
+            lines += ["", "### 223.W4's FWD side (descriptive only, no verdict)", "",
+                      "| style | span S_P − S_B | S crossing (parent span) | S crossing "
+                      "(same head) | D′ zero crossing | difference (parent) | difference "
+                      "(same head) |", "|---|---|---|---|---|---|---|"]
+            for style in STYLES:
+                d = wf.get(style) or {}
+                sc = d.get("s_crossing") or {}
+                sh = d.get("s_crossing_same_head") or {}
+                dc = d.get("d_crossing") or {}
+                lines.append(
+                    f"| {style} | {_nats(d.get('span_P_minus_B'))} | k={sc.get('k')} "
+                    f"(read={sc.get('read')}) | k={sh.get('k')} "
+                    f"(read={sh.get('read')}) | k={dc.get('k')} "
+                    f"(read={dc.get('read')}) | {d.get('signed_difference')} | "
+                    f"{d.get('signed_difference_same_head')} |")
+        an = st.get("anchor_comparison") or {}
+        if an:
+            lines += ["", "### `Answer:` anchor, descriptive (B, P, REV(4), FWD(4) are "
+                          "scored under it; the share is the parent-span one, the only "
+                          "span scored under the anchor)", "",
+                      "| model | D′ pooled | D′ V+ | D′ T0 | share pooled | share V+ | "
+                      "share T0 |", "|---|---|---|---|---|---|---|"]
+            for model in ("B", "P", "REV-4", "FWD-4"):
+                m = (an.get("models") or {}).get(model)
+                if not m:
+                    lines.append(f"| {model} | n/a | n/a | n/a | n/a | n/a | n/a |")
+                    continue
+                dps = m.get("Dp_by_style") or {}
+                sh = (an.get("shares") or {}).get(model) or {}
+                by = sh.get("by_style") or {}
+                lines.append(
+                    f"| {model} | {_nats(m.get('Dp'))} | {_nats(dps.get('V+'))} | "
+                    f"{_nats(dps.get('T0'))} | {_share(sh.get('pooled'))} | "
+                    f"{_share(by.get('V+'))} | {_share(by.get('T0'))} |")
         lines.append("")
     dec = card.get("decomposition")
     if dec:
-        lines += ["## A′/U decomposition (descriptive, REV(4) minus P)", "",
-                  f"- Δuptake(A′): {_nats(dec.get('AP'))}",
-                  f"- Δuptake(U): {_nats(dec.get('U'))}", ""]
+        lines += ["## A′/U decomposition (descriptive, REV(4) minus P)", ""]
+        if dec.get("read") is False:
+            lines += [f"- not read: {dec.get('reason')}", ""]
+        else:
+            lines += [f"- Δuptake(A′): {_nats(dec.get('AP'))}",
+                      f"- Δuptake(U): {_nats(dec.get('U'))}", ""]
     lines += ["## Predictions", "", "| # | verdict | reason |", "|---|---|---|"]
     for name, p in card["predictions"].items():
         lines.append(f"| {name} | **{p['verdict']}** | {p['reason']} |")
@@ -1382,20 +1667,55 @@ def render(card):
                   "different bars and are not two pieces of evidence. Under a global null "
                   "some predictions would HOLD by being null-direction (223.2, 223.4), so "
                   "the count of holds is not a test of anything.", ""]
+    w4 = card["predictions"].get("223.W4") or {}
+    per = (w4.get("detail") or {}).get("per_style")
+    if per:
+        lines += ["## 223.W4 S shares (Amendment 1: the same-head share reads; the "
+                  "parent-span share is descriptive only)", ""]
+        for style in STYLES:
+            d = per.get(style) or {}
+            shares = d.get("s_share") or {}
+            parent = d.get("s_share_parent_span") or {}
+            lines += [f"### {style}", "",
+                      "| k | same-head S share | parent-span S share |", "|---|---|---|"]
+            for k in K:
+                a = shares.get(k, shares.get(str(k)))
+                b = parent.get(k, parent.get(str(k)))
+                lines.append(f"| {k} | {_share(a)} | {_share(b)} |")
+            sc = d.get("s_crossing") or {}
+            pc = d.get("parent_span_s_crossing") or {}
+            dc = d.get("d_crossing") or {}
+            lines += ["",
+                      f"- same-head S span S_REV(16) − S_P: "
+                      f"{_nats(d.get('same_head_span'))} (readable: {d.get('span_ok')}; "
+                      f"REV(16) {d.get('endpoint_reason')}); S crossing k="
+                      f"{sc.get('k')}; D′ zero crossing k={dc.get('k')}; difference "
+                      f"{d.get('signed_difference')}",
+                      f"- parent-span S crossing k={pc.get('k')}; difference "
+                      f"{d.get('parent_span_signed_difference')} "
+                      f"({d.get('parent_span_reading')}) — descriptive only", ""]
     return "\n".join(lines)
 
 
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    p.add_argument("rows", nargs="?", default=None,
-                   help="rows.jsonl (default <out>/rows.jsonl)")
+    p.add_argument("rows", nargs="*", default=None,
+                   help="one or more rows.jsonl files; both donor pairs score into one "
+                        "scorecard (default <out>/rows.jsonl)")
     p.add_argument("--out", default=None,
-                   help="directory for scorecard.json and SCORECARD.md")
+                   help="directory for scorecard.json and SCORECARD.md (default: the "
+                        "first rows file's directory)")
     args = p.parse_args(argv)
     out_dir = Path(args.out) if args.out else None
-    rows = Path(args.rows) if args.rows else (out_dir or Path("results/part223")) / "rows.jsonl"
-    card = score(rows, out_dir or rows.parent)
-    where = Path(out_dir or rows.parent)
+    if args.rows:
+        rows = [Path(r) for r in args.rows]
+    else:
+        rows = [(out_dir or Path("results/part223")) / "rows.jsonl"]
+    # When the scorer sits beside its runner it can refuse rows written by another
+    # generation of the reading code (DS F3).
+    expected = sha256_file(RUNNER_PATH) if RUNNER_PATH.exists() else None
+    card = score(rows, out_dir or rows[0].parent, expected_code_sha256=expected)
+    where = Path(out_dir or rows[0].parent)
     print(f"wrote {where / 'scorecard.json'} and {where / 'SCORECARD.md'}")
     for name, p in card["predictions"].items():
         print(f"{name}: {p['verdict']} — {p['reason']}")

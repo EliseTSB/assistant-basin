@@ -16,22 +16,30 @@ where the design needed a reading I had to name.
   donor manifest, scores 13 forwards per model per kept item for the main prefill and (B,
   P, REV(4), FWD(4)) under `Answer:`, records the functional integrity data, runs the
   code checks, appends rows and takes the out-dir lock.
-- `part223/score223.py` — the scorer: reads `rows.jsonl` (measurement rows plus
-  `PAIR-INFO`, `PAIR-DONE` and `MODEL-INTEGRITY` records), writes `scorecard.json` and
-  `SCORECARD.md`. Implements D′, D and S per model per style with the paired percentile
+- `part223/score223.py` — the scorer: reads one or more `rows.jsonl` files (measurement
+  rows plus `PAIR-INFO`, `PAIR-DONE` and `MODEL-INTEGRITY` records) and writes ONE
+  `scorecard.json` and `SCORECARD.md`; it ignores rows whose `pilot` flag does not match
+  their pair's and refuses generation records that disagree or that were written by a
+  different runner. Implements D′, D and S per model per style with the paired percentile
   bootstrap (4,000 resamples, seed 223), within-head and parent-span shares, BROKEN,
   IMPAIRED, OUTSIDE, gates 1–5, the first-crossing rule, the sign rule, the equal-nat
   crossing, the per-seed withdrawal rule and 223.4, W3 with its exception and per-seed
   outcomes, 223.8's gate and binary rule, 223.V1/V2, and the descriptive A′/U
-  decomposition.
-- `part223/test_part223.py` — 29 pytest tests: scorer fixtures with verdicts known by
+  decomposition, the FWD-side W4 comparison and the `Answer:` anchor table.
+- `part223/test_part223.py` — 51 pytest tests: scorer fixtures with verdicts known by
   construction (including Alden's three red fixtures, each confirmed red by breaking the
   rule it guards), bootstrap-pairing and torn-line tests, tiny-model builder and end-to-end
-  smokes, and runner guard-rail tests.
+  smokes, runner guard-rail tests, and (fold round 1) the fixes' tests, the Amendment 1
+  fixture and seven frozen-rule pins each with a sabotage.
 - `part223/pins.json` — base `allenai/OLMo-2-0425-1B` @ `f83cd641d4f00954eb25c781e0ac360debb3239e`,
   SFT `0d85a3d0…`, Instruct `48d788ec…` (the full hashes from `part222/pins.json` where present).
-- `part223/wikitext-passages.json` was already present (50 strings); the runner validates
-  and hashes it, and the tests build their own 50-passage fixture.
+- `part223/wikitext-passages.json` is added by the build commit (it is not in any earlier
+  commit). It holds 50 held-out English passages of 128 tokens. Its strings match the raw
+  wikitext-103 test text: compared with the cached pre-tokenized wikitext-103-v1 split,
+  27 of 50 are strip-equal in order and the other 23 of 50 differ only where that split has
+  `<unk>` and the file has the raw word (e.g. "Menier") — consistent with the raw test
+  text rather than the pre-tokenized v1 split. The runner validates and hashes it, and
+  the tests build their own 50-passage fixture.
 
 ## Command lines on a Colab L4
 
@@ -78,14 +86,19 @@ python -I -B part223/run223.py --pair sft \
   --items part222/items.json --wikitext part223/wikitext-passages.json \
   --out results/part223/sft --device cuda --batch 8
 
-python -I -B part223/score223.py results/part223/instruct/rows.jsonl
-python -I -B part223/score223.py results/part223/sft/rows.jsonl
+python -I -B part223/score223.py \
+  results/part223/instruct/rows.jsonl results/part223/sft/rows.jsonl \
+  --out results/part223
 ```
 
-Each pair writes its own `rows.jsonl`; the scorer reads one file at a time and writes
-`scorecard.json` and `SCORECARD.md` beside it. A resume after a kill re-runs the code
-checks, skips rows already on disk and refuses to mix generations (code, items, first-90
-digest, wikitext, pins, tokenizer, both revisions).
+Each pair writes its own `rows.jsonl`. The scorer accepts several rows files and writes
+ONE scorecard (`scorecard.json` and `SCORECARD.md` in `--out`, default the first file's
+directory), so both pairs' thirteen predictions are read from one card. A resume after a
+kill re-runs the code checks, skips rows already on disk and refuses to mix generations
+(code, items, first-90 digest, wikitext, pins, tokenizer, both revisions). The scorer
+ignores rows whose `pilot` flag does not match their pair's and refuses generation
+records that disagree (more than one `code_sha256` for a pair, or one that differs from
+the runner beside it).
 
 ## Test runs and counts
 
@@ -99,6 +112,7 @@ All runs with `/home/elisepc/neuron-probe/.venv/bin/python -I -m pytest part223/
 | unit + builder (`-k "snapshot_must or wikitext_must or item_hashes or row_store or out_lock or graft_builder or row_matched_embedding"`) | **7 passed**, 0 failed, 4 s |
 | tiny end-to-end (`-k tiny_pilot_end_to_end`) | **1 passed**, 0 failed, 103 s |
 | sabotage (`-k tensor_not_copied`) | **1 passed**, 0 failed, 14 s |
+| fold round 1 full suite (2026-12-04, after the fixes and the 22 added tests) | **51 passed**, 0 failed, 390 s |
 
 The tiny end-to-end builds a 16-layer random OLMo 2 with the real 100,278-token vocabulary
 (64 hidden, 4 heads), saves two different seeds as the base and Instruct "parents" under
@@ -179,6 +193,25 @@ asserts the tracked file is unchanged.
    RULE: …` when it fires, and records `pilot_endpoint` in `PAIR-DONE`.
 10. **The mass-regime flag** (Weaver #3: a D′ sign change in the same step as a ≥10× change
     in median answer mass) is computed and printed descriptively; no prediction reads it.
+11. **223.W4's FWD-side crossing (descriptive).** The design asks for "the same comparison
+    on FWD … printed, descriptive only" without defining a FWD zero crossing. D′ on FWD
+    moves from B's negative value toward P's positive one, so the descriptive analogue
+    used is the first k whose D′ 95% lower bound is above 0 (the REV rule mirrored); no
+    verdict reads it, and both the parent-span and same-head S crossings are printed.
+12. **The `Answer:` shares are parent-span.** The runner scores the second prefill only
+    for B, P, REV(4) and FWD(4), so no within-head k = 16 endpoint exists under `Answer:`;
+    the descriptive shares printed there are (D′_P − D′_REV(4)) / (D′_P − D′_B) and
+    (D′_FWD(4) − D′_B) / (D′_P − D′_B).
+13. **223.W3's noise-seed receipts.** The design names `missing` as a per-seed outcome and
+    requires complete integrity receipts; a seed whose record lacks any frame's mass, nll
+    or m0 is `missing` and cannot count toward the two broken seeds.
+14. **223.W4 follows Amendment 1 (dated 2026-12-04, registered on public main
+    separately).** The design text at ce894dcb reads W4's S share on the parent span; the
+    amendment makes the verdict read the same-head share `(S_REV(k) − S_P) /
+    (S_REV(16) − S_P)`, gates a style on that same-head span's 95% lower bound (> 0.5
+    nats) and REV(16)'s readability, and keeps the parent-span share as a descriptive
+    print with its own crossing and "would hold / would fail" line. `score223.py` follows
+    the amendment.
 
 ## Deviations from the brief I could not avoid
 

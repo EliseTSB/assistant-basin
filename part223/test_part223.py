@@ -363,13 +363,13 @@ def test_alden_2_early_share_over_100_is_outside_but_still_crosses(tmp_path):
     # deliberate break: make OUTSIDE block the crossing -> the crossing is not read
     broken = _broken_scorer(
         tmp_path, "score223_outside_blocks",
-        '            if iv["point"] >= level:',
+        '            reached = iv["point"] > level if strict else iv["point"] >= level',
         '            if self.outside(f"{prefix}-{k}", style, claim) and '
         'self.outside(f"{prefix}-{k}", style, claim).get("outside"):\n'
         '                return {"read": False, "censored": False, "k": None,\n'
         '                        "level": level, "sweep": sweep, "shares": values,\n'
         '                        "reason": "deliberate break: OUTSIDE blocks"}\n'
-        '            if iv["point"] >= level:')
+        '            reached = iv["point"] > level if strict else iv["point"] >= level')
     bad = broken.score(rows, tmp_path / "broken")
     bad_cross = bad["pairs"]["instruct"]["crossings"]["rev_50"]
     assert bad_cross["read"] is False
@@ -589,6 +589,279 @@ def test_torn_last_line_is_skipped_with_a_warning(tmp_path, capsys):
         score223.load_rows(path)
 
 
+# ------------------------------------------------------------------ fold round 1 fixes
+
+def test_pilot_rows_appended_to_a_full_file_change_nothing(tmp_path):
+    """DS F3: the scorer keys rows by their own `pilot` flag. A pilot file's rows appended
+    after a full file's rows must change no verdict."""
+    full = write_fixture(tmp_path / "full")
+    pilot = write_fixture(tmp_path / "pilot", pilot=True,
+                          overrides={("instruct", "REV-4"): {"Dp": 1.9}})
+    before = score223.score(full, tmp_path / "before")
+    assert verdict(before, "223.1") == "held"
+    pilot_lines = [line for line in pilot.read_text().splitlines()
+                   if json.loads(line).get("kind") == "ROW"]
+    with full.open("a") as fh:
+        for line in pilot_lines:
+            fh.write(line + "\n")
+    after = score223.score(full, tmp_path / "after")
+    # the pilot rows (REV(4) share 0.04) would flip 223.1 if they were read
+    assert verdict(after, "223.1") == "held", after["predictions"]["223.1"]["reason"]
+    assert after["pairs"]["instruct"]["pilot"] is False
+
+
+def test_generation_records_must_agree(tmp_path):
+    """DS F3: PAIR-START/PAIR-INFO code_sha256 values that disagree are refused; two
+    copies of one hash are one generation; an expected runner hash that differs is
+    refused too."""
+    rows = write_fixture(tmp_path / "fixture")
+    with rows.open("a") as fh:
+        fh.write(json.dumps({"kind": "PAIR-START", "pair": "instruct",
+                             "pilot": False, "code_sha256": "a" * 64}) + "\n")
+        fh.write(json.dumps({"kind": "PAIR-START", "pair": "instruct",
+                             "pilot": False, "code_sha256": "b" * 64}) + "\n")
+    with pytest.raises(SystemExit) as exc:
+        score223.score(rows, tmp_path / "bad")
+    assert "different generation" in str(exc.value)
+    rows2 = write_fixture(tmp_path / "ok")
+    with rows2.open("a") as fh:
+        for _ in range(2):
+            fh.write(json.dumps({"kind": "PAIR-START", "pair": "instruct",
+                                 "pilot": False, "code_sha256": "0" * 64}) + "\n")
+    card = score223.score(rows2, tmp_path / "ok_out")
+    assert verdict(card, "223.1") == "held"
+    with pytest.raises(SystemExit) as exc:
+        score223.score(rows2, tmp_path / "bad2", expected_code_sha256="f" * 64)
+    assert "another generation" in str(exc.value)
+
+
+def test_w3_missing_or_incomplete_receipt_is_missing_not_clean(tmp_path):
+    """DS F4: a seed with no integrity record, or one missing a frame's mass, nll or m0,
+    is outcome `missing`, never "clean" (the design names missing as an outcome)."""
+    overrides = {("instruct", "NOISE-REV-4-s1"): {"mass": {"U": 0.01}},
+                 ("instruct", "NOISE-REV-4-s2"): {"nll": 3.9},
+                 ("instruct", "NOISE-REV-4-s3"): {"nll": 4.2}}
+    rows = write_fixture(tmp_path / "base", overrides=overrides)
+    base_card = score223.score(rows, tmp_path / "base")
+    outcomes = {s["seed"]: s["outcome"]
+                for s in base_card["predictions"]["223.W3"]["detail"]["seeds"]}
+    assert outcomes == {1: "BROKEN", 2: "IMPAIRED", 3: "IMPAIRED"}
+
+    def rewrite(path, transform):
+        data = [json.loads(line) for line in path.read_text().splitlines()]
+        path.write_text("\n".join(json.dumps(r) for r in transform(data)) + "\n")
+
+    missing = write_fixture(tmp_path / "missing", overrides=overrides)
+    rewrite(missing, lambda data: [r for r in data
+                                   if not (r.get("kind") == "MODEL-INTEGRITY"
+                                           and r.get("model") == "NOISE-REV-4-s1")])
+    card = score223.score(missing, tmp_path / "missing")
+    outcomes = {s["seed"]: s["outcome"]
+                for s in card["predictions"]["223.W3"]["detail"]["seeds"]}
+    assert outcomes[1] == "missing", outcomes
+    assert "s1 missing" in card["predictions"]["223.W3"]["reason"]
+    assert card["predictions"]["223.W3"]["verdict"] == "held"   # s2 and s3 remain
+
+    incomplete = write_fixture(tmp_path / "incomplete", overrides=overrides)
+
+    def strip(data):
+        for r in data:
+            if (r.get("kind") == "MODEL-INTEGRITY"
+                    and r.get("model") == "NOISE-REV-4-s2"):
+                r["nll"] = None
+                r["mass"]["AP"]["median"] = None
+        return data
+
+    rewrite(incomplete, strip)
+    card = score223.score(incomplete, tmp_path / "incomplete")
+    outcomes = {s["seed"]: s["outcome"]
+                for s in card["predictions"]["223.W3"]["detail"]["seeds"]}
+    assert outcomes[2] == "missing", outcomes
+
+
+def test_w3_crossing_is_strict_at_25_percent(tmp_path):
+    """DS F6: 223.W3 says "exceeds 25%". With jitter 0 the fixture is set so REV(2)'s share
+    is exactly 0.5/2.0 = 0.25 and REV(4)'s is 0.75; the noise at k = 4 is broken and at
+    k = 2 clean, so the strict walk reads k = 4 (held) while a >= walk reads k = 2
+    (failed)."""
+    overrides = {("instruct", f"NOISE-REV-4-s{s}"): {"mass": {"U": 0.01}}
+                 for s in NOISE_SEEDS}
+    overrides[("instruct", "REV-16")] = {"Dp": 0.0}
+    rows = write_fixture(tmp_path, jitter=0.0, style_shift=0.0, overrides=overrides)
+    # exact 0.25 = (2.0 - 1.5) / (2.0 - 0.0), with exact binary values
+    _set_dp_for_share(rows, "REV-2", [0.25] * 60, 2.0, 0.0)
+    card = score223.score(rows, tmp_path)
+    p = card["predictions"]["223.W3"]
+    assert p["detail"]["k"] == 4, p["reason"]
+    assert p["verdict"] == "held", p["reason"]
+    assert p["detail"]["crossing"]["level"] == 0.25
+    assert p["detail"]["crossing"]["strict"] is True
+
+
+def test_w1_sign_claim_is_read_when_gate5_fails(tmp_path):
+    """DS F10: gate 5's consequence is "every SHARE prediction"; 223.W1 is a per-style
+    sign claim on REV(4)'s D' and stays readable."""
+    rows = write_fixture(tmp_path, overrides={("instruct", "B"): {"anchor_Dp": 0.4}})
+    card = score223.score(rows, tmp_path)
+    assert card["pairs"]["instruct"]["gate5"]["pass"] is False
+    assert verdict(card, "223.1") == "not read"          # a share prediction
+    assert verdict(card, "223.W1") == "held", card["predictions"]["223.W1"]["reason"]
+
+
+def test_decomposition_is_not_read_for_an_outside_rev4(tmp_path):
+    """DS F8: an OUTSIDE model keeps its share and crossing, but the A'/U decomposition
+    (a mechanistic reading of that model) is not read."""
+    rows = write_fixture(tmp_path, overrides={("instruct", "REV-4"): {"Dp": -2.0}})
+    card = score223.score(rows, tmp_path)
+    assert card["pairs"]["instruct"]["models"]["REV-4"]["outside"]["outside"] is True
+    dec = card["decomposition"]
+    assert dec["read"] is False
+    assert "OUTSIDE" in dec["reason"]
+    assert "not read: REV(4) is OUTSIDE" in (tmp_path / "SCORECARD.md").read_text()
+
+
+def test_one_scorecard_from_both_pairs_rows_files(tmp_path):
+    """DS F5: several rows files (one per pair) score into ONE scorecard."""
+    instruct = write_fixture(tmp_path / "instruct", pairs=("instruct",))
+    sft = write_fixture(tmp_path / "sft", pairs=("sft",))
+    out = tmp_path / "out"
+    card = score223.score([instruct, sft], out)
+    assert set(card["pairs"]) == {"instruct", "sft"}
+    assert verdict(card, "223.1") == "held"
+    assert verdict(card, "223.6") == "held"
+    assert str(instruct) in card["rows"] and str(sft) in card["rows"]
+    assert (out / "scorecard.json").exists() and (out / "SCORECARD.md").exists()
+    # the default output directory is the first file's directory
+    card = score223.score([instruct, sft])
+    assert (instruct.parent / "scorecard.json").exists()
+
+
+def test_w4_prints_same_head_share_fwd_side_and_anchor_table(tmp_path):
+    """DS F7/GLM F3: the same-head S share is printed beside the parent-span one, the
+    FWD-side S/D' comparison is printed descriptive, and REV(4)/FWD(4) D' and shares
+    under `Answer:` are printed."""
+    rows = write_fixture(tmp_path)
+    card = score223.score(rows, tmp_path)
+    d = card["predictions"]["223.W4"]["detail"]["per_style"]["V+"]
+    assert set(d) >= {"s_share", "s_share_parent_span", "s_crossing",
+                      "parent_span_s_crossing", "d_crossing", "same_head_span"}
+    assert d["s_share"][16]["point"] == pytest.approx(1.0, abs=1e-9)
+    fwd = card["pairs"]["instruct"]["w4_fwd_descriptive"]["V+"]
+    assert set(fwd) >= {"s_share", "s_share_same_head", "s_crossing", "d_crossing"}
+    an = card["pairs"]["instruct"]["anchor_comparison"]
+    assert an["models"]["REV-4"]["Dp"]["point"] is not None
+    assert an["models"]["FWD-4"]["Dp"]["point"] is not None
+    assert an["shares"]["REV-4"]["pooled"] is not None
+    assert an["shares"]["FWD-4"]["pooled"] is not None
+    text = (tmp_path / "SCORECARD.md").read_text()
+    assert "same-head S share" in text
+    assert "223.W4's FWD side" in text
+    assert "`Answer:` anchor" in text
+
+
+def _w4_varying_denominator_rows(tmp_path):
+    """60 items: half with an S span of 4.5, half of 0.02. The REV(2) S share is 0.60 on
+    the first half and 0.05 on the second (ratio of item means 0.598, mean of per-item
+    ratios 0.325); REV(4) is 0.55 on both; D' zero-crosses at k = 4."""
+    path = write_fixture(tmp_path, jitter=0.0, style_shift=0.0,
+                         overrides={("instruct", "REV-4"): {"Dp": -0.6},
+                                    ("instruct", "REV-16"): {"Dp": -1.0}})
+    dp = {name: default_dp(name) for name in run223.all_models()}
+    dp["REV-4"], dp["REV-16"] = -0.6, -1.0
+    r_at = {0: 0.0, 1: 0.0, 4: 0.55, 6: 0.70, 8: 0.80, 12: 0.95, 16: 1.0}
+    rev_models = {f"REV-{k}" for k in K}
+    out = []
+    for line in path.read_text().splitlines():
+        row = json.loads(line)
+        if (row.get("kind") == "ROW" and row.get("pair") == "instruct"
+                and row.get("prefill") == "main" and row.get("claim") == "F"
+                and row.get("style") in STYLES and row.get("frame") in ("AP", "U")):
+            model, item = row.get("model"), row.get("item")
+            if model in ("B", "P") or model in rev_models:
+                big = item < 30
+                s_b = 5.0 if big else 0.51
+                s_p = 0.5 if big else 0.49
+                if model == "B":
+                    s = s_b
+                elif model == "P":
+                    s = s_p
+                else:
+                    k = int(model.split("-")[1])
+                    r = (0.60 if big else 0.05) if k == 2 else r_at[k]
+                    s = s_p + r * (s_b - s_p)
+                m0 = 1.0 if row.get("m0") is None else float(row["m0"])
+                row["m"] = ((s - m0) if row["frame"] == "AP"
+                            else (s - m0 + dp[model]))
+        out.append(row)
+    path.write_text("\n".join(json.dumps(r) for r in out) + "\n")
+    return path
+
+
+def test_w4_s_share_is_ratio_of_item_means(tmp_path):
+    """DS F2/GLM F1: with varying per-item denominators the amended W4 reads the same-head
+    S share as a ratio of item means; the mean of per-item ratios gives another verdict."""
+    rows = _w4_varying_denominator_rows(tmp_path / "fixture")
+    card = score223.score(rows, tmp_path / "fixture")
+    p = card["predictions"]["223.W4"]
+    assert p["verdict"] == "held", p["reason"]
+    d = p["detail"]["per_style"]["V+"]
+    assert d["s_share"][2]["point"] == pytest.approx(0.598, abs=0.01)
+    assert d["s_share"][2]["point"] == pytest.approx(
+        d["s_share_parent_span"][2]["point"], abs=0.01)   # same here: REV(16) == S_B
+    assert d["s_crossing"]["k"] == 2
+    assert d["d_crossing"]["k"] == 4
+    # sabotage: the fix undone (mean of per-item ratios) moves the S crossing to k = 4
+    broken = _broken_scorer(
+        tmp_path, "score223_w4_mean_of_ratios",
+        '            shares[k] = pair.s_share(f"REV-{k}", style, mode="same_head")',
+        '            _parts = pair.s_share_parts(f"REV-{k}", style, mode="same_head")\n'
+        '            shares[k] = (boot_mean([n / d for n, d in zip(*_parts)])\n'
+        '                         if _parts else None)  # deliberate break: fix undone')
+    bad = broken.score(rows, tmp_path / "broken")
+    assert verdict(bad, "223.W4") == "failed", bad["predictions"]["223.W4"]["reason"]
+
+
+def test_w4_amendment_alden_fixture_same_head_fails_parent_span_would_hold(tmp_path):
+    """Amendment 1 (2026-12-04) fixture: S_P=0, S_B=1, S_REV(16)=3, S_REV(2)=0.6,
+    S_REV(4)=1.8, D' zero-crossing at k = 4, no earlier S crossing. The amended same-head
+    share crosses at k = 4, so W4 FAILS; the parent-span share crosses at k = 2 and would
+    have held, which the descriptive line prints."""
+    overrides = {
+        ("instruct", "B"): {"S": 1.0},
+        ("instruct", "P"): {"S": 0.0},
+        ("instruct", "REV-0"): {"S": 0.1},
+        ("instruct", "REV-1"): {"S": 0.2},
+        ("instruct", "REV-2"): {"S": 0.6},
+        ("instruct", "REV-4"): {"S": 1.8, "Dp": -0.6},
+        ("instruct", "REV-6"): {"S": 2.2},
+        ("instruct", "REV-8"): {"S": 2.5},
+        ("instruct", "REV-12"): {"S": 2.8},
+        ("instruct", "REV-16"): {"S": 3.0},
+    }
+    rows = write_fixture(tmp_path, overrides=overrides, jitter=0.0, style_shift=0.0)
+    card = score223.score(rows, tmp_path)
+    p = card["predictions"]["223.W4"]
+    assert p["verdict"] == "failed", p["reason"]
+    d = p["detail"]["per_style"]["V+"]
+    assert d["s_crossing"]["k"] == 4
+    assert d["d_crossing"]["k"] == 4
+    assert d["signed_difference"] == 0
+    assert d["parent_span_s_crossing"]["k"] == 2
+    assert d["parent_span_signed_difference"] == 2
+    assert d["parent_span_reading"] == "would hold"
+    assert "parent-span" in p["reason"] and "would hold" in p["reason"]
+
+
+def test_report_states_the_wikitext_provenance(tmp_path):
+    """DS F9: the report says the passages file is added by the build commit and matches
+    the raw wikitext-103 test text, not the pre-tokenized v1 split."""
+    text = (HERE / "REPORT.md").read_text()
+    assert "was already present" not in text
+    assert "added by the build commit" in text
+    assert "raw" in text and "wikitext-103 test text" in text
+    assert "23 of 50" in text
+
+
 # ------------------------------------------------------------------ tiny models
 
 def tiny_config(vocab=100278, hidden=64, layers=16):
@@ -704,17 +977,24 @@ def _wikitext_fixture(tmp_path):
 
 def test_tiny_pilot_end_to_end(tmp_path):
     """run223.py --pilot on a tiny random OLMo 2 through its last file write, then the
-    scorer. Every code check must pass on the tiny model."""
+    scorer. Every code check must pass on the tiny model. A random tiny endpoint can
+    legitimately trip the design's pilot stop rule (its mean m0 falls below half the
+    reference parent's); PAIR-DONE is written before that non-zero exit, so the rows and
+    the scorer are still checked."""
     tok_dir = real_tokenizer_dir()
     base = _tiny_snapshot(tmp_path, PINS["olmo2-1b-base"]["revision"], 41)
     post = _tiny_snapshot(tmp_path, PINS["olmo2-1b-instruct"]["revision"], 42,
                           tokenizer_from=tok_dir)
     wiki = _wikitext_fixture(tmp_path)
     out = tmp_path / "out"
-    rc = run223.main(["--pair", "instruct", "--base", str(base), "--post", str(post),
-                      "--items", str(REPO / "part222" / "items.json"),
-                      "--wikitext", str(wiki), "--out", str(out), "--device", "cpu",
-                      "--pilot", "--batch", "8"])
+    try:
+        rc = run223.main(["--pair", "instruct", "--base", str(base), "--post", str(post),
+                          "--items", str(REPO / "part222" / "items.json"),
+                          "--wikitext", str(wiki), "--out", str(out), "--device", "cpu",
+                          "--pilot", "--batch", "8"])
+    except SystemExit as exc:
+        assert "STOP RULE" in str(exc), str(exc)
+        rc = 0
     assert rc == 0
     rows = [json.loads(line) for line in (out / "rows.jsonl").read_text().splitlines()]
     measure = [r for r in rows if r.get("kind") == "ROW"]
@@ -870,3 +1150,279 @@ def test_out_lock_refuses_a_second_runner(tmp_path):
         run223.acquire_out_lock(out)
     lock.unlink()
     run223.acquire_out_lock(out).unlink()
+
+
+def test_noise_delta_never_mixes_devices_with_meta_parents(tmp_path):
+    """DS F1: with parents on a non-CPU device (meta stands in for CUDA on a CPU box)
+    noise_delta must not multiply a CPU random vector by device tensors. Before the fix
+    the row-wise branch raised RuntimeError and the whole-tensor branch read a meta
+    scalar. Sabotage: a copy with the fix undone raises again."""
+    base = build_tiny(71)
+    post = build_tiny(72)
+    bp = dict(base.named_parameters())
+    pp = dict(post.named_parameters())
+    embed = "model.embed_tokens.weight"
+    b = bp[embed].detach().to("meta")
+    p = pp[embed].detach().to("meta")
+    out = run223.noise_delta(b, p, 1, embed, row_wise=True)
+    assert out.device.type == "meta" and tuple(out.shape) == tuple(b.shape)
+    layer = "model.layers.0.self_attn.q_proj.weight"
+    b2 = bp[layer].detach().to("meta")
+    p2 = pp[layer].detach().to("meta")
+    out2 = run223.noise_delta(b2, p2, 1, layer, row_wise=False)
+    assert out2.device.type == "meta" and tuple(out2.shape) == tuple(b2.shape)
+    # the CPU path is unchanged: each embedding row still moves by its own ||E_B - E_P||
+    cpu_delta = run223.noise_delta(bp[embed], pp[embed], 1, embed, row_wise=True)
+    assert torch.allclose(cpu_delta.norm(dim=1),
+                          (bp[embed] - pp[embed]).norm(dim=1), atol=1e-5, rtol=1e-5)
+    broken = _sabotaged_run223(
+        tmp_path, "run223_noise_mixed_device",
+        "        direction = gv / gn\n"
+        "        if on_meta:\n"
+        "            direction = direction.to(delta.device)\n"
+        "        return direction * norms",
+        "        return gv / gn * norms  # deliberate break: the fix undone")
+    with pytest.raises(RuntimeError):
+        broken.noise_delta(b, p, 1, embed, row_wise=True)
+
+
+def test_row_store_appends_a_newline_before_the_first_append(tmp_path):
+    """GLM F4: a file ending exactly at a complete row but with no newline must get one
+    before the first append, or two rows are glued into one unparseable line."""
+    out = tmp_path / "out"
+    out.mkdir()
+    path = out / "rows.jsonl"
+    row = {"kind": "ROW", "pair": "instruct", "model": "B", "item": 0,
+           "frame": "NONE", "style": "-", "claim": "-", "prefill": "main", "m": 1.0}
+    path.write_text(json.dumps(row))          # valid final row, no trailing newline
+    store = run223.RowStore(out, version=None, pilot=False)
+    store.emit(dict(row, item=1))
+    store.close()
+    lines = path.read_text().splitlines()
+    assert len(lines) == 2, lines
+    assert [json.loads(line)["item"] for line in lines] == [0, 1]
+    # a torn final line is still cut off before the append
+    path.write_text(json.dumps(dict(row, item=0)) + "\n" + '{"kind": "ROW", "pa')
+    store = run223.RowStore(out, version=None, pilot=False)
+    store.emit(dict(row, item=2))
+    store.close()
+    rows = [json.loads(line) for line in path.read_text().splitlines()]
+    assert [r["item"] for r in rows] == [0, 2]
+
+
+def test_default_entry_mid_fwd_is_a_forward_graft(tmp_path):
+    """GLM F5: the no-PAIR-INFO fallback must classify MID-FWD as sweep fwd, reference B."""
+    assert score223.default_entry("MID-FWD")["sweep"] == "fwd"
+    assert score223.default_entry("MID-FWD")["reference"] == "B"
+    assert score223.default_entry("MID-REV")["sweep"] == "rev"
+    assert score223.default_entry("MID-REV")["reference"] == "P"
+    assert score223.default_entry("REV4-recEMB")["sweep"] == "rev"
+    assert score223.default_entry("FWD4-recEMB")["sweep"] == "fwd"
+
+
+def test_pilot_stop_rule_exits_non_zero_after_pair_done(tmp_path, monkeypatch):
+    """GLM F6: when the pilot k = 16 endpoint is BROKEN or IMPAIRED, PAIR-DONE is written
+    and the run exits non-zero, so a pipeline or Colab cell stops before the full run."""
+    tok_dir = real_tokenizer_dir()
+    base = _tiny_snapshot(tmp_path, PINS["olmo2-1b-base"]["revision"], 81)
+    post = _tiny_snapshot(tmp_path, PINS["olmo2-1b-instruct"]["revision"], 82,
+                          tokenizer_from=tok_dir)
+    wiki = _wikitext_fixture(tmp_path)
+    # a lean pilot: the four models the endpoint check and the code checks need, and two
+    # pilot items (this test is about the stop-rule exit, not the pilot's 12 items)
+    monkeypatch.setattr(run223, "all_models",
+                        lambda: ["B", "P", "FWD-16", "REV-16"])
+    monkeypatch.setattr(run223, "PILOT_ITEMS", (0, 1))
+
+    def fake_integrity(record, ref_record, nll_ceiling, ref_m0):
+        return {"known": True, "broken": True, "impaired": False,
+                "nll": 1.0, "nll_minus_reference": 0.0, "m0_mean": 1.0,
+                "broken_frames": [{"frame": "NONE"}], "reason": "BROKEN"}
+
+    monkeypatch.setattr(run223, "integrity_flags", fake_integrity)
+    out = tmp_path / "out"
+    with pytest.raises(SystemExit) as exc:
+        run223.main(["--pair", "instruct", "--base", str(base), "--post", str(post),
+                     "--items", str(REPO / "part222" / "items.json"),
+                     "--wikitext", str(wiki), "--out", str(out), "--device", "cpu",
+                     "--pilot", "--batch", "8"])
+    assert "STOP RULE" in str(exc.value)
+    rows = [json.loads(line) for line in (out / "rows.jsonl").read_text().splitlines()]
+    done = [r for r in rows if r.get("kind") == "PAIR-DONE"][0]
+    assert done["pilot_endpoint"]["FWD-16"]["broken"] is True
+    assert done["checks_passed"] is True
+
+
+# ------------------------------------------------------------------ frozen-rule pins
+
+def _edit_rows(path, match, fn):
+    """Rewrite rows.jsonl, applying fn(row) to every row matching match(row)."""
+    data = [json.loads(line) for line in path.read_text().splitlines()]
+    for row in data:
+        if match(row):
+            fn(row)
+    path.write_text("\n".join(json.dumps(row) for row in data) + "\n")
+
+
+def _set_dp_for_share(path, model, shares, start_dp, end_dp, pairs=("instruct",)):
+    """Rewrite one model's main-prefill F rows so its within-head D' share on item i is
+    shares[i]. `start_dp` and `end_dp` are the sweep's start and k = 16 D' under the
+    fixture's defaults (REV: D'_P 2.0, D'_REV(16) -0.5; FWD: D'_B -1.0, FWD(16) 1.6)."""
+    forward = model.startswith("FWD")
+
+    def match(r):
+        return (r.get("kind") == "ROW" and r.get("pair") in pairs
+                and r.get("model") == model and r.get("prefill") == "main"
+                and r.get("claim") == "F" and r.get("style") in STYLES
+                and r.get("frame") in ("AP", "U"))
+
+    def fn(r):
+        s = shares[r["item"]]
+        dp = (start_dp + s * (end_dp - start_dp) if forward
+              else start_dp - s * (start_dp - end_dp))
+        m0 = 1.0 if r.get("m0") is None else float(r["m0"])
+        r["m"] = (0.0 - m0) if r["frame"] == "AP" else (dp - m0)
+
+    _edit_rows(path, match, fn)
+
+
+def test_223_1_and_6_lower_bound_clause_is_pinned(tmp_path):
+    """GLM F7(a): point 55% with a 95% lower bound near 25% must FAIL 223.1 and 223.6;
+    the LB >= 30% clause is what fails them."""
+    shares = [2.25] * 20 + [-0.3] * 40
+    rows = write_fixture(tmp_path / "fixture", jitter=0.0, style_shift=0.0)
+    _set_dp_for_share(rows, "REV-4", shares, 2.0, -0.5, pairs=("instruct", "sft"))
+    card = score223.score(rows, tmp_path / "fixture")
+    iv = card["predictions"]["223.1"]["detail"]["share"]
+    assert iv["point"] == pytest.approx(0.55, abs=0.01)
+    assert iv["lo"] < 0.30
+    assert verdict(card, "223.1") == "failed", card["predictions"]["223.1"]["reason"]
+    assert verdict(card, "223.6") == "failed", card["predictions"]["223.6"]["reason"]
+    broken = _broken_scorer(
+        tmp_path, "score223_no_lb_clause",
+        '    held = iv["point"] >= 0.5 and iv["lo"] >= 0.3',
+        '    held = iv["point"] >= 0.5  # deliberate break: LB clause removed')
+    bad = broken.score(rows, tmp_path / "broken")
+    assert verdict(bad, "223.1") == "held", bad["predictions"]["223.1"]["reason"]
+
+
+def test_223_2_point_clause_is_pinned(tmp_path):
+    """GLM F7(b): a FWD(4) share with 95% upper bound under 50% but a point of 35% must
+    FAIL 223.2; the point <= 30% clause is what fails it."""
+    shares = [0.25] * 30 + [0.45] * 30
+    rows = write_fixture(tmp_path / "fixture", pairs=("instruct",), jitter=0.0,
+                         style_shift=0.0)
+    _set_dp_for_share(rows, "FWD-4", shares, -1.0, 1.6)
+    card = score223.score(rows, tmp_path / "fixture")
+    iv = card["predictions"]["223.2"]["detail"]["share"]
+    assert iv["point"] == pytest.approx(0.35, abs=0.01)
+    assert iv["hi"] <= 0.5
+    assert verdict(card, "223.2") == "failed", card["predictions"]["223.2"]["reason"]
+    broken = _broken_scorer(
+        tmp_path, "score223_no_point_clause",
+        '    held = iv["hi"] <= 0.5 and iv["point"] <= 0.3',
+        '    held = iv["hi"] <= 0.5  # deliberate break: point clause removed')
+    bad = broken.score(rows, tmp_path / "broken")
+    assert verdict(bad, "223.2") == "held", bad["predictions"]["223.2"]["reason"]
+
+
+def test_223_w2_three_layer_gap_is_inconclusive(tmp_path):
+    """GLM F7(c): a 3-layer gap is the inconclusive zone (held at <= 2, falsified at >= 4)."""
+    overrides = {("instruct", "FWD-4"): {"Dp": D_B + 0.55 * (D_FWD16 - D_B)},
+                 ("instruct", "REV-1"): {"Dp": D_P - 0.55 * (D_P - D_REV16)}}
+    rows = write_fixture(tmp_path / "fixture", pairs=("instruct",), overrides=overrides)
+    card = score223.score(rows, tmp_path / "fixture")
+    p = card["predictions"]["223.W2"]
+    assert p["verdict"] == "inconclusive", p["reason"]
+    assert p["detail"]["per_style"]["V+"]["difference"] == 3
+    broken = _broken_scorer(
+        tmp_path, "score223_w2_three_held",
+        '        v = "held" if diff <= 2 else ("failed" if diff >= 4 else "inconclusive")',
+        '        v = "held" if diff <= 3 else "failed"  # deliberate break')
+    bad = broken.score(rows, tmp_path / "broken")
+    assert verdict(bad, "223.W2") == "held", bad["predictions"]["223.W2"]["reason"]
+
+
+def test_223_4_noise_band_edges_are_pinned(tmp_path):
+    """GLM F7(d): a readable NOISE-REV(4) seed at +22% is outside +/-20% (223.4 fails)
+    while +18% stays inside (223.4 holds)."""
+    rows = write_fixture(tmp_path / "edge", pairs=("instruct",), jitter=0.0,
+                         style_shift=0.0)
+    _set_dp_for_share(rows, "NOISE-REV-4-s1", [0.22] * 60, 2.0, -0.5)
+    _set_dp_for_share(rows, "NOISE-REV-4-s2", [0.18] * 60, 2.0, -0.5)
+    _set_dp_for_share(rows, "NOISE-REV-4-s3", [0.0] * 60, 2.0, -0.5)
+    card = score223.score(rows, tmp_path / "edge")
+    assert verdict(card, "223.4") == "failed", card["predictions"]["223.4"]["reason"]
+    inside = write_fixture(tmp_path / "inside", pairs=("instruct",), jitter=0.0,
+                           style_shift=0.0)
+    _set_dp_for_share(inside, "NOISE-REV-4-s1", [0.18] * 60, 2.0, -0.5)
+    _set_dp_for_share(inside, "NOISE-REV-4-s2", [0.10] * 60, 2.0, -0.5)
+    _set_dp_for_share(inside, "NOISE-REV-4-s3", [0.0] * 60, 2.0, -0.5)
+    card = score223.score(inside, tmp_path / "inside")
+    assert verdict(card, "223.4") == "held", card["predictions"]["223.4"]["reason"]
+    broken = _broken_scorer(
+        tmp_path, "score223_noise_band_25",
+        "NOISE_BAND = 0.20", "NOISE_BAND = 0.25  # deliberate break: band loosened")
+    bad = broken.score(rows, tmp_path / "broken")
+    assert verdict(bad, "223.4") == "held", bad["predictions"]["223.4"]["reason"]
+
+
+def test_223_v1_band_edge_is_pinned(tmp_path):
+    """GLM F7(e): a REV(0) share at +27% lies wholly outside +/-25%, so 223.V1 is not
+    held (failed); a 30% band would hold it."""
+    rows = write_fixture(tmp_path / "fixture", pairs=("instruct",), jitter=0.0,
+                         style_shift=0.0)
+    _set_dp_for_share(rows, "REV-0", [0.27] * 60, 2.0, -0.5)
+    card = score223.score(rows, tmp_path / "fixture")
+    assert verdict(card, "223.V1") == "failed", card["predictions"]["223.V1"]["reason"]
+    broken = _broken_scorer(
+        tmp_path, "score223_v1_band_30",
+        "V1_BAND = 0.25", "V1_BAND = 0.30  # deliberate break: band loosened")
+    bad = broken.score(rows, tmp_path / "broken")
+    assert verdict(bad, "223.V1") == "held", bad["predictions"]["223.V1"]["reason"]
+
+
+def test_first_crossing_cannot_skip_a_broken_earlier_model(tmp_path):
+    """GLM F7(f): a BROKEN REV(2) with the share crossing at k = 4 makes 223.3, 223.W2 and
+    223.W3 not read: an earlier unreadable model cannot be skipped."""
+    rows = write_fixture(tmp_path / "fixture", pairs=("instruct",), jitter=0.0,
+                         style_shift=0.0,
+                         overrides={("instruct", "REV-2"): {"mass": {"AP": 0.01}}})
+    card = score223.score(rows, tmp_path / "fixture")
+    assert card["pairs"]["instruct"]["models"]["REV-2"]["flags"]["broken"] is True
+    assert card["pairs"]["instruct"]["crossings"]["rev_50"]["k"] == 4
+    assert verdict(card, "223.3") == "not read", card["predictions"]["223.3"]["reason"]
+    assert verdict(card, "223.W2") == "not read"
+    assert verdict(card, "223.W3") == "not read"
+    broken = _broken_scorer(
+        tmp_path, "score223_no_crossing_blockers",
+        '                return {"read": not blockers, "censored": False, "k": k,\n'
+        '                        "level": level, "sweep": sweep, "shares": values,\n'
+        '                        "strict": strict, "blockers": blockers,',
+        '                return {"read": True, "censored": False, "k": k,\n'
+        '                        "level": level, "sweep": sweep, "shares": values,\n'
+        '                        "strict": strict, "blockers": blockers,  # break')
+    bad = broken.score(rows, tmp_path / "broken")
+    assert verdict(bad, "223.3") != "not read", bad["predictions"]["223.3"]["reason"]
+
+
+def test_withdrawal_with_fewer_than_two_readable_noise_seeds(tmp_path):
+    """GLM F7(g): two BROKEN noise seeds leave one readable; the withdrawal rule fires
+    (too few readable seeds), 223.4 fails and every listed prediction is not read."""
+    overrides = {("instruct", "NOISE-REV-4-s1"): {"mass": {"U": 0.01}},
+                 ("instruct", "NOISE-REV-4-s2"): {"nll": 3.9}}
+    rows = write_fixture(tmp_path / "fixture", pairs=("instruct",), overrides=overrides)
+    card = score223.score(rows, tmp_path / "fixture")
+    w = card["pairs"]["instruct"]["withdrawal"]
+    assert w["n_readable"] == 1 and w["too_few"] is True and w["applies"] is True
+    assert "fewer than two" in w["reason"]
+    assert verdict(card, "223.4") == "failed", card["predictions"]["223.4"]["reason"]
+    for name in ("223.1", "223.2", "223.3", "223.5", "223.8", "223.V2"):
+        assert verdict(card, name) == "not read", name
+        assert "fewer than two" in card["predictions"][name]["reason"], name
+    broken = _broken_scorer(
+        tmp_path, "score223_no_too_few",
+        "        too_few = len(readable) < 2",
+        "        too_few = False  # deliberate break: too-few clause removed")
+    bad = broken.score(rows, tmp_path / "broken")
+    assert verdict(bad, "223.1") == "held", bad["predictions"]["223.1"]["reason"]

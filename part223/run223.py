@@ -555,20 +555,35 @@ def noise_seed_base(seed, tensor):
 def noise_delta(base_t, post_t, seed, tensor, row_wise):
     """A random direction whose norm matches ||B - P||: whole-tensor by default, and ROW
     BY ROW for the embedding (the design's Vesper #20 rule: a whole-tensor vector would
-    smear the delta over ~100k rare rows and move `<|assistant|>` far less than REV(k))."""
+    smear the delta over ~100k rare rows and move `<|assistant|>` far less than REV(k)).
+
+    The direction is drawn on the CPU with a CPU generator, and the delta is moved to the
+    CPU before the arithmetic, so no operand mixes devices; `build_graft` moves the
+    returned delta to the parameter's device. A meta tensor has no data to move to the
+    CPU, so there the CPU direction is moved to the tensor's device instead and the
+    arithmetic stays single-device (meta is the CPU-box stand-in for CUDA in the tests)."""
     delta = base_t.float() - post_t.float()
+    on_meta = delta.device.type == "meta"
+    if not on_meta:
+        delta = delta.cpu()
     g = torch.Generator(device="cpu").manual_seed(noise_seed_base(seed, tensor))
     if row_wise:
         norms = delta.norm(dim=1, keepdim=True)
         gv = torch.randn(delta.shape, generator=g, dtype=torch.float32)
         gn = gv.norm(dim=1, keepdim=True)
         gn = torch.where(gn > 0, gn, torch.ones_like(gn))
-        return gv / gn * norms
-    n = float(delta.norm())
+        direction = gv / gn
+        if on_meta:
+            direction = direction.to(delta.device)
+        return direction * norms
     gv = torch.randn(delta.numel(), generator=g, dtype=torch.float32)
+    direction = gv / float(gv.norm())
+    if on_meta:
+        return (direction.to(delta.device) * delta.norm()).view_as(delta)
+    n = float(delta.norm())
     if n == 0.0:
         return torch.zeros_like(delta)
-    return (gv / float(gv.norm()) * n).view_as(delta)
+    return (direction * n).view_as(delta)
 
 
 def build_graft(base, post, name, device):
@@ -812,10 +827,15 @@ class RowStore:
         self.has_rows = False
         self.fh = None
         self.torn_at = None
+        # A kill between a complete row and its newline leaves a valid final line that
+        # splitlines() reads cleanly; the next append must write the missing newline
+        # first or it glues two rows into one unparseable line (GLM F4).
+        self.needs_newline = False
         if self.path.exists():
             text = self.path.read_text()
             lines = text.splitlines()
             ends_with_newline = text.endswith("\n")
+            self.needs_newline = bool(text) and not ends_with_newline
             flags = set()
             for idx, line in enumerate(lines):
                 line = line.strip()
@@ -830,6 +850,7 @@ class RowStore:
                         print(f"[resume] WARNING: {self.path} ends in a torn line; it is cut "
                               f"off at byte {self.torn_at} before the next row is written",
                               flush=True)
+                        self.needs_newline = False
                         break
                     raise RunnerError(
                         f"{self.path} line {idx + 1} is not valid JSON ({exc}); only a torn "
@@ -908,6 +929,10 @@ class RowStore:
                     fh.truncate(self.torn_at)
                 self.torn_at = None
             self.fh = self.path.open("a")
+            if self.needs_newline:
+                self.fh.write("\n")
+                self.fh.flush()
+                self.needs_newline = False
         self.fh.write(json.dumps(row) + "\n")
         self.fh.flush()
         if row.get("kind") == "ROW":
@@ -1297,6 +1322,7 @@ def run_pair(args):
 
     # ------------------------------------------------------- pilot endpoint check
     pilot_endpoint = {}
+    pilot_stop = []
     if pilot:
         for name, ref in (("FWD-16", "B"), ("REV-16", "P")):
             rec = store.records.get(name)
@@ -1306,10 +1332,11 @@ def run_pair(args):
                   f"({flags['nll_minus_reference']:+.4f} vs {ref}), mean m0 "
                   f"{flags['m0_mean']:+.4f}; BROKEN={flags['broken']} "
                   f"IMPAIRED={flags['impaired']}", flush=True)
-        bad = [n for n, f in pilot_endpoint.items() if f["broken"] or f["impaired"]]
-        if bad:
-            print(f"[pilot] STOP RULE: {' and '.join(bad)} is BROKEN or IMPAIRED on the "
-                  "pilot; PART223-DESIGN.md says the full run does not start", flush=True)
+        pilot_stop = [n for n, f in pilot_endpoint.items() if f["broken"] or f["impaired"]]
+        if pilot_stop:
+            print(f"[pilot] STOP RULE: {' and '.join(pilot_stop)} is BROKEN or IMPAIRED on "
+                  "the pilot; PART223-DESIGN.md says the full run does not start; exiting "
+                  "non-zero after writing PAIR-DONE", flush=True)
         else:
             print("[pilot] endpoint check passed: neither k = 16 endpoint is BROKEN or "
                   "IMPAIRED on the pilot", flush=True)
@@ -1331,6 +1358,14 @@ def run_pair(args):
     print(f"[done] pair {pair}: {len(kept)} items, {forwards.n} forwards in {seconds:.0f}s "
           f"({forwards.n / forwards.seconds if forwards.seconds else 0:.2f} forwards/s)",
           flush=True)
+    if pilot_stop:
+        # The design's stopping rule: if FWD(16) or REV(16) is BROKEN or IMPAIRED on the
+        # pilot the full run does not start (GLM F6). PAIR-DONE is already on disk, so
+        # the record survives; the non-zero exit is what stops a pipeline or Colab cell.
+        raise RunnerError(
+            f"[pilot] STOP RULE: {' and '.join(pilot_stop)} is BROKEN or IMPAIRED on the "
+            "pilot; PART223-DESIGN.md says the full run does not start (PAIR-DONE was "
+            "written; exiting non-zero)")
     return done
 
 
