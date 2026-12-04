@@ -1,0 +1,14 @@
+{
+ "olmo2-1b-base": {
+  "repo": "allenai/OLMo-2-0425-1B",
+  "revision": "f83cd641d4f00954eb25c781e0ac360debb3239e"
+ },
+ "olmo2-1b-sft": {
+  "repo": "allenai/OLMo-2-0425-1B-SFT",
+  "revision": "0d85a3d037876ce6ac7d4311d994400fc66ac27f"
+ },
+ "olmo2-1b-instruct": {
+  "repo": "allenai/OLMo-2-0425-1B-Instruct",
+  "revision": "48d788eca847d4d7548f375ad03d3c9312f6139e"
+ }
+}

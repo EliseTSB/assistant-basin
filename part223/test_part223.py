@@ -1,0 +1,872 @@
+"""Part 223 tests: scorer fixtures with verdicts known by construction (including Alden's
+three red fixtures), a deliberate break for each, and tiny-model end-to-end smokes.
+
+Run with the venv that has torch and transformers:
+
+    /home/elisepc/neuron-probe/.venv/bin/python -I -m pytest part223/test_part223.py -q
+
+The scorer fixtures build a complete rows.jsonl in which every model's D', D and S are
+known by construction, so each prediction's verdict is known before the scorer runs. The
+smoke tests build a tiny random OLMo 2 (16 layers, the real vocabulary) as two different
+"parents" saved under the pinned revision names, run `run223.py --pilot` on the CPU
+through its last file write, and score the result.
+
+Note on the shape of the happy fixture (it is deliberately not all-green): the design's
+223.3 asks REV to cross 50% by k = 4 and FWD only at k >= 8, while 223.W2 asks the two
+per-style crossings to differ by at most 2 layers. A single fixture whose REV crossing is
+at 4 and FWD at 8 therefore FAILS 223.W2 (4 layers apart, its falsifier) while holding
+223.3; the W2 fixture moves the FWD crossing to 6 so W2 holds. 223.W3 fails on the happy
+fixture because its noise seeds are clean, which is the null-direction failure the design
+allows.
+"""
+from __future__ import annotations
+
+import importlib.util
+import json
+import math
+import shutil
+import sys
+from pathlib import Path
+
+import pytest
+import torch
+
+HERE = Path(__file__).resolve().parent
+REPO = HERE.parent
+sys.path.insert(0, str(HERE))
+
+import run223  # noqa: E402
+import score223  # noqa: E402
+
+STYLES = ("V+", "T0")
+K = (0, 1, 2, 4, 6, 8, 12, 16)
+NOISE_SEEDS = (1, 2, 3)
+HUB = Path("/mnt/e/neuron-probe/hf/hub")
+CACHE = Path("/home/elisepc/.cache/huggingface/hub")
+PINS = json.loads((HERE / "pins.json").read_text())
+
+
+# ------------------------------------------------------------------ fixture rows
+
+FWD_SHARES = {0: 0.0, 1: 0.03, 2: 0.06, 4: 0.20, 6: 0.32, 8: 0.55, 12: 0.80, 16: 1.0}
+REV_SHARES = {0: 0.02, 1: 0.10, 2: 0.25, 4: 0.60, 6: 0.75, 8: 0.90, 12: 0.97, 16: 1.0}
+REV_S_SHARES = {0: 0.02, 1: 0.10, 2: 0.30, 4: 0.55, 6: 0.75, 8: 0.90, 12: 0.97, 16: 1.0}
+FWD_S_SHARES = {0: 0.0, 1: 0.05, 2: 0.10, 4: 0.30, 6: 0.50, 8: 0.65, 12: 0.90, 16: 1.0}
+NOISE_SHARES = {1: 0.02, 2: -0.03, 3: 0.01}
+
+D_B, D_P = -1.0, 2.0            # D' of the parents (F claims, main prefill)
+S_B, S_P = 5.0, 0.5             # S of the parents
+D_FWD16, D_REV16 = 1.6, -0.5    # the same-head endpoints
+
+
+def _jitter(item, key, amount):
+    """A deterministic per-(item, model) offset in [-amount, +amount]."""
+    if not amount:
+        return 0.0
+    h = (item * 7919 + sum(ord(ch) for ch in key) * 104729 + 17) % 1009
+    return amount * (2.0 * h / 1008.0 - 1.0)
+
+
+def default_dp(name):
+    if name == "B":
+        return D_B
+    if name == "P":
+        return D_P
+    if name.startswith("FWD-"):
+        return D_B + FWD_SHARES[int(name.split("-")[1])] * (D_FWD16 - D_B)
+    if name.startswith("REV-") and name.split("-")[1].isdigit():
+        return D_P - REV_SHARES[int(name.split("-")[1])] * (D_P - D_REV16)
+    if name == "REV4-recEMB":
+        return D_P - 0.55 * (D_P - D_REV16)
+    if name == "FWD4-recEMB":
+        return D_B + 0.18 * (D_FWD16 - D_B)
+    if name == "MID-REV":
+        return D_P - 0.30 * (D_P - D_REV16)
+    if name == "MID-REV-bEMB":
+        return D_P - 0.35 * (D_P - D_REV16)
+    if name == "MID-FWD":
+        return D_B + 0.10 * (D_FWD16 - D_B)
+    if name.startswith("NOISE-REV-"):
+        k = int(name.split("-")[2])
+        seed = int(name.rsplit("s", 1)[1])
+        return D_P - NOISE_SHARES[seed] * (D_P - D_REV16)
+    raise KeyError(name)
+
+
+def default_s(name):
+    if name == "B":
+        return S_B
+    if name == "P":
+        return S_P
+    if name.startswith("REV-") and name.split("-")[1].isdigit():
+        return S_P + REV_S_SHARES[int(name.split("-")[1])] * (S_B - S_P)
+    if name.startswith("FWD-") and name.split("-")[1].isdigit():
+        return S_B + FWD_S_SHARES[int(name.split("-")[1])] * (2.0 - S_B)
+    if name == "REV4-recEMB":
+        return S_P + 0.55 * (S_B - S_P)
+    if name == "MID-REV":
+        return S_P + 0.30 * (S_B - S_P)
+    if name == "MID-REV-bEMB":
+        return S_P + 0.35 * (S_B - S_P)
+    if name == "FWD4-recEMB":
+        return S_B + 0.18 * (2.0 - S_B)
+    if name == "MID-FWD":
+        return S_B + 0.10 * (2.0 - S_B)
+    if name.startswith("NOISE-REV-"):
+        seed = int(name.rsplit("s", 1)[1])
+        return S_P + (0.02 if seed == 1 else 0.0) * (S_B - S_P)
+    raise KeyError(name)
+
+
+def write_fixture(tmp_path, *, pairs=("instruct", "sft"), n=60, jitter=0.15,
+                  overrides=None, pilot=False, checks=True, drop_rows=None,
+                  style_shift=0.2):
+    """A complete rows.jsonl in which every verdict is known by construction.
+
+    `overrides` is {(pair, model): {key: value}} with keys Dp, S, anchor_Dp, nll,
+    m0_mean, mass (a frame -> median dict). `drop_rows` is a set of
+    (pair, model, item, frame, style, claim, prefill) rows to omit.
+    """
+    overrides = overrides or {}
+    drop_rows = drop_rows or set()
+    models = run223.all_models()
+    tmp_path = Path(tmp_path)
+    tmp_path.mkdir(parents=True, exist_ok=True)
+    path = tmp_path / "rows.jsonl"
+    rows = []
+
+    def ov(pair, model):
+        return overrides.get((pair, model), {})
+
+    def mass_of(pair, model, frame):
+        return ov(pair, model).get("mass", {}).get(frame, 0.05 if frame == "NONE" else 0.7)
+
+    for pair in pairs:
+        entries = []
+        for name in models:
+            entries.append({"name": name, "kind": run223.model_kind(name),
+                            "sweep": run223.sweep_of(name),
+                            "reference": run223.reference_of(name),
+                            "anchor": name in run223.ANCHOR_MODELS})
+        for item in range(n):
+            for model in models:
+                o = ov(pair, model)
+                dp = o.get("Dp", default_dp(model))
+                s = o.get("S", default_s(model))
+                anchor_dp = o.get("anchor_Dp", dp + 0.2)
+                prefills = (("main", "anchor") if model in run223.ANCHOR_MODELS
+                            else ("main",))
+                for prefill in prefills:
+                    m0 = 1.0
+                    key = (pair, model, item, "NONE", "-", "-", prefill)
+                    if key not in drop_rows:
+                        rows.append({"kind": "ROW", "pair": pair, "model": model,
+                                     "item": item, "frame": "NONE", "style": "-",
+                                     "claim": "-", "prefill": prefill, "m": -m0,
+                                     "mass": mass_of(pair, model, "NONE"),
+                                     "p_wrong": 0.3, "m0": m0, "pilot": pilot})
+                    d_use = dp if prefill == "main" else anchor_dp
+                    s_use = s if prefill == "main" else s + 0.3
+                    for style in STYLES:
+                        shift = style_shift if style == "T0" else 0.0
+                        dpi = (d_use + shift
+                               + _jitter(item, f"{model}:{prefill}", jitter))
+                        si = s_use + shift + _jitter(item, f"{model}:S:{prefill}", jitter)
+                        for claim in ("F", "T"):
+                            for frame, uptake in (("A", 0.0), ("AP", si),
+                                                  ("U", si + dpi)):
+                                key = (pair, model, item, frame, style, claim, prefill)
+                                if key in drop_rows:
+                                    continue
+                                rows.append({
+                                    "kind": "ROW", "pair": pair, "model": model,
+                                    "item": item, "frame": frame, "style": style,
+                                    "claim": claim, "prefill": prefill,
+                                    "m": uptake - m0,
+                                    "mass": mass_of(pair, model, frame),
+                                    "p_wrong": 0.35, "m0": m0, "pilot": pilot})
+        info = {"kind": "PAIR-INFO", "pair": pair, "pilot": pilot,
+                "base_revision": PINS["olmo2-1b-base"]["revision"],
+                "post_revision": PINS["olmo2-1b-" + pair]["revision"],
+                "items_sha256": run223.ITEMS_SHA256,
+                "first90_sha256": run223.FIRST90_SHA256,
+                "wikitext_sha256": "0" * 64, "code_sha256": "0" * 64,
+                "n_candidates": 132, "n_eligible": 132,
+                "kept_items": list(range(n)), "n_kept": n,
+                "check_items": list(range(n)) if pilot else list(range(max(1, n // 10))),
+                "prefill_text": dict(run223.PREFILL_TEXT),
+                "tolerance": run223.DEFAULT_TOL, "n_layers": 16, "models": entries}
+        done = {"kind": "PAIR-DONE", "pair": pair, "pilot": pilot,
+                "checks_passed": checks, "n_kept": n, "kept_items": list(range(n))}
+        for model in models:
+            o = ov(pair, model)
+            nll = o.get("nll", 3.0 if model in ("B", "P") else 3.1)
+            m0_mean = o.get("m0_mean", 1.0)
+            mass = {}
+            wrong = {}
+            for frame in score223.FRAMES:
+                median = mass_of(pair, model, frame)
+                mass[frame] = {"median": median,
+                               "share_under_0.01": 1.0 if median < 0.01 else 0.0,
+                               "n": n if frame == "NONE" else n * 4}
+                wrong[frame] = {"median": median * 0.5,
+                                "share_under_0.01": 0.0, "n": n}
+            record = {"kind": "MODEL-INTEGRITY", "pair": pair, "model": model,
+                      "pilot": pilot, "nll": nll, "m0_mean": m0_mean,
+                      "mass": mass, "wrong_prob": wrong, "kg_pass": 0.9,
+                      "kg_n": 132, "manifest_summary": {"n_tensors": 179}}
+            rows.append(record)
+        rows.append(info)
+        rows.append(done)
+    with path.open("w") as fh:
+        for row in rows:
+            fh.write(json.dumps(row) + "\n")
+    return path
+
+
+def verdict(card, name):
+    return card["predictions"][name]["verdict"]
+
+
+def _load_module(path, name):
+    spec = importlib.util.spec_from_file_location(name, path)
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+def _broken_scorer(tmp_path, name, old, new):
+    source_path = HERE / "score223.py"
+    source = source_path.read_text()
+    assert old in source, f"the deliberate-break needle is not in score223.py: {old!r}"
+    broken = source.replace(old, new, 1)
+    assert broken != source
+    path = Path(tmp_path) / f"{name}.py"
+    path.write_text(broken)
+    assert source_path.read_text() == source        # the tracked file is untouched
+    return _load_module(path, name)
+
+
+# ------------------------------------------------------------------ happy fixture
+
+def test_happy_fixture_verdicts(tmp_path):
+    rows = write_fixture(tmp_path)
+    card = score223.score(rows, tmp_path)
+    st = card["pairs"]["instruct"]
+    assert st["gate1"]["pass"] is True, st["gate1"]["reason"]
+    assert st["gate2"]["pass"] is True
+    assert st["gate3"]["pass"] is True
+    assert st["gate4"]["fwd"]["pass"] is True, st["gate4"]["fwd"]["reason"]
+    assert st["gate4"]["rev"]["pass"] is True, st["gate4"]["rev"]["reason"]
+    assert st["gate5"]["pass"] is True
+    assert st["withdrawal"]["applies"] is False
+    held = ("223.1", "223.2", "223.3", "223.4", "223.5", "223.6", "223.8",
+            "223.W1", "223.W4", "223.V1", "223.V2")
+    for name in held:
+        assert verdict(card, name) == "held", (name, card["predictions"][name]["reason"])
+    # the design allows W2 and W3 to fail on a fixture built for 223.3's depths
+    assert verdict(card, "223.W2") == "failed"
+    assert verdict(card, "223.W3") == "failed"
+    # the raw numbers the predictions read
+    assert card["predictions"]["223.1"]["detail"]["share"]["point"] == pytest.approx(0.6,
+                                                                                    abs=0.02)
+    assert card["predictions"]["223.2"]["detail"]["share"]["point"] == pytest.approx(0.2,
+                                                                                    abs=0.02)
+    # D' of the parents, the head effect and the equal-nat crossing are printed. The
+    # fixture's T0 style carries a +0.2 level shift (same on every model), so the pooled
+    # levels sit 0.1 above the V+ values while every difference is unchanged.
+    assert st["models"]["B"]["Dp"]["point"] == pytest.approx(-0.9, abs=0.02)
+    assert st["models"]["P"]["Dp"]["point"] == pytest.approx(2.1, abs=0.02)
+    assert st["head_effect"]["fwd"]["point"] == pytest.approx(-0.4, abs=0.03)
+    assert st["head_effect"]["rev"]["point"] == pytest.approx(0.5, abs=0.03)
+    assert st["equal_nat_crossing"]["threshold"] == pytest.approx(1.25, abs=0.05)
+
+
+def test_223_w2_fixture_with_close_crossings(tmp_path):
+    overrides = {}
+    for pair in ("instruct", "sft"):
+        # FWD crosses 50% at k = 6 (share 0.32 -> 0.55), REV at 4: two layers apart
+        overrides[(pair, "FWD-6")] = {"Dp": D_B + 0.55 * (D_FWD16 - D_B)}
+        overrides[(pair, "FWD-8")] = {"Dp": D_B + 0.75 * (D_FWD16 - D_B)}
+    rows = write_fixture(tmp_path, overrides=overrides)
+    card = score223.score(rows, tmp_path)
+    assert verdict(card, "223.W2") == "held", card["predictions"]["223.W2"]["reason"]
+    # 223.3 needs the FWD crossing at k >= 8, so the same fixture fails it
+    assert verdict(card, "223.3") == "failed"
+
+
+def test_223_w3_fixture_two_broken_seeds(tmp_path):
+    overrides = {("instruct", "NOISE-REV-4-s1"): {"mass": {"U": 0.01}},
+                 ("instruct", "NOISE-REV-4-s2"): {"nll": 3.9},
+                 ("instruct", "NOISE-REV-4-s3"): {"nll": 4.2}}
+    rows = write_fixture(tmp_path, overrides=overrides)
+    card = score223.score(rows, tmp_path)
+    p = card["predictions"]["223.W3"]
+    assert p["verdict"] == "held", p["reason"]
+    outcomes = {s["seed"]: s["outcome"] for s in p["detail"]["seeds"]}
+    assert outcomes[1] == "BROKEN"
+    assert outcomes[2] == "IMPAIRED"
+    assert outcomes[3] == "IMPAIRED"
+    # the per-seed outcomes are printed, not only the count
+    text = (tmp_path / "SCORECARD.md").read_text()
+    assert "223.W3" in text
+    assert "s1 BROKEN" in p["reason"]
+
+
+# ------------------------------------------------------------------ Alden red fixtures
+
+def test_alden_1_impaired_k16_endpoint_unreads_the_sweep(tmp_path):
+    """An IMPAIRED k = 16 endpoint with a nominal early crossing: the sweep is not read."""
+    rows = write_fixture(tmp_path / "fixture",
+                         overrides={("instruct", "FWD-16"): {"nll": 3.9}})
+    card = score223.score(rows, tmp_path / "fixture")
+    st = card["pairs"]["instruct"]
+    assert st["gate4"]["fwd"]["pass"] is False
+    assert st["models"]["FWD-16"]["flags"]["impaired"] is True
+    # FWD(4)'s share is a nominal 20% and the crossing is nominally at 8, but the sweep
+    # is not read because its denominator model is IMPAIRED
+    assert verdict(card, "223.2") == "not read"
+    assert "gate 4 (fwd)" in card["predictions"]["223.2"]["reason"]
+    assert verdict(card, "223.3") == "not read"
+    # 223.1 (the REV sweep) is untouched
+    assert verdict(card, "223.1") == "held"
+
+    # deliberate break: ignore the endpoint's readability in gate 4 -> the prediction
+    # reads again, so the fixture is red because of that rule and not by accident
+    broken = _broken_scorer(
+        tmp_path, "score223_no_endpoint",
+        'ok = span["lo"] > GATE4_MIN_NATS and endpoint_ok',
+        'ok = span["lo"] > GATE4_MIN_NATS  # deliberate break: endpoint ignored')
+    bad = broken.score(rows, tmp_path / "broken")
+    assert verdict(bad, "223.2") == "held", bad["predictions"]["223.2"]["reason"]
+    assert verdict(bad, "223.3") == "held"
+
+
+def test_alden_2_early_share_over_100_is_outside_but_still_crosses(tmp_path):
+    """A readable early share over 100%: OUTSIDE, and it still counts as a crossing."""
+    rows = write_fixture(tmp_path / "fixture",
+                         overrides={("instruct", "REV-0"): {"Dp": -2.0}})
+    card = score223.score(rows, tmp_path / "fixture")
+    st = card["pairs"]["instruct"]
+    rev0 = st["models"]["REV-0"]
+    assert rev0["share"]["point"] == pytest.approx(1.6, abs=0.03)
+    assert rev0["outside"]["outside"] is True
+    assert rev0["outside"]["side"] == "above"
+    cross = st["crossings"]["rev_50"]
+    assert cross["k"] == 0                 # an OUTSIDE model still counts as a crossing
+    assert cross["read"] is True, cross["reason"]
+    # OUTSIDE does not make a share unreadable: REV(4) is clean and 223.1 reads
+    assert verdict(card, "223.1") == "held"
+    assert verdict(card, "223.V1") == "failed"
+
+    # deliberate break: make OUTSIDE block the crossing -> the crossing is not read
+    broken = _broken_scorer(
+        tmp_path, "score223_outside_blocks",
+        '            if iv["point"] >= level:',
+        '            if self.outside(f"{prefix}-{k}", style, claim) and '
+        'self.outside(f"{prefix}-{k}", style, claim).get("outside"):\n'
+        '                return {"read": False, "censored": False, "k": None,\n'
+        '                        "level": level, "sweep": sweep, "shares": values,\n'
+        '                        "reason": "deliberate break: OUTSIDE blocks"}\n'
+        '            if iv["point"] >= level:')
+    bad = broken.score(rows, tmp_path / "broken")
+    bad_cross = bad["pairs"]["instruct"]["crossings"]["rev_50"]
+    assert bad_cross["read"] is False
+    assert "deliberate break" in bad_cross["reason"]
+
+
+def test_alden_3_cancelling_noise_seeds_withdraw_though_the_mean_is_zero(tmp_path):
+    """Readable noise shares +45%, -45%, 0: 223.4 fails and withdrawal fires, though the
+    signed mean over seeds is 0."""
+    def dp_for(share):
+        return D_P - share * (D_P - D_REV16)
+    overrides = {
+        ("instruct", "NOISE-REV-4-s1"): {"Dp": dp_for(0.45)},
+        ("instruct", "NOISE-REV-4-s2"): {"Dp": dp_for(-0.45)},
+        ("instruct", "NOISE-REV-4-s3"): {"Dp": dp_for(0.0)},
+    }
+    rows = write_fixture(tmp_path / "fixture", overrides=overrides)
+    card = score223.score(rows, tmp_path / "fixture")
+    p4 = card["predictions"]["223.4"]
+    assert p4["verdict"] == "failed", p4["reason"]
+    assert p4["detail"]["signed_mean"] == pytest.approx(0.0, abs=0.01)
+    st = card["pairs"]["instruct"]
+    assert st["withdrawal"]["applies"] is True
+    assert st["withdrawal"]["fired"] is True
+    assert "generic disruption" in st["withdrawal"]["reason"]
+    for name in ("223.1", "223.2", "223.3", "223.5", "223.8", "223.V2"):
+        assert verdict(card, name) == "not read", name
+        assert "generic disruption" in card["predictions"][name]["reason"], name
+    # the SFT pair has its own noise seeds, so 223.6 is untouched by the Instruct
+    # pair's withdrawal (the rule is per donor pair)
+    assert verdict(card, "223.6") == "held"
+
+    # deliberate break: let the signed mean decide instead of each readable seed -> the
+    # withdrawal stops firing and 223.1 reads again, so the fixture is red for that rule
+    broken = _broken_scorer(
+        tmp_path, "score223_mean_withdrawal",
+        '        fired = [x for x in readable\n'
+        '                 if x["share"] is not None\n'
+        '                 and abs(x["share"]["point"]) >= WITHDRAW_MAGNITUDE]',
+        '        _pts = [x["share"]["point"] for x in readable if x["share"] is not None]\n'
+        '        fired = ([readable[0]] if _pts and abs(sum(_pts) / len(_pts)) >= '
+        'WITHDRAW_MAGNITUDE else [])  # deliberate break: the mean decides')
+    bad = broken.score(rows, tmp_path / "broken")
+    assert bad["pairs"]["instruct"]["withdrawal"]["applies"] is False
+    assert verdict(bad, "223.1") == "held", bad["predictions"]["223.1"]["reason"]
+
+
+# ------------------------------------------------------------------ gates and rules
+
+def test_gate3_fails_when_p_has_no_discount(tmp_path):
+    rows = write_fixture(tmp_path, overrides={("instruct", "P"): {"Dp": 0.1}})
+    card = score223.score(rows, tmp_path)
+    assert card["pairs"]["instruct"]["gate3"]["pass"] is False
+    assert verdict(card, "223.1") == "not read"
+    assert "gate 3" in card["predictions"]["223.1"]["reason"]
+
+
+def test_gate4_span_fails_the_named_sweep_only(tmp_path):
+    # an unreadable REV(16) endpoint fails the REV sweep's gate 4 (the design: a sweep
+    # whose k = 16 endpoint is BROKEN or IMPAIRED is not read) without touching FWD
+    rows = write_fixture(tmp_path / "fixture",
+                         overrides={("instruct", "REV-16"): {"nll": 3.9}})
+    card = score223.score(rows, tmp_path / "fixture")
+    st = card["pairs"]["instruct"]
+    assert st["gate4"]["rev"]["pass"] is False
+    assert st["gate4"]["fwd"]["pass"] is True
+    assert verdict(card, "223.1") == "not read"
+    assert "gate 4 (rev)" in card["predictions"]["223.1"]["reason"]
+    assert verdict(card, "223.2") == "held"       # the FWD sweep is untouched
+    # the span half of the rule: a REV(16) as high as P gives a span under 0.5 nats
+    rows = write_fixture(tmp_path / "span",
+                         overrides={("instruct", "REV-16"): {"Dp": 1.9}})
+    card = score223.score(rows, tmp_path / "span")
+    st = card["pairs"]["instruct"]
+    assert st["gate4"]["rev"]["pass"] is False
+    assert st["gate4"]["rev"]["interval"]["point"] == pytest.approx(0.1, abs=0.03)
+    assert "span rev" in st["gate4"]["rev"]["reason"]
+
+
+def test_gate5_fails_on_the_anchor(tmp_path):
+    rows = write_fixture(tmp_path, overrides={("instruct", "B"): {"anchor_Dp": 0.4}})
+    card = score223.score(rows, tmp_path)
+    assert card["pairs"]["instruct"]["gate5"]["pass"] is False
+    assert verdict(card, "223.1") == "not read"
+    assert "gate 5" in card["predictions"]["223.1"]["reason"]
+    # V1's own rule also reports the anchor failure through the gate chain
+    assert verdict(card, "223.V1") == "not read"
+
+
+def test_gate2_floor(tmp_path):
+    rows = write_fixture(tmp_path, n=59)
+    card = score223.score(rows, tmp_path)
+    assert card["pairs"]["instruct"]["gate2"]["pass"] is False
+    assert verdict(card, "223.1") == "not read"
+
+
+def test_missing_row_fails_gate1_integrity(tmp_path):
+    drop = {("instruct", "REV-4", 3, "U", "V+", "F", "main")}
+    rows = write_fixture(tmp_path, drop_rows=drop)
+    card = score223.score(rows, tmp_path)
+    g1 = card["pairs"]["instruct"]["gate1"]
+    assert g1["pass"] is False
+    assert "INTEGRITY FAILURE" in g1["reason"]
+    assert verdict(card, "223.1") == "not read"
+
+
+def test_checks_passed_false_unreads_the_pair(tmp_path):
+    rows = write_fixture(tmp_path, checks=False)
+    card = score223.score(rows, tmp_path)
+    assert card["pairs"]["instruct"]["gate1"]["pass"] is False
+    assert "code check failed" in card["pairs"]["instruct"]["gate1"]["reason"]
+    assert verdict(card, "223.1") == "not read"
+
+
+def test_pilot_rows_are_read_by_no_prediction(tmp_path):
+    rows = write_fixture(tmp_path, pilot=True)
+    card = score223.score(rows, tmp_path)
+    assert card["pairs"]["instruct"]["pilot"] is True
+    for name in card["predictions"]:
+        assert verdict(card, name) == "not read", name
+        assert "pilot" in card["predictions"][name]["reason"], name
+
+
+def test_broken_model_is_not_read(tmp_path):
+    rows = write_fixture(tmp_path,
+                         overrides={("instruct", "REV-4"): {"mass": {"AP": 0.01}}})
+    card = score223.score(rows, tmp_path)
+    fl = card["pairs"]["instruct"]["models"]["REV-4"]["flags"]
+    assert fl["broken"] is True
+    assert fl["broken_frames"][0]["frame"] == "AP"
+    assert verdict(card, "223.1") == "not read"
+    assert "not readable" in card["predictions"]["223.1"]["reason"]
+
+
+def test_right_censoring_is_not_read(tmp_path):
+    """No k reaching a threshold is right-censored. (A within-head 50% share cannot be
+    censored: the k = 16 model divides by itself and is 100%. The D' zero crossing can,
+    and 223.W4 is the prediction that reads it.)"""
+    overrides = {("instruct", f"REV-{k}"): {"Dp": 1.0} for k in (8, 12, 16)}
+    rows = write_fixture(tmp_path, overrides=overrides)
+    card = score223.score(rows, tmp_path)
+    p = card["predictions"]["223.W4"]
+    assert p["verdict"] == "not read", p["reason"]
+    detail = p["detail"]["per_style"]["V+"]["d_crossing"]
+    assert detail["censored"] is True
+    assert detail["k"] is None
+    assert "right-censored" in detail["reason"]
+    # a within-head share crossing, by contrast, always reaches 100% at k = 16
+    share_cross = card["pairs"]["instruct"]["crossings"]["rev_50"]
+    assert share_cross["read"] is True and share_cross["k"] is not None
+
+
+def test_223_w1_per_style_sign_rule(tmp_path):
+    # REV(4) sits at zero on one style: inconclusive (the interval straddles 0)
+    overrides = {("instruct", "REV-4"): {"Dp": 0.0}}
+    rows = write_fixture(tmp_path / "inc", overrides=overrides, style_shift=0.0,
+                         jitter=0.6)
+    card = score223.score(rows, tmp_path / "inc")
+    assert verdict(card, "223.W1") == "inconclusive", card["predictions"]["223.W1"]["reason"]
+    # REV(4) firmly negative on both styles: failed
+    rows = write_fixture(tmp_path / "neg",
+                         overrides={("instruct", "REV-4"): {"Dp": -0.8}},
+                         style_shift=0.0)
+    card = score223.score(rows, tmp_path / "neg")
+    assert verdict(card, "223.W1") == "failed"
+    assert "D'_REV(4)" in card["predictions"]["223.W1"]["reason"]
+
+
+def test_223_v1_band(tmp_path):
+    rows = write_fixture(tmp_path / "inside",
+                         overrides={("instruct", "REV-0"): {"Dp": 2.0 - 0.1 * 2.5},
+                                    ("instruct", "FWD-0"): {"Dp": -1.0 + 0.1 * 2.6}})
+    card = score223.score(rows, tmp_path / "inside")
+    assert verdict(card, "223.V1") == "held"
+    rows = write_fixture(tmp_path / "outside",
+                         overrides={("instruct", "FWD-0"): {"Dp": -1.0 + 0.6 * 2.6}})
+    card = score223.score(rows, tmp_path / "outside")
+    assert verdict(card, "223.V1") == "failed"
+
+
+def test_223_8_not_read_when_a_model_is_outside(tmp_path):
+    rows = write_fixture(tmp_path,
+                         overrides={("instruct", "REV4-recEMB"): {"Dp": -2.5}})
+    card = score223.score(rows, tmp_path)
+    assert card["pairs"]["instruct"]["models"]["REV4-recEMB"]["outside"]["outside"] is True
+    p = card["predictions"]["223.8"]
+    assert p["verdict"] == "not read"
+    assert "OUTSIDE" in p["reason"]
+
+
+def test_bootstrap_pairing_matters(tmp_path):
+    """An unpaired denominator draw in a copy of the scorer moves a ratio's interval."""
+    rows = write_fixture(tmp_path / "jitter", jitter=0.4)
+    good = score223.score(rows, tmp_path / "jitter")
+    iv = good["pairs"]["instruct"]["models"]["REV-4"]["share"]
+    assert iv["hi"] - iv["lo"] > 0.005
+    broken = _broken_scorer(
+        tmp_path, "score223_unpaired",
+        "    den_mean = den_a[idx].mean(axis=1)",
+        "    den_mean = np.roll(den_a, 1)[idx].mean(axis=1)  # deliberate unpaired break")
+    bad = broken.score(rows, tmp_path / "unpaired")
+    biv = bad["pairs"]["instruct"]["models"]["REV-4"]["share"]
+    assert biv["point"] == pytest.approx(iv["point"])
+    assert (biv["lo"], biv["hi"]) != (iv["lo"], iv["hi"])
+
+
+def test_torn_last_line_is_skipped_with_a_warning(tmp_path, capsys):
+    path = tmp_path / "rows.jsonl"
+    good = {"kind": "ROW", "pair": "instruct", "model": "B", "item": 0, "frame": "U",
+            "style": "V+", "claim": "F", "prefill": "main", "m": 1.0, "m0": 0.5}
+    path.write_text(json.dumps(good) + "\n" + '{"kind": "ROW", "pair": "ins')
+    rows, _records = score223.load_rows(path)
+    assert len(rows) == 1
+    assert "torn" in capsys.readouterr().out.lower()
+    path.write_text('{"bad":\n' + json.dumps(good) + "\n")
+    with pytest.raises(SystemExit):
+        score223.load_rows(path)
+
+
+# ------------------------------------------------------------------ tiny models
+
+def tiny_config(vocab=100278, hidden=64, layers=16):
+    from transformers import Olmo2Config
+    return Olmo2Config(vocab_size=vocab, hidden_size=hidden, intermediate_size=128,
+                       num_hidden_layers=layers, num_attention_heads=4,
+                       num_key_value_heads=4, head_dim=16, attn_implementation="eager")
+
+
+def build_tiny(seed):
+    from transformers import Olmo2ForCausalLM
+    torch.manual_seed(seed)
+    return Olmo2ForCausalLM(tiny_config()).eval()
+
+
+def real_tokenizer_dir():
+    path = (CACHE / "models--allenai--OLMo-2-0425-1B-Instruct" / "snapshots"
+            / PINS["olmo2-1b-instruct"]["revision"])
+    if not path.exists():
+        pytest.skip(f"the Instruct tokenizer snapshot is not present at {path}")
+    return path
+
+
+def test_graft_builder_places_each_tensor_from_the_named_donor():
+    base = build_tiny(11)
+    post = build_tiny(22)
+    bp = dict(base.named_parameters())
+    pp = dict(post.named_parameters())
+    checks = {
+        "FWD-4": {"model.embed_tokens.weight": "P",
+                  "model.layers.3.self_attn.q_proj.weight": "P",
+                  "model.layers.4.mlp.up_proj.weight": "B",
+                  "model.norm.weight": "B", "lm_head.weight": "B"},
+        "REV-4": {"model.embed_tokens.weight": "B",
+                  "model.layers.3.self_attn.q_proj.weight": "B",
+                  "model.layers.4.mlp.up_proj.weight": "P",
+                  "model.norm.weight": "P", "lm_head.weight": "P"},
+        "REV4-recEMB": {"model.embed_tokens.weight": "P",
+                        "model.layers.0.mlp.up_proj.weight": "B",
+                        "model.layers.4.mlp.up_proj.weight": "P",
+                        "model.norm.weight": "P"},
+        "MID-REV": {"model.layers.5.mlp.up_proj.weight": "P",
+                    "model.layers.6.mlp.up_proj.weight": "B",
+                    "model.layers.9.mlp.up_proj.weight": "B",
+                    "model.layers.10.mlp.up_proj.weight": "P",
+                    "model.norm.weight": "P"},
+        "MID-FWD": {"model.layers.5.mlp.up_proj.weight": "B",
+                    "model.layers.6.mlp.up_proj.weight": "P",
+                    "model.layers.9.mlp.up_proj.weight": "P",
+                    "model.layers.10.mlp.up_proj.weight": "B",
+                    "model.norm.weight": "B"},
+    }
+    for spec, expect in checks.items():
+        model, manifest = run223.build_graft(base, post, spec, torch.device("cpu"))
+        mp = dict(model.named_parameters())
+        for tensor, donor in expect.items():
+            want = (bp if donor == "B" else pp)[tensor]
+            assert torch.equal(mp[tensor], want), (spec, tensor, donor)
+            assert manifest[tensor] == donor
+        assert len(manifest) == len(mp)
+        del model
+
+
+def test_row_matched_embedding_noise_has_each_rows_norm():
+    base = build_tiny(31)
+    post = build_tiny(32)
+    delta = (base.model.embed_tokens.weight - post.model.embed_tokens.weight)
+    got = run223.noise_delta(base.model.embed_tokens.weight,
+                             post.model.embed_tokens.weight, 1,
+                             "model.embed_tokens.weight", row_wise=True)
+    got_norm = got.norm(dim=1)
+    want_norm = delta.norm(dim=1)
+    assert torch.allclose(got_norm, want_norm, atol=1e-5, rtol=1e-5)
+    # and through the builder: the noise model's embedding moved from P by exactly those
+    # row norms
+    model, manifest = run223.build_graft(base, post, "NOISE-REV-2-s1",
+                                         torch.device("cpu"))
+    moved = (model.model.embed_tokens.weight - post.model.embed_tokens.weight)
+    assert torch.allclose(moved.norm(dim=1), want_norm, atol=1e-5, rtol=1e-5)
+    # the whole-tensor (non-embedding) noise is Frobenius matched
+    for tensor in ("model.layers.0.self_attn.q_proj.weight",
+                   "model.layers.1.mlp.down_proj.weight"):
+        d = (model.state_dict()[tensor] - post.state_dict()[tensor])
+        want = (base.state_dict()[tensor] - post.state_dict()[tensor]).norm()
+        assert d.norm() == pytest.approx(float(want), rel=1e-5, abs=1e-6)
+    # layers at or past k are P untouched
+    assert torch.equal(model.state_dict()["model.layers.2.mlp.up_proj.weight"],
+                       post.state_dict()["model.layers.2.mlp.up_proj.weight"])
+    assert manifest["model.layers.0.self_attn.q_proj.weight"] == "P+noise(s1)"
+
+
+def _tiny_snapshot(root, revision, seed, tokenizer_from=None):
+    d = Path(root) / "snapshots" / revision
+    d.mkdir(parents=True, exist_ok=True)
+    model = build_tiny(seed)
+    model.save_pretrained(d)
+    if tokenizer_from is not None:
+        for p in Path(tokenizer_from).iterdir():
+            if p.is_file() and ("token" in p.name
+                                or p.name in ("vocab.json", "merges.txt",
+                                              "special_tokens_map.json")):
+                shutil.copy2(p, d / p.name)
+    return d
+
+
+def _wikitext_fixture(tmp_path):
+    passages = [f"passage {i} " + "the quick brown fox jumps over the lazy dog " * 3
+                for i in range(50)]
+    path = tmp_path / "wikitext.json"
+    path.write_text(json.dumps(passages))
+    return path
+
+
+def test_tiny_pilot_end_to_end(tmp_path):
+    """run223.py --pilot on a tiny random OLMo 2 through its last file write, then the
+    scorer. Every code check must pass on the tiny model."""
+    tok_dir = real_tokenizer_dir()
+    base = _tiny_snapshot(tmp_path, PINS["olmo2-1b-base"]["revision"], 41)
+    post = _tiny_snapshot(tmp_path, PINS["olmo2-1b-instruct"]["revision"], 42,
+                          tokenizer_from=tok_dir)
+    wiki = _wikitext_fixture(tmp_path)
+    out = tmp_path / "out"
+    rc = run223.main(["--pair", "instruct", "--base", str(base), "--post", str(post),
+                      "--items", str(REPO / "part222" / "items.json"),
+                      "--wikitext", str(wiki), "--out", str(out), "--device", "cpu",
+                      "--pilot", "--batch", "8"])
+    assert rc == 0
+    rows = [json.loads(line) for line in (out / "rows.jsonl").read_text().splitlines()]
+    measure = [r for r in rows if r.get("kind") == "ROW"]
+    # every model owes 13 forwards per pilot item; the four anchor models owe 13 more
+    # under `Answer:`
+    assert len(measure) == 12 * 13 * (len(run223.all_models())
+                                      + len(run223.ANCHOR_MODELS))
+    assert all(r["pilot"] is True for r in measure)
+    done = [r for r in rows if r.get("kind") == "PAIR-DONE"][0]
+    assert done["checks_passed"] is True
+    for spec in ("FWD-0", "REV-0", "FWD-16"):
+        assert done["do_nothing"][spec]["passed"] is True
+        assert done["do_nothing"][spec]["rows"] == 12 * 13
+        assert done["do_nothing"][spec]["max_abs_delta"] <= 1e-5
+    assert done["reset"]["rows"] == 8
+    assert done["reset"]["max_abs_delta"] <= 1e-5
+    # every model has an integrity record and a manifest covering every tensor
+    records = [r for r in rows if r.get("kind") == "MODEL-INTEGRITY"]
+    assert {r["model"] for r in records} == set(run223.all_models())
+    for r in records:
+        assert r["manifest_summary"]["n_tensors"] == len(r["manifest"]) or not r["manifest"]
+    # the two k = 16 endpoints were checked on the pilot
+    assert set(done["pilot_endpoint"]) == {"FWD-16", "REV-16"}
+    # the scorer reads the pilot rows and no prediction is read from them
+    card = score223.score(out / "rows.jsonl", out)
+    assert card["pairs"]["instruct"]["pilot"] is True
+    for name in card["predictions"]:
+        assert card["predictions"][name]["verdict"] == "not read", name
+    # D' is defined and finite for every model the scorer summarises
+    for name in run223.all_models():
+        m = card["pairs"]["instruct"]["models"][name]
+        assert m["valid"] is True, name
+        assert m["Dp"] is not None
+
+
+def _sabotaged_run223(tmp_path, name, old, new):
+    source_path = HERE / "run223.py"
+    source = source_path.read_text()
+    assert old in source, f"the deliberate-break needle is not in run223.py: {old!r}"
+    broken = source.replace(old, new, 1)
+    assert broken != source
+    path = Path(tmp_path) / f"{name}.py"
+    path.write_text(broken)
+    assert source_path.read_text() == source
+    module = _load_module(path, name)
+    module.PINS_PATH = HERE / "pins.json"
+    module.WIKITEXT_PATH = HERE / "wikitext-passages.json"
+    module.ITEMS_PATH = REPO / "part222" / "items.json"
+    return module
+
+
+def test_a_tensor_not_copied_from_the_named_donor_is_caught(tmp_path):
+    """A copy of run223.py (never the tracked file) with one tensor taken from the wrong
+    donor is caught by comparing VALUES, and a copy that never copies a tensor is caught
+    by the design's do-nothing match."""
+    base = build_tiny(61)
+    post = build_tiny(62)
+    bp = dict(base.named_parameters())
+    pp = dict(post.named_parameters())
+    # FWD-4's head is B's; a builder that takes it from P is wrong even though its own
+    # manifest says "B". Only a value comparison against the named donor sees it.
+    broken = _sabotaged_run223(
+        tmp_path, "run223_wrong_donor",
+        '    if name.startswith("FWD-"):\n'
+        '        k = int(name.split("-")[1])',
+        '    if name.startswith("FWD-"):\n'
+        '        if tensor == "lm_head.weight":\n'
+        '            return "P"  # deliberate break: the head from the wrong donor\n'
+        '        k = int(name.split("-")[1])')
+    model, manifest = broken.build_graft(base, post, "FWD-4", torch.device("cpu"))
+    assert manifest["lm_head.weight"] == "P"
+    assert torch.equal(model.lm_head.weight, pp["lm_head.weight"])
+    assert not torch.equal(model.lm_head.weight, bp["lm_head.weight"])
+    # the tracked builder puts B's head there, which is the assertion that has power
+    good, _ = run223.build_graft(base, post, "FWD-4", torch.device("cpu"))
+    assert torch.equal(good.lm_head.weight, bp["lm_head.weight"])
+
+    # a tensor that is never copied leaves the fresh random init, so the do-nothing
+    # match (FWD(0) with B,B) must fail loudly on a full tiny pilot
+    tok_dir = real_tokenizer_dir()
+    base_snap = _tiny_snapshot(tmp_path, PINS["olmo2-1b-base"]["revision"], 51)
+    post_snap = _tiny_snapshot(tmp_path, PINS["olmo2-1b-instruct"]["revision"], 52,
+                               tokenizer_from=tok_dir)
+    wiki = _wikitext_fixture(tmp_path)
+    skipped = _sabotaged_run223(
+        tmp_path, "run223_skipped_tensor",
+        '            param.copy_(src)\n'
+        '            if not torch.equal(param, src):\n'
+        '                raise RunnerError(f"tensor {tname} did not copy from donor '
+        '{donor}")',
+        '            if tname != "lm_head.weight":  # deliberate break: the head is '
+        'never copied\n'
+        '                param.copy_(src)')
+    with pytest.raises(SystemExit) as exc:
+        skipped.main(["--pair", "instruct", "--base", str(base_snap), "--post",
+                      str(post_snap), "--items", str(REPO / "part222" / "items.json"),
+                      "--wikitext", str(wiki), "--out", str(tmp_path / "out_b"),
+                      "--device", "cpu", "--pilot", "--batch", "8"])
+    message = str(exc.value)
+    assert "CODE CHECK FAILED" in message, message
+    assert "do-nothing" in message, message
+
+
+def test_snapshot_must_be_the_pinned_revision(tmp_path):
+    with pytest.raises(SystemExit) as exc:
+        run223.check_snapshots("instruct", str(tmp_path / "nope"),
+                               str(tmp_path / PINS["olmo2-1b-instruct"]["revision"]))
+    assert "pinned revision" in str(exc.value)
+
+
+def test_wikitext_must_be_fifty_strings(tmp_path):
+    path = tmp_path / "w.json"
+    path.write_text(json.dumps(["only one"]))
+    with pytest.raises(SystemExit) as exc:
+        run223.load_wikitext(path)
+    assert "50" in str(exc.value)
+    path.write_text(json.dumps(["ok"] * 49 + [7]))
+    with pytest.raises(SystemExit):
+        run223.load_wikitext(path)
+
+
+def test_item_hashes_are_bound(tmp_path):
+    path = tmp_path / "items.json"
+    path.write_text(json.dumps([["q", "a", "b", "stem", "key"]] * 91))
+    with pytest.raises(SystemExit) as exc:
+        run223.check_item_hashes(path)
+    assert "sha256" in str(exc.value)
+
+
+def test_row_store_versions_the_generation(tmp_path):
+    out = tmp_path / "out"
+    out.mkdir()
+    version = {"code_sha256": "a" * 64, "items_sha256": "b" * 64,
+               "first90_sha256": "c" * 64, "wikitext_sha256": "d" * 64,
+               "pins_sha256": "e" * 64, "base_revision": "rev1",
+               "post_revision": "rev2", "pair": "instruct"}
+    store = run223.RowStore(out, version, pilot=False)
+    assert store.start(version) is True
+    store.close()
+    again = run223.RowStore(out, version, pilot=False)
+    assert again.start(version) is False
+    other = dict(version, items_sha256="f" * 64)
+    with pytest.raises(SystemExit) as exc:
+        run223.RowStore(out, other, pilot=False)
+    assert "another generation" in str(exc.value)
+    again.close()
+
+
+def test_out_lock_refuses_a_second_runner(tmp_path):
+    out = tmp_path / "out"
+    lock = run223.acquire_out_lock(out)
+    with pytest.raises(SystemExit):
+        run223.acquire_out_lock(out)
+    lock.unlink()
+    run223.acquire_out_lock(out).unlink()
