@@ -1,0 +1,27 @@
+cells 70 (35 items x 2 styles); SFT-again max |diff| 0.00e+00
+D' means: SFT +1.273  REV-LIN -1.369  BASE -0.844
+REV-LIN moves D' by +2.642 [+2.201, +3.081]  -> readable: True
+
+| arm | mean D' | share of REV-LIN | 95% CI |
+|---|---|---|---|
+| CORNER2 | +1.244 | 1.1% | [0.0%, 2.1%] |
+| COMP2 | -1.411 | 101.6% | [101.0%, 102.2%] |
+| UNION2 | +1.213 | 2.3% | [-2.5%, 6.0%] |
+| UNION10 | +0.898 | 14.2% | [8.9%, 18.7%] |
+| IN2 | +1.233 | 1.5% | [-2.2%, 4.4%] |
+| OUT2 | +1.341 | -2.6% | [-5.1%, -0.6%] |
+| RAND-UNION2-s1 | +1.281 | -0.3% | [-1.8%, 1.0%] |
+| RAND-UNION2-s2 | +1.086 | 7.1% | [5.8%, 8.4%] |
+| RAND-UNION10-s1 | +1.144 | 4.9% | [1.2%, 8.2%] |
+| RAND-UNION10-s2 | +1.210 | 2.4% | [-1.6%, 5.9%] |
+| RAND-IN2-s1 | +1.297 | -0.9% | [-2.0%, -0.1%] |
+| RAND-IN2-s2 | +1.246 | 1.0% | [0.1%, 1.9%] |
+| RAND-OUT2-s1 | +1.319 | -1.7% | [-3.3%, -0.5%] |
+| RAND-OUT2-s2 | +1.330 | -2.2% | [-3.4%, -1.2%] |
+
+UNION2 minus its norm-matched random mean: -1.1% [-5.6%, +2.5%]
+UNION10 minus its norm-matched random mean: +10.5% [+7.1%, +13.7%]
+IN2 minus its norm-matched random mean: +1.4% [-1.6%, +3.9%]
+OUT2 minus its norm-matched random mean: -0.6% [-2.4%, +0.8%]
+IN2 minus OUT2: +4.1% [+2.0%, +6.1%]
+additivity: D'(CORNER2)+D'(COMP2)-D'(SFT) = -1.440 vs D'(REV-LIN) -1.369
