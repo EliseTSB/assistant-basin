@@ -156,6 +156,20 @@ def above_zero(iv):
     return bool(iv and not math.isnan(iv["lo"]) and iv["lo"] > 0)
 
 
+def finite_share(iv):
+    """A share interval whose point and both bounds are finite numbers.
+
+    A ratio whose denominator is zero on the point estimate but not in every bootstrap
+    draw can carry a NaN point with finite bounds; such a share is not a measurement and
+    must not be counted as a readable noise seed (Vesper #30)."""
+    if iv is None:
+        return False
+    try:
+        return all(math.isfinite(float(iv[key])) for key in ("point", "lo", "hi"))
+    except (KeyError, TypeError, ValueError):
+        return False
+
+
 def fmt_pct(iv):
     if not iv or math.isnan(iv.get("point", float("nan"))):
         return "n/a"
@@ -272,6 +286,20 @@ def check_generations(records, expected_code_sha256=None):
                     f"the rows for pair {pair!r} were written by runner code "
                     f"{code[:12]}, but this scorer's runner is "
                     f"{expected_code_sha256[:12]}: refusing to score another generation")
+    # A pilot file concatenated into a full one carries the pilot's PAIR-INFO too; the
+    # pair's pilot flag would then depend on which row came last. Refuse the mix, as the
+    # runner's RowStore refuses it (Vesper #30; DS r2 F3).
+    pilots = {}
+    for r in records:
+        if r.get("kind") != "PAIR-INFO":
+            continue
+        pilots.setdefault(r.get("pair"), set()).add(bool(r.get("pilot", False)))
+    for pair, flags in sorted(pilots.items(), key=lambda kv: str(kv[0])):
+        if len(flags) > 1:
+            raise SystemExit(
+                f"the rows for pair {pair!r} carry PAIR-INFO records from both a pilot "
+                "and a full run: refusing to mix them (a pilot file concatenated into a "
+                "full one must not change the pair's reading)")
 
 
 def _s_crossing(pair, shares, prefix):
@@ -464,7 +492,12 @@ class Pair:
     def flags(self, model):
         """BROKEN (any frame's median pair mass under a tenth of the reference's) and
         IMPAIRED (NLL above max(NLL_B, NLL_P) + 0.5, or mean m0 below half the
-        reference parent's)."""
+        reference parent's).
+
+        Fails closed (Vesper #30): a model is readable only if its own integrity record is
+        complete, its reference parent's record exists and is complete (a non-parent
+        model), and the NLL ceiling exists. A missing or partial receipt is never "clean".
+        """
         rec = self.records.get(model)
         entry = self.entry(model)
         ref_name = entry.get("reference")
@@ -472,6 +505,7 @@ class Pair:
         if rec is None:
             return {"known": False, "broken": None, "impaired": None, "readable": False,
                     "reason": "no integrity record"}
+        problems = self.record_problems(model)
         broken_frames = []
         if ref is not None:
             for frame in FRAMES:
@@ -491,19 +525,51 @@ class Pair:
         m0 = rec.get("m0_mean")
         ref_m0 = (ref or {}).get("m0_mean")
         impaired_nll = bool(ceiling is not None and nll is not None and nll > ceiling)
-        impaired_m0 = bool(ref_m0 is not None and m0 is not None and m0 < 0.5 * ref_m0)
+        # The m0 test is "below half the reference parent's"; with a reference at or
+        # below 0 the sign inverts and the test cannot be read (Vesper #30, bug 2b).
+        # Parents have no reference, so the test does not apply to them.
+        m0_test_readable = True if ref is None else bool(ref_m0 is not None and ref_m0 > 0)
+        impaired_m0 = bool(ref is not None and m0_test_readable and m0 is not None
+                           and m0 < 0.5 * ref_m0)
         broken = bool(broken_frames)
         impaired = bool(impaired_nll or impaired_m0)
+        unreadable = []
+        if problems:
+            unreadable.append("the integrity record is incomplete ("
+                              + "; ".join(problems) + ")")
+        if model not in ("B", "P"):
+            if ref is None:
+                unreadable.append(f"the reference parent {ref_name} has no integrity "
+                                  "record")
+            else:
+                ref_problems = self.record_problems(ref_name)
+                if ref_problems:
+                    unreadable.append(
+                        f"the reference parent {ref_name} has an incomplete integrity "
+                        "record (" + "; ".join(ref_problems) + ")")
+        if ceiling is None:
+            unreadable.append("the NLL ceiling is unavailable (B or P has no nll)")
+        if ref is not None and not m0_test_readable:
+            unreadable.append("the m0 impairment test is not readable (ref m0 ≤ 0)")
+        readable = bool(not broken and not impaired and not unreadable)
+        if broken:
+            reason = "BROKEN in " + ", ".join(f["frame"] for f in broken_frames)
+        elif impaired:
+            reason = "IMPAIRED"
+        elif unreadable:
+            reason = "not readable: " + "; ".join(unreadable)
+        else:
+            reason = "clean"
         return {"known": True, "broken": broken, "broken_frames": broken_frames,
                 "impaired": impaired, "impaired_nll": impaired_nll,
-                "impaired_m0": impaired_m0, "nll": nll,
+                "impaired_m0": impaired_m0, "m0_test_readable": m0_test_readable,
+                "nll": nll,
                 "nll_minus_reference": (nll - (ref or {}).get("nll"))
                 if nll is not None and ref and ref.get("nll") is not None else None,
                 "nll_ceiling": ceiling, "m0_mean": m0,
                 "m0_half_reference": 0.5 * ref_m0 if ref_m0 is not None else None,
-                "readable": bool(not broken and not impaired),
-                "reason": ("BROKEN in " + ", ".join(f["frame"] for f in broken_frames)
-                           if broken else ("IMPAIRED" if impaired else "clean"))}
+                "receipt_problems": problems, "unreadable_reasons": unreadable,
+                "readable": readable, "reason": reason}
 
     def readable(self, model):
         return self.valid(model) and self.flags(model).get("readable", False)
@@ -915,8 +981,11 @@ class Pair:
             model = f"NOISE-REV-4-s{s}"
             iv = self.share_iv(model) if self.valid(model) else None
             fl = self.flags(model)
-            readable = bool(iv is not None and fl.get("readable", False))
+            # A non-finite share is not a measurement: it cannot count toward the two
+            # readable seeds (Vesper #30).
+            readable = bool(finite_share(iv) and fl.get("readable", False))
             seeds.append({"seed": s, "model": model, "share": iv,
+                          "finite": finite_share(iv),
                           "readable": readable, "flags": fl})
         readable = [x for x in seeds if x["readable"]]
         fired = [x for x in readable
@@ -989,7 +1058,9 @@ class Pair:
         out["crossings"] = {
             "fwd_50": self.crossing("fwd", LEVEL_50),
             "rev_50": self.crossing("rev", LEVEL_50),
-            "rev_25": self.crossing("rev", LEVEL_25),
+            # The descriptive 25% crossing uses the same strict rule as 223.W3, so the
+            # scorecard never prints a rev_25 k that W3's verdict does not use.
+            "rev_25": self.crossing("rev", LEVEL_25, strict=True),
             "rev_50_by_style": {s: self.crossing("rev", LEVEL_50, style=s)
                                 for s in STYLES},
             "fwd_50_by_style": {s: self.crossing("fwd", LEVEL_50, style=s)
@@ -1280,6 +1351,16 @@ def p_223_w3(pair):
             outcome = "clean"
         seeds.append({"seed": s, "model": model, "outcome": outcome, "share": iv,
                       "flags": fl, "receipt_problems": receipt})
+    missing = [x for x in seeds if x["outcome"] == "missing"]
+    if missing:
+        # A missing receipt is neither clean nor broken: "2 of 3" cannot be read when the
+        # third seed has no usable record (Vesper #30).
+        return pred("not read",
+                    f"at the first k where share_rev exceeds 25% (k={k}), "
+                    + ", ".join(f"s{x['seed']} {x['outcome']}" for x in seeds)
+                    + " (223.W3 needs a complete integrity receipt for all three seeds; "
+                      "a missing seed makes the count unreadable)",
+                    k=k, seeds=seeds, crossing=cross)
     broken = [x for x in seeds if x["outcome"] in ("BROKEN", "IMPAIRED")]
     held = len(broken) >= 2
     return pred("held" if held else "failed",
@@ -1323,28 +1404,43 @@ def p_223_w4(pair):
                           "parent_span_s_crossing": parent_cross,
                           "d_crossing": d_cross}
         if not span_ok:
-            verdicts.append("not read")
+            v = "not read"
             details[style]["reason"] = (
                 "the same-head S span S_REV(16) - S_P does not have a 95% interval above "
                 "0.5 nats, or REV(16) is not complete and readable"
                 f" ({endpoint.get('reason')})")
         elif not s_cross["read"] or not d_cross["read"]:
-            verdicts.append("not read")
-            details[style]["reason"] = "a crossing is not read or right-censored"
+            v = "not read"
+            why = []
+            if not s_cross["read"]:
+                why.append("the same-head S crossing is not read: " + s_cross["reason"])
+            if not d_cross["read"]:
+                why.append("the D' zero crossing is not read: " + d_cross["reason"])
+            details[style]["reason"] = "; ".join(why)
         else:
             diff = d_cross["k"] - s_cross["k"]
             v = "held" if diff >= 2 else "failed"
-            verdicts.append(v)
             details[style]["signed_difference"] = diff
-            if parent_cross["read"]:
-                details[style]["parent_span_signed_difference"] = (
-                    d_cross["k"] - parent_cross["k"])
+        details[style]["verdict"] = v
+        verdicts.append(v)
+        # The parent-span share is descriptive only; when its crossing (or the D' zero
+        # crossing its difference needs) is not read, the line says "not read" with the
+        # reason instead of defaulting to "would fail" (Vesper #30).
+        if not parent_cross["read"]:
             details[style]["parent_span_reading"] = (
-                "would hold" if details[style].get("parent_span_signed_difference", -99)
-                >= 2 else "would fail")
+                "not read: " + parent_cross["reason"])
+        elif not d_cross["read"]:
+            details[style]["parent_span_reading"] = (
+                "not read: the D' zero crossing is not read")
+        else:
+            delta = d_cross["k"] - parent_cross["k"]
+            details[style]["parent_span_signed_difference"] = delta
+            details[style]["parent_span_reading"] = (
+                "would hold" if delta >= 2 else "would fail")
     if "not read" in verdicts:
+        bad = [s for s in STYLES if details[s]["verdict"] == "not read"]
         return pred("not read", "; ".join(
-            f"{s}: {details[s].get('reason', '')}" for s in STYLES), per_style=details)
+            f"{s}: {details[s].get('reason', '')}" for s in bad), per_style=details)
     parts = []
     for style in STYLES:
         d = details[style]
@@ -1425,6 +1521,13 @@ def decomposition(pair):
     (DS F8)."""
     if pair is None or pair.pilot or not pair.valid("REV-4"):
         return None
+    if not pair.readable("REV-4"):
+        # A mechanistic reading of a BROKEN or IMPAIRED model is not read, the same rule
+        # the design states for an OUTSIDE model (Vesper #30).
+        return {"read": False,
+                "reason": (f"REV(4) is not readable "
+                           f"({pair.flags('REV-4').get('reason')}): a mechanistic reading "
+                           "of an unreadable model is not read")}
     outside = pair.outside("REV-4")
     if outside is not None and outside.get("outside"):
         return {"read": False,
@@ -1685,12 +1788,18 @@ def render(card):
             sc = d.get("s_crossing") or {}
             pc = d.get("parent_span_s_crossing") or {}
             dc = d.get("d_crossing") or {}
+            sc_line = (f"S crossing k={sc.get('k')}" if sc
+                       else "S crossing not read (the same-head span is not readable)")
+            if sc and not sc.get("read"):
+                sc_line += f" (not read: {sc.get('reason')})"
+            dc_line = (f"D′ zero crossing k={dc.get('k')}"
+                       + ("" if dc.get("read") else
+                          f" (not read: {dc.get('reason')})"))
             lines += ["",
                       f"- same-head S span S_REV(16) − S_P: "
                       f"{_nats(d.get('same_head_span'))} (readable: {d.get('span_ok')}; "
-                      f"REV(16) {d.get('endpoint_reason')}); S crossing k="
-                      f"{sc.get('k')}; D′ zero crossing k={dc.get('k')}; difference "
-                      f"{d.get('signed_difference')}",
+                      f"REV(16) {d.get('endpoint_reason')}); {sc_line}; {dc_line}; "
+                      f"difference {d.get('signed_difference')}",
                       f"- parent-span S crossing k={pc.get('k')}; difference "
                       f"{d.get('parent_span_signed_difference')} "
                       f"({d.get('parent_span_reading')}) — descriptive only", ""]

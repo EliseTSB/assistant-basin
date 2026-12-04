@@ -26,7 +26,7 @@ where the design needed a reading I had to name.
   crossing, the per-seed withdrawal rule and 223.4, W3 with its exception and per-seed
   outcomes, 223.8's gate and binary rule, 223.V1/V2, and the descriptive A′/U
   decomposition, the FWD-side W4 comparison and the `Answer:` anchor table.
-- `part223/test_part223.py` — 51 pytest tests: scorer fixtures with verdicts known by
+- `part223/test_part223.py` — 66 pytest tests: scorer fixtures with verdicts known by
   construction (including Alden's three red fixtures, each confirmed red by breaking the
   rule it guards), bootstrap-pairing and torn-line tests, tiny-model builder and end-to-end
   smokes, runner guard-rail tests, and (fold round 1) the fixes' tests, the Amendment 1
@@ -113,6 +113,7 @@ All runs with `/home/elisepc/neuron-probe/.venv/bin/python -I -m pytest part223/
 | tiny end-to-end (`-k tiny_pilot_end_to_end`) | **1 passed**, 0 failed, 103 s |
 | sabotage (`-k tensor_not_copied`) | **1 passed**, 0 failed, 14 s |
 | fold round 1 full suite (2026-12-04, after the fixes and the 22 added tests) | **51 passed**, 0 failed, 390 s |
+| fold round 2 full suite (2026-12-04, after Vesper #30 items 1–6 and DS r2 items 7–10) | **66 passed**, 0 failed, 233 s |
 
 The tiny end-to-end builds a 16-layer random OLMo 2 with the real 100,278-token vocabulary
 (64 hidden, 4 heads), saves two different seeds as the base and Instruct "parents" under
@@ -172,25 +173,35 @@ asserts the tracked file is unchanged.
    divides the same numerator and denominator and is 100%, so a 50% (or 25%) share crossing
    can never be right-censored when the denominator is positive. The right-censoring clause
    is implemented and exercised on a crossing that can censor: 223.W4's D′ zero crossing
-   (a fixture where D′ never goes negative makes 223.W4 not read, "right-censored"). The
-   50% crossing code still returns `censored: true` for a zero/undefined denominator.
+   (a fixture where D′ never goes negative makes 223.W4 not read, "right-censored"). A
+   zero or missing denominator is not a censored crossing: that share is "not read"
+   (`censored: false`, "<model> has no share at k=…: no crossing at or after it can be
+   certified"), and right-censored is reserved for a crossing that never reaches its level.
 5. **Per-style aggregation for W2 and W4.** The design states W1's combination rule
    explicitly but not W2's or W4's. Both are read per style and combined the way W1 is:
    held if both styles hold, failed if either fails, not read if either is not read or
    right-censored.
 6. **"Readable" for the noise seeds and for a prediction's models.** Readable = complete
    rows for the fixed set and neither BROKEN nor IMPAIRED, which is the design's own gloss
-   in the withdrawal rule ("neither BROKEN nor IMPAIRED").
+   in the withdrawal rule ("neither BROKEN nor IMPAIRED"). It fails closed: a model is
+   also unreadable when its MODEL-INTEGRITY record is missing or incomplete, when a
+   non-parent's reference parent has no complete record, when the NLL ceiling cannot be
+   formed from B and P, or when the reference parent's m0 is ≤ 0 so the m0-impairment
+   test has no readable sign.
 7. **NLL definition.** Each passage contributes its first 128 tokens; the mean per-token
    NLL is over the 127 predicted positions of each, 50 × 127 tokens per model, teacher
    forced, float32, `add_special_tokens=False`. The runner records `nll_tokens`.
 8. **The IMPAIRED ceiling** is `max(NLL_B, NLL_P) + 0.5` per pair, as written; each model's
    NLL minus its reference parent's is printed beside it in both the runner output and the
    scorecard.
-9. **The pilot's k = 16 endpoint check is recorded, not enforced.** The design's stopping
+9. **The pilot's k = 16 endpoint check is enforced by the pilot.** The design's stopping
    rule ("if FWD(16) or REV(16) is BROKEN or IMPAIRED on the pilot, the full run does not
-   start") is an operator rule between runs, so the pilot exits 0, prints `[pilot] STOP
-   RULE: …` when it fires, and records `pilot_endpoint` in `PAIR-DONE`.
+   start") is executed at the end of the pilot: it records `pilot_endpoint` and
+   `pilot_stop_triggered` in `PAIR-DONE`, prints `[pilot] STOP RULE: …` when it fires, and
+   then exits non-zero, so a pipeline or Colab cell stops before the full run. An endpoint
+   is also not certifiable (and stops) when its MODEL-INTEGRITY record is missing or
+   incomplete, or when its reference parent's m0 is ≤ 0 so the m0-impairment test cannot
+   be read.
 10. **The mass-regime flag** (Weaver #3: a D′ sign change in the same step as a ≥10× change
     in median answer mass) is computed and printed descriptively; no prediction reads it.
 11. **223.W4's FWD-side crossing (descriptive).** The design asks for "the same comparison
@@ -204,14 +215,30 @@ asserts the tracked file is unchanged.
     (D′_FWD(4) − D′_B) / (D′_P − D′_B).
 13. **223.W3's noise-seed receipts.** The design names `missing` as a per-seed outcome and
     requires complete integrity receipts; a seed whose record lacks any frame's mass, nll
-    or m0 is `missing` and cannot count toward the two broken seeds.
+    or m0 is `missing`. A missing seed cannot count toward the two broken seeds, and any
+    `missing` seed makes 223.W3 **not read**: the "2 of 3" count is unreadable when the
+    third seed has no usable record.
 14. **223.W4 follows Amendment 1 (dated 2026-12-04, registered on public main
     separately).** The design text at ce894dcb reads W4's S share on the parent span; the
     amendment makes the verdict read the same-head share `(S_REV(k) − S_P) /
     (S_REV(16) − S_P)`, gates a style on that same-head span's 95% lower bound (> 0.5
     nats) and REV(16)'s readability, and keeps the parent-span share as a descriptive
     print with its own crossing and "would hold / would fail" line. `score223.py` follows
-    the amendment.
+    the amendment. When the parent-span crossing, or the D′ zero crossing its difference
+    needs, is not readable, that descriptive line says "not read" with the reason instead
+    of printing a would-be verdict.
+15. **223.W1 stays under gate 4.** W1 is exempt from gate 5 (it is a sign claim, not a
+    share prediction; DS F10), but not from gate 4: if REV(16) fails gate 4 the whole REV
+    sweep is not read, and W1 is not read with it. This is the design's "the whole sweep
+    is not read" reading and it is left as it is.
+16. **The reset receipt replays the first pass's batches.** The design says "the first 8
+    items' NONE margins must match the first pass"; the receipt rebuilds the parent P
+    scoring pass's length-class batches and replays every batch carrying one of those
+    items' NONE/main jobs, whole, so the comparison uses the same batch composition (a
+    single-item replay can differ on CUDA). TF32 is disabled explicitly at startup when
+    the device is CUDA and both backend flags are recorded in `PAIR-START`; the graft
+    builder also requires the parents' and the fresh model's named buffers (rotary
+    inv_freq) to be identical, because the k = 16 seam must be the same across parents.
 
 ## Deviations from the brief I could not avoid
 

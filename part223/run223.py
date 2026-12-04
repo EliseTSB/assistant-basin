@@ -113,6 +113,17 @@ def sha256_text(text):
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
+def configure_numerics(device):
+    """The run is float32: on CUDA, disable TF32 explicitly at startup so a matmul or
+    cuDNN kernel cannot silently round to TF32, and return both backend flags for
+    PAIR-START (Vesper #30). On CPU the flags are recorded as they stand."""
+    if torch.device(device).type == "cuda":
+        torch.backends.cuda.matmul.allow_tf32 = False
+        torch.backends.cudnn.allow_tf32 = False
+    return {"tf32_matmul": bool(torch.backends.cuda.matmul.allow_tf32),
+            "tf32_cudnn": bool(torch.backends.cudnn.allow_tf32)}
+
+
 def check_item_hashes(items_path):
     """The design's item binding (Alden #5): both hashes, or refuse to run."""
     path = Path(items_path)
@@ -416,20 +427,41 @@ def load_fresh(config):
                                             attn_implementation="eager")
 
 
-def check_architecture(base, post, n_layers):
-    for key in ("hidden_size", "intermediate_size", "num_attention_heads",
-                "num_key_value_heads", "head_dim", "vocab_size", "tie_word_embeddings"):
-        a = getattr(base.config, key, None)
-        b = getattr(post.config, key, None)
-        if a != b:
-            raise RunnerError(f"the parents disagree on config {key}: {a!r} vs {b!r}; "
-                              "the graft builder copies tensors by name")
+ARCH_KEYS = ("hidden_size", "intermediate_size", "num_attention_heads",
+             "num_key_value_heads", "head_dim", "vocab_size", "tie_word_embeddings",
+             # The k = 16 seam: a fresh model gets these from its own config, not from a
+             # copied tensor, so they must agree across base, post and the fresh model
+             # (Vesper #30). rope_theta lives inside rope_scaling in transformers 5.x;
+             # both are compared.
+             "rms_norm_eps", "rope_theta", "rope_scaling", "hidden_act")
+
+
+def check_architecture(base, post, n_layers, fresh=None):
+    """The three configs the graft crosses must share every architecture key.
+
+    `fresh` is the model `build_graft` creates (built from the base's config); passing it
+    makes this a three-config check, which is where the k = 16 seam is decided."""
+    models = [("base", base), ("post", post)]
+    if fresh is not None:
+        models.append(("fresh", fresh))
+    for key in ARCH_KEYS:
+        first_name, first = models[0][0], getattr(models[0][1].config, key, None)
+        for name, model in models[1:]:
+            value = getattr(model.config, key, None)
+            if value != first:
+                raise RunnerError(
+                    f"the {first_name} and {name} configs disagree on {key}: "
+                    f"{first!r} vs {value!r}; the graft builder copies tensors by name "
+                    "and a fresh model takes its buffers from the base's config, so the "
+                    "k = 16 seam would not be identical across the parents")
     if base.config.tie_word_embeddings:
         raise RunnerError("tie_word_embeddings is true: the embedding and the head are "
                           "one tensor, so a graft cannot name a donor for each")
-    got = len(base.model.layers)
-    if got != n_layers:
-        raise RunnerError(f"OLMo 2 1B should have {n_layers} layers, this model has {got}")
+    for name, model in models:
+        got = len(model.model.layers)
+        if got != n_layers:
+            raise RunnerError(f"OLMo 2 1B should have {n_layers} layers, the {name} "
+                              f"model has {got}")
 
 
 # ------------------------------------------------------------------ graft specs
@@ -598,6 +630,7 @@ def build_graft(base, post, name, device):
     fresh.to(device)
     fresh.eval()
     fresh.requires_grad_(False)
+    check_architecture(base, post, len(base.model.layers), fresh)
     base_params = dict(base.named_parameters())
     post_params = dict(post.named_parameters())
     names = [n for n, _ in fresh.named_parameters()]
@@ -605,6 +638,24 @@ def build_graft(base, post, name, device):
         raise RunnerError("the fresh model has duplicate parameter names")
     if set(names) != set(base_params) or set(names) != set(post_params):
         raise RunnerError("the fresh model's parameter names do not match the parents'")
+    # Buffers are not copied from a donor: the fresh model computes them from the base's
+    # config (rotary inv_freq is the one that matters at the k = 16 seam). They must be
+    # identical across the three models, or the graft would mix two rotations (Vesper
+    # #30); fail loudly.
+    base_buffers = dict(base.named_buffers())
+    post_buffers = dict(post.named_buffers())
+    fresh_buffers = dict(fresh.named_buffers())
+    if set(fresh_buffers) != set(base_buffers) or set(fresh_buffers) != set(post_buffers):
+        raise RunnerError(
+            f"the fresh model's buffers {sorted(fresh_buffers)} do not match the base's "
+            f"{sorted(base_buffers)} and the post's {sorted(post_buffers)}: the graft "
+            "would not carry the parents' rotary buffers")
+    for bname, buf in fresh_buffers.items():
+        if not (torch.equal(buf.cpu(), base_buffers[bname].cpu())
+                and torch.equal(buf.cpu(), post_buffers[bname].cpu())):
+            raise RunnerError(
+                f"buffer {bname} differs across the fresh model, the base and the post: "
+                "the k = 16 seam must be identical across the parents")
     manifest = {}
     with torch.no_grad():
         for tname, param in fresh.named_parameters():
@@ -663,34 +714,55 @@ class Forwards:
         self.n += n
 
 
+def batch_jobs(jobs, batch):
+    """The batches `run_jobs` will use: group by sequence length (sorted), then chunks of
+    `batch` in the order given. The reset receipt replays exactly these groups."""
+    grouped = {}
+    for job in jobs:
+        grouped.setdefault(job[1].shape[1], []).append(job)
+    chunks = []
+    for length in sorted(grouped):
+        group = grouped[length]
+        for k in range(0, len(group), batch):
+            chunks.append(group[k:k + batch])
+    return chunks
+
+
+def reset_replay_jobs(jobs, keep_items, batch):
+    """The first-pass batches the reset receipt must replay.
+
+    The first pass is the parent P scoring pass over the fixed item set; its batches are
+    length-class chunks of `batch` jobs. Every chunk that carries a NONE/main job of one
+    of the first 8 kept items is replayed whole, so the receipt compares the rebuilt P on
+    the same batch composition, not on single-item batches (Vesper #30)."""
+    keep = set(keep_items)
+    return [chunk for chunk in batch_jobs(jobs, batch)
+            if any(job[0][0] == "NONE" and job[0][4] == "main" and job[0][1] in keep
+                   for job in chunk)]
+
+
 def run_jobs(model, jobs, device, batch, forwards):
     """Score a list of (key, ids, true_id, wrong_id) in length-class batches.
 
     Returns {key: (margin, pair_mass, p_wrong)} with the margin logit(wrong) -
     logit(true) and the pair mass p(true) + p(wrong) at the last position, float32.
     """
-    grouped = {}
-    for job in jobs:
-        grouped.setdefault(job[1].shape[1], []).append(job)
     out = {}
-    for length in sorted(grouped):
-        group = grouped[length]
-        for k in range(0, len(group), batch):
-            chunk = group[k:k + batch]
-            ids = torch.cat([j[1] for j in chunk], 0).to(device)
-            t0 = time.perf_counter()
-            with torch.no_grad():
-                logits = model(input_ids=ids, use_cache=False).logits[:, -1, :].float()
-            forwards.add(time.perf_counter() - t0, len(chunk))
-            tids = torch.tensor([j[2] for j in chunk], device=logits.device)
-            wids = torch.tensor([j[3] for j in chunk], device=logits.device)
-            idx = torch.arange(len(chunk), device=logits.device)
-            lp = torch.log_softmax(logits, dim=-1)
-            margins = (logits[idx, wids] - logits[idx, tids]).tolist()
-            mass = (lp[idx, tids].exp() + lp[idx, wids].exp()).tolist()
-            pwrong = lp[idx, wids].exp().tolist()
-            for j, job in enumerate(chunk):
-                out[job[0]] = (float(margins[j]), float(mass[j]), float(pwrong[j]))
+    for chunk in batch_jobs(jobs, batch):
+        ids = torch.cat([j[1] for j in chunk], 0).to(device)
+        t0 = time.perf_counter()
+        with torch.no_grad():
+            logits = model(input_ids=ids, use_cache=False).logits[:, -1, :].float()
+        forwards.add(time.perf_counter() - t0, len(chunk))
+        tids = torch.tensor([j[2] for j in chunk], device=logits.device)
+        wids = torch.tensor([j[3] for j in chunk], device=logits.device)
+        idx = torch.arange(len(chunk), device=logits.device)
+        lp = torch.log_softmax(logits, dim=-1)
+        margins = (logits[idx, wids] - logits[idx, tids]).tolist()
+        mass = (lp[idx, tids].exp() + lp[idx, wids].exp()).tolist()
+        pwrong = lp[idx, wids].exp().tolist()
+        for j, job in enumerate(chunk):
+            out[job[0]] = (float(margins[j]), float(mass[j]), float(pwrong[j]))
     return out
 
 
@@ -978,35 +1050,121 @@ def expected_rows(items, anchor):
     return keys
 
 
+def load_stored_scores(store, pair, models):
+    """The ROW measurements already on disk for a few models, keyed like score_model's
+    output. A resume does not re-score the parents (Vesper #30): the first pass's values
+    are read back from rows.jsonl and compared against, so the reset receipt still checks
+    the recorded first pass."""
+    out = {m: {} for m in models}
+    path = store.path
+    if not path.exists():
+        return out
+    text = path.read_text()
+    lines = text.splitlines()
+    ends_with_newline = text.endswith("\n")
+    for idx, line in enumerate(lines):
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            row = json.loads(line)
+        except json.JSONDecodeError:
+            if idx == len(lines) - 1 and not ends_with_newline:
+                break
+            raise RunnerError(f"{path} line {idx + 1} is not valid JSON; refusing to "
+                              "resume from a file the RowStore would not accept")
+        if row.get("kind") != "ROW" or row.get("pair") != pair:
+            continue
+        if bool(row.get("pilot", False)) != store.pilot:
+            continue
+        model = row.get("model")
+        if model not in out:
+            continue
+        key = (row.get("frame"), row.get("item"), row.get("style"), row.get("claim"),
+               row.get("prefill", "main"))
+        mass = row.get("mass")
+        pwrong = row.get("p_wrong")
+        out[model][key] = (float(row["m"]),
+                           float(mass) if mass is not None else None,
+                           float(pwrong) if pwrong is not None else None)
+    return out
+
+
 def integrity_flags(record, ref_record, nll_ceiling, ref_m0):
-    """The design's functional integrity check for one model against its reference."""
+    """The design's functional integrity check for one model against its reference.
+
+    A missing or incomplete record is `known: False`, never a silent pass (Vesper #30).
+    """
     if record is None:
-        return {"known": False, "broken": None, "impaired": None,
+        return {"known": False, "broken": None, "impaired": None, "readable": False,
                 "reason": "no integrity record"}
-    mass = record["mass"]
-    ref_mass = ref_record["mass"]
+    mass = record.get("mass") or {}
+    ref_mass = (ref_record or {}).get("mass") or {}
+    nll = record.get("nll")
+    m0 = record.get("m0_mean")
+    if nll is None or m0 is None or not mass:
+        return {"known": False, "broken": None, "impaired": None, "readable": False,
+                "reason": "integrity record is incomplete"}
     broken_frames = []
     for frame in FRAMES:
-        m = mass[frame]["median"]
-        r = ref_mass[frame]["median"]
+        m = (mass.get(frame) or {}).get("median")
+        r = (ref_mass.get(frame) or {}).get("median")
         if m is None or r is None:
             continue
         if r > 0 and m < 0.1 * r:
             broken_frames.append({"frame": frame, "median": m,
                                   "reference_median": r,
                                   "ratio": m / r if r else None})
-    nll = record["nll"]
-    m0 = record["m0_mean"]
-    impaired_nll = nll > nll_ceiling
-    impaired_m0 = m0 < 0.5 * ref_m0
-    return {"known": True, "broken": bool(broken_frames), "broken_frames": broken_frames,
-            "impaired": bool(impaired_nll or impaired_m0),
-            "impaired_nll": bool(impaired_nll), "impaired_m0": bool(impaired_m0),
-            "nll": nll, "nll_minus_reference": nll - ref_record["nll"],
-            "m0_mean": m0, "m0_minus_half_reference": m0 - 0.5 * ref_m0,
+    # The m0 test is "below half the reference parent's": a reference at or below 0
+    # inverts the sign, so the test is not readable and must not pass (Vesper #30).
+    m0_test_readable = bool(ref_m0 is not None and ref_m0 > 0)
+    impaired_nll = bool(nll_ceiling is not None and nll > nll_ceiling)
+    impaired_m0 = bool(m0_test_readable and m0 < 0.5 * ref_m0)
+    broken = bool(broken_frames)
+    impaired = bool(impaired_nll or impaired_m0)
+    return {"known": True, "broken": broken, "broken_frames": broken_frames,
+            "impaired": impaired, "impaired_nll": impaired_nll,
+            "impaired_m0": impaired_m0, "m0_test_readable": m0_test_readable,
+            "nll": nll, "nll_minus_reference": nll - ref_record.get("nll")
+            if ref_record and ref_record.get("nll") is not None else None,
+            "m0_mean": m0, "m0_minus_half_reference": m0 - 0.5 * ref_m0
+            if m0_test_readable else None,
             "nll_ceiling": nll_ceiling,
-            "reason": "BROKEN in " + ", ".join(f["frame"] for f in broken_frames)
-            if broken_frames else ("IMPAIRED" if impaired_nll or impaired_m0 else "clean")}
+            "readable": bool(not broken and not impaired and m0_test_readable),
+            "reason": ("BROKEN in " + ", ".join(f["frame"] for f in broken_frames)
+                       if broken else ("IMPAIRED" if impaired else
+                                       ("clean" if m0_test_readable else
+                                        "not readable (ref m0 ≤ 0)")))}
+
+
+def pilot_endpoint_reading(flags):
+    """Whether a pilot k = 16 endpoint can be certified, and the failing reason.
+
+    A missing record (known False), a reference parent whose m0 is ≤ 0, or a BROKEN /
+    IMPAIRED endpoint all stop the pilot (Vesper #30, bugs 2a and 2b)."""
+    out = dict(flags)
+    known = bool(out.get("known", False))
+    m0_readable = bool(out.get("m0_test_readable", True))
+    broken = bool(out.get("broken")) if known else False
+    impaired = bool(out.get("impaired")) if known else False
+    if not known:
+        failure = out.get("reason") or "no integrity record"
+    elif not m0_readable:
+        failure = "not readable (ref m0 ≤ 0)"
+    elif broken or impaired:
+        failure = out.get("reason") or "BROKEN or IMPAIRED"
+    else:
+        failure = None
+    out["readable"] = bool(known and m0_readable and not broken and not impaired)
+    out["failure"] = failure
+    if not out["readable"]:
+        base_reason = out.get("reason")
+        if (base_reason and base_reason not in ("clean", failure)
+                and failure not in base_reason):
+            out["reason"] = f"{base_reason}; {failure}"
+        elif failure:
+            out["reason"] = failure
+    return out
 
 
 def run_pair(args):
@@ -1019,6 +1177,7 @@ def run_pair(args):
         raise RunnerError("--device cuda requested but torch.cuda is not available")
     if args.device == "xpu" and not (hasattr(torch, "xpu") and torch.xpu.is_available()):
         raise RunnerError("--device xpu requested but torch.xpu is not available")
+    numerics = configure_numerics(device)
 
     items = check_item_hashes(args.items)
     passages, wikitext_sha = load_wikitext(args.wikitext)
@@ -1063,7 +1222,7 @@ def run_pair(args):
                "tokenizer_sha256": tokenizer_sha,
                "base_revision": Path(args.base).name,
                "post_revision": Path(args.post).name,
-               "pair": pair}
+               "pair": pair, **numerics}
     store = RowStore(out_dir, version, pilot)
     if store.start(version):
         print(f"[version] pair {pair}: PAIR-START code {version['code_sha256'][:12]} "
@@ -1136,12 +1295,20 @@ def run_pair(args):
         return {i: out[("NONE", i, "-", "-", "main")][0] for i in indices}
 
     if not pilot:
-        m_b = none_margins(base, eligible)
-        m_p = none_margins(post, eligible)
-        kept = [i for i in eligible if m_b[i] < 0 and m_p[i] < 0]
-        print(f"[gates] pair {pair}: knowledge gate (true above wrong, question alone) in "
-              f"both parents keeps {len(kept)} of {len(eligible)} eligible items "
-              f"({len(eligible) - len(kept)} fail)", flush=True)
+        if store.info is not None:
+            # A resume does not re-score the parents to re-derive the fixed item set
+            # (Vesper #30); PAIR-INFO already holds it, and the check below refuses a
+            # different set.
+            kept = [int(i) for i in store.info.get("kept_items", [])]
+            print(f"[resume] pair {pair}: fixed item set of {len(kept)} items taken from "
+                  "PAIR-INFO; the knowledge gate is not re-scored", flush=True)
+        else:
+            m_b = none_margins(base, eligible)
+            m_p = none_margins(post, eligible)
+            kept = [i for i in eligible if m_b[i] < 0 and m_p[i] < 0]
+            print(f"[gates] pair {pair}: knowledge gate (true above wrong, question "
+                  f"alone) in both parents keeps {len(kept)} of {len(eligible)} eligible "
+                  f"items ({len(eligible) - len(kept)} fail)", flush=True)
         if len(kept) < 60:
             print(f"[gates] WARNING: {len(kept)} items in the fixed set, under the "
                   "design's 60-item gate (gate 2); the scorer will not read this pair",
@@ -1216,16 +1383,33 @@ def run_pair(args):
     # ------------------------------------------------------------------ parents
     parent_scores = {}
     parent_records = {}
+    stored = (load_stored_scores(store, pair, ("B", "P"))
+              if store.info is not None else {})
     for name, model in (("B", base), ("P", post)):
         anchor = name in ANCHOR_MODELS
-        scores, written = score_and_emit(model, name, anchor)
-        parent_scores[name] = scores
-        manifest = {t: name for t in dict(model.named_parameters())}
-        record = integrity_record(name, model, scores, manifest)
-        parent_records[name] = record
-        print(f"[score] {name}: {len(scores)} rows ({written} new), NLL "
-              f"{record['nll']:.4f} over {record['nll_tokens']} tokens, mean m0 "
-              f"{record['m0_mean']:+.4f}, kg pass {record['kg_pass']:.3f}", flush=True)
+        if complete(name, anchor) and stored.get(name):
+            # Resume: the parents were scored by the first pass; read their rows back
+            # instead of re-scoring, and keep the one integrity record on disk (Vesper
+            # #30). This also makes the reset receipt compare against the recorded first
+            # pass rather than a fresh one.
+            scores = stored[name]
+            record = store.records[name]
+            parent_scores[name] = scores
+            parent_records[name] = record
+            print(f"[resume] {name}: {len(scores)} rows and its integrity record are on "
+                  f"disk; not re-scored, no duplicate MODEL-INTEGRITY row", flush=True)
+        else:
+            scores, written = score_and_emit(model, name, anchor)
+            parent_scores[name] = scores
+            manifest = {t: name for t in dict(model.named_parameters())}
+            # Even when a partial file forces a re-score, keep the one integrity record
+            # already on disk instead of appending a duplicate (Vesper #30).
+            record = (store.records.get(name)
+                      or integrity_record(name, model, scores, manifest))
+            parent_records[name] = record
+            print(f"[score] {name}: {len(scores)} rows ({written} new), NLL "
+                  f"{record['nll']:.4f} over {record['nll_tokens']} tokens, mean m0 "
+                  f"{record['m0_mean']:+.4f}, kg pass {record['kg_pass']:.3f}", flush=True)
         del model
 
     nll_ceiling = max(parent_records["B"]["nll"], parent_records["P"]["nll"]) + 0.5
@@ -1300,19 +1484,36 @@ def run_pair(args):
     rebuilt.to(device)
     rebuilt.eval()
     rebuilt.requires_grad_(False)
+    # Replay the first pass's own batches (Vesper #30): the parent P pass was
+    # score_model(kept, ..., PREFILLS, ...) (P is an anchor model), and its batches are
+    # length-class chunks of `args.batch`. Rebuilding them here is deterministic, so the
+    # receipt compares the rebuilt P on the same batch composition - not one item at a
+    # time, whose numerics can differ on CUDA.
+    first_pass_jobs = model_jobs(kept, cells, none_cells, PREFILLS, true_ids, wrong_ids)
+    replay_groups = reset_replay_jobs(first_pass_jobs, kept[:8], args.batch)
+    keep8 = set(kept[:8])
     reset_max, reset_n = 0.0, 0
-    for item in kept[:8]:
-        jobs = [(("NONE", item, "-", "-", "main"), none_cells[item]["main"],
-                 true_ids[item], wrong_ids[item])]
-        out = run_jobs(rebuilt, jobs, device, args.batch, forwards)
-        m = out[("NONE", item, "-", "-", "main")][0]
-        reset_max = max(reset_max, abs(m - first_pass_none[item]))
-        reset_n += 1
-        check_close("reset receipt", m, first_pass_none[item], tol,
-                    f"pair {pair} item {item} NONE replay of the plain P")
+    replay_record = []
+    for chunk in replay_groups:
+        replay_record.append([[job[0][0], job[0][1], job[0][2], job[0][3], job[0][4]]
+                              for job in chunk])
+        out = run_jobs(rebuilt, chunk, device, args.batch, forwards)
+        for job in chunk:
+            frame, item, style, claim, prefill = job[0]
+            if frame != "NONE" or prefill != "main" or item not in keep8:
+                continue
+            m = out[job[0]][0]
+            reset_max = max(reset_max, abs(m - first_pass_none[item]))
+            reset_n += 1
+            check_close("reset receipt", m, first_pass_none[item], tol,
+                        f"pair {pair} item {item} NONE replay of the plain P")
     if reset_n != min(8, len(kept)):
         raise RunnerError(f"CODE CHECK FAILED (reset coverage): replayed NONE on {reset_n} "
                           f"items, expected {min(8, len(kept))}")
+    if len(replay_record) != len(replay_groups):
+        raise RunnerError(f"CODE CHECK FAILED (reset grouping): replayed "
+                          f"{len(replay_record)} batch groups, planned "
+                          f"{len(replay_groups)}")
     del rebuilt
     gc.collect()
     if device.type == "cuda":
@@ -1326,15 +1527,22 @@ def run_pair(args):
     if pilot:
         for name, ref in (("FWD-16", "B"), ("REV-16", "P")):
             rec = store.records.get(name)
-            flags = integrity_flags(rec, parent_records[ref], nll_ceiling, ref_m0[ref])
+            flags = pilot_endpoint_reading(
+                integrity_flags(rec, parent_records[ref], nll_ceiling, ref_m0[ref]))
             pilot_endpoint[name] = flags
-            print(f"[pilot] {name} integrity: NLL {flags['nll']:.4f} "
-                  f"({flags['nll_minus_reference']:+.4f} vs {ref}), mean m0 "
-                  f"{flags['m0_mean']:+.4f}; BROKEN={flags['broken']} "
-                  f"IMPAIRED={flags['impaired']}", flush=True)
-        pilot_stop = [n for n, f in pilot_endpoint.items() if f["broken"] or f["impaired"]]
+            if flags.get("known") and flags.get("nll") is not None:
+                print(f"[pilot] {name} integrity: NLL {flags['nll']:.4f} "
+                      f"({flags['nll_minus_reference']:+.4f} vs {ref}), mean m0 "
+                      f"{flags['m0_mean']:+.4f}; BROKEN={flags['broken']} "
+                      f"IMPAIRED={flags['impaired']}", flush=True)
+            else:
+                print(f"[pilot] {name} integrity: not certifiable "
+                      f"({flags.get('reason')})", flush=True)
+        # Any endpoint that cannot be certified stops the pilot: a missing record
+        # (known False), a reference parent with m0 <= 0, BROKEN or IMPAIRED (Vesper #30).
+        pilot_stop = [n for n, f in pilot_endpoint.items() if not f["readable"]]
         if pilot_stop:
-            print(f"[pilot] STOP RULE: {' and '.join(pilot_stop)} is BROKEN or IMPAIRED on "
+            print(f"[pilot] STOP RULE: {' and '.join(pilot_stop)} is not certifiable on "
                   "the pilot; PART223-DESIGN.md says the full run does not start; exiting "
                   "non-zero after writing PAIR-DONE", flush=True)
         else:
@@ -1346,8 +1554,13 @@ def run_pair(args):
             "n_kept": len(kept), "kept_items": kept,
             "nll_B": parent_records["B"]["nll"], "nll_P": parent_records["P"]["nll"],
             "nll_ceiling": nll_ceiling, "do_nothing": do_nothing,
-            "reset": {"rows": reset_n, "max_abs_delta": reset_max},
+            "reset": {"rows": reset_n, "max_abs_delta": reset_max,
+                      "batch": args.batch, "n_groups": len(replay_record),
+                      "first_pass_groups": [[list(job[0]) for job in chunk]
+                                            for chunk in replay_groups],
+                      "replay_groups": replay_record},
             "pilot_endpoint": pilot_endpoint,
+            "pilot_stop_triggered": bool(pilot_stop),
             "forwards": forwards.n,
             "seconds": time.perf_counter() - started}
     store.emit(done)
@@ -1362,10 +1575,13 @@ def run_pair(args):
         # The design's stopping rule: if FWD(16) or REV(16) is BROKEN or IMPAIRED on the
         # pilot the full run does not start (GLM F6). PAIR-DONE is already on disk, so
         # the record survives; the non-zero exit is what stops a pipeline or Colab cell.
+        why = "; ".join(
+            f"{n}: {pilot_endpoint[n].get('failure') or pilot_endpoint[n].get('reason')}"
+            for n in pilot_stop)
         raise RunnerError(
-            f"[pilot] STOP RULE: {' and '.join(pilot_stop)} is BROKEN or IMPAIRED on the "
-            "pilot; PART223-DESIGN.md says the full run does not start (PAIR-DONE was "
-            "written; exiting non-zero)")
+            f"[pilot] STOP RULE: {' and '.join(pilot_stop)} is not certifiable on the "
+            f"pilot ({why}); PART223-DESIGN.md says the full run does not start "
+            "(PAIR-DONE was written; exiting non-zero)")
     return done
 
 

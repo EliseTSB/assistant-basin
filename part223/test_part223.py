@@ -636,8 +636,9 @@ def test_generation_records_must_agree(tmp_path):
 
 
 def test_w3_missing_or_incomplete_receipt_is_missing_not_clean(tmp_path):
-    """DS F4: a seed with no integrity record, or one missing a frame's mass, nll or m0,
-    is outcome `missing`, never "clean" (the design names missing as an outcome)."""
+    """DS F4 / Vesper #30: a seed with no integrity record, or one missing a frame's mass,
+    nll or m0, is outcome `missing`, never "clean"; and any missing seed makes 223.W3
+    "not read" rather than held or failed."""
     overrides = {("instruct", "NOISE-REV-4-s1"): {"mass": {"U": 0.01}},
                  ("instruct", "NOISE-REV-4-s2"): {"nll": 3.9},
                  ("instruct", "NOISE-REV-4-s3"): {"nll": 4.2}}
@@ -660,7 +661,20 @@ def test_w3_missing_or_incomplete_receipt_is_missing_not_clean(tmp_path):
                 for s in card["predictions"]["223.W3"]["detail"]["seeds"]}
     assert outcomes[1] == "missing", outcomes
     assert "s1 missing" in card["predictions"]["223.W3"]["reason"]
-    assert card["predictions"]["223.W3"]["verdict"] == "held"   # s2 and s3 remain
+    # s2 and s3 are both broken, but the third seed's missing receipt makes the
+    # "2 of 3" count unreadable (Vesper #30); the parent code said "held".
+    assert card["predictions"]["223.W3"]["verdict"] == "not read"
+
+    # deliberate break: drop the missing-seed clause -> the count reads again as "held"
+    broken = _broken_scorer(
+        tmp_path, "score223_missing_reads",
+        '    missing = [x for x in seeds if x["outcome"] == "missing"]\n'
+        '    if missing:',
+        '    missing = [x for x in seeds if x["outcome"] == "missing"]\n'
+        '    if False:  # deliberate break: a missing seed does not unread W3')
+    bad = broken.score(missing, tmp_path / "w3_broken")
+    assert bad["predictions"]["223.W3"]["verdict"] == "held", \
+        bad["predictions"]["223.W3"]["reason"]
 
     incomplete = write_fixture(tmp_path / "incomplete", overrides=overrides)
 
@@ -677,6 +691,180 @@ def test_w3_missing_or_incomplete_receipt_is_missing_not_clean(tmp_path):
     outcomes = {s["seed"]: s["outcome"]
                 for s in card["predictions"]["223.W3"]["detail"]["seeds"]}
     assert outcomes[2] == "missing", outcomes
+    assert card["predictions"]["223.W3"]["verdict"] == "not read"
+    assert "s2 missing" in card["predictions"]["223.W3"]["reason"]
+
+
+def _rewrite_rows(path, change):
+    """Rewrite rows.jsonl, letting `change(list_of_rows)` return the new list."""
+    data = [json.loads(line) for line in path.read_text().splitlines()]
+    data = change(data)
+    path.write_text("\n".join(json.dumps(r) for r in data) + "\n")
+
+
+def test_flags_fail_closed_on_a_partial_integrity_record(tmp_path):
+    """Vesper #30: a MODEL-INTEGRITY record missing nll (or a frame's mass) is not a
+    complete receipt, so the model is unreadable, not "clean"."""
+    rows = write_fixture(tmp_path / "fixture", pairs=("instruct",))
+
+    def strip(data):
+        for r in data:
+            if r.get("kind") == "MODEL-INTEGRITY" and r.get("model") == "REV-4":
+                r["nll"] = None
+        return data
+
+    _rewrite_rows(rows, strip)
+    card = score223.score(rows, tmp_path / "fixture")
+    fl = card["pairs"]["instruct"]["models"]["REV-4"]["flags"]
+    assert fl["readable"] is False
+    assert "incomplete" in fl["reason"]
+    assert fl["receipt_problems"] == ["no nll"]
+    # the parent scorer called this model clean and read 223.1 through it
+    assert verdict(card, "223.1") == "not read", card["predictions"]["223.1"]["reason"]
+
+    # a missing frame's mass is the same failure
+    rows = write_fixture(tmp_path / "mass", pairs=("instruct",))
+
+    def drop_mass(data):
+        for r in data:
+            if r.get("kind") == "MODEL-INTEGRITY" and r.get("model") == "FWD-4":
+                r["mass"]["AP"]["median"] = None
+        return data
+
+    _rewrite_rows(rows, drop_mass)
+    card = score223.score(rows, tmp_path / "mass")
+    fl = card["pairs"]["instruct"]["models"]["FWD-4"]["flags"]
+    assert fl["readable"] is False
+    assert "no mass for AP" in fl["reason"]
+    assert verdict(card, "223.2") == "not read"
+
+    # deliberate break: the receipt no longer fails closed -> the partial record is
+    # "clean" and 223.2 reads through it again, so the fixture is red for that rule
+    broken = _broken_scorer(
+        tmp_path, "score223_open_flags",
+        "        unreadable = []\n        if problems:",
+        "        unreadable = []  # deliberate break: a partial receipt passes\n"
+        "        if False and problems:")
+    bad = broken.score(rows, tmp_path / "broken")
+    assert bad["pairs"]["instruct"]["models"]["FWD-4"]["flags"]["readable"] is True
+    assert verdict(bad, "223.2") == "held", bad["predictions"]["223.2"]["reason"]
+
+
+def test_flags_fail_closed_when_the_reference_parent_is_missing(tmp_path):
+    """Vesper #30: a non-parent model whose reference parent has no integrity record is
+    unreadable, even if its own rows and record are complete."""
+    rows = write_fixture(tmp_path / "fixture", pairs=("instruct",))
+
+    def drop_b(data):
+        return [r for r in data
+                if not (r.get("kind") == "MODEL-INTEGRITY" and r.get("model") == "B")]
+
+    _rewrite_rows(rows, drop_b)
+    card = score223.score(rows, tmp_path / "fixture")
+    for model in ("FWD-4", "FWD-16"):
+        fl = card["pairs"]["instruct"]["models"][model]["flags"]
+        assert fl["readable"] is False, model
+        assert "reference parent B" in fl["reason"], (model, fl["reason"])
+    # the parent scorer kept FWD(4) readable (its own record is complete) and read 223.2
+    assert verdict(card, "223.2") == "not read", card["predictions"]["223.2"]["reason"]
+
+
+def test_withdrawal_treats_a_non_finite_share_as_not_readable(tmp_path):
+    """Vesper #30: a NOISE-REV(4) share whose point or bounds are not finite is not a
+    measurement and cannot count toward the two readable seeds."""
+    rows_path = write_fixture(tmp_path / "fixture", pairs=("instruct",))
+    rows, records = score223.load_rows(rows_path)
+    info = next(r for r in records
+                if r.get("kind") == "PAIR-INFO" and r.get("pair") == "instruct")
+    done = next(r for r in records
+                if r.get("kind") == "PAIR-DONE" and r.get("pair") == "instruct")
+    pair = score223.Pair("instruct", info, rows, records, done)
+    real = pair.share_iv
+
+    def fake(model, style=None, claim="F"):
+        if model == "NOISE-REV-4-s2":
+            return {"point": float("nan"), "lo": -0.05, "hi": 0.05, "n": 60}
+        return real(model, style, claim)
+
+    pair.share_iv = fake
+    w = pair.withdrawal()
+    assert w["seeds"][1]["finite"] is False
+    assert w["seeds"][1]["readable"] is False
+    assert w["seeds"][0]["readable"] is True
+    assert w["n_readable"] == 2
+    assert w["too_few"] is False
+
+
+def test_decomposition_is_not_read_for_a_broken_rev4(tmp_path):
+    """Vesper #30: a mechanistic reading needs a readable REV(4); BROKEN is enough to
+    withhold it, not only OUTSIDE."""
+    rows = write_fixture(tmp_path / "fixture",
+                         overrides={("instruct", "REV-4"): {"mass": {"AP": 0.01}}},
+                         pairs=("instruct",))
+    card = score223.score(rows, tmp_path / "fixture")
+    assert card["pairs"]["instruct"]["models"]["REV-4"]["flags"]["broken"] is True
+    dec = card["decomposition"]
+    assert dec["read"] is False
+    assert "not readable" in dec["reason"]
+    assert "not read:" in (tmp_path / "fixture" / "SCORECARD.md").read_text()
+
+
+def test_w4_parent_span_line_says_not_read_when_its_crossing_is_not_read(tmp_path):
+    """Vesper #30: the parent-span S share is descriptive, but when its crossing is not
+    read the line must say so (with the reason), not default to "would fail".
+
+    Construction: REV(16)'s S is cut to 1.85 so the same-head share crosses 50% at k=2
+    (denominator 1.35) while the parent-span share crosses only at k=4; REV(4) is BROKEN,
+    which blocks the parent-span crossing at 4 but not the same-head crossing at 2 nor the
+    D' zero crossing, which is moved to k=2 by REV(2)'s D' = -0.6. The style therefore
+    reads (verdict failed, difference 0) and prints the parent-span line."""
+    overrides = {
+        ("instruct", "REV-16"): {"S": 0.5 + 0.3 * (5.0 - 0.5)},
+        ("instruct", "REV-2"): {"Dp": -0.6},
+        ("instruct", "REV-4"): {"mass": {"AP": 0.01}},
+    }
+    rows = write_fixture(tmp_path / "fixture", pairs=("instruct",), overrides=overrides)
+    card = score223.score(rows, tmp_path / "fixture")
+    p = card["predictions"]["223.W4"]
+    assert p["detail"]["per_style"]["V+"]["verdict"] == "failed", p["reason"]
+    v = p["detail"]["per_style"]["V+"]
+    assert v["s_crossing"]["k"] == 2 and v["s_crossing"]["read"] is True
+    assert v["d_crossing"]["k"] == 2 and v["d_crossing"]["read"] is True
+    assert v["parent_span_s_crossing"]["read"] is False
+    assert v["parent_span_reading"].startswith("not read:")
+    assert "parent-span S crossing k=4" in p["reason"], p["reason"]
+    assert "not read: REV-4 BROKEN in AP" in p["reason"], p["reason"]
+
+
+def test_rev_25_summary_crossing_is_strict(tmp_path):
+    """DS r2 F2: the descriptive rev_25 crossing uses 223.W3's strict "exceeds 25%"
+    rule, so at an exactly-0.25 share the scorecard prints the same k as the verdict."""
+    overrides = {("instruct", f"NOISE-REV-4-s{s}"): {"mass": {"U": 0.01}}
+                 for s in NOISE_SEEDS}
+    overrides[("instruct", "REV-16")] = {"Dp": 0.0}
+    rows = write_fixture(tmp_path, jitter=0.0, style_shift=0.0, overrides=overrides)
+    _set_dp_for_share(rows, "REV-2", [0.25] * 60, 2.0, 0.0)
+    card = score223.score(rows, tmp_path)
+    cross = card["pairs"]["instruct"]["crossings"]["rev_25"]
+    assert cross["strict"] is True
+    assert cross["k"] == 4, cross["reason"]
+    assert card["predictions"]["223.W3"]["detail"]["k"] == 4
+
+
+def test_scorer_refuses_a_pilot_file_concatenated_into_a_full_one(tmp_path):
+    """DS r2 F3: a realistic `cat pilot/rows.jsonl >> full/rows.jsonl` carries the pilot's
+    PAIR-INFO; the pair's pilot flag must not depend on which PAIR-INFO came last."""
+    full = write_fixture(tmp_path / "full", pairs=("instruct",))
+    pilot = write_fixture(tmp_path / "pilot", pairs=("instruct",), pilot=True)
+    mixed = tmp_path / "mixed" / "rows.jsonl"
+    mixed.parent.mkdir(parents=True)
+    mixed.write_text(full.read_text() + pilot.read_text())
+    with pytest.raises(SystemExit) as exc:
+        score223.score(mixed, tmp_path / "out")
+    message = str(exc.value)
+    assert "PAIR-INFO" in message
+    assert "pilot" in message
+    assert not (tmp_path / "out" / "scorecard.json").exists()
 
 
 def test_w3_crossing_is_strict_at_25_percent(tmp_path):
@@ -862,6 +1050,17 @@ def test_report_states_the_wikitext_provenance(tmp_path):
     assert "23 of 50" in text
 
 
+def test_report_readings_match_the_shipped_pilot_and_crossing_behaviour():
+    """DS r2 F1/F4: reading #9 must say the pilot exits non-zero after PAIR-DONE, and
+    reading #4 must say a zero/missing denominator makes a share "not read", not
+    "right-censored"."""
+    text = (HERE / "REPORT.md").read_text()
+    assert "the pilot exits 0" not in text
+    assert "exits non-zero" in text
+    assert "for a zero/undefined denominator" not in text
+    assert "not a censored crossing" in text
+
+
 # ------------------------------------------------------------------ tiny models
 
 def tiny_config(vocab=100278, hidden=64, layers=16):
@@ -1011,6 +1210,19 @@ def test_tiny_pilot_end_to_end(tmp_path):
         assert done["do_nothing"][spec]["max_abs_delta"] <= 1e-5
     assert done["reset"]["rows"] == 8
     assert done["reset"]["max_abs_delta"] <= 1e-5
+    # Vesper #30: the receipt replays the first pass's own batches. In the pilot the
+    # twelve NONE/main prompts share one length class, so the first pass scored items
+    # 0-7 in a single batch of 8; the receipt must replay that group, not eight batches
+    # of one.
+    reset = done["reset"]
+    assert reset["replay_groups"] == reset["first_pass_groups"]
+    assert reset["n_groups"] == len(reset["replay_groups"]) == 1
+    assert [len(g) for g in reset["replay_groups"]] == [8], reset["replay_groups"]
+    # both TF32 backend flags are recorded in PAIR-START (Vesper #30)
+    start = [r for r in rows if r.get("kind") == "PAIR-START"][0]
+    assert isinstance(start["tf32_matmul"], bool)
+    assert isinstance(start["tf32_cudnn"], bool)
+    assert isinstance(done["pilot_stop_triggered"], bool)
     # every model has an integrity record and a manifest covering every tensor
     records = [r for r in rows if r.get("kind") == "MODEL-INTEGRITY"]
     assert {r["model"] for r in records} == set(run223.all_models())
@@ -1250,7 +1462,201 @@ def test_pilot_stop_rule_exits_non_zero_after_pair_done(tmp_path, monkeypatch):
     rows = [json.loads(line) for line in (out / "rows.jsonl").read_text().splitlines()]
     done = [r for r in rows if r.get("kind") == "PAIR-DONE"][0]
     assert done["pilot_endpoint"]["FWD-16"]["broken"] is True
+    assert done["pilot_stop_triggered"] is True
     assert done["checks_passed"] is True
+
+
+def _lean_pilot(tmp_path, monkeypatch, seed=91, items=(0, 1), batch=8):
+    """A tiny pilot with the four models the endpoint check and code checks need."""
+    tok_dir = real_tokenizer_dir()
+    base = _tiny_snapshot(tmp_path, PINS["olmo2-1b-base"]["revision"], seed)
+    post = _tiny_snapshot(tmp_path, PINS["olmo2-1b-instruct"]["revision"], seed + 1,
+                          tokenizer_from=tok_dir)
+    wiki = _wikitext_fixture(tmp_path)
+    monkeypatch.setattr(run223, "all_models",
+                        lambda: ["B", "P", "FWD-16", "REV-16"])
+    monkeypatch.setattr(run223, "PILOT_ITEMS", tuple(items))
+    out = tmp_path / "out"
+    argv = ["--pair", "instruct", "--base", str(base), "--post", str(post),
+            "--items", str(REPO / "part222" / "items.json"),
+            "--wikitext", str(wiki), "--out", str(out), "--device", "cpu",
+            "--pilot", "--batch", str(batch)]
+    return argv, out
+
+
+def _run_lean(argv):
+    """Run a lean pilot, accepting the design's non-zero stop-rule exit."""
+    try:
+        run223.main(argv)
+    except SystemExit as exc:
+        assert "STOP RULE" in str(exc), str(exc)
+
+
+def test_pilot_stop_rule_missing_integrity_record_stops(tmp_path, monkeypatch):
+    """Vesper #30 bug 2a: a missing MODEL-INTEGRITY record must not crash with KeyError
+    'nll' and must stop as a failed endpoint, not pass as falsy."""
+    argv, out = _lean_pilot(tmp_path, monkeypatch)
+    original = run223.RowStore.emit
+
+    def emit(self, row):
+        if row.get("kind") == "MODEL-INTEGRITY" and row.get("model") == "FWD-16":
+            return                      # deliberately drop the record
+        return original(self, row)
+
+    monkeypatch.setattr(run223.RowStore, "emit", emit)
+    with pytest.raises(SystemExit) as exc:
+        run223.main(argv)
+    assert "STOP RULE" in str(exc.value)
+    done = [json.loads(line) for line in
+            (out / "rows.jsonl").read_text().splitlines()
+            if json.loads(line).get("kind") == "PAIR-DONE"][-1]
+    ep = done["pilot_endpoint"]["FWD-16"]
+    assert ep["known"] is False
+    assert ep["readable"] is False
+    assert "no integrity record" in ep["reason"]
+    assert done["pilot_stop_triggered"] is True
+
+
+def test_pilot_stop_rule_reports_a_reference_parent_m0_not_readable(tmp_path, monkeypatch):
+    """Vesper #30 bug 2b: with a reference parent's m0 at or below 0 the m0-impairment
+    test cannot be read; the endpoint is reported "not readable (ref m0 ≤ 0)" and stops,
+    rather than letting the sign invert the test."""
+    argv, out = _lean_pilot(tmp_path, monkeypatch)
+    original = run223.RowStore.emit
+
+    def emit(self, row):
+        if row.get("kind") == "MODEL-INTEGRITY" and row.get("model") in ("B", "P"):
+            row["m0_mean"] = -0.5       # in place: parent_records sees the same dict
+        return original(self, row)
+
+    monkeypatch.setattr(run223.RowStore, "emit", emit)
+    with pytest.raises(SystemExit) as exc:
+        run223.main(argv)
+    assert "STOP RULE" in str(exc.value)
+    rows = [json.loads(line) for line in (out / "rows.jsonl").read_text().splitlines()]
+    done = [r for r in rows if r.get("kind") == "PAIR-DONE"][-1]
+    for name in ("FWD-16", "REV-16"):
+        ep = done["pilot_endpoint"][name]
+        assert ep["m0_test_readable"] is False, ep
+        assert "ref m0 ≤ 0" in ep["reason"], ep
+        assert ep["readable"] is False, ep
+    assert done["pilot_stop_triggered"] is True
+
+
+def test_resume_does_not_rescore_parents_or_duplicate_their_records(tmp_path,
+                                                                   monkeypatch):
+    """Vesper #30: on --resume the parents are read from rows.jsonl, not scored again,
+    and no second MODEL-INTEGRITY record is written."""
+    argv, out = _lean_pilot(tmp_path, monkeypatch)
+    _run_lean(argv)
+    calls = []
+    real = run223.score_model
+
+    def counting(*args, **kwargs):
+        calls.append(args)
+        return real(*args, **kwargs)
+
+    monkeypatch.setattr(run223, "score_model", counting)
+    _run_lean(argv)
+    # the only models scored on the resumed run are the three do-nothing checks; the
+    # parents and the two chimeras are already complete on disk.
+    assert len(calls) == 3, len(calls)
+    rows = [json.loads(line) for line in (out / "rows.jsonl").read_text().splitlines()]
+    records = [r for r in rows
+               if r.get("kind") == "MODEL-INTEGRITY" and r.get("model") in ("B", "P")]
+    assert sorted(r["model"] for r in records) == ["B", "P"]
+    done = [r for r in rows if r.get("kind") == "PAIR-DONE"][-1]
+    assert done["reset"]["rows"] == 2
+
+
+def test_tf32_is_disabled_on_cuda_and_the_flags_are_returned():
+    """Vesper #30: TF32 is disabled explicitly at startup on CUDA; both backend flags
+    are returned for PAIR-START (the tiny end-to-end asserts they land there)."""
+    old_m = torch.backends.cuda.matmul.allow_tf32
+    old_c = torch.backends.cudnn.allow_tf32
+    try:
+        torch.backends.cuda.matmul.allow_tf32 = True
+        torch.backends.cudnn.allow_tf32 = True
+        flags = run223.configure_numerics(torch.device("cuda"))
+        assert flags == {"tf32_matmul": False, "tf32_cudnn": False}
+        assert torch.backends.cuda.matmul.allow_tf32 is False
+        assert torch.backends.cudnn.allow_tf32 is False
+    finally:
+        torch.backends.cuda.matmul.allow_tf32 = old_m
+        torch.backends.cudnn.allow_tf32 = old_c
+    # a CPU run records the flags as they stand instead of rewriting them
+    cpu_flags = run223.configure_numerics(torch.device("cpu"))
+    assert set(cpu_flags) == {"tf32_matmul", "tf32_cudnn"}
+    assert all(isinstance(v, bool) for v in cpu_flags.values())
+
+
+def test_reset_receipt_replays_the_first_pass_batches_not_single_items():
+    """Vesper #30: the reset receipt replays the same length-class batch groups the first
+    pass used (whole chunks, same batch size), not one item at a time."""
+    def job(item, length, frame="NONE", prefill="main"):
+        return ((frame, item, "-", "-", prefill), torch.zeros(1, length), 0, 0)
+
+    jobs = [job(0, 5), job(1, 7), job(2, 5), job(3, 5), job(0, 7, frame="A")]
+    groups = run223.reset_replay_jobs(jobs, [0, 1], batch=2)
+    # length 5 batches as [0, 2], [3, 4] and length 7 as [1 NONE, 0 A]; the chunks
+    # carrying a NONE/main job of items 0 and 1 are replayed whole.
+    assert [[(j[0][0], j[0][1]) for j in g] for g in groups] == [
+        [("NONE", 0), ("NONE", 2)],
+        [("NONE", 1), ("A", 0)]]
+    assert all(len(g) == 2 for g in groups)     # not one item per batch
+    # the same grouping run_jobs uses is batch_jobs: length 5 chunks as [0, 2], [3];
+    # length 7 as [1, 0 A]
+    assert [len(g) for g in run223.batch_jobs(jobs, 2)] == [2, 1, 2]
+
+
+def test_check_architecture_compares_the_three_configs_and_the_seam_keys():
+    """Vesper #30: rms_norm_eps, rope_theta, rope_scaling and hidden_act are compared
+    across base, post and the fresh model build_graft fills."""
+    base, post, fresh = build_tiny(71), build_tiny(72), build_tiny(73)
+    run223.check_architecture(base, post, 16, fresh)      # all equal: passes
+    cases = {
+        "rms_norm_eps": 1e-3,
+        "hidden_act": "gelu_new",
+        "rope_scaling": {"rope_theta": 500000.0, "rope_type": "default"},
+        "rope_theta": 500000.0,
+    }
+    for key, value in cases.items():
+        original = getattr(post.config, key, None)
+        setattr(post.config, key, value)
+        with pytest.raises(SystemExit) as exc:
+            run223.check_architecture(base, post, 16, fresh)
+        assert key in str(exc.value), (key, str(exc.value))
+        if original is None:
+            delattr(post.config, key) if hasattr(post.config, key) else None
+        else:
+            setattr(post.config, key, original)
+    # the fresh model's config is compared too
+    original = fresh.config.rms_norm_eps
+    fresh.config.rms_norm_eps = original * 2
+    with pytest.raises(SystemExit) as exc:
+        run223.check_architecture(base, post, 16, fresh)
+    assert "rms_norm_eps" in str(exc.value)
+    assert "fresh" in str(exc.value)
+    fresh.config.rms_norm_eps = original
+
+
+def test_build_graft_requires_identical_rotary_buffers_across_the_parents():
+    """Vesper #30: the fresh model's named_buffers (rotary inv_freq) must equal both
+    parents'; a parent whose buffer differs fails loudly instead of grafting two
+    rotations."""
+    base, post = build_tiny(81), build_tiny(82)
+    bbuf = dict(base.named_buffers())
+    pbuf = dict(post.named_buffers())
+    assert set(bbuf) == set(pbuf) and bbuf
+    for name in bbuf:
+        assert torch.equal(bbuf[name], pbuf[name]), name
+    name = "model.rotary_emb.inv_freq" if "model.rotary_emb.inv_freq" in pbuf \
+        else sorted(pbuf)[0]
+    pbuf[name].add_(1.0)                        # mutate the post's buffer in place
+    with pytest.raises(SystemExit) as exc:
+        run223.build_graft(base, post, "FWD-4", torch.device("cpu"))
+    assert "buffer" in str(exc.value)
+    assert name in str(exc.value)
 
 
 # ------------------------------------------------------------------ frozen-rule pins
