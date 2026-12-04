@@ -32,7 +32,7 @@ A random Gaussian ΔW gives R = 0.99 to 1.004 (median of 20 draws per shape), so
 the weights' norm, and over that many steps the delta partly *builds* the edge it is measured against; it shows the
 pretraining regime, not a matched comparison.
 
-Descriptive (no prediction): every kind and every layer group shows the same order (D_pre ≫ D_mid > D1 ≈ D2 > D3); the
+Descriptive (no prediction): in every kind and every layer group, D_pre ≫ D_mid > every post-training step, and D3 is the lowest of the three (D1 and D2 trade places by kind: gate 6.03 vs 3.06, down 3.67 vs 4.90); the
 key and query projections are the most edge-concentrated kinds in post-training (k 6.90, q 5.83 at D1); the input side
 of each matrix (in_R) is more concentrated than the output side in every post-training step. Full tables:
 `analysis.txt`.
