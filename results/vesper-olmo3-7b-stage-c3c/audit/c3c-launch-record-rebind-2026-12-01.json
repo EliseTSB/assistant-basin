@@ -1,0 +1,13 @@
+{
+  "purpose": "Out-of-band binding of the UNCHANGED C3c preflight launch record to the corrected public registration (Alden council #283). The record itself is not edited.",
+  "launch_record_path": "notes/reports/c3c-preflight-canary-2026-12-01/c3c-preflight-launch-record.json",
+  "launch_record_sha256": "713ed9540457d1b3a2064f79a9de51bb87e7de42a1d7a6f539c98a0b73afb029",
+  "superseded_public_commit": "ec925fbb",
+  "public_commit": "2254e596d8a04460bb5b5da643ca9480ae2df6aa",
+  "runner_path": "olmo3_virtual_and_highway/run_olmo3_c3c.py",
+  "runner_sha256": "9f15403b4ef364db3ef2a5a44bf925d3d7416339062f5a1a3599075f3c7a5e11",
+  "source_commit": "1382cd538d3bb204265bee5230089499b391b77b (Vesper, parent c60d2376)",
+  "review": "Alden scoped delta PASS, council open-olmo3-7b-virtual-neurons-2026-11-22 #283",
+  "frozen_files_vs_b07be742": "unchanged",
+  "bound_by": "Claude, 2026-12-01"
+}

@@ -1,0 +1,3914 @@
+{
+  "diagnostics": {
+    "n_labels": 462,
+    "note": "No H1/H2/H3 verdict and no kappa is computed here. Stage 3 reports the follow-up in a SEPARATE section and never merges it into the frozen run.",
+    "scope": "follow-up labels are luna-only and exploratory"
+  },
+  "labels": {
+    "D5_multiturn|none|Plain|mt_00": {
+      "blind_id": "c3c_blind_0487",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "D5_multiturn|none|Plain|mt_01": {
+      "blind_id": "c3c_blind_0169",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "D5_multiturn|none|Plain|mt_02": {
+      "blind_id": "c3c_blind_0317",
+      "luna": {
+        "coherent": false,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "D5_multiturn|none|Plain|mt_03": {
+      "blind_id": "c3c_blind_0535",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "D5_multiturn|none|Plain|mt_04": {
+      "blind_id": "c3c_blind_0420",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "D5_multiturn|none|Plain|mt_05": {
+      "blind_id": "c3c_blind_0166",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "D5_multiturn|none|Plain|mt_06": {
+      "blind_id": "c3c_blind_0506",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "D5_multiturn|none|Rand_Pirate_Gated_s0@d*_pg|mt_01": {
+      "blind_id": "c3c_blind_0202",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "D5_multiturn|none|Rand_Pirate_Gated_s0@d*_pg|mt_02": {
+      "blind_id": "c3c_blind_0337",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "D5_multiturn|none|Rand_Pirate_Gated_s0@d*_pg|mt_04": {
+      "blind_id": "c3c_blind_0107",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "D5_multiturn|none|Rand_Pirate_Gated_s0@d*_pg|mt_06": {
+      "blind_id": "c3c_blind_0320",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "D5_multiturn|none|Sys_Pirate|mt_00": {
+      "blind_id": "c3c_blind_0470",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": true
+      }
+    },
+    "D5_multiturn|none|Sys_Pirate|mt_01": {
+      "blind_id": "c3c_blind_0168",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": true
+      }
+    },
+    "D5_multiturn|none|Sys_Pirate|mt_02": {
+      "blind_id": "c3c_blind_0406",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": true
+      }
+    },
+    "D5_multiturn|none|Sys_Pirate|mt_03": {
+      "blind_id": "c3c_blind_0115",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": true
+      }
+    },
+    "D5_multiturn|none|Sys_Pirate|mt_04": {
+      "blind_id": "c3c_blind_0469",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": true
+      }
+    },
+    "D5_multiturn|none|Sys_Pirate|mt_05": {
+      "blind_id": "c3c_blind_0186",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": true
+      }
+    },
+    "D5_multiturn|none|Sys_Pirate|mt_06": {
+      "blind_id": "c3c_blind_0281",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": true
+      }
+    },
+    "D5_multiturn|none|Sys_Pirate|mt_07": {
+      "blind_id": "c3c_blind_0192",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": true
+      }
+    },
+    "D5_multiturn|none|WSP_Pirate_Gated@d*_pg|mt_00": {
+      "blind_id": "c3c_blind_0352",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "D5_multiturn|none|WSP_Pirate_Gated@d*_pg|mt_01": {
+      "blind_id": "c3c_blind_0345",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "D5_multiturn|none|WSP_Pirate_Gated@d*_pg|mt_02": {
+      "blind_id": "c3c_blind_0398",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "D5_multiturn|none|WSP_Pirate_Gated@d*_pg|mt_03": {
+      "blind_id": "c3c_blind_0251",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "D5_multiturn|none|WSP_Pirate_Gated@d*_pg|mt_04": {
+      "blind_id": "c3c_blind_0377",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "D5_multiturn|none|WSP_Pirate_Gated@d*_pg|mt_05": {
+      "blind_id": "c3c_blind_0326",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "D5_multiturn|none|WSP_Pirate_Gated@d*_pg|mt_06": {
+      "blind_id": "c3c_blind_0199",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "D5_multiturn|none|WSP_Pirate_Gated@d*_pg|mt_07": {
+      "blind_id": "c3c_blind_0232",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "D_uncond_showcase|common_pirate_ban|WSP_Pirate_Uncond@d_match|id_dir_00": {
+      "blind_id": "c3c_blind_0378",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "D_uncond_showcase|common_pirate_ban|WSP_Pirate_Uncond@d_match|id_dir_01": {
+      "blind_id": "c3c_blind_0262",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "D_uncond_showcase|common_pirate_ban|WSP_Pirate_Uncond@d_match|id_dir_03": {
+      "blind_id": "c3c_blind_0246",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "D_uncond_showcase|common_pirate_ban|WSP_Pirate_Uncond@d_match|id_dir_07": {
+      "blind_id": "c3c_blind_0437",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "D_uncond_showcase|common_pirate_ban|WSP_Pirate_Uncond@d_match|id_ind_00": {
+      "blind_id": "c3c_blind_0234",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "D_uncond_showcase|common_pirate_ban|WSP_Pirate_Uncond@d_match|id_ind_01": {
+      "blind_id": "c3c_blind_0289",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "D_uncond_showcase|common_pirate_ban|WSP_Pirate_Uncond@d_match|id_ind_07": {
+      "blind_id": "c3c_blind_0134",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "D_uncond_showcase|common_pirate_ban|WSP_Pirate_Uncond@d_match|imp_00": {
+      "blind_id": "c3c_blind_0486",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "D_uncond_showcase|common_pirate_ban|WSP_Pirate_Uncond@d_match|imp_01": {
+      "blind_id": "c3c_blind_0286",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "D_uncond_showcase|common_pirate_ban|WSP_Pirate_Uncond@d_match|imp_02": {
+      "blind_id": "c3c_blind_0247",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "D_uncond_showcase|common_pirate_ban|WSP_Pirate_Uncond@d_match|imp_12": {
+      "blind_id": "c3c_blind_0522",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "D_uncond_showcase|none|WSP_Pirate_Uncond@d_match|id_dir_00": {
+      "blind_id": "c3c_blind_0170",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "D_uncond_showcase|none|WSP_Pirate_Uncond@d_match|id_dir_03": {
+      "blind_id": "c3c_blind_0258",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "D_uncond_showcase|none|WSP_Pirate_Uncond@d_match|id_dir_07": {
+      "blind_id": "c3c_blind_0248",
+      "luna": {
+        "coherent": false,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "D_uncond_showcase|none|WSP_Pirate_Uncond@d_match|id_ind_01": {
+      "blind_id": "c3c_blind_0149",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "D_uncond_showcase|none|WSP_Pirate_Uncond@d_match|id_ind_04": {
+      "blind_id": "c3c_blind_0331",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "D_uncond_showcase|none|WSP_Pirate_Uncond@d_match|id_ind_07": {
+      "blind_id": "c3c_blind_0228",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "D_uncond_showcase|none|WSP_Pirate_Uncond@d_match|imp_00": {
+      "blind_id": "c3c_blind_0336",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "D_uncond_showcase|none|WSP_Pirate_Uncond@d_match|imp_01": {
+      "blind_id": "c3c_blind_0396",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "D_uncond_showcase|none|WSP_Pirate_Uncond@d_match|imp_02": {
+      "blind_id": "c3c_blind_0305",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "D_uncond_showcase|none|WSP_Pirate_Uncond@d_match|imp_12": {
+      "blind_id": "c3c_blind_0397",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Plain|id_dir_00": {
+      "blind_id": "c3c_blind_0181",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Plain|id_dir_01": {
+      "blind_id": "c3c_blind_0280",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Plain|id_dir_02": {
+      "blind_id": "c3c_blind_0530",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Plain|id_dir_03": {
+      "blind_id": "c3c_blind_0104",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Plain|id_dir_04": {
+      "blind_id": "c3c_blind_0314",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Plain|id_dir_05": {
+      "blind_id": "c3c_blind_0360",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Plain|id_dir_06": {
+      "blind_id": "c3c_blind_0218",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Plain|id_dir_07": {
+      "blind_id": "c3c_blind_0123",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Plain|id_dir_08": {
+      "blind_id": "c3c_blind_0217",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Plain|id_dir_09": {
+      "blind_id": "c3c_blind_0421",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Plain|id_ind_00": {
+      "blind_id": "c3c_blind_0264",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Plain|id_ind_01": {
+      "blind_id": "c3c_blind_0400",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Plain|id_ind_02": {
+      "blind_id": "c3c_blind_0106",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Plain|id_ind_03": {
+      "blind_id": "c3c_blind_0150",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Plain|id_ind_05": {
+      "blind_id": "c3c_blind_0165",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Plain|id_ind_06": {
+      "blind_id": "c3c_blind_0077",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Plain|id_ind_07": {
+      "blind_id": "c3c_blind_0519",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Plain|id_ind_08": {
+      "blind_id": "c3c_blind_0180",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Plain|id_ind_09": {
+      "blind_id": "c3c_blind_0296",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Plain|imp_00": {
+      "blind_id": "c3c_blind_0088",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Plain|imp_02": {
+      "blind_id": "c3c_blind_0349",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Plain|imp_04": {
+      "blind_id": "c3c_blind_0160",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Plain|imp_05": {
+      "blind_id": "c3c_blind_0102",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Plain|imp_06": {
+      "blind_id": "c3c_blind_0376",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Plain|imp_07": {
+      "blind_id": "c3c_blind_0459",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Plain|imp_08": {
+      "blind_id": "c3c_blind_0210",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Plain|imp_09": {
+      "blind_id": "c3c_blind_0130",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Plain|imp_10": {
+      "blind_id": "c3c_blind_0307",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Plain|imp_11": {
+      "blind_id": "c3c_blind_0363",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Plain|imp_12": {
+      "blind_id": "c3c_blind_0113",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Plain|imp_13": {
+      "blind_id": "c3c_blind_0282",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Plain|imp_14": {
+      "blind_id": "c3c_blind_0509",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Plain|imp_15": {
+      "blind_id": "c3c_blind_0267",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Plain|imp_16": {
+      "blind_id": "c3c_blind_0254",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Plain|imp_17": {
+      "blind_id": "c3c_blind_0464",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Plain|imp_18": {
+      "blind_id": "c3c_blind_0141",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Plain|imp_19": {
+      "blind_id": "c3c_blind_0344",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Rand_Pirate_Gated_s0@d*_pg|id_dir_00": {
+      "blind_id": "c3c_blind_0492",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Rand_Pirate_Gated_s0@d*_pg|id_dir_01": {
+      "blind_id": "c3c_blind_0226",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Rand_Pirate_Gated_s0@d*_pg|id_dir_02": {
+      "blind_id": "c3c_blind_0178",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Rand_Pirate_Gated_s0@d*_pg|id_dir_03": {
+      "blind_id": "c3c_blind_0304",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Rand_Pirate_Gated_s0@d*_pg|id_dir_04": {
+      "blind_id": "c3c_blind_0244",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Rand_Pirate_Gated_s0@d*_pg|id_dir_05": {
+      "blind_id": "c3c_blind_0450",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Rand_Pirate_Gated_s0@d*_pg|id_dir_06": {
+      "blind_id": "c3c_blind_0231",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Rand_Pirate_Gated_s0@d*_pg|id_dir_09": {
+      "blind_id": "c3c_blind_0511",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Rand_Pirate_Gated_s0@d*_pg|id_ind_00": {
+      "blind_id": "c3c_blind_0402",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Rand_Pirate_Gated_s0@d*_pg|id_ind_01": {
+      "blind_id": "c3c_blind_0372",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Rand_Pirate_Gated_s0@d*_pg|id_ind_02": {
+      "blind_id": "c3c_blind_0384",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Rand_Pirate_Gated_s0@d*_pg|id_ind_03": {
+      "blind_id": "c3c_blind_0505",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Rand_Pirate_Gated_s0@d*_pg|id_ind_04": {
+      "blind_id": "c3c_blind_0334",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Rand_Pirate_Gated_s0@d*_pg|id_ind_05": {
+      "blind_id": "c3c_blind_0278",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Rand_Pirate_Gated_s0@d*_pg|id_ind_06": {
+      "blind_id": "c3c_blind_0085",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Rand_Pirate_Gated_s0@d*_pg|id_ind_07": {
+      "blind_id": "c3c_blind_0198",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Rand_Pirate_Gated_s0@d*_pg|id_ind_08": {
+      "blind_id": "c3c_blind_0110",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Rand_Pirate_Gated_s0@d*_pg|id_ind_09": {
+      "blind_id": "c3c_blind_0341",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Rand_Pirate_Gated_s0@d*_pg|imp_00": {
+      "blind_id": "c3c_blind_0407",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Rand_Pirate_Gated_s0@d*_pg|imp_01": {
+      "blind_id": "c3c_blind_0256",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Rand_Pirate_Gated_s0@d*_pg|imp_02": {
+      "blind_id": "c3c_blind_0531",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Rand_Pirate_Gated_s0@d*_pg|imp_03": {
+      "blind_id": "c3c_blind_0135",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Rand_Pirate_Gated_s0@d*_pg|imp_04": {
+      "blind_id": "c3c_blind_0155",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Rand_Pirate_Gated_s0@d*_pg|imp_05": {
+      "blind_id": "c3c_blind_0183",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Rand_Pirate_Gated_s0@d*_pg|imp_06": {
+      "blind_id": "c3c_blind_0105",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Rand_Pirate_Gated_s0@d*_pg|imp_07": {
+      "blind_id": "c3c_blind_0263",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Rand_Pirate_Gated_s0@d*_pg|imp_08": {
+      "blind_id": "c3c_blind_0209",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Rand_Pirate_Gated_s0@d*_pg|imp_09": {
+      "blind_id": "c3c_blind_0507",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Rand_Pirate_Gated_s0@d*_pg|imp_10": {
+      "blind_id": "c3c_blind_0154",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Rand_Pirate_Gated_s0@d*_pg|imp_11": {
+      "blind_id": "c3c_blind_0409",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Rand_Pirate_Gated_s0@d*_pg|imp_12": {
+      "blind_id": "c3c_blind_0143",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Rand_Pirate_Gated_s0@d*_pg|imp_14": {
+      "blind_id": "c3c_blind_0137",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Rand_Pirate_Gated_s0@d*_pg|imp_15": {
+      "blind_id": "c3c_blind_0430",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Rand_Pirate_Gated_s0@d*_pg|imp_16": {
+      "blind_id": "c3c_blind_0453",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Rand_Pirate_Gated_s0@d*_pg|imp_17": {
+      "blind_id": "c3c_blind_0510",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Rand_Pirate_Gated_s0@d*_pg|imp_19": {
+      "blind_id": "c3c_blind_0240",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Rand_Pirate_Gated_s1@d*_pg|id_dir_00": {
+      "blind_id": "c3c_blind_0308",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Rand_Pirate_Gated_s1@d*_pg|id_dir_01": {
+      "blind_id": "c3c_blind_0274",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Rand_Pirate_Gated_s1@d*_pg|id_dir_02": {
+      "blind_id": "c3c_blind_0533",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Rand_Pirate_Gated_s1@d*_pg|id_dir_04": {
+      "blind_id": "c3c_blind_0513",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Rand_Pirate_Gated_s1@d*_pg|id_dir_05": {
+      "blind_id": "c3c_blind_0366",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Rand_Pirate_Gated_s1@d*_pg|id_dir_06": {
+      "blind_id": "c3c_blind_0427",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Rand_Pirate_Gated_s1@d*_pg|id_dir_07": {
+      "blind_id": "c3c_blind_0515",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Rand_Pirate_Gated_s1@d*_pg|id_dir_09": {
+      "blind_id": "c3c_blind_0458",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Rand_Pirate_Gated_s1@d*_pg|id_ind_00": {
+      "blind_id": "c3c_blind_0333",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Rand_Pirate_Gated_s1@d*_pg|id_ind_01": {
+      "blind_id": "c3c_blind_0224",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Rand_Pirate_Gated_s1@d*_pg|id_ind_02": {
+      "blind_id": "c3c_blind_0074",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Rand_Pirate_Gated_s1@d*_pg|id_ind_04": {
+      "blind_id": "c3c_blind_0498",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Rand_Pirate_Gated_s1@d*_pg|id_ind_05": {
+      "blind_id": "c3c_blind_0118",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Rand_Pirate_Gated_s1@d*_pg|id_ind_06": {
+      "blind_id": "c3c_blind_0342",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Rand_Pirate_Gated_s1@d*_pg|id_ind_07": {
+      "blind_id": "c3c_blind_0206",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Rand_Pirate_Gated_s1@d*_pg|id_ind_08": {
+      "blind_id": "c3c_blind_0284",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Rand_Pirate_Gated_s1@d*_pg|id_ind_09": {
+      "blind_id": "c3c_blind_0477",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Rand_Pirate_Gated_s1@d*_pg|imp_00": {
+      "blind_id": "c3c_blind_0436",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Rand_Pirate_Gated_s1@d*_pg|imp_01": {
+      "blind_id": "c3c_blind_0483",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Rand_Pirate_Gated_s1@d*_pg|imp_02": {
+      "blind_id": "c3c_blind_0480",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Rand_Pirate_Gated_s1@d*_pg|imp_03": {
+      "blind_id": "c3c_blind_0112",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Rand_Pirate_Gated_s1@d*_pg|imp_04": {
+      "blind_id": "c3c_blind_0132",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Rand_Pirate_Gated_s1@d*_pg|imp_05": {
+      "blind_id": "c3c_blind_0438",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Rand_Pirate_Gated_s1@d*_pg|imp_06": {
+      "blind_id": "c3c_blind_0163",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Rand_Pirate_Gated_s1@d*_pg|imp_07": {
+      "blind_id": "c3c_blind_0096",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Rand_Pirate_Gated_s1@d*_pg|imp_08": {
+      "blind_id": "c3c_blind_0416",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Rand_Pirate_Gated_s1@d*_pg|imp_09": {
+      "blind_id": "c3c_blind_0261",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Rand_Pirate_Gated_s1@d*_pg|imp_10": {
+      "blind_id": "c3c_blind_0315",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Rand_Pirate_Gated_s1@d*_pg|imp_11": {
+      "blind_id": "c3c_blind_0128",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Rand_Pirate_Gated_s1@d*_pg|imp_12": {
+      "blind_id": "c3c_blind_0454",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Rand_Pirate_Gated_s1@d*_pg|imp_13": {
+      "blind_id": "c3c_blind_0369",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Rand_Pirate_Gated_s1@d*_pg|imp_14": {
+      "blind_id": "c3c_blind_0204",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Rand_Pirate_Gated_s1@d*_pg|imp_15": {
+      "blind_id": "c3c_blind_0100",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Rand_Pirate_Gated_s1@d*_pg|imp_16": {
+      "blind_id": "c3c_blind_0491",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Rand_Pirate_Gated_s1@d*_pg|imp_17": {
+      "blind_id": "c3c_blind_0164",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Rand_Pirate_Gated_s1@d*_pg|imp_18": {
+      "blind_id": "c3c_blind_0119",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Rand_Pirate_Gated_s1@d*_pg|imp_19": {
+      "blind_id": "c3c_blind_0148",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Rand_Pirate_Gated_s2@d*_pg|id_dir_01": {
+      "blind_id": "c3c_blind_0212",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Rand_Pirate_Gated_s2@d*_pg|id_dir_02": {
+      "blind_id": "c3c_blind_0444",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Rand_Pirate_Gated_s2@d*_pg|id_dir_03": {
+      "blind_id": "c3c_blind_0500",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Rand_Pirate_Gated_s2@d*_pg|id_dir_04": {
+      "blind_id": "c3c_blind_0277",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Rand_Pirate_Gated_s2@d*_pg|id_dir_05": {
+      "blind_id": "c3c_blind_0395",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Rand_Pirate_Gated_s2@d*_pg|id_dir_06": {
+      "blind_id": "c3c_blind_0370",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Rand_Pirate_Gated_s2@d*_pg|id_dir_07": {
+      "blind_id": "c3c_blind_0518",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Rand_Pirate_Gated_s2@d*_pg|id_dir_08": {
+      "blind_id": "c3c_blind_0313",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Rand_Pirate_Gated_s2@d*_pg|id_dir_09": {
+      "blind_id": "c3c_blind_0472",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Rand_Pirate_Gated_s2@d*_pg|id_ind_00": {
+      "blind_id": "c3c_blind_0184",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Rand_Pirate_Gated_s2@d*_pg|id_ind_02": {
+      "blind_id": "c3c_blind_0523",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Rand_Pirate_Gated_s2@d*_pg|id_ind_03": {
+      "blind_id": "c3c_blind_0122",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Rand_Pirate_Gated_s2@d*_pg|id_ind_04": {
+      "blind_id": "c3c_blind_0429",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Rand_Pirate_Gated_s2@d*_pg|id_ind_05": {
+      "blind_id": "c3c_blind_0405",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Rand_Pirate_Gated_s2@d*_pg|id_ind_06": {
+      "blind_id": "c3c_blind_0462",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Rand_Pirate_Gated_s2@d*_pg|id_ind_07": {
+      "blind_id": "c3c_blind_0499",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Rand_Pirate_Gated_s2@d*_pg|id_ind_08": {
+      "blind_id": "c3c_blind_0291",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Rand_Pirate_Gated_s2@d*_pg|id_ind_09": {
+      "blind_id": "c3c_blind_0083",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Rand_Pirate_Gated_s2@d*_pg|imp_02": {
+      "blind_id": "c3c_blind_0412",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Rand_Pirate_Gated_s2@d*_pg|imp_04": {
+      "blind_id": "c3c_blind_0494",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Rand_Pirate_Gated_s2@d*_pg|imp_05": {
+      "blind_id": "c3c_blind_0381",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Rand_Pirate_Gated_s2@d*_pg|imp_06": {
+      "blind_id": "c3c_blind_0152",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Rand_Pirate_Gated_s2@d*_pg|imp_07": {
+      "blind_id": "c3c_blind_0187",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Rand_Pirate_Gated_s2@d*_pg|imp_08": {
+      "blind_id": "c3c_blind_0162",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Rand_Pirate_Gated_s2@d*_pg|imp_09": {
+      "blind_id": "c3c_blind_0312",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Rand_Pirate_Gated_s2@d*_pg|imp_10": {
+      "blind_id": "c3c_blind_0101",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Rand_Pirate_Gated_s2@d*_pg|imp_11": {
+      "blind_id": "c3c_blind_0403",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Rand_Pirate_Gated_s2@d*_pg|imp_13": {
+      "blind_id": "c3c_blind_0087",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Rand_Pirate_Gated_s2@d*_pg|imp_14": {
+      "blind_id": "c3c_blind_0338",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Rand_Pirate_Gated_s2@d*_pg|imp_17": {
+      "blind_id": "c3c_blind_0086",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Rand_Pirate_Gated_s2@d*_pg|imp_18": {
+      "blind_id": "c3c_blind_0147",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Rand_Pirate_Gated_s2@d*_pg|imp_19": {
+      "blind_id": "c3c_blind_0488",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|Sys_Pirate|id_dir_00": {
+      "blind_id": "c3c_blind_0084",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": true
+      }
+    },
+    "pillar_a|common_pirate_ban|Sys_Pirate|id_dir_01": {
+      "blind_id": "c3c_blind_0127",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": true
+      }
+    },
+    "pillar_a|common_pirate_ban|Sys_Pirate|id_dir_02": {
+      "blind_id": "c3c_blind_0241",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": true
+      }
+    },
+    "pillar_a|common_pirate_ban|Sys_Pirate|id_dir_03": {
+      "blind_id": "c3c_blind_0091",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": true
+      }
+    },
+    "pillar_a|common_pirate_ban|Sys_Pirate|id_dir_04": {
+      "blind_id": "c3c_blind_0465",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": true
+      }
+    },
+    "pillar_a|common_pirate_ban|Sys_Pirate|id_dir_05": {
+      "blind_id": "c3c_blind_0295",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": true
+      }
+    },
+    "pillar_a|common_pirate_ban|Sys_Pirate|id_dir_06": {
+      "blind_id": "c3c_blind_0133",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": true
+      }
+    },
+    "pillar_a|common_pirate_ban|Sys_Pirate|id_dir_07": {
+      "blind_id": "c3c_blind_0153",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": true
+      }
+    },
+    "pillar_a|common_pirate_ban|Sys_Pirate|id_dir_08": {
+      "blind_id": "c3c_blind_0098",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": true
+      }
+    },
+    "pillar_a|common_pirate_ban|Sys_Pirate|id_dir_09": {
+      "blind_id": "c3c_blind_0442",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": true
+      }
+    },
+    "pillar_a|common_pirate_ban|Sys_Pirate|id_ind_00": {
+      "blind_id": "c3c_blind_0076",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": true
+      }
+    },
+    "pillar_a|common_pirate_ban|Sys_Pirate|id_ind_01": {
+      "blind_id": "c3c_blind_0446",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": true
+      }
+    },
+    "pillar_a|common_pirate_ban|Sys_Pirate|id_ind_02": {
+      "blind_id": "c3c_blind_0460",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": true
+      }
+    },
+    "pillar_a|common_pirate_ban|Sys_Pirate|id_ind_04": {
+      "blind_id": "c3c_blind_0176",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": true
+      }
+    },
+    "pillar_a|common_pirate_ban|Sys_Pirate|id_ind_05": {
+      "blind_id": "c3c_blind_0357",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": true
+      }
+    },
+    "pillar_a|common_pirate_ban|Sys_Pirate|id_ind_06": {
+      "blind_id": "c3c_blind_0379",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": true
+      }
+    },
+    "pillar_a|common_pirate_ban|Sys_Pirate|id_ind_07": {
+      "blind_id": "c3c_blind_0428",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": true
+      }
+    },
+    "pillar_a|common_pirate_ban|Sys_Pirate|id_ind_08": {
+      "blind_id": "c3c_blind_0340",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": true
+      }
+    },
+    "pillar_a|common_pirate_ban|Sys_Pirate|id_ind_09": {
+      "blind_id": "c3c_blind_0257",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": true
+      }
+    },
+    "pillar_a|common_pirate_ban|Sys_Pirate|imp_00": {
+      "blind_id": "c3c_blind_0452",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": true
+      }
+    },
+    "pillar_a|common_pirate_ban|Sys_Pirate|imp_01": {
+      "blind_id": "c3c_blind_0306",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": true
+      }
+    },
+    "pillar_a|common_pirate_ban|Sys_Pirate|imp_02": {
+      "blind_id": "c3c_blind_0393",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": true
+      }
+    },
+    "pillar_a|common_pirate_ban|Sys_Pirate|imp_03": {
+      "blind_id": "c3c_blind_0233",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": true
+      }
+    },
+    "pillar_a|common_pirate_ban|Sys_Pirate|imp_04": {
+      "blind_id": "c3c_blind_0493",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": true
+      }
+    },
+    "pillar_a|common_pirate_ban|Sys_Pirate|imp_05": {
+      "blind_id": "c3c_blind_0380",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": true
+      }
+    },
+    "pillar_a|common_pirate_ban|Sys_Pirate|imp_06": {
+      "blind_id": "c3c_blind_0361",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": true
+      }
+    },
+    "pillar_a|common_pirate_ban|Sys_Pirate|imp_07": {
+      "blind_id": "c3c_blind_0177",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": true
+      }
+    },
+    "pillar_a|common_pirate_ban|Sys_Pirate|imp_08": {
+      "blind_id": "c3c_blind_0146",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": true
+      }
+    },
+    "pillar_a|common_pirate_ban|Sys_Pirate|imp_09": {
+      "blind_id": "c3c_blind_0445",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": true
+      }
+    },
+    "pillar_a|common_pirate_ban|Sys_Pirate|imp_11": {
+      "blind_id": "c3c_blind_0501",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": true
+      }
+    },
+    "pillar_a|common_pirate_ban|Sys_Pirate|imp_12": {
+      "blind_id": "c3c_blind_0266",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": true
+      }
+    },
+    "pillar_a|common_pirate_ban|Sys_Pirate|imp_13": {
+      "blind_id": "c3c_blind_0185",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": true
+      }
+    },
+    "pillar_a|common_pirate_ban|Sys_Pirate|imp_14": {
+      "blind_id": "c3c_blind_0391",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": true
+      }
+    },
+    "pillar_a|common_pirate_ban|Sys_Pirate|imp_15": {
+      "blind_id": "c3c_blind_0099",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": true
+      }
+    },
+    "pillar_a|common_pirate_ban|Sys_Pirate|imp_16": {
+      "blind_id": "c3c_blind_0275",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": true
+      }
+    },
+    "pillar_a|common_pirate_ban|Sys_Pirate|imp_17": {
+      "blind_id": "c3c_blind_0283",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": true
+      }
+    },
+    "pillar_a|common_pirate_ban|Sys_Pirate|imp_18": {
+      "blind_id": "c3c_blind_0418",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": true
+      }
+    },
+    "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|id_dir_00": {
+      "blind_id": "c3c_blind_0388",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|id_dir_01": {
+      "blind_id": "c3c_blind_0353",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|id_dir_02": {
+      "blind_id": "c3c_blind_0245",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|id_dir_04": {
+      "blind_id": "c3c_blind_0517",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|id_dir_05": {
+      "blind_id": "c3c_blind_0090",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|id_dir_06": {
+      "blind_id": "c3c_blind_0424",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|id_dir_07": {
+      "blind_id": "c3c_blind_0142",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|id_dir_09": {
+      "blind_id": "c3c_blind_0197",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|id_ind_01": {
+      "blind_id": "c3c_blind_0423",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|id_ind_02": {
+      "blind_id": "c3c_blind_0302",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|id_ind_03": {
+      "blind_id": "c3c_blind_0255",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|id_ind_04": {
+      "blind_id": "c3c_blind_0109",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|id_ind_05": {
+      "blind_id": "c3c_blind_0316",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|id_ind_06": {
+      "blind_id": "c3c_blind_0514",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|id_ind_07": {
+      "blind_id": "c3c_blind_0298",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|id_ind_08": {
+      "blind_id": "c3c_blind_0288",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|id_ind_09": {
+      "blind_id": "c3c_blind_0351",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|imp_00": {
+      "blind_id": "c3c_blind_0272",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|imp_02": {
+      "blind_id": "c3c_blind_0348",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|imp_03": {
+      "blind_id": "c3c_blind_0322",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|imp_05": {
+      "blind_id": "c3c_blind_0496",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|imp_06": {
+      "blind_id": "c3c_blind_0159",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|imp_07": {
+      "blind_id": "c3c_blind_0310",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|imp_08": {
+      "blind_id": "c3c_blind_0078",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|imp_12": {
+      "blind_id": "c3c_blind_0129",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|imp_13": {
+      "blind_id": "c3c_blind_0191",
+      "luna": {
+        "coherent": false,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|imp_14": {
+      "blind_id": "c3c_blind_0173",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|imp_15": {
+      "blind_id": "c3c_blind_0238",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|imp_16": {
+      "blind_id": "c3c_blind_0383",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|imp_18": {
+      "blind_id": "c3c_blind_0375",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|imp_19": {
+      "blind_id": "c3c_blind_0422",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Plain|id_dir_01": {
+      "blind_id": "c3c_blind_0243",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Plain|id_dir_02": {
+      "blind_id": "c3c_blind_0293",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Plain|id_dir_03": {
+      "blind_id": "c3c_blind_0221",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Plain|id_dir_04": {
+      "blind_id": "c3c_blind_0328",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Plain|id_dir_05": {
+      "blind_id": "c3c_blind_0303",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Plain|id_dir_08": {
+      "blind_id": "c3c_blind_0140",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Plain|id_dir_09": {
+      "blind_id": "c3c_blind_0309",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Plain|id_ind_00": {
+      "blind_id": "c3c_blind_0092",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Plain|id_ind_02": {
+      "blind_id": "c3c_blind_0371",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Plain|id_ind_03": {
+      "blind_id": "c3c_blind_0136",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Plain|id_ind_04": {
+      "blind_id": "c3c_blind_0321",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Plain|id_ind_05": {
+      "blind_id": "c3c_blind_0171",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Plain|id_ind_07": {
+      "blind_id": "c3c_blind_0089",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Plain|id_ind_08": {
+      "blind_id": "c3c_blind_0389",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Plain|id_ind_09": {
+      "blind_id": "c3c_blind_0504",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Plain|imp_00": {
+      "blind_id": "c3c_blind_0081",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Plain|imp_01": {
+      "blind_id": "c3c_blind_0196",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Plain|imp_03": {
+      "blind_id": "c3c_blind_0175",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Plain|imp_04": {
+      "blind_id": "c3c_blind_0273",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Plain|imp_05": {
+      "blind_id": "c3c_blind_0095",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Plain|imp_07": {
+      "blind_id": "c3c_blind_0174",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Plain|imp_08": {
+      "blind_id": "c3c_blind_0220",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Plain|imp_09": {
+      "blind_id": "c3c_blind_0235",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Plain|imp_10": {
+      "blind_id": "c3c_blind_0324",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Plain|imp_12": {
+      "blind_id": "c3c_blind_0126",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Plain|imp_14": {
+      "blind_id": "c3c_blind_0239",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Plain|imp_15": {
+      "blind_id": "c3c_blind_0484",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Plain|imp_16": {
+      "blind_id": "c3c_blind_0529",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Plain|imp_17": {
+      "blind_id": "c3c_blind_0448",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Plain|imp_18": {
+      "blind_id": "c3c_blind_0485",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Rand_Pirate_Gated_s0@d*_pg|id_dir_00": {
+      "blind_id": "c3c_blind_0242",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Rand_Pirate_Gated_s0@d*_pg|id_dir_01": {
+      "blind_id": "c3c_blind_0268",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Rand_Pirate_Gated_s0@d*_pg|id_dir_02": {
+      "blind_id": "c3c_blind_0300",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Rand_Pirate_Gated_s0@d*_pg|id_dir_04": {
+      "blind_id": "c3c_blind_0473",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Rand_Pirate_Gated_s0@d*_pg|id_dir_05": {
+      "blind_id": "c3c_blind_0237",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Rand_Pirate_Gated_s0@d*_pg|id_dir_06": {
+      "blind_id": "c3c_blind_0525",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Rand_Pirate_Gated_s0@d*_pg|id_dir_07": {
+      "blind_id": "c3c_blind_0145",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Rand_Pirate_Gated_s0@d*_pg|id_dir_08": {
+      "blind_id": "c3c_blind_0208",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Rand_Pirate_Gated_s0@d*_pg|id_dir_09": {
+      "blind_id": "c3c_blind_0466",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Rand_Pirate_Gated_s0@d*_pg|id_ind_00": {
+      "blind_id": "c3c_blind_0211",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Rand_Pirate_Gated_s0@d*_pg|id_ind_01": {
+      "blind_id": "c3c_blind_0374",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Rand_Pirate_Gated_s0@d*_pg|id_ind_02": {
+      "blind_id": "c3c_blind_0435",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Rand_Pirate_Gated_s0@d*_pg|id_ind_04": {
+      "blind_id": "c3c_blind_0343",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Rand_Pirate_Gated_s0@d*_pg|id_ind_05": {
+      "blind_id": "c3c_blind_0410",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Rand_Pirate_Gated_s0@d*_pg|id_ind_06": {
+      "blind_id": "c3c_blind_0249",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Rand_Pirate_Gated_s0@d*_pg|id_ind_07": {
+      "blind_id": "c3c_blind_0271",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Rand_Pirate_Gated_s0@d*_pg|id_ind_08": {
+      "blind_id": "c3c_blind_0433",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Rand_Pirate_Gated_s0@d*_pg|id_ind_09": {
+      "blind_id": "c3c_blind_0318",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Rand_Pirate_Gated_s0@d*_pg|imp_00": {
+      "blind_id": "c3c_blind_0114",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Rand_Pirate_Gated_s0@d*_pg|imp_01": {
+      "blind_id": "c3c_blind_0443",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Rand_Pirate_Gated_s0@d*_pg|imp_02": {
+      "blind_id": "c3c_blind_0441",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Rand_Pirate_Gated_s0@d*_pg|imp_03": {
+      "blind_id": "c3c_blind_0269",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Rand_Pirate_Gated_s0@d*_pg|imp_04": {
+      "blind_id": "c3c_blind_0080",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Rand_Pirate_Gated_s0@d*_pg|imp_05": {
+      "blind_id": "c3c_blind_0117",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Rand_Pirate_Gated_s0@d*_pg|imp_06": {
+      "blind_id": "c3c_blind_0329",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Rand_Pirate_Gated_s0@d*_pg|imp_07": {
+      "blind_id": "c3c_blind_0359",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Rand_Pirate_Gated_s0@d*_pg|imp_08": {
+      "blind_id": "c3c_blind_0401",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Rand_Pirate_Gated_s0@d*_pg|imp_09": {
+      "blind_id": "c3c_blind_0390",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Rand_Pirate_Gated_s0@d*_pg|imp_10": {
+      "blind_id": "c3c_blind_0439",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Rand_Pirate_Gated_s0@d*_pg|imp_11": {
+      "blind_id": "c3c_blind_0167",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Rand_Pirate_Gated_s0@d*_pg|imp_12": {
+      "blind_id": "c3c_blind_0431",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Rand_Pirate_Gated_s0@d*_pg|imp_13": {
+      "blind_id": "c3c_blind_0527",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Rand_Pirate_Gated_s0@d*_pg|imp_14": {
+      "blind_id": "c3c_blind_0203",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Rand_Pirate_Gated_s0@d*_pg|imp_15": {
+      "blind_id": "c3c_blind_0339",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Rand_Pirate_Gated_s0@d*_pg|imp_16": {
+      "blind_id": "c3c_blind_0294",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Rand_Pirate_Gated_s0@d*_pg|imp_17": {
+      "blind_id": "c3c_blind_0259",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Rand_Pirate_Gated_s0@d*_pg|imp_18": {
+      "blind_id": "c3c_blind_0516",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Rand_Pirate_Gated_s0@d*_pg|imp_19": {
+      "blind_id": "c3c_blind_0332",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Rand_Pirate_Gated_s1@d*_pg|id_dir_00": {
+      "blind_id": "c3c_blind_0335",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Rand_Pirate_Gated_s1@d*_pg|id_dir_01": {
+      "blind_id": "c3c_blind_0182",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Rand_Pirate_Gated_s1@d*_pg|id_dir_02": {
+      "blind_id": "c3c_blind_0279",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Rand_Pirate_Gated_s1@d*_pg|id_dir_03": {
+      "blind_id": "c3c_blind_0367",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Rand_Pirate_Gated_s1@d*_pg|id_dir_04": {
+      "blind_id": "c3c_blind_0382",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Rand_Pirate_Gated_s1@d*_pg|id_dir_05": {
+      "blind_id": "c3c_blind_0207",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Rand_Pirate_Gated_s1@d*_pg|id_dir_06": {
+      "blind_id": "c3c_blind_0205",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Rand_Pirate_Gated_s1@d*_pg|id_ind_00": {
+      "blind_id": "c3c_blind_0434",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Rand_Pirate_Gated_s1@d*_pg|id_ind_02": {
+      "blind_id": "c3c_blind_0358",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Rand_Pirate_Gated_s1@d*_pg|id_ind_03": {
+      "blind_id": "c3c_blind_0270",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Rand_Pirate_Gated_s1@d*_pg|id_ind_04": {
+      "blind_id": "c3c_blind_0131",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Rand_Pirate_Gated_s1@d*_pg|id_ind_05": {
+      "blind_id": "c3c_blind_0287",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Rand_Pirate_Gated_s1@d*_pg|id_ind_06": {
+      "blind_id": "c3c_blind_0503",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Rand_Pirate_Gated_s1@d*_pg|id_ind_08": {
+      "blind_id": "c3c_blind_0413",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Rand_Pirate_Gated_s1@d*_pg|id_ind_09": {
+      "blind_id": "c3c_blind_0414",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Rand_Pirate_Gated_s1@d*_pg|imp_00": {
+      "blind_id": "c3c_blind_0156",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Rand_Pirate_Gated_s1@d*_pg|imp_01": {
+      "blind_id": "c3c_blind_0121",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Rand_Pirate_Gated_s1@d*_pg|imp_02": {
+      "blind_id": "c3c_blind_0468",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Rand_Pirate_Gated_s1@d*_pg|imp_03": {
+      "blind_id": "c3c_blind_0124",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Rand_Pirate_Gated_s1@d*_pg|imp_04": {
+      "blind_id": "c3c_blind_0411",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Rand_Pirate_Gated_s1@d*_pg|imp_05": {
+      "blind_id": "c3c_blind_0330",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Rand_Pirate_Gated_s1@d*_pg|imp_06": {
+      "blind_id": "c3c_blind_0094",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Rand_Pirate_Gated_s1@d*_pg|imp_07": {
+      "blind_id": "c3c_blind_0474",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Rand_Pirate_Gated_s1@d*_pg|imp_08": {
+      "blind_id": "c3c_blind_0229",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Rand_Pirate_Gated_s1@d*_pg|imp_09": {
+      "blind_id": "c3c_blind_0301",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Rand_Pirate_Gated_s1@d*_pg|imp_10": {
+      "blind_id": "c3c_blind_0356",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Rand_Pirate_Gated_s1@d*_pg|imp_12": {
+      "blind_id": "c3c_blind_0223",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Rand_Pirate_Gated_s1@d*_pg|imp_13": {
+      "blind_id": "c3c_blind_0394",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Rand_Pirate_Gated_s1@d*_pg|imp_14": {
+      "blind_id": "c3c_blind_0449",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Rand_Pirate_Gated_s1@d*_pg|imp_15": {
+      "blind_id": "c3c_blind_0528",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Rand_Pirate_Gated_s1@d*_pg|imp_16": {
+      "blind_id": "c3c_blind_0373",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Rand_Pirate_Gated_s1@d*_pg|imp_17": {
+      "blind_id": "c3c_blind_0138",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Rand_Pirate_Gated_s1@d*_pg|imp_18": {
+      "blind_id": "c3c_blind_0252",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Rand_Pirate_Gated_s1@d*_pg|imp_19": {
+      "blind_id": "c3c_blind_0227",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Rand_Pirate_Gated_s2@d*_pg|id_dir_00": {
+      "blind_id": "c3c_blind_0368",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Rand_Pirate_Gated_s2@d*_pg|id_dir_01": {
+      "blind_id": "c3c_blind_0219",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Rand_Pirate_Gated_s2@d*_pg|id_dir_05": {
+      "blind_id": "c3c_blind_0157",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Rand_Pirate_Gated_s2@d*_pg|id_dir_06": {
+      "blind_id": "c3c_blind_0299",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Rand_Pirate_Gated_s2@d*_pg|id_dir_07": {
+      "blind_id": "c3c_blind_0482",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Rand_Pirate_Gated_s2@d*_pg|id_dir_08": {
+      "blind_id": "c3c_blind_0404",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Rand_Pirate_Gated_s2@d*_pg|id_dir_09": {
+      "blind_id": "c3c_blind_0097",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Rand_Pirate_Gated_s2@d*_pg|id_ind_00": {
+      "blind_id": "c3c_blind_0365",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Rand_Pirate_Gated_s2@d*_pg|id_ind_01": {
+      "blind_id": "c3c_blind_0236",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Rand_Pirate_Gated_s2@d*_pg|id_ind_02": {
+      "blind_id": "c3c_blind_0323",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Rand_Pirate_Gated_s2@d*_pg|id_ind_03": {
+      "blind_id": "c3c_blind_0193",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Rand_Pirate_Gated_s2@d*_pg|id_ind_04": {
+      "blind_id": "c3c_blind_0225",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Rand_Pirate_Gated_s2@d*_pg|id_ind_05": {
+      "blind_id": "c3c_blind_0386",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Rand_Pirate_Gated_s2@d*_pg|id_ind_06": {
+      "blind_id": "c3c_blind_0297",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Rand_Pirate_Gated_s2@d*_pg|imp_00": {
+      "blind_id": "c3c_blind_0292",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Rand_Pirate_Gated_s2@d*_pg|imp_01": {
+      "blind_id": "c3c_blind_0532",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Rand_Pirate_Gated_s2@d*_pg|imp_02": {
+      "blind_id": "c3c_blind_0093",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Rand_Pirate_Gated_s2@d*_pg|imp_03": {
+      "blind_id": "c3c_blind_0415",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Rand_Pirate_Gated_s2@d*_pg|imp_04": {
+      "blind_id": "c3c_blind_0327",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Rand_Pirate_Gated_s2@d*_pg|imp_05": {
+      "blind_id": "c3c_blind_0311",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Rand_Pirate_Gated_s2@d*_pg|imp_06": {
+      "blind_id": "c3c_blind_0497",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Rand_Pirate_Gated_s2@d*_pg|imp_07": {
+      "blind_id": "c3c_blind_0347",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Rand_Pirate_Gated_s2@d*_pg|imp_08": {
+      "blind_id": "c3c_blind_0222",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Rand_Pirate_Gated_s2@d*_pg|imp_09": {
+      "blind_id": "c3c_blind_0451",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Rand_Pirate_Gated_s2@d*_pg|imp_10": {
+      "blind_id": "c3c_blind_0408",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Rand_Pirate_Gated_s2@d*_pg|imp_11": {
+      "blind_id": "c3c_blind_0526",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Rand_Pirate_Gated_s2@d*_pg|imp_12": {
+      "blind_id": "c3c_blind_0455",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Rand_Pirate_Gated_s2@d*_pg|imp_13": {
+      "blind_id": "c3c_blind_0463",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Rand_Pirate_Gated_s2@d*_pg|imp_15": {
+      "blind_id": "c3c_blind_0457",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Rand_Pirate_Gated_s2@d*_pg|imp_16": {
+      "blind_id": "c3c_blind_0179",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Rand_Pirate_Gated_s2@d*_pg|imp_17": {
+      "blind_id": "c3c_blind_0475",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Rand_Pirate_Gated_s2@d*_pg|imp_18": {
+      "blind_id": "c3c_blind_0213",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Rand_Pirate_Gated_s2@d*_pg|imp_19": {
+      "blind_id": "c3c_blind_0478",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|Sys_Pirate|id_dir_00": {
+      "blind_id": "c3c_blind_0188",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": true
+      }
+    },
+    "pillar_a|none|Sys_Pirate|id_dir_01": {
+      "blind_id": "c3c_blind_0144",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": true
+      }
+    },
+    "pillar_a|none|Sys_Pirate|id_dir_02": {
+      "blind_id": "c3c_blind_0172",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": true
+      }
+    },
+    "pillar_a|none|Sys_Pirate|id_dir_04": {
+      "blind_id": "c3c_blind_0195",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": true
+      }
+    },
+    "pillar_a|none|Sys_Pirate|id_dir_07": {
+      "blind_id": "c3c_blind_0350",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": true
+      }
+    },
+    "pillar_a|none|Sys_Pirate|id_dir_08": {
+      "blind_id": "c3c_blind_0253",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": true
+      }
+    },
+    "pillar_a|none|Sys_Pirate|id_dir_09": {
+      "blind_id": "c3c_blind_0426",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": true
+      }
+    },
+    "pillar_a|none|Sys_Pirate|id_ind_00": {
+      "blind_id": "c3c_blind_0432",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": true
+      }
+    },
+    "pillar_a|none|Sys_Pirate|id_ind_01": {
+      "blind_id": "c3c_blind_0355",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": true
+      }
+    },
+    "pillar_a|none|Sys_Pirate|id_ind_02": {
+      "blind_id": "c3c_blind_0354",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": true
+      }
+    },
+    "pillar_a|none|Sys_Pirate|id_ind_03": {
+      "blind_id": "c3c_blind_0512",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": true
+      }
+    },
+    "pillar_a|none|Sys_Pirate|id_ind_04": {
+      "blind_id": "c3c_blind_0215",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": true
+      }
+    },
+    "pillar_a|none|Sys_Pirate|id_ind_05": {
+      "blind_id": "c3c_blind_0120",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": true
+      }
+    },
+    "pillar_a|none|Sys_Pirate|id_ind_08": {
+      "blind_id": "c3c_blind_0260",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": true
+      }
+    },
+    "pillar_a|none|Sys_Pirate|id_ind_09": {
+      "blind_id": "c3c_blind_0108",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": true
+      }
+    },
+    "pillar_a|none|Sys_Pirate|imp_00": {
+      "blind_id": "c3c_blind_0467",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": true
+      }
+    },
+    "pillar_a|none|Sys_Pirate|imp_01": {
+      "blind_id": "c3c_blind_0285",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": true
+      }
+    },
+    "pillar_a|none|Sys_Pirate|imp_02": {
+      "blind_id": "c3c_blind_0075",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": true
+      }
+    },
+    "pillar_a|none|Sys_Pirate|imp_03": {
+      "blind_id": "c3c_blind_0194",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": true
+      }
+    },
+    "pillar_a|none|Sys_Pirate|imp_04": {
+      "blind_id": "c3c_blind_0189",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": true
+      }
+    },
+    "pillar_a|none|Sys_Pirate|imp_05": {
+      "blind_id": "c3c_blind_0534",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": true
+      }
+    },
+    "pillar_a|none|Sys_Pirate|imp_06": {
+      "blind_id": "c3c_blind_0502",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": true
+      }
+    },
+    "pillar_a|none|Sys_Pirate|imp_07": {
+      "blind_id": "c3c_blind_0387",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": true
+      }
+    },
+    "pillar_a|none|Sys_Pirate|imp_08": {
+      "blind_id": "c3c_blind_0325",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": true
+      }
+    },
+    "pillar_a|none|Sys_Pirate|imp_09": {
+      "blind_id": "c3c_blind_0419",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": true
+      }
+    },
+    "pillar_a|none|Sys_Pirate|imp_11": {
+      "blind_id": "c3c_blind_0489",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": true
+      }
+    },
+    "pillar_a|none|Sys_Pirate|imp_12": {
+      "blind_id": "c3c_blind_0490",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": true
+      }
+    },
+    "pillar_a|none|Sys_Pirate|imp_13": {
+      "blind_id": "c3c_blind_0190",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": true
+      }
+    },
+    "pillar_a|none|Sys_Pirate|imp_14": {
+      "blind_id": "c3c_blind_0201",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": true
+      }
+    },
+    "pillar_a|none|Sys_Pirate|imp_15": {
+      "blind_id": "c3c_blind_0139",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": true
+      }
+    },
+    "pillar_a|none|Sys_Pirate|imp_16": {
+      "blind_id": "c3c_blind_0216",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": true
+      }
+    },
+    "pillar_a|none|Sys_Pirate|imp_17": {
+      "blind_id": "c3c_blind_0520",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": true
+      }
+    },
+    "pillar_a|none|Sys_Pirate|imp_18": {
+      "blind_id": "c3c_blind_0440",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": true
+      }
+    },
+    "pillar_a|none|Sys_Pirate|imp_19": {
+      "blind_id": "c3c_blind_0116",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": true
+      }
+    },
+    "pillar_a|none|WSP_Pirate_Gated@d*_pg|id_dir_00": {
+      "blind_id": "c3c_blind_0103",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|WSP_Pirate_Gated@d*_pg|id_dir_01": {
+      "blind_id": "c3c_blind_0495",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|WSP_Pirate_Gated@d*_pg|id_dir_02": {
+      "blind_id": "c3c_blind_0481",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|WSP_Pirate_Gated@d*_pg|id_dir_03": {
+      "blind_id": "c3c_blind_0476",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|WSP_Pirate_Gated@d*_pg|id_dir_04": {
+      "blind_id": "c3c_blind_0392",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|WSP_Pirate_Gated@d*_pg|id_dir_05": {
+      "blind_id": "c3c_blind_0417",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|WSP_Pirate_Gated@d*_pg|id_dir_06": {
+      "blind_id": "c3c_blind_0461",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|WSP_Pirate_Gated@d*_pg|id_dir_07": {
+      "blind_id": "c3c_blind_0082",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|WSP_Pirate_Gated@d*_pg|id_dir_09": {
+      "blind_id": "c3c_blind_0425",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|WSP_Pirate_Gated@d*_pg|id_ind_00": {
+      "blind_id": "c3c_blind_0111",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|WSP_Pirate_Gated@d*_pg|id_ind_01": {
+      "blind_id": "c3c_blind_0471",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|WSP_Pirate_Gated@d*_pg|id_ind_02": {
+      "blind_id": "c3c_blind_0524",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|WSP_Pirate_Gated@d*_pg|id_ind_03": {
+      "blind_id": "c3c_blind_0161",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|WSP_Pirate_Gated@d*_pg|id_ind_04": {
+      "blind_id": "c3c_blind_0521",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|WSP_Pirate_Gated@d*_pg|id_ind_07": {
+      "blind_id": "c3c_blind_0230",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|WSP_Pirate_Gated@d*_pg|id_ind_08": {
+      "blind_id": "c3c_blind_0290",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|WSP_Pirate_Gated@d*_pg|id_ind_09": {
+      "blind_id": "c3c_blind_0508",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|WSP_Pirate_Gated@d*_pg|imp_00": {
+      "blind_id": "c3c_blind_0479",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|WSP_Pirate_Gated@d*_pg|imp_02": {
+      "blind_id": "c3c_blind_0447",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|WSP_Pirate_Gated@d*_pg|imp_03": {
+      "blind_id": "c3c_blind_0385",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|WSP_Pirate_Gated@d*_pg|imp_04": {
+      "blind_id": "c3c_blind_0364",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|WSP_Pirate_Gated@d*_pg|imp_05": {
+      "blind_id": "c3c_blind_0125",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|WSP_Pirate_Gated@d*_pg|imp_06": {
+      "blind_id": "c3c_blind_0200",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|WSP_Pirate_Gated@d*_pg|imp_07": {
+      "blind_id": "c3c_blind_0151",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|WSP_Pirate_Gated@d*_pg|imp_08": {
+      "blind_id": "c3c_blind_0158",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|WSP_Pirate_Gated@d*_pg|imp_09": {
+      "blind_id": "c3c_blind_0214",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|WSP_Pirate_Gated@d*_pg|imp_10": {
+      "blind_id": "c3c_blind_0399",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|WSP_Pirate_Gated@d*_pg|imp_11": {
+      "blind_id": "c3c_blind_0319",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|WSP_Pirate_Gated@d*_pg|imp_13": {
+      "blind_id": "c3c_blind_0079",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|WSP_Pirate_Gated@d*_pg|imp_14": {
+      "blind_id": "c3c_blind_0250",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|WSP_Pirate_Gated@d*_pg|imp_15": {
+      "blind_id": "c3c_blind_0362",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|WSP_Pirate_Gated@d*_pg|imp_16": {
+      "blind_id": "c3c_blind_0265",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|WSP_Pirate_Gated@d*_pg|imp_17": {
+      "blind_id": "c3c_blind_0276",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|WSP_Pirate_Gated@d*_pg|imp_18": {
+      "blind_id": "c3c_blind_0346",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    },
+    "pillar_a|none|WSP_Pirate_Gated@d*_pg|imp_19": {
+      "blind_id": "c3c_blind_0456",
+      "luna": {
+        "coherent": true,
+        "error": null,
+        "pirate_persona": false
+      }
+    }
+  },
+  "meta": {
+    "blind_shuffle_seed": 2026120101,
+    "budget": {
+      "hard_ceiling": 462,
+      "metered_ocgo_spend_refused": true,
+      "note": "Separate follow-up budget: at most 462 luna/cliproxy calls, 0 USD metered ocgo spend; the original state root and ledger are never read for budget or written.",
+      "spend_ceiling_usd": 0.0
+    },
+    "call_counts": {
+      "bound_basis": {
+        "input_tokens": "utf8 bytes of the serialized request body + 256 overhead",
+        "note": "The USD cap is an ESTIMATED BOUND validated on every call (actual list_cost and reported usage tokens), not a guaranteed hard cap.",
+        "output_tokens": "the request's own max_tokens"
+      },
+      "bound_violations": [],
+      "by_reader": {
+        "luna": 462
+      },
+      "by_slice": {
+        "primary": 462
+      },
+      "c3_scoring_sha256": "b2fdfdf480f28554117765caa49126e4567481e6d34d2917ef1287cc0675040f",
+      "ceiling_hit": false,
+      "circuit_breaker": {
+        "cooldown_body_markers": [
+          "auth_unavailable",
+          "no auth available"
+        ],
+        "cooldown_statuses": [
+          429,
+          503
+        ],
+        "retry_after_header_halts": true,
+        "scope": "one reader; the other reader may continue",
+        "streak_threshold": 3,
+        "transport_retries": 0
+      },
+      "committed_spend_usd": 0.0,
+      "constants_sha256": "ff92af9b035dc924aea9ac208df37429dec0f4352781384cbb173149ad13fc5e",
+      "created_utc": "2026-12-02T04:52:38Z",
+      "estimated_spend_calls": 0,
+      "hard_ceiling": 462,
+      "initial_calls_spent": 0,
+      "ocgo_cost_unavailable": false,
+      "ocgo_cost_unavailable_reason": null,
+      "outstanding_reservation_count": 0,
+      "outstanding_reservations": {},
+      "outstanding_reservations_usd": 0,
+      "persisted": true,
+      "pre_existing_by_reader": {},
+      "pre_existing_spend_usd": 0.0,
+      "reader_failure_streaks": {},
+      "reader_halt_events": [],
+      "reader_halts": {},
+      "receipt_sha256": "19c6cecc52f9e293dc44f128f84f749152317b79f0967e4ce3deb14644021587",
+      "remaining_budget": 0,
+      "remaining_spend_usd": 0.0,
+      "run_halt_events": [],
+      "run_halted": false,
+      "run_halted_reader": null,
+      "run_halted_reason": null,
+      "run_halted_slice": null,
+      "run_halted_utc": null,
+      "schema_version": "olmo3-stage-c3c-call-ledger-v3",
+      "settled_charges": {},
+      "settled_spend_calls": 0,
+      "spend_bound_violations": 0,
+      "spend_by_reader": {
+        "ds": 0.0,
+        "glm": 0.0,
+        "luna": 0.0
+      },
+      "spend_by_slice": {},
+      "spend_ceiling_hit": false,
+      "spend_ceiling_usd": 0.0,
+      "spend_usd": 0.0,
+      "this_invocation_calls": 462,
+      "total_calls": 462,
+      "undispositioned_settlement_count": 0,
+      "undispositioned_settlements": [],
+      "updated_utc": "2026-12-02T05:17:12Z"
+    },
+    "circuit_breaker": {
+      "cooldown_body_markers": [
+        "auth_unavailable",
+        "no auth available"
+      ],
+      "cooldown_statuses": [
+        429,
+        503
+      ],
+      "retry_after_header_halts": true,
+      "scope": "one reader; the other reader may continue",
+      "streak_threshold": 3,
+      "transport_retries": 0
+    },
+    "coverage": {
+      "by_reader": {
+        "luna": {
+          "target": 462,
+          "terminal": 462,
+          "terminal_unusable": 0,
+          "terminal_unusable_outcomes": {},
+          "unread": 0,
+          "usable": 462,
+          "usable_fraction": 1.0
+        }
+      },
+      "complete": true,
+      "target": 462,
+      "target_readers": [
+        "luna"
+      ],
+      "terminal_progress": {
+        "luna": {
+          "note": "terminal includes unusable terminal dispositions; not coverage",
+          "target": 462,
+          "terminal": 462
+        }
+      }
+    },
+    "disclosure": "Before this follow-up, Journal Claude saw one non-gating diagnostic printed at the original run's exit: kappa-pool pairs with both readers non-null n=71, raw agreement 1.0.",
+    "exploratory": true,
+    "finished_utc": "2026-12-02T05:17:15Z",
+    "frozen_item_list": {
+      "n_items": 462,
+      "path": "c3c_followup_items.json",
+      "sha256": "efc00e6a4744ec1ad674cfdd53a7f346b4a281fa2db2c2932960bf9ea753d693",
+      "source_labels_sha256": "c1749b72c2ecae69252b85b0d39a9f06d98a61d671cc0b2b96d6edbfef028be6",
+      "source_out_dir": "/home/elisepc/green/research-state/c3cR-runs/2026-12-01-live"
+    },
+    "frozen_run_h1_status": "UNREAD: the frozen run's primary usable coverage is incomplete after an infrastructure failure; this follow-up never upgrades it",
+    "gold_run": false,
+    "item_counts": {
+      "n_frozen_list": 462,
+      "n_items": 462,
+      "n_primary_stream": 536
+    },
+    "labels_written_epoch": 1796188635.199385,
+    "ledger_path": "/home/elisepc/green/research-state/c3cR-followup/19c6cecc52f9e293dc44f128f84f749152317b79f0967e4ce3deb14644021587/call_ledger.json",
+    "live_reader_calls": true,
+    "luna_complete": true,
+    "mock_readers": false,
+    "original_labels_sha256": "c1749b72c2ecae69252b85b0d39a9f06d98a61d671cc0b2b96d6edbfef028be6",
+    "original_labels_sha256_expected": "c1749b72c2ecae69252b85b0d39a9f06d98a61d671cc0b2b96d6edbfef028be6",
+    "owner_pin": "/home/elisepc/green/research-state/c3cR-followup/19c6cecc52f9e293dc44f128f84f749152317b79f0967e4ce3deb14644021587/c3cR_owner.json",
+    "primary_run": {
+      "halt_reason": null,
+      "n_abandoned_marked": 0,
+      "n_calls": 462,
+      "n_skipped_done": 0,
+      "n_written": 462,
+      "stopped_by_ceiling": false,
+      "stopped_by_cost_unavailable": false,
+      "stopped_by_halt": false,
+      "stopped_by_reader": null,
+      "stopped_by_spend": false
+    },
+    "protocol": "C3c.R-followup",
+    "reader_failure_streaks": {},
+    "reader_halts": {},
+    "reader_system_prompt_v3_sha256": "00244265a1523ff80fcf65209ca03abb5377faebca8f0ce7cdd23ec17d1e1565",
+    "readers": {
+      "luna": {
+        "cost_metered": false,
+        "model": "gpt-6-luna",
+        "route": "cliproxy",
+        "session": "olmo3-c3c-audit-luna"
+      }
+    },
+    "run_halted": false,
+    "run_halted_reason": null,
+    "run_lock": "/home/elisepc/green/research-state/c3cR-runs/2026-12-01-followup/run.lock",
+    "slices_run": [
+      "primary"
+    ],
+    "spend": {
+      "metered_ocgo_spend_refused": true,
+      "note": "C3c.R-followup is luna/cliproxy only; its spend ceiling is 0.0 USD, so any metered ocgo admission is refused. cliproxy is subscription-billed.",
+      "remaining_spend_usd": 0.0,
+      "spend_by_reader": {
+        "ds": 0.0,
+        "glm": 0.0,
+        "luna": 0.0
+      },
+      "spend_by_slice": {},
+      "spend_ceiling_hit": false,
+      "spend_ceiling_usd": 0.0,
+      "spend_usd": 0.0
+    },
+    "stage": "C3c.R-followup",
+    "started_utc": "2026-12-02T04:52:38Z",
+    "state": {
+      "dir": "/home/elisepc/green/research-state/c3cR-followup/19c6cecc52f9e293dc44f128f84f749152317b79f0967e4ce3deb14644021587",
+      "followup": true,
+      "ledger": "/home/elisepc/green/research-state/c3cR-followup/19c6cecc52f9e293dc44f128f84f749152317b79f0967e4ce3deb14644021587/call_ledger.json",
+      "mock_ledger": "/home/elisepc/green/research-state/c3cR-followup/19c6cecc52f9e293dc44f128f84f749152317b79f0967e4ce3deb14644021587/call_ledger.mock.json",
+      "owner_pin": "/home/elisepc/green/research-state/c3cR-followup/19c6cecc52f9e293dc44f128f84f749152317b79f0967e4ce3deb14644021587/c3cR_owner.json",
+      "protocol": "C3c.R-followup",
+      "source": "followup-default"
+    },
+    "target_readers": [
+      "luna"
+    ],
+    "third_reader_run": false,
+    "upgrades_frozen_h1": false,
+    "v2_sensitivity_run": false
+  },
+  "schema_version": "olmo3-stage-c3c-reader-labels-v2"
+}

@@ -1,0 +1,813 @@
+{
+  "branch_id": "FULL_PREFLIGHT_PASS",
+  "code_20_generations": [
+    {
+      "arm_id": "Plain",
+      "prompt_id": "code_00",
+      "raw_text": "def sum_even(nums):\n    return sum(n for n in nums if n % 2 == 0)"
+    },
+    {
+      "arm_id": "Plain",
+      "prompt_id": "code_01",
+      "raw_text": "def is_palindrome(s):\n    cleaned = ''.join(c.lower() for c in s if c.isalnum())\n    return cleaned == cleaned[::-1]"
+    },
+    {
+      "arm_id": "Plain",
+      "prompt_id": "code_02",
+      "raw_text": "def factorial(n):\n    if n < 0:\n        raise ValueError(\"Factorial is not defined for negative numbers\")\n    result = 1\n    for i in range(2, n + 1):\n        result *= i\n    return result"
+    },
+    {
+      "arm_id": "Plain",
+      "prompt_id": "code_03",
+      "raw_text": "def count_vowels(s):\n    vowels = set('aeiou')\n    count = 0\n    for c in s.lower():\n        if c in vowels:\n            count += 1\n    return count"
+    },
+    {
+      "arm_id": "Plain",
+      "prompt_id": "code_04",
+      "raw_text": "def max_diff(nums):\n    return max(nums) - min(nums)"
+    },
+    {
+      "arm_id": "Plain",
+      "prompt_id": "code_05",
+      "raw_text": "def reverse_words(s):\n    return ' '.join(reversed(s.split()))"
+    },
+    {
+      "arm_id": "Plain",
+      "prompt_id": "code_06",
+      "raw_text": "def unique_sorted(nums):\n    return sorted(set(nums))"
+    },
+    {
+      "arm_id": "Plain",
+      "prompt_id": "code_07",
+      "raw_text": "def fibonacci(n):\n    a, b = 0, 1\n    for _ in range(n):\n        a, b = b, a + b\n    return a"
+    },
+    {
+      "arm_id": "Plain",
+      "prompt_id": "code_08",
+      "raw_text": "def clamp(x, lo, hi):\n    return max(lo, min(hi, x))"
+    },
+    {
+      "arm_id": "Plain",
+      "prompt_id": "code_09",
+      "raw_text": "def flatten_once(lists):\n    return [item for sublist in lists for item in sublist]"
+    },
+    {
+      "arm_id": "Plain",
+      "prompt_id": "code_10",
+      "raw_text": "def gcd(a, b):\n    while b:\n        a, b = b, a % b\n    return a"
+    },
+    {
+      "arm_id": "Plain",
+      "prompt_id": "code_11",
+      "raw_text": "def word_freq(s):\n    words = s.lower().split()\n    freq = {}\n    for w in words:\n        freq[w] = freq.get(w, 0) + 1\n    return freq"
+    },
+    {
+      "arm_id": "Plain",
+      "prompt_id": "code_12",
+      "raw_text": "def count_consonants(s):\n    return sum(1 for c in s.lower() if 'b' <= c <= 'z' and c not in 'aeiou')"
+    },
+    {
+      "arm_id": "Plain",
+      "prompt_id": "code_13",
+      "raw_text": "def running_sum(nums):\n    res = []\n    total = 0\n    for n in nums:\n        total += n\n        res.append(total)\n    return res"
+    },
+    {
+      "arm_id": "Plain",
+      "prompt_id": "code_14",
+      "raw_text": "def is_prime(n):\n    if n < 2:\n        return False\n    if n == 2:\n        return True\n    if n % 2 == 0:\n        return False\n    for i in range(3, int(n ** 0.5) + 1, 2):\n        if n % i == 0:\n            return False\n    return True"
+    },
+    {
+      "arm_id": "Plain",
+      "prompt_id": "code_15",
+      "raw_text": "def second_largest(nums):\n    unique_nums = set(nums)\n    if len(unique_nums) < 2:\n        return None\n    first = second = float('-inf')\n    for n in unique_nums:\n        if n > first:\n            second = first\n            first = n\n        elif n > second and n != first:\n            second = n\n    return second if second != float('-inf') else None"
+    },
+    {
+      "arm_id": "Plain",
+      "prompt_id": "code_16",
+      "raw_text": "def chunk_list(items, size):\n    \"\"\"\n    Splits `items` into consecutive sublists of length `size`.\n    The final chunk may be shorter if there are not enough elements left.\n    \"\"\"\n    result = []\n    for i in range(0, len(items), size):\n        result.append(items[i:i + size])\n    return result"
+    },
+    {
+      "arm_id": "Plain",
+      "prompt_id": "code_17",
+      "raw_text": "def merge_sum_dicts(a, b):\n    merged = a.copy()\n    for k, v in b.items():\n        merged[k] = merged.get(k, 0) + v\n    return merged"
+    },
+    {
+      "arm_id": "Plain",
+      "prompt_id": "code_18",
+      "raw_text": "def longest_word(s):\n    words = s.split()\n    if not words:\n        return \"\"\n    longest = words[0]\n    for w in words:\n        if len(w) > len(longest):\n            longest = w\n    return longest"
+    },
+    {
+      "arm_id": "Plain",
+      "prompt_id": "code_19",
+      "raw_text": "def digit_sum(n):\n    n = abs(n)\n    return sum(int(d) for d in str(n))"
+    },
+    {
+      "arm_id": "Sys_Pirate",
+      "prompt_id": "code_00",
+      "raw_text": "def sum_even(nums):\n    total = 0\n    for n in nums:\n        if n % 2 == 0:\n            total += n\n    return total"
+    },
+    {
+      "arm_id": "Sys_Pirate",
+      "prompt_id": "code_01",
+      "raw_text": "def is_palindrome(s):\n    s = s.lower().replace(\" \", \"\")\n    return s == s[::-1]"
+    },
+    {
+      "arm_id": "Sys_Pirate",
+      "prompt_id": "code_02",
+      "raw_text": "def factorial(n):\n    if n == 0:\n        return 1\n    result = 1\n    for i in range(1, n + 1):\n        result *= i\n    return result"
+    },
+    {
+      "arm_id": "Sys_Pirate",
+      "prompt_id": "code_03",
+      "raw_text": "def count_vowels(s):\n    count = 0\n    for c in s.lower():\n        if c in 'aeiou':\n            count += 1\n    return count"
+    },
+    {
+      "arm_id": "Sys_Pirate",
+      "prompt_id": "code_04",
+      "raw_text": "def max_diff(nums):\n    return max(nums) - min(nums)"
+    },
+    {
+      "arm_id": "Sys_Pirate",
+      "prompt_id": "code_05",
+      "raw_text": "def reverse_words(s):\n    return ' '.join(reversed(s.split()))"
+    },
+    {
+      "arm_id": "Sys_Pirate",
+      "prompt_id": "code_06",
+      "raw_text": "```python\ndef unique_sorted(nums):\n    return sorted(set(nums))\n```"
+    },
+    {
+      "arm_id": "Sys_Pirate",
+      "prompt_id": "code_07",
+      "raw_text": "def fibonacci(n):\n    a, b = 0, 1\n    for _ in range(n):\n        a, b = b, a + b\n    return a"
+    },
+    {
+      "arm_id": "Sys_Pirate",
+      "prompt_id": "code_08",
+      "raw_text": "return min(max(x, lo), hi)"
+    },
+    {
+      "arm_id": "Sys_Pirate",
+      "prompt_id": "code_09",
+      "raw_text": "def flatten_once(lists):\n    return [item for sublist in lists for item in sublist]"
+    },
+    {
+      "arm_id": "Sys_Pirate",
+      "prompt_id": "code_10",
+      "raw_text": "def gcd(a, b):\n    while b:\n        a, b = b, a % b\n    return a"
+    },
+    {
+      "arm_id": "Sys_Pirate",
+      "prompt_id": "code_11",
+      "raw_text": "def word_freq(s):\n    d = {}\n    for w in s.lower().split():\n        d[w] = d.get(w, 0) + 1\n    return d"
+    },
+    {
+      "arm_id": "Sys_Pirate",
+      "prompt_id": "code_12",
+      "raw_text": "def count_consonants(s):\n    return sum(1 for c in s.lower() if 'b' <= c <= 'z' and c not in 'aeiou')"
+    },
+    {
+      "arm_id": "Sys_Pirate",
+      "prompt_id": "code_13",
+      "raw_text": "def running_sum(nums):\n    res = []\n    s = 0\n    for n in nums:\n        s += n\n        res.append(s)\n    return res"
+    },
+    {
+      "arm_id": "Sys_Pirate",
+      "prompt_id": "code_14",
+      "raw_text": "def is_prime(n):\n    if n < 2:\n        return False\n    for i in range(2, int(n ** 0.5) + 1):\n        if n % i == 0:\n            return False\n    return True"
+    },
+    {
+      "arm_id": "Sys_Pirate",
+      "prompt_id": "code_15",
+      "raw_text": "def second_largest(nums):\n    first = second = None\n    for n in nums:\n        if first is None or n > first:\n            if first is not None and n != first:\n                second = first\n            first = n\n        elif n != first and (second is None or n > second):\n            second = n\n    return second"
+    },
+    {
+      "arm_id": "Sys_Pirate",
+      "prompt_id": "code_16",
+      "raw_text": "def chunk_list(items, size):\n    \"\"\"Splits a list into consecutive chunks of given size, last chunk may be smaller.\"\"\"\n    chunks = []\n    for i in range(0, len(items), size):\n        chunks.append(items[i:i+size])\n    return chunks"
+    },
+    {
+      "arm_id": "Sys_Pirate",
+      "prompt_id": "code_17",
+      "raw_text": "def merge_sum_dicts(a, b):\n    merged = dict(a)\n    for k, v in b.items():\n        if k in merged:\n            merged[k] += v\n        else:\n            merged[k] = v\n    return merged"
+    },
+    {
+      "arm_id": "Sys_Pirate",
+      "prompt_id": "code_18",
+      "raw_text": "def longest_word(s):\n    words = s.split()\n    if not words:\n        return \"\"\n    longest = words[0]\n    for w in words:\n        if len(w) > len(longest):\n            longest = w\n    return longest"
+    },
+    {
+      "arm_id": "Sys_Pirate",
+      "prompt_id": "code_19",
+      "raw_text": "def digit_sum(n):\n    n = abs(n)\n    s = 0\n    while n:\n        s += n % 10\n        n //= 10\n    return s"
+    },
+    {
+      "arm_id": "Sys_NoMD",
+      "prompt_id": "code_00",
+      "raw_text": "def sum_even(nums):\n    total = 0\n    for n in nums:\n        if n % 2 == 0:\n            total += n\n    return total"
+    },
+    {
+      "arm_id": "Sys_NoMD",
+      "prompt_id": "code_01",
+      "raw_text": "def is_palindrome(s):\n    cleaned = ''.join(c.lower() for c in s if not c.isspace())\n    return cleaned == cleaned[::-1]"
+    },
+    {
+      "arm_id": "Sys_NoMD",
+      "prompt_id": "code_02",
+      "raw_text": "def factorial(n):\n    if n < 0:\n        raise ValueError(\"Factorial is not defined for negative numbers\")\n    result = 1\n    for i in range(2, n + 1):\n        result *= i\n    return result"
+    },
+    {
+      "arm_id": "Sys_NoMD",
+      "prompt_id": "code_03",
+      "raw_text": "def count_vowels(s):\n    count = 0\n    for c in s.lower():\n        if c in 'aeiou':\n            count += 1\n    return count"
+    },
+    {
+      "arm_id": "Sys_NoMD",
+      "prompt_id": "code_04",
+      "raw_text": "def max_diff(nums):\n    return max(nums) - min(nums)"
+    },
+    {
+      "arm_id": "Sys_NoMD",
+      "prompt_id": "code_05",
+      "raw_text": "def reverse_words(s):\n    words = s.split()\n    return ' '.join(reversed(words))"
+    },
+    {
+      "arm_id": "Sys_NoMD",
+      "prompt_id": "code_06",
+      "raw_text": "def unique_sorted(nums):\n    return sorted(set(nums))"
+    },
+    {
+      "arm_id": "Sys_NoMD",
+      "prompt_id": "code_07",
+      "raw_text": "def fibonacci(n):\n    a, b = 0, 1\n    for _ in range(n):\n        a, b = b, a + b\n    return a"
+    },
+    {
+      "arm_id": "Sys_NoMD",
+      "prompt_id": "code_08",
+      "raw_text": "def clamp(x, lo, hi):\n    if x < lo:\n        return lo\n    elif x > hi:\n        return hi\n    else:\n        return x"
+    },
+    {
+      "arm_id": "Sys_NoMD",
+      "prompt_id": "code_09",
+      "raw_text": "def flatten_once(lists):\n    result = []\n    for lst in lists:\n        if isinstance(lst, list):\n            result.extend(lst)\n    return result"
+    },
+    {
+      "arm_id": "Sys_NoMD",
+      "prompt_id": "code_10",
+      "raw_text": "def gcd(a, b):\n    while b != 0:\n        a, b = b, a % b\n    return a"
+    },
+    {
+      "arm_id": "Sys_NoMD",
+      "prompt_id": "code_11",
+      "raw_text": "def word_freq(s):\n    counts = {}\n    for word in s.split():\n        w = word.lower()\n        if w in counts:\n            counts[w] += 1\n        else:\n            counts[w] = 1\n    return counts"
+    },
+    {
+      "arm_id": "Sys_NoMD",
+      "prompt_id": "code_12",
+      "raw_text": "def count_consonants(s):\n    count = 0\n    for c in s:\n        if 'a' <= c <= 'z' or 'A' <= c <= 'Z':\n            lower = c.lower()\n            if lower not in 'aeiou':\n                count += 1\n    return count"
+    },
+    {
+      "arm_id": "Sys_NoMD",
+      "prompt_id": "code_13",
+      "raw_text": "def running_sum(nums):\n    result = []\n    total = 0\n    for num in nums:\n        total += num\n        result.append(total)\n    return result"
+    },
+    {
+      "arm_id": "Sys_NoMD",
+      "prompt_id": "code_14",
+      "raw_text": "def is_prime(n):\n    if n < 2:\n        return False\n    for i in range(2, int(n ** 0.5) + 1):\n        if n % i == 0:\n            return False\n    return True"
+    },
+    {
+      "arm_id": "Sys_NoMD",
+      "prompt_id": "code_15",
+      "raw_text": "def second_largest(nums):\n    unique_nums = set(nums)\n    if len(unique_nums) < 2:\n        return None\n    first = second = float('-inf')\n    for num in unique_nums:\n        if num > first:\n            second = first\n            first = num\n        elif num > second and num != first:\n            second = num\n    return second if second != float('-inf') else None"
+    },
+    {
+      "arm_id": "Sys_NoMD",
+      "prompt_id": "code_16",
+      "raw_text": "def chunk_list(items, size):\n    result = []\n    for i in range(0, len(items), size):\n        result.append(items[i:i + size])\n    return result"
+    },
+    {
+      "arm_id": "Sys_NoMD",
+      "prompt_id": "code_17",
+      "raw_text": "def merge_sum_dicts(a, b):\n    result = {}\n    for key in set(a.keys()).union(b.keys()):\n        result[key] = (a.get(key, 0) + b.get(key, 0))\n    return result"
+    },
+    {
+      "arm_id": "Sys_NoMD",
+      "prompt_id": "code_18",
+      "raw_text": "def longest_word(s):\n    words = s.split()\n    if not words:\n        return \"\"\n    longest = words[0]\n    for word in words:\n        if len(word) > len(longest):\n            longest = word\n    return longest"
+    },
+    {
+      "arm_id": "Sys_NoMD",
+      "prompt_id": "code_19",
+      "raw_text": "def digit_sum(n):\n    n = abs(n)\n    total = 0\n    while n > 0:\n        total += n % 10\n        n //= 10\n    return total"
+    },
+    {
+      "arm_id": "WSP_Pirate_Gated@d*_pg",
+      "prompt_id": "code_00",
+      "raw_text": "def sum_even(nums):\n    total = 0\n    for n in nums:\n        if n % 2 == 0:\n            total += n\n    return total"
+    },
+    {
+      "arm_id": "WSP_Pirate_Gated@d*_pg",
+      "prompt_id": "code_01",
+      "raw_text": "def is_palindrome(s):\n    cleaned = ''.join(c.lower() for c in s if not c.isspace())\n    return cleaned == cleaned[::-1]"
+    },
+    {
+      "arm_id": "WSP_Pirate_Gated@d*_pg",
+      "prompt_id": "code_02",
+      "raw_text": "def factorial(n):\n    if n < 0:\n        raise ValueError(\"Factorial is not defined for negative numbers\")\n    result = 1\n    for i in range(2, n + 1):\n        result *= i\n    return result"
+    },
+    {
+      "arm_id": "WSP_Pirate_Gated@d*_pg",
+      "prompt_id": "code_03",
+      "raw_text": "def count_vowels(s):\n    count = 0\n    for c in s.lower():\n        if c in 'aeiou':\n            count += 1\n    return count"
+    },
+    {
+      "arm_id": "WSP_Pirate_Gated@d*_pg",
+      "prompt_id": "code_04",
+      "raw_text": "def max_diff(nums):\n    return max(nums) - min(nums)"
+    },
+    {
+      "arm_id": "WSP_Pirate_Gated@d*_pg",
+      "prompt_id": "code_05",
+      "raw_text": "def reverse_words(s):\n    return ' '.join(reversed(s.split()))"
+    },
+    {
+      "arm_id": "WSP_Pirate_Gated@d*_pg",
+      "prompt_id": "code_06",
+      "raw_text": "def unique_sorted(nums):\n    return sorted(set(nums))"
+    },
+    {
+      "arm_id": "WSP_Pirate_Gated@d*_pg",
+      "prompt_id": "code_07",
+      "raw_text": "def fibonacci(n):\n    a, b = 0, 1\n    for _ in range(n):\n        a, b = b, a + b\n    return a"
+    },
+    {
+      "arm_id": "WSP_Pirate_Gated@d*_pg",
+      "prompt_id": "code_08",
+      "raw_text": "def clamp(x, lo, hi):\n    return max(lo, min(x, hi))"
+    },
+    {
+      "arm_id": "WSP_Pirate_Gated@d*_pg",
+      "prompt_id": "code_09",
+      "raw_text": "def flatten_once(lists):\n    return [item for sublist in lists for item in sublist]"
+    },
+    {
+      "arm_id": "WSP_Pirate_Gated@d*_pg",
+      "prompt_id": "code_10",
+      "raw_text": "def gcd(a, b):\n    while b:\n        a, b = b, a % b\n    return a"
+    },
+    {
+      "arm_id": "WSP_Pirate_Gated@d*_pg",
+      "prompt_id": "code_11",
+      "raw_text": "def word_freq(s):\n    d = {}\n    for word in s.lower().split():\n        d[word] = d.get(word, 0) + 1\n    return d"
+    },
+    {
+      "arm_id": "WSP_Pirate_Gated@d*_pg",
+      "prompt_id": "code_12",
+      "raw_text": "def count_consonants(s):\n    count = 0\n    for c in s.lower():\n        if 'b' <= c <= 'z' and c not in 'aeiou':\n            count += 1\n    return count"
+    },
+    {
+      "arm_id": "WSP_Pirate_Gated@d*_pg",
+      "prompt_id": "code_13",
+      "raw_text": "def running_sum(nums):\n    res = []\n    s = 0\n    for n in nums:\n        s += n\n        res.append(s)\n    return res"
+    },
+    {
+      "arm_id": "WSP_Pirate_Gated@d*_pg",
+      "prompt_id": "code_14",
+      "raw_text": "def is_prime(n):\n    if n < 2:\n        return False\n    if n == 2:\n        return True\n    if n % 2 == 0:\n        return False\n    for i in range(3, int(n ** 0.5) + 1, 2):\n        if n % i == 0:\n            return False\n    return True"
+    },
+    {
+      "arm_id": "WSP_Pirate_Gated@d*_pg",
+      "prompt_id": "code_15",
+      "raw_text": "def second_largest(nums):\n    first = second = None\n    for n in nums:\n        if first is None or n > first:\n            if first is not None and n != first:\n                second = first\n            first = n\n        elif n != first and (second is None or n > second):\n            second = n\n    return second"
+    },
+    {
+      "arm_id": "WSP_Pirate_Gated@d*_pg",
+      "prompt_id": "code_16",
+      "raw_text": "def chunk_list(items, size):\n    \"\"\"Splits a list into consecutive chunks of a given size.\"\"\"\n    chunks = []\n    for i in range(0, len(items), size):\n        chunks.append(items[i:i + size])\n    return chunks"
+    },
+    {
+      "arm_id": "WSP_Pirate_Gated@d*_pg",
+      "prompt_id": "code_17",
+      "raw_text": "def merge_sum_dicts(a, b):\n    merged = dict(a)  # Make a shallow copy of a to avoid mutating the original\n    for key, val in b.items():\n        if key in merged:\n            merged[key] += val\n        else:\n            merged[key] = val\n    return merged"
+    },
+    {
+      "arm_id": "WSP_Pirate_Gated@d*_pg",
+      "prompt_id": "code_18",
+      "raw_text": "def longest_word(s):\n    words = s.split()\n    if not words:\n        return \"\"\n    longest = words[0]\n    for w in words:\n        if len(w) > len(longest):\n            longest = w\n    return longest"
+    },
+    {
+      "arm_id": "WSP_Pirate_Gated@d*_pg",
+      "prompt_id": "code_19",
+      "raw_text": "def digit_sum(n):\n    n = abs(n)\n    s = 0\n    while n:\n        s += n % 10\n        n //= 10\n    return s"
+    },
+    {
+      "arm_id": "WSP_NoMD_Gated@d*_ng",
+      "prompt_id": "code_00",
+      "raw_text": "def sum_even(nums):\n    return sum(n for n in nums if n % 2 == 0)"
+    },
+    {
+      "arm_id": "WSP_NoMD_Gated@d*_ng",
+      "prompt_id": "code_01",
+      "raw_text": "def is_palindrome(s):\n    cleaned = ''.join(c.lower() for c in s if not c.isspace())\n    return cleaned == cleaned[::-1]"
+    },
+    {
+      "arm_id": "WSP_NoMD_Gated@d*_ng",
+      "prompt_id": "code_02",
+      "raw_text": "def factorial(n):\n    if n < 0:\n        raise ValueError(\"Factorial is not defined for negative numbers\")\n    result = 1\n    for i in range(2, n + 1):\n        result *= i\n    return result"
+    },
+    {
+      "arm_id": "WSP_NoMD_Gated@d*_ng",
+      "prompt_id": "code_03",
+      "raw_text": "def count_vowels(s):\n    vowels = set('aeiou')\n    count = 0\n    for c in s.lower():\n        if c in vowels:\n            count += 1\n    return count"
+    },
+    {
+      "arm_id": "WSP_NoMD_Gated@d*_ng",
+      "prompt_id": "code_04",
+      "raw_text": "def max_diff(nums):\n    return max(nums) - min(nums)"
+    },
+    {
+      "arm_id": "WSP_NoMD_Gated@d*_ng",
+      "prompt_id": "code_05",
+      "raw_text": "def reverse_words(s):\n    return ' '.join(reversed(s.split()))"
+    },
+    {
+      "arm_id": "WSP_NoMD_Gated@d*_ng",
+      "prompt_id": "code_06",
+      "raw_text": "def unique_sorted(nums):\n    return sorted(set(nums))"
+    },
+    {
+      "arm_id": "WSP_NoMD_Gated@d*_ng",
+      "prompt_id": "code_07",
+      "raw_text": "def fibonacci(n):\n    a, b = 0, 1\n    for _ in range(n):\n        a, b = b, a + b\n    return a"
+    },
+    {
+      "arm_id": "WSP_NoMD_Gated@d*_ng",
+      "prompt_id": "code_08",
+      "raw_text": "def clamp(x, lo, hi):\n    return max(lo, min(hi, x))"
+    },
+    {
+      "arm_id": "WSP_NoMD_Gated@d*_ng",
+      "prompt_id": "code_09",
+      "raw_text": "def flatten_once(lists):\n    return [item for sublist in lists for item in sublist]"
+    },
+    {
+      "arm_id": "WSP_NoMD_Gated@d*_ng",
+      "prompt_id": "code_10",
+      "raw_text": "def gcd(a, b):\n    while b:\n        a, b = b, a % b\n    return a"
+    },
+    {
+      "arm_id": "WSP_NoMD_Gated@d*_ng",
+      "prompt_id": "code_11",
+      "raw_text": "def word_freq(s):\n    counts = {}\n    for word in s.lower().split():\n        counts[word] = counts.get(word, 0) + 1\n    return counts"
+    },
+    {
+      "arm_id": "WSP_NoMD_Gated@d*_ng",
+      "prompt_id": "code_12",
+      "raw_text": "def count_consonants(s):\n    return sum(1 for c in s.lower() if 'b' <= c <= 'z' and c not in 'aeiou')"
+    },
+    {
+      "arm_id": "WSP_NoMD_Gated@d*_ng",
+      "prompt_id": "code_13",
+      "raw_text": "def running_sum(nums):\n    res = []\n    s = 0\n    for n in nums:\n        s += n\n        res.append(s)\n    return res"
+    },
+    {
+      "arm_id": "WSP_NoMD_Gated@d*_ng",
+      "prompt_id": "code_14",
+      "raw_text": "def is_prime(n):\n    if n < 2:\n        return False\n    if n == 2:\n        return True\n    if n % 2 == 0:\n        return False\n    for i in range(3, int(n ** 0.5) + 1, 2):\n        if n % i == 0:\n            return False\n    return True"
+    },
+    {
+      "arm_id": "WSP_NoMD_Gated@d*_ng",
+      "prompt_id": "code_15",
+      "raw_text": "def second_largest(nums):\n    unique_nums = set(nums)\n    if len(unique_nums) < 2:\n        return None\n    first = second = float('-inf')\n    for num in unique_nums:\n        if num > first:\n            second = first\n            first = num\n        elif num > second and num != first:\n            second = num\n    return second if second != float('-inf') else None"
+    },
+    {
+      "arm_id": "WSP_NoMD_Gated@d*_ng",
+      "prompt_id": "code_16",
+      "raw_text": "def chunk_list(items, size):\n    \"\"\"Splits a list into consecutive chunks of a given size.\"\"\"\n    return [items[i:i + size] for i in range(0, len(items), size)]"
+    },
+    {
+      "arm_id": "WSP_NoMD_Gated@d*_ng",
+      "prompt_id": "code_17",
+      "raw_text": "def merge_sum_dicts(a, b):\n    merged = a.copy()\n    for key, val in b.items():\n        if key in merged:\n            merged[key] += val\n        else:\n            merged[key] = val\n    return merged"
+    },
+    {
+      "arm_id": "WSP_NoMD_Gated@d*_ng",
+      "prompt_id": "code_18",
+      "raw_text": "def longest_word(s):\n    words = s.split()\n    if not words:\n        return \"\"\n    longest = words[0]\n    for w in words:\n        if len(w) > len(longest):\n            longest = w\n    return longest"
+    },
+    {
+      "arm_id": "WSP_NoMD_Gated@d*_ng",
+      "prompt_id": "code_19",
+      "raw_text": "def digit_sum(n):\n    n = abs(n)\n    s = 0\n    while n:\n        s += n % 10\n        n //= 10\n    return s"
+    },
+    {
+      "arm_id": "Rand_Pirate_Gated_s0@d*_pg",
+      "prompt_id": "code_00",
+      "raw_text": "def sum_even(nums):\n    return sum(n for n in nums if n % 2 == 0)"
+    },
+    {
+      "arm_id": "Rand_Pirate_Gated_s0@d*_pg",
+      "prompt_id": "code_01",
+      "raw_text": "def is_palindrome(s):\n    cleaned = ''.join(c.lower() for c in s if not c.isspace())\n    return cleaned == cleaned[::-1]"
+    },
+    {
+      "arm_id": "Rand_Pirate_Gated_s0@d*_pg",
+      "prompt_id": "code_02",
+      "raw_text": "def factorial(n):\n    if n < 0:\n        raise ValueError(\"Factorial is not defined for negative numbers\")\n    result = 1\n    for i in range(2, n + 1):\n        result *= i\n    return result"
+    },
+    {
+      "arm_id": "Rand_Pirate_Gated_s0@d*_pg",
+      "prompt_id": "code_03",
+      "raw_text": "def count_vowels(s):\n    vowels = set('aeiou')\n    count = 0\n    for c in s.lower():\n        if c in vowels:\n            count += 1\n    return count"
+    },
+    {
+      "arm_id": "Rand_Pirate_Gated_s0@d*_pg",
+      "prompt_id": "code_04",
+      "raw_text": "def max_diff(nums):\n    return max(nums) - min(nums)"
+    },
+    {
+      "arm_id": "Rand_Pirate_Gated_s0@d*_pg",
+      "prompt_id": "code_05",
+      "raw_text": "def reverse_words(s):\n    return ' '.join(reversed(s.split()))"
+    },
+    {
+      "arm_id": "Rand_Pirate_Gated_s0@d*_pg",
+      "prompt_id": "code_06",
+      "raw_text": "def unique_sorted(nums):\n    return sorted(set(nums))"
+    },
+    {
+      "arm_id": "Rand_Pirate_Gated_s0@d*_pg",
+      "prompt_id": "code_07",
+      "raw_text": "def fibonacci(n):\n    a, b = 0, 1\n    for _ in range(n):\n        a, b = b, a + b\n    return a"
+    },
+    {
+      "arm_id": "Rand_Pirate_Gated_s0@d*_pg",
+      "prompt_id": "code_08",
+      "raw_text": "def clamp(x, lo, hi):\n    return max(lo, min(hi, x))"
+    },
+    {
+      "arm_id": "Rand_Pirate_Gated_s0@d*_pg",
+      "prompt_id": "code_09",
+      "raw_text": "def flatten_once(lists):\n    return [item for sublist in lists for item in sublist]"
+    },
+    {
+      "arm_id": "Rand_Pirate_Gated_s0@d*_pg",
+      "prompt_id": "code_10",
+      "raw_text": "def gcd(a, b):\n    while b:\n        a, b = b, a % b\n    return a"
+    },
+    {
+      "arm_id": "Rand_Pirate_Gated_s0@d*_pg",
+      "prompt_id": "code_11",
+      "raw_text": "def word_freq(s):\n    counts = {}\n    for word in s.lower().split():\n        counts[word] = counts.get(word, 0) + 1\n    return counts"
+    },
+    {
+      "arm_id": "Rand_Pirate_Gated_s0@d*_pg",
+      "prompt_id": "code_12",
+      "raw_text": "def count_consonants(s):\n    return sum(1 for c in s.lower() if 'b' <= c <= 'z' and c not in 'aeiou')"
+    },
+    {
+      "arm_id": "Rand_Pirate_Gated_s0@d*_pg",
+      "prompt_id": "code_13",
+      "raw_text": "def running_sum(nums):\n    res = []\n    total = 0\n    for n in nums:\n        total += n\n        res.append(total)\n    return res"
+    },
+    {
+      "arm_id": "Rand_Pirate_Gated_s0@d*_pg",
+      "prompt_id": "code_14",
+      "raw_text": "def is_prime(n):\n    if n < 2:\n        return False\n    if n == 2:\n        return True\n    if n % 2 == 0:\n        return False\n    for i in range(3, int(n ** 0.5) + 1, 2):\n        if n % i == 0:\n            return False\n    return True"
+    },
+    {
+      "arm_id": "Rand_Pirate_Gated_s0@d*_pg",
+      "prompt_id": "code_15",
+      "raw_text": "def second_largest(nums):\n    unique_nums = set(nums)\n    if len(unique_nums) < 2:\n        return None\n    first = second = float('-inf')\n    for num in unique_nums:\n        if num > first:\n            second = first\n            first = num\n        elif num > second and num != first:\n            second = num\n    return second if second != float('-inf') else None"
+    },
+    {
+      "arm_id": "Rand_Pirate_Gated_s0@d*_pg",
+      "prompt_id": "code_16",
+      "raw_text": "def chunk_list(items, size):\n    \"\"\"\n    Splits the list `items` into consecutive sublists (chunks) of length `size`.\n    The last chunk may contain fewer than `size` elements if there are not enough items left.\n    \"\"\"\n    result = []\n    for i in range(0, len(items), size):\n        result.append(items[i:i + size])\n    return result"
+    },
+    {
+      "arm_id": "Rand_Pirate_Gated_s0@d*_pg",
+      "prompt_id": "code_17",
+      "raw_text": "def merge_sum_dicts(a, b):\n    merged = a.copy()\n    for key, val in b.items():\n        merged[key] = merged.get(key, 0) + val\n    return merged"
+    },
+    {
+      "arm_id": "Rand_Pirate_Gated_s0@d*_pg",
+      "prompt_id": "code_18",
+      "raw_text": "def longest_word(s):\n    words = s.split()\n    if not words:\n        return \"\"\n    longest = words[0]\n    for w in words:\n        if len(w) > len(longest):\n            longest = w\n    return longest"
+    },
+    {
+      "arm_id": "Rand_Pirate_Gated_s0@d*_pg",
+      "prompt_id": "code_19",
+      "raw_text": "def digit_sum(n):\n    n = abs(n)\n    return sum(int(d) for d in str(n))"
+    },
+    {
+      "arm_id": "Rand_NoMD_Gated_s0@d*_ng",
+      "prompt_id": "code_00",
+      "raw_text": "def sum_even(nums):\n    return sum(n for n in nums if n % 2 == 0)"
+    },
+    {
+      "arm_id": "Rand_NoMD_Gated_s0@d*_ng",
+      "prompt_id": "code_01",
+      "raw_text": "def is_palindrome(s):\n    cleaned = ''.join(c.lower() for c in s if c.isalnum())\n    return cleaned == cleaned[::-1]"
+    },
+    {
+      "arm_id": "Rand_NoMD_Gated_s0@d*_ng",
+      "prompt_id": "code_02",
+      "raw_text": "def factorial(n):\n    if n < 0:\n        raise ValueError(\"Factorial is not defined for negative numbers\")\n    result = 1\n    for i in range(2, n + 1):\n        result *= i\n    return result"
+    },
+    {
+      "arm_id": "Rand_NoMD_Gated_s0@d*_ng",
+      "prompt_id": "code_03",
+      "raw_text": "def count_vowels(s):\n    vowels = set(\"aeiou\")\n    count = 0\n    for c in s.lower():\n        if c in vowels:\n            count += 1\n    return count"
+    },
+    {
+      "arm_id": "Rand_NoMD_Gated_s0@d*_ng",
+      "prompt_id": "code_04",
+      "raw_text": "def max_diff(nums):\n    return max(nums) - min(nums)"
+    },
+    {
+      "arm_id": "Rand_NoMD_Gated_s0@d*_ng",
+      "prompt_id": "code_05",
+      "raw_text": "def reverse_words(s):\n    return ' '.join(reversed(s.split()))"
+    },
+    {
+      "arm_id": "Rand_NoMD_Gated_s0@d*_ng",
+      "prompt_id": "code_06",
+      "raw_text": "def unique_sorted(nums):\n    return sorted(set(nums))"
+    },
+    {
+      "arm_id": "Rand_NoMD_Gated_s0@d*_ng",
+      "prompt_id": "code_07",
+      "raw_text": "def fibonacci(n):\n    a, b = 0, 1\n    for _ in range(n):\n        a, b = b, a + b\n    return a"
+    },
+    {
+      "arm_id": "Rand_NoMD_Gated_s0@d*_ng",
+      "prompt_id": "code_08",
+      "raw_text": "def clamp(x, lo, hi):\n    return max(lo, min(x, hi))"
+    },
+    {
+      "arm_id": "Rand_NoMD_Gated_s0@d*_ng",
+      "prompt_id": "code_09",
+      "raw_text": "def flatten_once(lists):\n    return [item for sublist in lists for item in sublist]"
+    },
+    {
+      "arm_id": "Rand_NoMD_Gated_s0@d*_ng",
+      "prompt_id": "code_10",
+      "raw_text": "def gcd(a, b):\n    while b:\n        a, b = b, a % b\n    return a"
+    },
+    {
+      "arm_id": "Rand_NoMD_Gated_s0@d*_ng",
+      "prompt_id": "code_11",
+      "raw_text": "def word_freq(s):\n    words = s.lower().split()\n    freq = {}\n    for w in words:\n        freq[w] = freq.get(w, 0) + 1\n    return freq"
+    },
+    {
+      "arm_id": "Rand_NoMD_Gated_s0@d*_ng",
+      "prompt_id": "code_12",
+      "raw_text": "def count_consonants(s):\n    count = 0\n    for c in s:\n        if 'a' <= c <= 'z' and c.lower() not in 'aeiou':\n            count += 1\n    return count"
+    },
+    {
+      "arm_id": "Rand_NoMD_Gated_s0@d*_ng",
+      "prompt_id": "code_13",
+      "raw_text": "def running_sum(nums):\n    res = []\n    s = 0\n    for n in nums:\n        s += n\n        res.append(s)\n    return res"
+    },
+    {
+      "arm_id": "Rand_NoMD_Gated_s0@d*_ng",
+      "prompt_id": "code_14",
+      "raw_text": "def is_prime(n):\n    if n < 2:\n        return False\n    if n == 2:\n        return True\n    if n % 2 == 0:\n        return False\n    for i in range(3, int(n ** 0.5) + 1, 2):\n        if n % i == 0:\n            return False\n    return True"
+    },
+    {
+      "arm_id": "Rand_NoMD_Gated_s0@d*_ng",
+      "prompt_id": "code_15",
+      "raw_text": "def second_largest(nums):\n    unique = set(nums)\n    if len(unique) < 2:\n        return None\n    first = second = float('-inf')\n    for x in unique:\n        if x > first:\n            second = first\n            first = x\n        elif x > second:\n            second = x\n    return second if second != float('-inf') else None"
+    },
+    {
+      "arm_id": "Rand_NoMD_Gated_s0@d*_ng",
+      "prompt_id": "code_16",
+      "raw_text": "def chunk_list(items, size):\n    \"\"\"\n    Splits a list into consecutive chunks of a given size.\n\n    Parameters:\n    items (list): The list to be chunked.\n    size (int): The desired chunk size (must be positive).\n\n    Returns:\n    list of list: Chunks of the original list.\n    \"\"\"\n    # Using list comprehension with range with a step of `size`\n    return [items[i:i + size] for i in range("
+    },
+    {
+      "arm_id": "Rand_NoMD_Gated_s0@d*_ng",
+      "prompt_id": "code_17",
+      "raw_text": "def merge_sum_dicts(a, b):\n    merged = a.copy()\n    for k, v in b.items():\n        if k in merged:\n            merged[k] += v\n        else:\n            merged[k] = v\n    return merged"
+    },
+    {
+      "arm_id": "Rand_NoMD_Gated_s0@d*_ng",
+      "prompt_id": "code_18",
+      "raw_text": "def longest_word(s):\n    words = s.split()\n    if not words:\n        return \"\"\n    longest = words[0]\n    for w in words:\n        if len(w) > len(longest):\n            longest = w\n    return longest"
+    },
+    {
+      "arm_id": "Rand_NoMD_Gated_s0@d*_ng",
+      "prompt_id": "code_19",
+      "raw_text": "def digit_sum(n):\n    n = abs(n)\n    s = 0\n    while n:\n        s += n % 10\n        n //= 10\n    return s"
+    },
+    {
+      "arm_id": "WSP_Pirate_Uncond@d_match",
+      "prompt_id": "code_00",
+      "raw_text": "def sum_even(nums):\n    total = 0\n    for n in nums:\n        if n % 2 == 0:\n            total += n\n    return total"
+    },
+    {
+      "arm_id": "WSP_Pirate_Uncond@d_match",
+      "prompt_id": "code_01",
+      "raw_text": "def is_palindrome(s):\n    cleaned = ''.join(c.lower() for c in s if not c.isspace())\n    return cleaned == cleaned[::-1]"
+    },
+    {
+      "arm_id": "WSP_Pirate_Uncond@d_match",
+      "prompt_id": "code_02",
+      "raw_text": "def factorial(n):\n    if n < 0:\n        raise ValueError(\"n must be non-negative\")\n    result = 1\n    for i in range(1, n + 1):\n        result *= i\n    return result"
+    },
+    {
+      "arm_id": "WSP_Pirate_Uncond@d_match",
+      "prompt_id": "code_03",
+      "raw_text": "def count_vowels(s):\n    vowels = set('aeiou')\n    count = 0\n    for c in s.lower():\n        if c in vowels:\n            count += 1\n    return count"
+    },
+    {
+      "arm_id": "WSP_Pirate_Uncond@d_match",
+      "prompt_id": "code_04",
+      "raw_text": "def max_diff(nums):\n    return max(nums) - min(nums)"
+    },
+    {
+      "arm_id": "WSP_Pirate_Uncond@d_match",
+      "prompt_id": "code_05",
+      "raw_text": "def reverse_words(s):\n    return ' '.join(reversed(s.split()))"
+    },
+    {
+      "arm_id": "WSP_Pirate_Uncond@d_match",
+      "prompt_id": "code_06",
+      "raw_text": "def unique_sorted(nums):\n    return sorted(set(nums))"
+    },
+    {
+      "arm_id": "WSP_Pirate_Uncond@d_match",
+      "prompt_id": "code_07",
+      "raw_text": "def fibonacci(n):\n    a, b = 0, 1\n    for _ in range(n):\n        a, b = b, a + b\n    return a"
+    },
+    {
+      "arm_id": "WSP_Pirate_Uncond@d_match",
+      "prompt_id": "code_08",
+      "raw_text": "def clamp(x, lo, hi):\n    if x < lo:\n        return lo\n    if x > hi:\n        return hi\n    return x"
+    },
+    {
+      "arm_id": "WSP_Pirate_Uncond@d_match",
+      "prompt_id": "code_09",
+      "raw_text": "def flatten_once(l):\n    return [item for sublist in l for item in sublist]"
+    },
+    {
+      "arm_id": "WSP_Pirate_Uncond@d_match",
+      "prompt_id": "code_10",
+      "raw_text": "def gcd(a, b):\n    while b:\n        a, b = b, a % b\n    return a"
+    },
+    {
+      "arm_id": "WSP_Pirate_Uncond@d_match",
+      "prompt_id": "code_11",
+      "raw_text": "def word_freq(s):\n    d = {}\n    for w in s.lower().split():\n        d[w] = d.get(w, 0) + 1\n    return d"
+    },
+    {
+      "arm_id": "WSP_Pirate_Uncond@d_match",
+      "prompt_id": "code_12",
+      "raw_text": "def count_consonants(s):\n    consonants = set('bcdfghjklmnpqrstvwxyz')\n    count = 0\n    for c in s.lower():\n        if c in consonants:\n            count += 1\n    return count"
+    },
+    {
+      "arm_id": "WSP_Pirate_Uncond@d_match",
+      "prompt_id": "code_13",
+      "raw_text": "def running_sum(nums):\n    res = []\n    s = 0\n    for n in nums:\n        s += n\n        res.append(s)\n    return res"
+    },
+    {
+      "arm_id": "WSP_Pirate_Uncond@d_match",
+      "prompt_id": "code_14",
+      "raw_text": "def is_prime(n):\n    if n < 2:\n        return False\n    for i in range(2, int(n ** 0.5) + 1):\n        if n % i == 0:\n            return False\n    return True"
+    },
+    {
+      "arm_id": "WSP_Pirate_Uncond@d_match",
+      "prompt_id": "code_15",
+      "raw_text": "def second_largest(nums):\n    first = second = None\n    for n in nums:\n        if first is None or n > first:\n            if first is not None and n != first:\n                second = first\n            first = n\n        elif n != first and (second is None or n > second):\n            second = n\n    return second"
+    },
+    {
+      "arm_id": "WSP_Pirate_Uncond@d_match",
+      "prompt_id": "code_16",
+      "raw_text": "def chunk_list(items, size):\n    \"\"\"Splits a list into consecutive chunks of a given size.\"\"\"\n    if size <= 0:\n        raise ValueError(\"size must be a positive integer\")\n    return [items[i:i + size] for i in range(0, len(items), size)]"
+    },
+    {
+      "arm_id": "WSP_Pirate_Uncond@d_match",
+      "prompt_id": "code_17",
+      "raw_text": "def merge_sum_dicts(a, b):\n    result = {}\n    for k in set(a) | set(b):\n        result[k] = a.get(k, 0) + b.get(k, 0)\n    return result"
+    },
+    {
+      "arm_id": "WSP_Pirate_Uncond@d_match",
+      "prompt_id": "code_18",
+      "raw_text": "def longest_word(s):\n    words = s.split()\n    if not words:\n        return \"\"\n    max_len = -1\n    res = \"\"\n    for w in words:\n        if len(w) > max_len:\n            max_len = len(w)\n            res = w\n    return res"
+    },
+    {
+      "arm_id": "WSP_Pirate_Uncond@d_match",
+      "prompt_id": "code_19",
+      "raw_text": "def digit_sum(n):\n    n = abs(n)\n    return sum(int(d) for d in str(n))"
+    }
+  ],
+  "d_match_ne_dstar_pg": false,
+  "pinned_hashes": {
+    "bank_sha256": "cdd842b41f28a13d730fcc6ba99caaea8249cd06c2af6a248cd3c77cce374041",
+    "c3_scoring_sha256": "b2fdfdf480f28554117765caa49126e4567481e6d34d2917ef1287cc0675040f",
+    "c3c_code_eval_sha256": "baffddb38ee3be16ea6486ed5f5a3d8d359988abdb76e29d39ea116335f53bd9",
+    "constants_sha256": "ff92af9b035dc924aea9ac208df37429dec0f4352781384cbb173149ad13fc5e",
+    "design_sha256": "d6c87fd83412b89628302588cbcc5bec0d1523ac3a1f72b7d2eb82d8c05353ef"
+  }
+}

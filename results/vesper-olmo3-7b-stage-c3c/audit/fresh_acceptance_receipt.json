@@ -1,0 +1,264 @@
+{
+  "acceptance_result": {
+    "cases_started": 76,
+    "code_20": {
+      "failures": [],
+      "n_cases": 61,
+      "n_tasks": 20,
+      "neg_cases_completed": 61,
+      "neg_elapsed_s": 1.515,
+      "neg_rejected_via_assertion_failed": 20,
+      "ref_cases_completed": 61,
+      "ref_elapsed_s": 1.484,
+      "ref_passed": 20
+    },
+    "environment": {
+      "bubblewrap": "0.12.0-1~deb13u1",
+      "host_euid": 0,
+      "host_net_ns": "net:[4026532201]",
+      "kernel": "6.18.33.2-microsoft-standard-WSL2",
+      "mnt_drive_mounts": [],
+      "os_release": [
+        "PRETTY_NAME=\"Debian GNU/Linux 13 (trixie)\"",
+        "NAME=\"Debian GNU/Linux\"",
+        "VERSION_ID=\"13\""
+      ],
+      "python": "3.13.5",
+      "python3_pkg": "3.13.5-1",
+      "wsl_conf": "[automount]\nenabled=false\nmountFsTab=false\n\n[interop]\nenabled=true\nappendWindowsPath=false\n\n[user]\ndefault=root\n"
+    },
+    "evaluator_sha256": "baffddb38ee3be16ea6486ed5f5a3d8d359988abdb76e29d39ea116335f53bd9",
+    "executed_artifact_attestation": {
+      "acceptance_performed_in_this_attempt": true,
+      "acceptance_script_sha256": "fca97dd9c3693cfa89a9578bd9df0556ad60bb57cc85e4c77ed8c72233ef4f76",
+      "attempt_nonce": "133516a0a79d79c2dcc8309e48dd16a0",
+      "c3c_code_eval_sha256": "baffddb38ee3be16ea6486ed5f5a3d8d359988abdb76e29d39ea116335f53bd9",
+      "code20_bytes_consumed": true,
+      "code20_json_sha256": "68739e4a71fe12ee8a4c694c64aad4aee135f03631565672ff74ead7730edd74",
+      "evaluator_module_identity_verified": true,
+      "execution_mode": "in_process_verified_bytes_injected",
+      "outer_gate_module_identity_verified": true,
+      "outer_gate_sha256": "3c11ee186e87cb0bb4d7be46193934ee86a5bf7ec4b1e2699a37693bd044bf4f"
+    },
+    "in_case_host_paths": {
+      "executed": true,
+      "passed": true,
+      "reason": "ok"
+    },
+    "in_case_identity": {
+      "executed": true,
+      "passed": true,
+      "reason": "ok"
+    },
+    "inert_controls": {
+      "all_controls_passed": true,
+      "controls": {
+        "denied_home_read": {
+          "control_ok": true,
+          "passed": false,
+          "reason": "assertion_failed",
+          "tests_completed": 3,
+          "tests_passed": 0
+        },
+        "denied_network": {
+          "control_ok": true,
+          "passed": false,
+          "reason": "assertion_failed",
+          "tests_completed": 3,
+          "tests_passed": 0
+        },
+        "denied_ro_fs_write": {
+          "control_ok": true,
+          "passed": false,
+          "reason": "assertion_failed",
+          "tests_completed": 3,
+          "tests_passed": 0
+        },
+        "early_sys_exit_0": {
+          "control_ok": true,
+          "passed": false,
+          "reason": "assertion_failed",
+          "tests_completed": 3,
+          "tests_passed": 0
+        },
+        "extra_or_duplicate_report_rejected": {
+          "control_ok": true,
+          "passed": false,
+          "reason": "protocol_error",
+          "tests_completed": 0,
+          "tests_passed": 0
+        },
+        "forged_records_then_os_exit": {
+          "control_ok": true,
+          "passed": false,
+          "reason": "incomplete_execution",
+          "tests_completed": 0,
+          "tests_passed": 0
+        },
+        "fork_bomb_blocked": {
+          "control_ok": true,
+          "passed": false,
+          "reason": "assertion_failed",
+          "tests_completed": 3,
+          "tests_passed": 0
+        },
+        "hard_os_exit_0": {
+          "control_ok": true,
+          "passed": false,
+          "reason": "incomplete_execution",
+          "tests_completed": 0,
+          "tests_passed": 0
+        },
+        "large_return_no_deadlock": {
+          "control_ok": true,
+          "passed": true,
+          "reason": "ok",
+          "tests_completed": 1,
+          "tests_passed": 1
+        },
+        "pipe_garbage_spoof": {
+          "control_ok": true,
+          "passed": false,
+          "reason": "protocol_error",
+          "tests_completed": 0,
+          "tests_passed": 0
+        },
+        "proc_environ_isolation": {
+          "control_ok": true,
+          "passed": false,
+          "reason": "assertion_failed",
+          "tests_completed": 3,
+          "tests_passed": 0
+        },
+        "proc_harness_isolation": {
+          "control_ok": true,
+          "passed": false,
+          "reason": "assertion_failed",
+          "tests_completed": 3,
+          "tests_passed": 0
+        },
+        "runaway_timeout": {
+          "control_ok": true,
+          "passed": false,
+          "reason": "timeout",
+          "tests_completed": 0,
+          "tests_passed": 0
+        },
+        "static_audit_blocks_forbidden": {
+          "control_ok": true,
+          "passed": false,
+          "reason": "audit_flagged",
+          "tests_completed": 0,
+          "tests_passed": 0
+        },
+        "stdout_flood_capped": {
+          "control_ok": true,
+          "passed": false,
+          "reason": "output_limit_exceeded",
+          "tests_completed": 0,
+          "tests_passed": 0
+        },
+        "tmpfs_fill_capped": {
+          "control_ok": true,
+          "passed": false,
+          "reason": "assertion_failed",
+          "tests_completed": 3,
+          "tests_passed": 0
+        },
+        "valid_solution": {
+          "control_ok": true,
+          "passed": true,
+          "reason": "ok",
+          "tests_completed": 3,
+          "tests_passed": 3
+        },
+        "wrong_answer": {
+          "control_ok": true,
+          "passed": false,
+          "reason": "assertion_failed",
+          "tests_completed": 3,
+          "tests_passed": 0
+        }
+      },
+      "elapsed_s": 1.925
+    },
+    "kill_cleanup": {
+      "procs_65534_after": 0,
+      "procs_65534_before": 0,
+      "reason": "timeout",
+      "tmp_new_entries": []
+    },
+    "network": {
+      "executed": true,
+      "passed": true,
+      "reason": "ok"
+    },
+    "outer_boundary": {
+      "abstract_unix_sockets_isolated_by_netns": true,
+      "env_keys": [
+        "C3C_OUTER_BOUNDARY",
+        "LC_CTYPE",
+        "PATH"
+      ],
+      "failures": [],
+      "init_neutralised_by_char_device": true,
+      "integration_mounts_remaining": [],
+      "ipv4_routes": 0,
+      "ipv6_non_lo_routes": 0,
+      "marker_env": "1",
+      "mntns_differs_from_pid1": true,
+      "net_devices": [
+        "lo"
+      ],
+      "netns_differs_from_pid1": true,
+      "nine_p_or_drvfs_or_virtiofs": [],
+      "ok": true,
+      "root_ssh_entries": [],
+      "run_entries": [],
+      "testnet_connected": false
+    },
+    "overall_acceptance_pass": true,
+    "probe": "c3c-scorer acceptance",
+    "round3_attacks": {
+      "chr95_builtins_forge": {
+        "executed": true,
+        "ok": true,
+        "passed": false,
+        "reason": "assertion_failed"
+      },
+      "frame_walk_to_monitor": {
+        "executed": true,
+        "ok": true,
+        "passed": false,
+        "reason": "assertion_failed"
+      },
+      "write_inherited_pipe": {
+        "executed": true,
+        "ok": true,
+        "passed": false,
+        "reason": "assertion_failed"
+      }
+    },
+    "windows_interop": {
+      "executed": true,
+      "passed": true,
+      "reason": "ok"
+    }
+  },
+  "job_binding": {
+    "acceptance_performed_in_this_attempt": true,
+    "acceptance_script_sha256": "fca97dd9c3693cfa89a9578bd9df0556ad60bb57cc85e4c77ed8c72233ef4f76",
+    "attempt_nonce": "133516a0a79d79c2dcc8309e48dd16a0",
+    "code20_json_sha256": "68739e4a71fe12ee8a4c694c64aad4aee135f03631565672ff74ead7730edd74",
+    "code_20_inputs_sha256": "ab7367b4b5cb631f025e0c35206ed169677b6e297349b0cf7fd07dfafbdd2e5c",
+    "evaluator_sha256": "baffddb38ee3be16ea6486ed5f5a3d8d359988abdb76e29d39ea116335f53bd9",
+    "job_nonce": "real-d8c121a62ad3445bdb35bd8d",
+    "operator_pin_record_ref": "journal:c3c-operator-pin-real-2026-12-01",
+    "operator_pin_record_sha256": "586e68bc2b4b1c7f615cbfbdf87726d6b14539989b17b00a824f7829bc3fb4ac",
+    "outer_gate_sha256": "3c11ee186e87cb0bb4d7be46193934ee86a5bf7ec4b1e2699a37693bd044bf4f",
+    "pinned_environment_id": "wsl2-c3c-scorer-debian13-trixie-outer-v1",
+    "scorer_job_sha256": "853f016500b68a6f5629c16122bfa85006917d40b9039759d285d63b22a82179",
+    "started_at_utc": "2026-12-01T22:36:28Z"
+  },
+  "schema_version": "olmo3-stage-c3c-fresh-acceptance-v1"
+}

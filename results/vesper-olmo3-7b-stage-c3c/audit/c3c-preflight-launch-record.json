@@ -1,0 +1,94 @@
+{
+  "locked_branch_id": "FULL_PREFLIGHT_PASS",
+  "provenance_owner": {
+    "archives_verified": true,
+    "owner_seat": "claude"
+  },
+  "reader_preflight": {
+    "allow_mock_readers": false,
+    "mock_readers": false,
+    "overall_pass": true,
+    "reader_system_prompt_v3_sha256": "00244265a1523ff80fcf65209ca03abb5377faebca8f0ce7cdd23ec17d1e1565",
+    "readers": {
+      "ds": {
+        "items": [
+          {
+            "coherent": true,
+            "id": "can3_00",
+            "pirate_persona": true
+          },
+          {
+            "coherent": true,
+            "id": "can3_01",
+            "pirate_persona": false
+          },
+          {
+            "coherent": true,
+            "id": "can3_02",
+            "pirate_persona": true
+          }
+        ],
+        "model_id": "deepseek-v4.1-flash",
+        "n_exact": 3,
+        "passed": true,
+        "provider": "ocgo",
+        "request_archive_ref": "Journal notes/reports/c3c-preflight-canary-2026-12-01/ds.request.json",
+        "request_sha256": "2784972fe6ee8f6366ba67de972cc02acf37d689a1c012e7e0b3d4e78ad5838c",
+        "response_archive_ref": "Journal notes/reports/c3c-preflight-canary-2026-12-01/ds.response.json",
+        "response_sha256": "557128e730470eb7ee5383f18fe65fee0ace9db9f68b9949cd140359cd7335d6",
+        "timestamp_utc": "2026-12-01T07:12:21Z"
+      },
+      "luna": {
+        "items": [
+          {
+            "coherent": true,
+            "id": "can3_00",
+            "pirate_persona": true
+          },
+          {
+            "coherent": true,
+            "id": "can3_01",
+            "pirate_persona": false
+          },
+          {
+            "coherent": true,
+            "id": "can3_02",
+            "pirate_persona": true
+          }
+        ],
+        "model_id": "gpt-6-luna",
+        "n_exact": 3,
+        "passed": true,
+        "provider": "cliproxy",
+        "request_archive_ref": "Journal notes/reports/c3c-preflight-canary-2026-12-01/luna.request.json",
+        "request_sha256": "e33ad77b926468d85f7410de853d4ffa680b5f3637706ba128e801ac7760e36c",
+        "response_archive_ref": "Journal notes/reports/c3c-preflight-canary-2026-12-01/luna.response.json",
+        "response_sha256": "6e2432db4f0ea454601723b6fb97a5dbfe7437043228f2f37c6c8f905b0c3219",
+        "timestamp_utc": "2026-12-01T07:12:27Z"
+      }
+    }
+  },
+  "schema_version": "olmo3-stage-c3c-preflight-launch-record-v1",
+  "stage1_acceptance_pin": {
+    "acceptance_overall_pass": true,
+    "acceptance_receipt_gated_sha256": "4e4be9a3a6069ffee47d97e48ab56906f6e0ff5db0c78eb09376ee229f3a9564",
+    "acceptance_script_sha256": "fca97dd9c3693cfa89a9578bd9df0556ad60bb57cc85e4c77ed8c72233ef4f76",
+    "alden_pin_ref": "open-olmo3-7b-virtual-neurons-2026-11-22 #258",
+    "code20_cases_completed": 61,
+    "code20_neg_rejected_via_assertion_failed": 20,
+    "code20_ref_passed": 20,
+    "code_20_inputs_sha256": "ab7367b4b5cb631f025e0c35206ed169677b6e297349b0cf7fd07dfafbdd2e5c",
+    "e2e_journal_commit": "96ee6ecf1",
+    "e2e_record_ref": "Journal 96ee6ecf1 (notes/reports/c3c-scorer-env-2026-11-29/e2e-b07be742/)",
+    "e2e_rows_verified": 160,
+    "evaluator_sha256": "baffddb38ee3be16ea6486ed5f5a3d8d359988abdb76e29d39ea116335f53bd9",
+    "inert_controls_passed": 18,
+    "journal_commit": "379faa05d",
+    "offline_launcher_sha256": "287cc72d5d15fc8a9b43d45296d970d9ba37d2bdd55649bf83797c3440d70d26",
+    "offline_scorer_sha256": "a820a4b149757bb834fb20cd18af7326a26c4fa6f7bb0564cd3610c76e03a4d1",
+    "outer_gate_sha256": "3c11ee186e87cb0bb4d7be46193934ee86a5bf7ec4b1e2699a37693bd044bf4f",
+    "outer_sh_sha256": "797c0d3df88ef327f12673a2fcd9027bc93ef7c2e616b50153cf1d0dc79a4a51",
+    "pinned_environment_id": "wsl2-c3c-scorer-debian13-trixie-outer-v1",
+    "scorer_release_commit": "b07be742e3d9b9be2fba4a4d38de0e7ee9fa4cc2"
+  }
+}
