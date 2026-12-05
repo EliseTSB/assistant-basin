@@ -232,11 +232,15 @@ read (no crossing is not the same as "at least 8").
   BROKEN or IMPAIRED on the pilot, the full run does not start; a dated amendment that explicitly supersedes this
   design is registered on public main before any registered item is touched. Only code fixes, the
   measured rate and such an amendment may change after the pilot. No registered item is read before the full run.
+- Total: 148,000 forwards as `run223.py` counts them, about 290 minutes on a Colab L4 (filled after the pilot from the
+  measured rate: about 74,000 per pair at about 104 gated items each).
+- Pilot: Part 222 items 0 to 11, every model of the Instruct pair, as above (run r3d, 997 s).
 
 ## Optimization
 
 - Bound resource: Colab GPU time.
-- Measured: {{pilot rate}}.
+- Measured: 8,544 forwards in 997 s on a Colab L4 at batch 8 (pilot r3d: Instruct pair, items 0 to 11, all 32 models;
+  forwards as `run223.py` counts them), about 83 s per item per pair. Filled after the pilot, as the Size section allows.
 - Levers: teacher-forced scoring, two logits read (taken); batching by length class (taken); one chimera in memory at
   a time, built by copying tensors from two parents held on the GPU (taken: 1B fp32 is about 5.9 GB per model, so two
   parents plus one chimera, about 18 GB, fit an L4's 24 GB); rows appended and skipped on resume (taken).
