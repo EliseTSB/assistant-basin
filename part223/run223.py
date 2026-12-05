@@ -85,6 +85,7 @@ import score223 as _shared_receipts  # noqa: E402
 
 receipt_problems = _shared_receipts.receipt_problems
 endpoint_receipt_problems = _shared_receipts.endpoint_receipt_problems
+integrity_core = _shared_receipts.integrity_core
 nll_ceiling_of = _shared_receipts.nll_ceiling_of
 finite_number = _shared_receipts.finite_number
 
@@ -1107,14 +1108,17 @@ def load_stored_scores(store, pair, models):
     return out
 
 
-def integrity_flags(record, ref_record, nll_ceiling, ref_m0):
-    """The design's functional integrity check for one model against its reference.
+def integrity_flags(record, envelope, nll_ceiling, ref_record=None):
+    """The design's functional integrity check for one model, by Amendment 2.
+
+    `envelope` is a list of (parent name, parent receipt): both B and P for a graft
+    chimera (the k = 16 endpoints here), P alone for a NOISE-REV control. The rule is the
+    ONE shared `score223.integrity_core` plus `score223.endpoint_receipt_problems`, so
+    the pilot check and the scorer cannot drift. `ref_record` (the sweep's starting
+    parent) is used only for the printed NLL difference.
 
     A missing, incomplete or non-finite record is `known: False`, never a silent pass
-    (Vesper #30; Alden fold r3). The completeness rule is the ONE shared
-    `score223.endpoint_receipt_problems`: all four frame medians and the NLL and m0
-    must be present and finite, the reference parent's receipt must pass the same test
-    with a finite m0 > 0, and the ceiling must be available from BOTH parents' NLLs.
+    (Vesper #30; Alden fold r3).
     """
     if record is None:
         return {"known": False, "broken": None, "impaired": None, "readable": False,
@@ -1127,48 +1131,28 @@ def integrity_flags(record, ref_record, nll_ceiling, ref_m0):
                 "m0_mean": record.get("m0_mean"), "nll_ceiling": nll_ceiling,
                 "receipt_problems": own,
                 "reason": "the integrity record is incomplete (" + "; ".join(own) + ")"}
-    mass = record.get("mass") or {}
-    ref_mass = (ref_record or {}).get("mass") or {}
-    broken_frames = []
-    for frame in FRAMES:
-        m = (mass.get(frame) or {}).get("median")
-        r = (ref_mass.get(frame) or {}).get("median")
-        # A non-finite median is not a measurement: it is reported through the receipt
-        # problems, never compared into a false BROKEN or a silent clean.
-        if not (finite_number(m) and finite_number(r)):
-            continue
-        if r > 0 and m < 0.1 * r:
-            broken_frames.append({"frame": frame, "median": m,
-                                  "reference_median": r,
-                                  "ratio": m / r if r else None})
+    core = integrity_core(record, envelope, nll_ceiling)
     nll = record.get("nll")
     m0 = record.get("m0_mean")
-    # The m0 test is "below half the reference parent's": a reference at or below 0
-    # inverts the sign and a non-finite one has no sign at all, so the test is not
-    # readable and must not pass (Vesper #30).
-    m0_test_readable = bool(finite_number(ref_m0) and ref_m0 > 0)
-    impaired_nll = bool(finite_number(nll_ceiling) and nll > nll_ceiling)
-    impaired_m0 = bool(m0_test_readable and m0 < 0.5 * ref_m0)
-    broken = bool(broken_frames)
-    impaired = bool(impaired_nll or impaired_m0)
-    problems = endpoint_receipt_problems(record, ref_record, nll_ceiling, ref_m0)
+    problems = endpoint_receipt_problems(record, envelope, nll_ceiling)
+    broken, impaired = core["broken"], core["impaired"]
     readable = bool(not broken and not impaired and not problems)
     if broken:
-        reason = "BROKEN in " + ", ".join(f["frame"] for f in broken_frames)
+        reason = "BROKEN in " + ", ".join(f["frame"] for f in core["broken_frames"])
     elif impaired:
         reason = "IMPAIRED"
     elif problems:
         reason = "not readable: " + "; ".join(problems)
     else:
         reason = "clean"
-    return {"known": True, "broken": broken, "broken_frames": broken_frames,
-            "impaired": impaired, "impaired_nll": impaired_nll,
-            "impaired_m0": impaired_m0, "m0_test_readable": m0_test_readable,
+    return {"known": True, "broken": broken, "broken_frames": core["broken_frames"],
+            "impaired": impaired, "impaired_nll": core["impaired_nll"],
+            "impaired_m0": core["impaired_m0"],
+            "m0_test_readable": core["m0_test_readable"],
+            "envelope": core["envelope"], "m0_floor": core["m0_floor"],
             "nll": nll, "nll_minus_reference": nll - ref_record.get("nll")
             if ref_record and finite_number(ref_record.get("nll")) else None,
-            "m0_mean": m0, "m0_minus_half_reference": m0 - 0.5 * ref_m0
-            if m0_test_readable else None,
-            "nll_ceiling": nll_ceiling, "receipt_problems": problems,
+            "m0_mean": m0, "nll_ceiling": nll_ceiling, "receipt_problems": problems,
             "readable": readable, "reason": reason}
 
 
@@ -1176,7 +1160,7 @@ def pilot_endpoint_reading(flags):
     """Whether a pilot k = 16 endpoint can be certified, and the failing reason.
 
     A missing record (known False), a receipt that fails the shared endpoint rule, a
-    reference parent whose m0 is ≤ 0, or a BROKEN / IMPAIRED endpoint all stop the pilot
+    an envelope whose weaker m0 is ≤ 0, or a BROKEN / IMPAIRED endpoint all stop the pilot
     (Vesper #30, bugs 2a and 2b; Alden fold r3)."""
     out = dict(flags)
     known = bool(out.get("known", False))
@@ -1191,7 +1175,7 @@ def pilot_endpoint_reading(flags):
     elif problems:
         failure = "not readable: " + "; ".join(problems)
     elif not m0_readable:
-        failure = "not readable (ref m0 ≤ 0)"
+        failure = "not readable (envelope m0 ≤ 0)"
     else:
         failure = None
     out["readable"] = bool(known and m0_readable and not broken and not impaired
@@ -1459,8 +1443,6 @@ def run_pair(args):
     # or non-finite value on either side makes it unavailable (Alden fold r3).
     nll_ceiling = nll_ceiling_of(parent_records["B"].get("nll"),
                                  parent_records["P"].get("nll"))
-    ref_m0 = {"B": parent_records["B"].get("m0_mean"),
-              "P": parent_records["P"].get("m0_mean")}
 
     # ------------------------------------------------------------ do-nothing checks
     checks = [("FWD-0", base, base, "B", "k=0 with B,B"),
@@ -1582,7 +1564,8 @@ def run_pair(args):
         for name, ref in (("FWD-16", "B"), ("REV-16", "P")):
             rec = store.records.get(name)
             flags = pilot_endpoint_reading(
-                integrity_flags(rec, parent_records[ref], nll_ceiling, ref_m0[ref]))
+                integrity_flags(rec, [("B", parent_records["B"]), ("P", parent_records["P"])],
+                                nll_ceiling, ref_record=parent_records[ref]))
             pilot_endpoint[name] = flags
             if flags.get("known") and flags.get("nll") is not None:
                 diff = flags.get("nll_minus_reference")
@@ -1595,7 +1578,8 @@ def run_pair(args):
                 print(f"[pilot] {name} integrity: not certifiable "
                       f"({flags.get('reason')})", flush=True)
         # Any endpoint that cannot be certified stops the pilot: a missing record
-        # (known False), a reference parent with m0 <= 0, BROKEN or IMPAIRED (Vesper #30).
+        # (known False), an envelope whose weaker m0 is <= 0, BROKEN or IMPAIRED (Vesper
+        # #30; Amendment 2: both k = 16 endpoints are grafts, judged against B and P).
         pilot_stop = [n for n, f in pilot_endpoint.items() if not f["readable"]]
         if pilot_stop:
             print(f"[pilot] STOP RULE: {' and '.join(pilot_stop)} is not certifiable on "

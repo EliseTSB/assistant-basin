@@ -11,7 +11,9 @@ Implements PART223-DESIGN.md's Reading rules (ce894dcb):
   * shares are within one output head: share_fwd(k) = (D'_FWD(k) - D'_B) /
     (D'_FWD(16) - D'_B), share_rev(k) = (D'_P - D'_REV(k)) / (D'_P - D'_REV(16)); the
     parent-span shares are printed beside them, descriptive only;
-  * order, frozen: (1) integrity flags per model (BROKEN, IMPAIRED) and valid anchors;
+  * order, frozen: (1) integrity flags per model (BROKEN, IMPAIRED; lower bars against
+    both parents for grafts and against P for noise controls, PART223-AMENDMENT-2.md) and
+    valid anchors;
     (2) gates 1 to 5 per donor pair; (3) shares and first crossings (OUTSIDE models stay
     in the curve); (4) the per-verdict rules, withdrawal, not-read rules and W3's
     exception;
@@ -310,40 +312,131 @@ def nll_ceiling_of(nll_reference, nll_second_parent):
     return max(nll_reference, nll_second_parent) + 0.5
 
 
-def endpoint_receipt_problems(receipt, reference, nll_ceiling, ref_m0,
-                              reference_name=None):
-    """The ONE endpoint-receipt rule: why an endpoint cannot be certified, or [].
+def envelope_of(kind, reference_name):
+    """The parents whose weaker value sets the lower integrity bars (Amendment 2).
+
+    A graft chimera (every weight drawn from B or P) is judged against both parents, a
+    NOISE-REV control (P plus noise, never a graft of B) against P alone, and a parent
+    against none (it gets only the NLL ceiling). See PART223-AMENDMENT-2.md.
+    """
+    if kind == "parent" or not reference_name:
+        return []
+    if kind == "noise":
+        return [reference_name]
+    return ["B", "P"]
+
+
+def integrity_core(receipt, envelope, nll_ceiling):
+    """The ONE integrity rule (Amendment 2), shared by the pilot check and the scorer.
+
+    `envelope` is a list of (parent name, parent receipt). IMPAIRED if NLL exceeds the
+    ceiling, or mean m0 is below 0.5 * the envelope's minimum m0; BROKEN in a frame if
+    its median pair mass is below 0.1 * the envelope's minimum median for that frame.
+    Values that are not finite are never compared: they are reported by
+    `endpoint_receipt_problems` and make the model unreadable.
+    """
+    receipt = receipt if isinstance(receipt, dict) else {}
+    recs = [r if isinstance(r, dict) else {} for _n, r in envelope]
+    m0s = [r.get("m0_mean") for r in recs]
+    m0_base = min(m0s) if recs and all(finite_number(v) for v in m0s) else None
+    mass = receipt.get("mass") if isinstance(receipt.get("mass"), dict) else {}
+    frame_bases = {}
+    broken_frames = []
+    for frame in FRAMES:
+        meds = []
+        for r in recs:
+            entry = (r.get("mass") or {}).get(frame) if isinstance(r.get("mass"), dict) else None
+            meds.append(entry.get("median") if isinstance(entry, dict) else None)
+        base = min(meds) if recs and all(finite_number(v) for v in meds) else None
+        frame_bases[frame] = base
+        entry = mass.get(frame)
+        m = entry.get("median") if isinstance(entry, dict) else None
+        if not (finite_number(m) and finite_number(base)):
+            continue
+        if base > 0 and m < 0.1 * base:
+            broken_frames.append({"frame": frame, "median": m, "envelope_median": base,
+                                  "ratio": m / base})
+    nll = receipt.get("nll")
+    m0 = receipt.get("m0_mean")
+    m0_test_readable = bool(finite_number(m0_base) and m0_base > 0)
+    impaired_nll = bool(finite_number(nll_ceiling) and finite_number(nll)
+                        and nll > nll_ceiling)
+    impaired_m0 = bool(m0_test_readable and finite_number(m0) and m0 < 0.5 * m0_base)
+    return {"broken_frames": broken_frames, "broken": bool(broken_frames),
+            "impaired_nll": impaired_nll, "impaired_m0": impaired_m0,
+            "impaired": bool(impaired_nll or impaired_m0),
+            "m0_test_readable": m0_test_readable,
+            "envelope": [n for n, _r in envelope],
+            "m0_floor": 0.5 * m0_base if m0_test_readable else None,
+            "frame_floors": {f: 0.1 * v for f, v in frame_bases.items()
+                             if finite_number(v)}}
+
+
+def endpoint_receipt_problems(receipt, envelope, nll_ceiling):
+    """The ONE endpoint-receipt rule: why a model cannot be certified, or [].
 
     Used by `run223.integrity_flags` for the pilot k = 16 check and by this scorer
-    (`Pair.flags`, `p_223_w3`), so the two cannot drift. An endpoint receipt certifies
-    only when
+    (`Pair.flags`, `p_223_w3`), so the two cannot drift. `envelope` is a list of
+    (parent name, parent receipt), from `envelope_of` (Amendment 2). A receipt
+    certifies only when
 
       * its own record is complete and finite (`receipt_problems`): a finite NLL and
         m0 and a present, finite median pair mass for all four frames;
-      * its reference parent's record passes the same test and records a finite m0 > 0,
-        so the "below half the reference" test has a readable sign;
-      * the NLL ceiling is present and finite, which needs the OTHER parent's NLL too
-        (the ceiling is the max of both parents + 0.5, not the reference alone).
-
-    `reference_name` only labels the reason ("the reference parent B ...").
+      * every envelope parent's record passes the same test (so every per-frame floor
+        is a measurement), and the envelope's minimum m0 is > 0, so the "below half"
+        test has a readable sign;
+      * the NLL ceiling is present and finite, which needs both parents' NLLs.
     """
-    label = (f"the reference parent {reference_name}" if reference_name
-             else "the reference parent")
     problems = list(receipt_problems(receipt))
-    if reference is None:
-        problems.append(f"{label} has no integrity record")
-    else:
-        ref_problems = receipt_problems(reference)
-        if ref_problems:
+    if not envelope:
+        problems.append("no integrity envelope for this model")
+    m0s = []
+    for name, parent in envelope:
+        label = f"the envelope parent {name}"
+        if parent is None:
+            problems.append(f"{label} has no integrity record")
+            continue
+        p_problems = receipt_problems(parent)
+        if p_problems:
             problems.append(f"{label} has an incomplete integrity record ("
-                            + "; ".join(ref_problems) + ")")
-        if not finite_number(ref_m0):
+                            + "; ".join(p_problems) + ")")
+        m0 = parent.get("m0_mean") if isinstance(parent, dict) else None
+        if not finite_number(m0):
             problems.append(f"{label} has no finite m0")
-        elif ref_m0 <= 0:
-            problems.append("the m0 impairment test is not readable (ref m0 ≤ 0)")
+        m0s.append(m0)
+    if envelope and m0s and len(m0s) == len(envelope) and all(finite_number(v) for v in m0s) \
+            and min(m0s) <= 0:
+        problems.append("the m0 impairment test is not readable (envelope m0 ≤ 0)")
     if not finite_number(nll_ceiling):
         problems.append("the NLL ceiling is unavailable (B or P has no finite nll)")
     return problems
+
+
+def vs_parents(receipt, parent_b, parent_p):
+    """Amendment 2's report numbers: a model's ratio to B and to P (m0 and each frame's
+    median mass) and its NLL minus each parent's. Non-finite inputs give None."""
+    receipt = receipt if isinstance(receipt, dict) else {}
+    mass = receipt.get("mass") if isinstance(receipt.get("mass"), dict) else {}
+    out = {}
+    for name, parent in (("B", parent_b), ("P", parent_p)):
+        parent = parent if isinstance(parent, dict) else {}
+        pmass = parent.get("mass") if isinstance(parent.get("mass"), dict) else {}
+
+        def ratio(x, y):
+            return (x / y) if finite_number(x) and finite_number(y) and y != 0 else None
+
+        frames = {}
+        for frame in FRAMES:
+            me = mass.get(frame)
+            pe = pmass.get(frame)
+            frames[frame] = ratio(me.get("median") if isinstance(me, dict) else None,
+                                  pe.get("median") if isinstance(pe, dict) else None)
+        nll, pnll = receipt.get("nll"), parent.get("nll")
+        out[name] = {"m0_ratio": ratio(receipt.get("m0_mean"), parent.get("m0_mean")),
+                     "nll_minus": (nll - pnll) if finite_number(nll) and finite_number(pnll)
+                     else None,
+                     "mass_ratio": frames}
+    return out
 
 
 def check_generations(records, expected_code_sha256=None):
@@ -578,13 +671,16 @@ class Pair:
         return nll_ceiling_of((self.records.get("B") or {}).get("nll"),
                               (self.records.get("P") or {}).get("nll"))
 
+    def envelope(self, model):
+        """[(name, receipt)] for the parents that set this model's lower bars (Amendment 2)."""
+        entry = self.entry(model)
+        names = envelope_of(entry.get("kind"), entry.get("reference"))
+        return [(n, self.records.get(n)) for n in names]
+
     def endpoint_problems(self, model):
         """The shared endpoint-receipt rule for a non-parent model; [] if it certifies."""
-        ref_name = self.entry(model).get("reference")
-        ref = self.records.get(ref_name) if ref_name else None
-        return endpoint_receipt_problems(
-            self.records.get(model), ref, self.nll_ceiling(),
-            (ref or {}).get("m0_mean"), reference_name=ref_name)
+        return endpoint_receipt_problems(self.records.get(model), self.envelope(model),
+                                         self.nll_ceiling())
 
     def mass_regime(self):
         """The design's Weaver #3 flag: any k where D' changes sign in the same step as
@@ -613,16 +709,18 @@ class Pair:
 
     # ------------------------------------------------------------- integrity flags
     def flags(self, model):
-        """BROKEN (any frame's median pair mass under a tenth of the reference's) and
-        IMPAIRED (NLL above max(NLL_B, NLL_P) + 0.5, or mean m0 below half the
-        reference parent's).
+        """Integrity flags by Amendment 2 (PART223-AMENDMENT-2.md): the pair-symmetric
+        parent envelope. A graft is IMPAIRED if NLL > max(NLL_B, NLL_P) + 0.5 or mean m0
+        < 0.5 * min(m0_B, m0_P), and BROKEN in a frame if its median pair mass is below
+        0.1 * min(median_B, median_P) there; a NOISE-REV control keeps P as its only
+        reference; a parent gets only the NLL ceiling. Passing means a functioning
+        model, not that the graft worked.
 
         Fails closed (Vesper #30; Alden fold r3): a model is readable only if its own
-        integrity receipt is complete and finite, its reference parent's receipt is
-        complete and finite with m0 > 0 (a non-parent model), and the NLL ceiling is
-        available from BOTH parents' finite NLLs. A missing, partial or non-finite
-        receipt is never "clean"; the rule is `endpoint_receipt_problems`, shared with
-        the pilot.
+        receipt and every envelope parent's receipt are complete and finite, the
+        envelope's minimum m0 is > 0, and the NLL ceiling is available from BOTH
+        parents' finite NLLs. The rule is `integrity_core` plus
+        `endpoint_receipt_problems`, shared with the pilot.
         """
         rec = self.records.get(model)
         entry = self.entry(model)
@@ -632,63 +730,51 @@ class Pair:
             return {"known": False, "broken": None, "impaired": None, "readable": False,
                     "reason": "no integrity record"}
         problems = self.record_problems(model)
-        broken_frames = []
-        if ref is not None:
-            for frame in FRAMES:
-                m = (rec.get("mass") or {}).get(frame, {}).get("median")
-                r = (ref.get("mass") or {}).get(frame, {}).get("median")
-                # A non-finite median is not a measurement: it is reported through the
-                # receipt problems below, never compared into a false BROKEN/clean.
-                if not (finite_number(m) and finite_number(r)):
-                    continue
-                if r > 0 and m < 0.1 * r:
-                    broken_frames.append({"frame": frame, "median": m,
-                                          "reference_median": r,
-                                          "ratio": (m / r) if r else None})
+        is_parent = model in ("B", "P") or entry.get("kind") == "parent"
+        envelope = [] if is_parent else self.envelope(model)
         ceiling = self.nll_ceiling()
+        core = integrity_core(rec, envelope, ceiling)
         nll = rec.get("nll")
         m0 = rec.get("m0_mean")
-        ref_m0 = (ref or {}).get("m0_mean")
-        impaired_nll = bool(finite_number(ceiling) and finite_number(nll) and nll > ceiling)
-        # The m0 test is "below half the reference parent's"; with a reference at or
-        # below 0 the sign inverts and the test cannot be read (Vesper #30, bug 2b).
-        # Parents have no reference, so the test does not apply to them.
-        m0_test_readable = True if ref is None else bool(finite_number(ref_m0) and ref_m0 > 0)
-        impaired_m0 = bool(ref is not None and m0_test_readable and finite_number(m0)
-                           and m0 < 0.5 * ref_m0)
-        broken = bool(broken_frames)
-        impaired = bool(impaired_nll or impaired_m0)
         unreadable = []
         if problems:
             unreadable.append("the integrity record is incomplete ("
                               + "; ".join(problems) + ")")
-        if model in ("B", "P"):
+        if is_parent:
             if ceiling is None:
                 unreadable.append("the NLL ceiling is unavailable (B or P has no "
                                   "finite nll)")
+            core["m0_test_readable"] = True
+            core["impaired_m0"] = False
+            core["broken_frames"] = []
+            core["broken"] = False
+            core["impaired"] = core["impaired_nll"]
         else:
-            # The shared endpoint rule names the reference parent and adds the ceiling
-            # and reference-m0 failures; its own-receipt problems are already above.
             for problem in self.endpoint_problems(model):
                 if problem not in problems:
                     unreadable.append(problem)
+        broken, impaired = core["broken"], core["impaired"]
         readable = bool(not broken and not impaired and not unreadable)
         if broken:
-            reason = "BROKEN in " + ", ".join(f["frame"] for f in broken_frames)
+            reason = "BROKEN in " + ", ".join(f["frame"] for f in core["broken_frames"])
         elif impaired:
             reason = "IMPAIRED"
         elif unreadable:
             reason = "not readable: " + "; ".join(unreadable)
         else:
             reason = "clean"
-        return {"known": True, "broken": broken, "broken_frames": broken_frames,
-                "impaired": impaired, "impaired_nll": impaired_nll,
-                "impaired_m0": impaired_m0, "m0_test_readable": m0_test_readable,
+        return {"known": True, "broken": broken, "broken_frames": core["broken_frames"],
+                "impaired": impaired, "impaired_nll": core["impaired_nll"],
+                "impaired_m0": core["impaired_m0"],
+                "m0_test_readable": core["m0_test_readable"],
+                "envelope": core["envelope"], "m0_floor": core["m0_floor"],
+                "frame_floors": core["frame_floors"],
                 "nll": nll,
                 "nll_minus_reference": (nll - ref.get("nll"))
                 if finite_number(nll) and ref is not None and finite_number(ref.get("nll")) else None,
                 "nll_ceiling": ceiling, "m0_mean": m0,
-                "m0_half_reference": 0.5 * ref_m0 if finite_number(ref_m0) else None,
+                "vs_parents": {} if is_parent else vs_parents(
+                    rec, self.records.get("B"), self.records.get("P")),
                 "receipt_problems": problems, "unreadable_reasons": unreadable,
                 "readable": readable, "reason": reason}
 
@@ -1784,6 +1870,35 @@ def render(card):
                 f"{(f'{nll:.3f}' if nll is not None else 'n/a')} | "
                 f"{(f'{nll_ref:+.3f}' if nll_ref is not None else 'n/a')} | "
                 f"{(f'{m0:+.3f}' if m0 is not None else 'n/a')} | {fl.get('reason')} |")
+        lines += ["", "### Integrity against both parents (Amendment 2)", "",
+                  "Each model's m0 and per-frame median pair mass as a ratio to B and to P, "
+                  "and its NLL minus each parent's. Passing integrity means a functioning "
+                  "model, not that the graft worked.", "",
+                  "| model | envelope | m0/B | m0/P | NONE/B | NONE/P | A/B | A/P | U/B | U/P | "
+                  "AP/B | AP/P | NLL−B | NLL−P | flags |",
+                  "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
+
+        def _r(x):
+            return f"{x:.2f}" if finite_number(x) else "n/a"
+
+        def _d(x):
+            return f"{x:+.3f}" if finite_number(x) else "n/a"
+
+        for model_name in st.get("models", {}):
+            m = st["models"][model_name]
+            fl = m.get("flags") or {}
+            vp = fl.get("vs_parents") or {}
+            if not vp:
+                continue
+            vb, vpp = vp.get("B") or {}, vp.get("P") or {}
+            mb, mp = vb.get("mass_ratio") or {}, vpp.get("mass_ratio") or {}
+            cells = [model_name, "+".join(fl.get("envelope") or []) or "none",
+                     _r(vb.get("m0_ratio")), _r(vpp.get("m0_ratio"))]
+            for frame in FRAMES:
+                cells += [_r(mb.get(frame)), _r(mp.get(frame))]
+            cells += [_d(vb.get("nll_minus")), _d(vpp.get("nll_minus")),
+                      str(fl.get("reason"))]
+            lines.append("| " + " | ".join(cells) + " |")
         lines += ["", "### Shares (within one output head; parent-span beside, descriptive)",
                   "", "| model | within-head pooled | within-head V+ | within-head T0 | "
                   "parent-span | OUTSIDE |", "|---|---|---|---|---|---|"]

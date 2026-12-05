@@ -765,7 +765,8 @@ def test_flags_fail_closed_when_the_reference_parent_is_missing(tmp_path):
     for model in ("FWD-4", "FWD-16"):
         fl = card["pairs"]["instruct"]["models"][model]["flags"]
         assert fl["readable"] is False, model
-        assert "reference parent B" in fl["reason"], (model, fl["reason"])
+        # Amendment 2: B is an envelope parent of every graft, so the reason names it so.
+        assert "envelope parent B" in fl["reason"], (model, fl["reason"])
     # the parent scorer kept FWD(4) readable (its own record is complete) and read 223.2
     assert verdict(card, "223.2") == "not read", card["predictions"]["223.2"]["reason"]
 
@@ -1447,7 +1448,7 @@ def test_pilot_stop_rule_exits_non_zero_after_pair_done(tmp_path, monkeypatch):
                         lambda: ["B", "P", "FWD-16", "REV-16"])
     monkeypatch.setattr(run223, "PILOT_ITEMS", (0, 1))
 
-    def fake_integrity(record, ref_record, nll_ceiling, ref_m0):
+    def fake_integrity(record, envelope, nll_ceiling, ref_record=None):
         return {"known": True, "broken": True, "impaired": False,
                 "nll": 1.0, "nll_minus_reference": 0.0, "m0_mean": 1.0,
                 "broken_frames": [{"frame": "NONE"}], "reason": "BROKEN"}
@@ -1539,7 +1540,7 @@ def test_pilot_stop_rule_reports_a_reference_parent_m0_not_readable(tmp_path, mo
     for name in ("FWD-16", "REV-16"):
         ep = done["pilot_endpoint"][name]
         assert ep["m0_test_readable"] is False, ep
-        assert "ref m0 ≤ 0" in ep["reason"], ep
+        assert "envelope m0 ≤ 0" in ep["reason"], ep  # Amendment 2 wording
         assert ep["readable"] is False, ep
     assert done["pilot_stop_triggered"] is True
 
@@ -2159,3 +2160,158 @@ def test_do_nothing_check_scores_the_parents_own_batches(tmp_path, monkeypatch):
     for spec in ("FWD-0", "REV-0", "FWD-16"):
         assert done["do_nothing"][spec]["passed"] is True
         assert done["do_nothing"][spec]["max_abs_delta"] == 0.0, (spec, done["do_nothing"][spec])
+
+
+# ------------------------------------------------- Amendment 2: the pair-symmetric envelope
+# Fixture: the 32 MODEL-INTEGRITY records (and the model map) from the r3d pilot,
+# notes/reports/part223-pilot-2026-12-05/out-r3d/rows.jsonl in the Journal, trimmed to the
+# fields the rule reads.
+
+R3D = Path(__file__).resolve().parent / "fixtures" / "r3d-integrity.jsonl"
+
+
+def _r3d_pair():
+    rows = [json.loads(l) for l in R3D.read_text().splitlines() if l.strip()]
+    info = next(r for r in rows if r["kind"] == "PAIR-INFO")
+    recs = [r for r in rows if r["kind"] == "MODEL-INTEGRITY"]
+    return score223.Pair("instruct", info, [], recs, True), recs
+
+
+def _old_single_parent_flags(pair, model):
+    """The registered rule before Amendment 2: every lower bar against the one reference."""
+    rec = pair.records[model]
+    ref = pair.records[pair.entry(model)["reference"]]
+    broken = any(
+        ref["mass"][f]["median"] > 0
+        and rec["mass"][f]["median"] < 0.1 * ref["mass"][f]["median"]
+        for f in score223.FRAMES)
+    impaired = rec["m0_mean"] < 0.5 * ref["m0_mean"]
+    return broken or impaired
+
+
+def test_amendment2_r3d_old_rule_flags_rev12_and_rev16_new_rule_passes_all_30():
+    pair, _ = _r3d_pair()
+    models = [m for m in pair.records if m not in ("B", "P")]
+    assert len(models) == 30
+    old = {m for m in models if _old_single_parent_flags(pair, m)}
+    assert old == {"REV-12", "REV-16"}
+    for m in models:
+        fl = pair.flags(m)
+        assert fl["known"] and not fl["broken"] and not fl["impaired"], (m, fl["reason"])
+        assert fl["readable"], (m, fl["reason"])
+
+
+def test_amendment2_noise_keeps_p_as_its_only_reference():
+    pair, _ = _r3d_pair()
+    m0_b = pair.records["B"]["m0_mean"]
+    m0_p = pair.records["P"]["m0_mean"]
+    between = 0.5 * (0.5 * m0_b + 0.5 * m0_p)  # above B's floor, below P's
+    assert 0.5 * m0_b < between < 0.5 * m0_p
+    noise = "NOISE-REV-4-s1"
+    pair.records[noise] = dict(pair.records[noise], m0_mean=between)
+    fl = pair.flags(noise)
+    assert fl["envelope"] == ["P"]
+    assert fl["impaired"] is True
+    # The same m0 on a graft passes: the loosening Amendment 2 accepts and states.
+    pair.records["REV-4"] = dict(pair.records["REV-4"], m0_mean=between)
+    fl = pair.flags("REV-4")
+    assert fl["envelope"] == ["B", "P"]
+    assert fl["impaired"] is False
+
+
+def test_amendment2_graft_collapse_in_a_claim_frame_still_breaks():
+    pair, _ = _r3d_pair()
+    rec = pair.records["REV-12"]
+    mass = {f: dict(v) for f, v in rec["mass"].items()}
+    floor = 0.1 * min(pair.records["B"]["mass"]["A"]["median"],
+                      pair.records["P"]["mass"]["A"]["median"])
+    mass["A"]["median"] = 0.9 * floor
+    pair.records["REV-12"] = dict(rec, mass=mass)
+    fl = pair.flags("REV-12")
+    assert fl["broken"] is True and fl["broken_frames"][0]["frame"] == "A"
+    # Weaver: the new rule must still refuse a damaged chimera the old rule refused too.
+    assert _old_single_parent_flags(pair, "REV-12") is True
+
+
+def test_amendment2_still_refuses_a_damaged_graft_on_m0_and_nll():
+    """A constructed damaged chimera fails under the amendment and under the old rule."""
+    pair, _ = _r3d_pair()
+    m0_floor = 0.5 * min(pair.records["B"]["m0_mean"], pair.records["P"]["m0_mean"])
+    for name in ("REV-4", "FWD-4"):
+        pair.records[name] = dict(pair.records[name], m0_mean=0.5 * m0_floor)
+        fl = pair.flags(name)
+        assert fl["impaired"] is True and fl["readable"] is False, name
+        assert _old_single_parent_flags(pair, name) is True, name
+    ceiling = max(pair.records["B"]["nll"], pair.records["P"]["nll"]) + 0.5
+    pair.records["REV-8"] = dict(pair.records["REV-8"], nll=ceiling + 0.01)
+    fl = pair.flags("REV-8")
+    assert fl["impaired"] is True and fl["readable"] is False
+
+
+def test_amendment2_envelope_m0_not_positive_is_not_readable():
+    pair, _ = _r3d_pair()
+    pair.records["B"] = dict(pair.records["B"], m0_mean=-0.1)
+    fl = pair.flags("REV-4")
+    assert fl["readable"] is False
+    assert "envelope m0" in fl["reason"]
+
+
+def test_amendment2_missing_envelope_parent_fails_closed():
+    pair, _ = _r3d_pair()
+    del pair.records["B"]
+    fl = pair.flags("REV-16")
+    assert fl["readable"] is False
+
+
+def test_amendment2_runner_and_scorer_agree_on_every_r3d_model():
+    pair, recs = _r3d_pair()
+    by = {r["model"]: r for r in recs}
+    ceiling = max(by["B"]["nll"], by["P"]["nll"]) + 0.5
+    for m in by:
+        if m in ("B", "P"):
+            continue
+        env = ([("P", by["P"])] if pair.entry(m)["kind"] == "noise"
+               else [("B", by["B"]), ("P", by["P"])])
+        r = run223.integrity_flags(by[m], env, ceiling,
+                                   ref_record=by[pair.entry(m)["reference"]])
+        s = pair.flags(m)
+        assert (r["broken"], r["impaired"], r["readable"]) == \
+            (s["broken"], s["impaired"], s["readable"]), m
+    # And the runner's pilot endpoints certify on r3d under the amendment.
+    for m in ("FWD-16", "REV-16"):
+        r = run223.pilot_endpoint_reading(
+            run223.integrity_flags(by[m], [("B", by["B"]), ("P", by["P"])], ceiling,
+                                   ref_record=by[pair.entry(m)["reference"]]))
+        assert r["readable"] is True, (m, r.get("reason"))
+
+
+def test_amendment2_report_prints_ratios_to_both_parents():
+    pair, _ = _r3d_pair()
+    vp = pair.flags("REV-16")["vs_parents"]
+    assert set(vp) == {"B", "P"}
+    assert abs(vp["B"]["m0_ratio"] - 1.958 / 2.083) < 0.01
+    assert abs(vp["P"]["m0_ratio"] - 1.958 / 5.547) < 0.01
+
+
+def test_amendment2_rendered_report_carries_the_both_parents_table(tmp_path):
+    """Vesper #49: the table must reach the rendered scorecard, not only the flags."""
+    rows = write_fixture(tmp_path / "fixture", pairs=("instruct",))
+    card = score223.score(rows, tmp_path / "fixture")
+    text = score223.render(card)
+    assert "### Integrity against both parents (Amendment 2)" in text
+    row = next(l for l in text.splitlines() if l.startswith("| REV-16 | B+P |"))
+    assert row.count("|") == 16
+
+
+def test_amendment2_envelope_parent_non_finite_mass_is_not_readable():
+    """Vesper #49: every envelope parent goes through the shared finite validator."""
+    pair, _ = _r3d_pair()
+    b = pair.records["B"]
+    mass = {f: dict(v) for f, v in b["mass"].items()}
+    mass["NONE"]["median"] = float("nan")
+    pair.records["B"] = dict(b, mass=mass)
+    fl = pair.flags("REV-16")
+    assert fl["readable"] is False
+    assert "envelope parent B" in fl["reason"]
+    # P alone backs a noise control, so B's NaN does not touch it.
+    assert pair.flags("NOISE-REV-1-s1")["readable"] is True
