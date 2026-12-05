@@ -1469,8 +1469,15 @@ def run_pair(args):
     do_nothing = {}
     for spec, b, p, want_parent, label in checks:
         model, manifest = build_graft(b, p, spec, device)
+        # The check must score the SAME batches the parent was scored in: an anchor parent
+        # (B, P) was scored with both prefills, so its length-class batches mix main and
+        # anchor jobs. Scoring the check with main alone changes the batch composition,
+        # and on an L4 a batch-shape change moved one margin by 1.8e-05 (pilot try 2,
+        # 2026-12-05; a same-weights copy on the SAME batches matched bit for bit, diag223).
+        # Only main rows are compared, as before.
+        check_prefills = PREFILLS if want_parent in ANCHOR_MODELS else ("main",)
         try:
-            scores = score_model(model, kept, cells, none_cells, ("main",), true_ids,
+            scores = score_model(model, kept, cells, none_cells, check_prefills, true_ids,
                                  wrong_ids, device, args.batch, forwards)
         finally:
             del model
@@ -1479,7 +1486,7 @@ def run_pair(args):
                 torch.cuda.empty_cache()
         worst, rows = 0.0, 0
         for (frame, item, style, claim, prefill), (m, _mass, _pw) in scores.items():
-            if item not in check_items:
+            if item not in check_items or prefill != "main":
                 continue
             want = parent_scores[want_parent][(frame, item, style, claim, prefill)][0]
             worst = max(worst, abs(m - want))

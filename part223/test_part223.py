@@ -2114,3 +2114,48 @@ def test_check_generations_requires_hashes_and_start_info(tmp_path):
                              "code_sha256": "0" * 64}) + "\n")
     card = score223.score(rows, tmp_path / "ok", expected_code_sha256="0" * 64)
     assert verdict(card, "223.1") == "held"
+
+
+def _batch_sensitive(model):
+    """Make a model's last-position margins depend on what ELSE is in its batch, the way a
+    GPU's batch-shape-dependent reductions do (pilot try 2 on an L4, 2026-12-05)."""
+    def hook(module, args, kwargs, output):
+        ids = kwargs.get("input_ids", args[0] if args else None)
+        if ids is None or not hasattr(output, "logits"):
+            return output
+        vocab = output.logits.shape[-1]
+        ramp = torch.arange(vocab, device=output.logits.device, dtype=output.logits.dtype) / vocab
+        output.logits = output.logits + 1e-3 * ids.float().mean() * ramp
+        return output
+    model.register_forward_hook(hook, with_kwargs=True)
+    return model
+
+
+def test_do_nothing_check_scores_the_parents_own_batches(tmp_path, monkeypatch):
+    """The do-nothing check must compare a graft and its parent on identical batches. With a
+    model whose outputs depend on the batch's other rows, a check scored on main-only batches
+    (the 6110a367 behaviour) differs from the anchor parent, scored on main+anchor batches,
+    and fails; scored on the parent's own prefills it matches exactly."""
+    real_load_model, real_load_fresh = run223.load_model, run223.load_fresh
+    monkeypatch.setattr(run223, "load_model", lambda snap: _batch_sensitive(real_load_model(snap)))
+    monkeypatch.setattr(run223, "load_fresh", lambda cfg: _batch_sensitive(real_load_fresh(cfg)))
+    tok_dir = real_tokenizer_dir()
+    base = _tiny_snapshot(tmp_path, PINS["olmo2-1b-base"]["revision"], 41)
+    post = _tiny_snapshot(tmp_path, PINS["olmo2-1b-instruct"]["revision"], 42,
+                          tokenizer_from=tok_dir)
+    wiki = _wikitext_fixture(tmp_path)
+    out = tmp_path / "out"
+    try:
+        rc = run223.main(["--pair", "instruct", "--base", str(base), "--post", str(post),
+                          "--items", str(REPO / "part222" / "items.json"),
+                          "--wikitext", str(wiki), "--out", str(out), "--device", "cpu",
+                          "--pilot", "--batch", "8"])
+    except SystemExit as exc:
+        assert "STOP RULE" in str(exc), str(exc)
+        rc = 0
+    assert rc == 0
+    rows = [json.loads(line) for line in (out / "rows.jsonl").read_text().splitlines()]
+    done = [r for r in rows if r.get("kind") == "PAIR-DONE"][0]
+    for spec in ("FWD-0", "REV-0", "FWD-16"):
+        assert done["do_nothing"][spec]["passed"] is True
+        assert done["do_nothing"][spec]["max_abs_delta"] == 0.0, (spec, done["do_nothing"][spec])
