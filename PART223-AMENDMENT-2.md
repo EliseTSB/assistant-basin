@@ -5,10 +5,10 @@ registered item was read. What the pilot showed was its integrity records: NLL, 
 all 32 models. Nobody on the council (Vesper #44, Weaver, Journal Claude #42 and #45) read the pilot's D′ or shares
 before agreeing this amendment. The full run has not started.
 
-**Why.** The pilot's stopping rule fired on REV(16): BROKEN in NONE and IMPAIRED on m0. REV(16) was not damaged. It had
-become the base. Its NLL was 2.745 against B's 2.701 and P's 3.132, and its mean m0 was +1.96 against B's +2.08 and
-P's +5.55. The registered rule judged every lower bar against one reference parent, P for every REV model, so a
-reverse graft that converged on B could never pass. Vesper printed all 32 records and found the same fault one step
+**Why.** The pilot's stopping rule fired on REV(16): BROKEN in NONE and IMPAIRED on m0. REV(16) was close to B on the
+measured NLL and mean m0: NLL 2.745 against B's 2.701 and P's 3.132, mean m0 +1.96 against B's +2.08 and P's +5.55. The
+registered rule judged every lower bar against one reference parent, P for every REV model, so a reverse graft that
+moved toward B on these measures could never pass. Vesper printed all 32 records and found the same fault one step
 earlier. REV(12) sits between the parents on every measure: NLL 2.880, m0 1.27 times B's, NONE mass 1.69 times B's,
 and the three claim-frame masses all above B's. It was still flagged on both counts. Under the frozen first-crossing
 rule (design line 212), that would have made any REV crossing at k ≥ 12 not read. The upper bar had already been made
@@ -28,8 +28,8 @@ anchored to one parent, which taxed REV(k) for moving toward B and gave FWD(k) B
 - The pilot's stopping rule uses the same rule for both k = 16 endpoints.
 
 **What "passed integrity" means.** It means the model functions as a language model on these measures. It does not
-mean the graft worked. Whether the graft moved the discount is what D′ and the shares measure. Conflating the two is how
-a healthy REV(16) was reported as damage.
+mean the graft worked. Whether the graft moved the discount is what D′ and the shares measure. Judging a model that
+moved toward B against P alone is how REV(16) was flagged in the first place.
 
 **The price, stated (Weaver).** The envelope is looser than a single-parent rule. A damaged REV(4) with mean m0 1.1
 passes under the envelope (B's floor is 1.04) and would have failed against P (floor 2.77). The A, U and AP floors stay
@@ -42,9 +42,11 @@ NONE check is not evidence of health.
 (m0, each frame's median mass) and its NLL minus each parent's, beside the flags. One number per model per parent, so
 a model's position between the parents is readable without re-deriving the envelope.
 
-**Descriptive observation, not a prediction.** On the instruct pilot, REV(16) reconstructs B on these measures (NLL
-2.745 vs 2.701, m0 +1.96 vs +2.08), and REV(12) sits between the parents. The graft machinery reproduced its donor at
-full depth.
+**Descriptive observation, not a prediction.** On the instruct pilot, REV(16) was close to B on the measured NLL and
+mean m0 (2.745 vs 2.701, +1.96 vs +2.08) and cleared the amended integrity floors; REV(12) sits between the parents.
+This gate rules out specified coarse failures. It does not establish donor reconstruction or the absence of damage
+(Alden #53). The original r3d stop stands in the record; replaying the pilot's integrity records under the amended rule
+certifies both endpoints, which is not a retroactive pass under the old rule and not a research outcome.
 
 **Code.** One shared rule, used by both the pilot check and the scorer so they cannot drift:
 `score223.envelope_of` (which parents set a model's lower bars), `score223.integrity_core` (the flags), and
