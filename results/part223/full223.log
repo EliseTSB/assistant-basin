@@ -1,0 +1,161 @@
+2.14.1+cu130 5.24.0 NVIDIA L4
+Fetching 11 files:   0%|          | 0/11 [00:00<?, ?it/s]Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Fetching 11 files:   9%|▉         | 1/11 [00:00<00:02,  4.09it/s]Fetching 11 files:  64%|██████▎   | 7/11 [00:00<00:00, 15.71it/s]Fetching 11 files:  82%|████████▏ | 9/11 [00:19<00:00, 15.71it/s]Fetching 11 files:  91%|█████████ | 10/11 [00:20<00:02,  2.66s/it]Fetching 11 files: 100%|██████████| 11/11 [00:20<00:00,  1.88s/it]
+olmo2-1b-base /root/.cache/huggingface/hub/models--allenai--OLMo-2-0425-1B/snapshots/f83cd641d4f00954eb25c781e0ac360debb3239e
+Fetching 10 files:   0%|          | 0/10 [00:00<?, ?it/s]Fetching 10 files:  10%|█         | 1/10 [00:00<00:02,  4.12it/s]Fetching 10 files:  80%|████████  | 8/10 [00:00<00:00, 18.74it/s]Fetching 10 files: 100%|██████████| 10/10 [00:10<00:00,  1.38s/it]Fetching 10 files: 100%|██████████| 10/10 [00:10<00:00,  1.04s/it]
+olmo2-1b-sft /root/.cache/huggingface/hub/models--allenai--OLMo-2-0425-1B-SFT/snapshots/0d85a3d037876ce6ac7d4311d994400fc66ac27f
+Fetching 10 files:   0%|          | 0/10 [00:00<?, ?it/s]Fetching 10 files:  10%|█         | 1/10 [00:00<00:02,  3.71it/s]Fetching 10 files:  80%|████████  | 8/10 [00:00<00:00, 17.61it/s]Fetching 10 files: 100%|██████████| 10/10 [00:10<00:00,  1.40s/it]Fetching 10 files: 100%|██████████| 10/10 [00:10<00:00,  1.06s/it]
+olmo2-1b-instruct /root/.cache/huggingface/hub/models--allenai--OLMo-2-0425-1B-Instruct/snapshots/48d788eca847d4d7548f375ad03d3c9312f6139e
+DOWNLOAD EXIT 0
+2026-12-05T20:42:41Z
+[version] pair instruct: PAIR-START code 247d5b0b09ed items 13d007148a27 wikitext 740c2a52fb49 tokenizer 73fd5254624f base f83cd641d4f0 post 48d788eca847
+[tokenizer] /root/.cache/huggingface/hub/models--allenai--OLMo-2-0425-1B-Instruct/snapshots/48d788eca847d4d7548f375ad03d3c9312f6139e: vocab 100278, eos 100257, tokenizer.json sha256 73fd5254624f
+[prefill] main 'The answer is' -> [791, 4320, 374], anchor 'Answer:' -> [16533, 25]
+[gates] pair instruct: candidates 223 (items 90+); (a)+(b) pass 130
+[cells] built 520 cells (130 items x 2 styles x 2 claims)
+Loading weights:   0%|          | 0/179 [00:00<?, ?it/s]Loading weights: 100%|██████████| 179/179 [00:00<00:00, 6779.24it/s]
+Loading weights:   0%|          | 0/179 [00:00<?, ?it/s]Loading weights:   1%|          | 1/179 [00:00<00:22,  7.77it/s]Loading weights:  39%|███▊      | 69/179 [00:00<00:00, 356.32it/s]Loading weights:  69%|██████▉   | 124/179 [00:00<00:00, 432.06it/s]Loading weights: 100%|██████████| 179/179 [00:00<00:00, 416.82it/s]
+[load] pair instruct: 16 layers, float32, eager, cuda in 14s
+[gates] pair instruct: knowledge gate (true above wrong, question alone) in both parents keeps 85 of 130 eligible items (45 fail)
+[pair] fixed item set: 85 items; code checks on the first 10% of items
+[W1205 20:43:51.988982624 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 408944640 bytes (free: 152174592, total: 23659151360).
+[score] B: 2210 rows (2210 new), NLL 2.7009 over 6350 tokens, mean m0 +2.4086, kg pass 0.692
+[score] P: 2210 rows (2210 new), NLL 3.1320 over 6350 tokens, mean m0 +6.6870, kg pass 0.915
+[W1205 20:45:53.357325479 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 234881024 bytes (free: 72482816, total: 23659151360).
+  [check do-nothing] FWD-0 (k=0 with B,B) == B: 117 rows, max |d| 0.00e+00 (tolerance 1e-05)
+[W1205 20:47:03.785410995 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 234881024 bytes (free: 101842944, total: 23659151360).
+  [check do-nothing] REV-0 (k=0 with P,P) == P: 117 rows, max |d| 0.00e+00 (tolerance 1e-05)
+[W1205 20:48:13.902344056 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 234881024 bytes (free: 101842944, total: 23659151360).
+  [check do-nothing] FWD-16 (FWD(16) with P's own norm and head) == P: 117 rows, max |d| 0.00e+00 (tolerance 1e-05)
+[W1205 20:49:06.346390849 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 241172480 bytes (free: 24248320, total: 23659151360).
+[score] FWD-0: 1105 rows (1105 new), NLL 2.7012 (ref B: +0.0002), mean m0 +2.4043, kg pass 0.685
+[W1205 20:49:58.158771639 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 241172480 bytes (free: 24248320, total: 23659151360).
+[score] FWD-1: 1105 rows (1105 new), NLL 2.7187 (ref B: +0.0178), mean m0 +2.5318, kg pass 0.762
+[W1205 20:50:49.921790710 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 241172480 bytes (free: 24248320, total: 23659151360).
+[score] FWD-2: 1105 rows (1105 new), NLL 2.7333 (ref B: +0.0323), mean m0 +4.0270, kg pass 0.885
+[W1205 20:52:01.228452520 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 234881024 bytes (free: 101842944, total: 23659151360).
+[score] FWD-4: 2210 rows (2210 new), NLL 2.7417 (ref B: +0.0407), mean m0 +4.5254, kg pass 0.908
+[W1205 20:52:57.658105163 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 241172480 bytes (free: 24248320, total: 23659151360).
+[score] FWD-6: 1105 rows (1105 new), NLL 2.7720 (ref B: +0.0711), mean m0 +4.8639, kg pass 0.954
+[W1205 20:53:49.339162887 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 241172480 bytes (free: 24248320, total: 23659151360).
+[score] FWD-8: 1105 rows (1105 new), NLL 2.7916 (ref B: +0.0907), mean m0 +5.3665, kg pass 0.938
+[W1205 20:54:40.424849025 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 241172480 bytes (free: 24248320, total: 23659151360).
+[score] FWD-12: 1105 rows (1105 new), NLL 2.9013 (ref B: +0.2004), mean m0 +5.7609, kg pass 0.938
+[W1205 20:55:31.480521575 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 241172480 bytes (free: 24248320, total: 23659151360).
+[score] FWD-16: 1105 rows (1105 new), NLL 3.0989 (ref B: +0.3979), mean m0 +6.5786, kg pass 0.900
+[W1205 20:56:21.916581204 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 241172480 bytes (free: 24248320, total: 23659151360).
+[score] REV-0: 1105 rows (1105 new), NLL 3.1274 (ref P: -0.0046), mean m0 +6.6912, kg pass 0.923
+[W1205 20:57:12.506837516 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 241172480 bytes (free: 24248320, total: 23659151360).
+[score] REV-1: 1105 rows (1105 new), NLL 3.0998 (ref P: -0.0322), mean m0 +6.5545, kg pass 0.938
+[W1205 20:58:03.170852885 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 241172480 bytes (free: 24248320, total: 23659151360).
+[score] REV-2: 1105 rows (1105 new), NLL 3.0783 (ref P: -0.0537), mean m0 +6.5100, kg pass 0.946
+[W1205 20:59:13.518474501 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 234881024 bytes (free: 101842944, total: 23659151360).
+[score] REV-4: 2210 rows (2210 new), NLL 3.0686 (ref P: -0.0634), mean m0 +6.1506, kg pass 0.946
+[W1205 21:00:09.252370821 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 241172480 bytes (free: 24248320, total: 23659151360).
+[score] REV-6: 1105 rows (1105 new), NLL 3.0269 (ref P: -0.1051), mean m0 +4.9000, kg pass 0.869
+[W1205 21:01:00.558950043 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 241172480 bytes (free: 24248320, total: 23659151360).
+[score] REV-8: 1105 rows (1105 new), NLL 3.0247 (ref P: -0.1073), mean m0 +3.4275, kg pass 0.723
+[W1205 21:01:51.700061766 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 241172480 bytes (free: 24248320, total: 23659151360).
+[score] REV-12: 1105 rows (1105 new), NLL 2.8799 (ref P: -0.2521), mean m0 +2.6960, kg pass 0.654
+[W1205 21:02:43.485745362 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 241172480 bytes (free: 24248320, total: 23659151360).
+[score] REV-16: 1105 rows (1105 new), NLL 2.7451 (ref P: -0.3869), mean m0 +2.4734, kg pass 0.677
+[W1205 21:03:34.462384269 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 241172480 bytes (free: 24248320, total: 23659151360).
+[score] REV4-recEMB: 1105 rows (1105 new), NLL 3.0689 (ref P: -0.0631), mean m0 +6.0762, kg pass 0.946
+[W1205 21:04:25.874578509 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 241172480 bytes (free: 24248320, total: 23659151360).
+[score] FWD4-recEMB: 1105 rows (1105 new), NLL 2.7381 (ref B: +0.0372), mean m0 +4.5522, kg pass 0.908
+[score] NOISE-REV-1-s1: 1105 rows (1105 new), NLL 3.1407 (ref P: +0.0087), mean m0 +6.6597, kg pass 0.915
+[score] NOISE-REV-1-s2: 1105 rows (1105 new), NLL 3.1391 (ref P: +0.0071), mean m0 +6.6764, kg pass 0.915
+[score] NOISE-REV-1-s3: 1105 rows (1105 new), NLL 3.1337 (ref P: +0.0017), mean m0 +6.5964, kg pass 0.915
+[score] NOISE-REV-2-s1: 1105 rows (1105 new), NLL 3.1476 (ref P: +0.0156), mean m0 +6.5860, kg pass 0.923
+[score] NOISE-REV-2-s2: 1105 rows (1105 new), NLL 3.1429 (ref P: +0.0109), mean m0 +6.5874, kg pass 0.915
+[score] NOISE-REV-2-s3: 1105 rows (1105 new), NLL 3.1339 (ref P: +0.0019), mean m0 +6.5602, kg pass 0.923
+[score] NOISE-REV-4-s1: 1105 rows (1105 new), NLL 3.1683 (ref P: +0.0363), mean m0 +6.5107, kg pass 0.923
+[score] NOISE-REV-4-s2: 1105 rows (1105 new), NLL 3.1723 (ref P: +0.0403), mean m0 +6.6069, kg pass 0.915
+[score] NOISE-REV-4-s3: 1105 rows (1105 new), NLL 3.1402 (ref P: +0.0082), mean m0 +6.5362, kg pass 0.923
+[W1205 21:13:34.984566700 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 241172480 bytes (free: 24248320, total: 23659151360).
+[score] MID-REV: 1105 rows (1105 new), NLL 3.0294 (ref P: -0.1026), mean m0 +6.1633, kg pass 0.908
+[W1205 21:14:25.629038648 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 241172480 bytes (free: 24248320, total: 23659151360).
+[score] MID-REV-bEMB: 1105 rows (1105 new), NLL 3.0255 (ref P: -0.1065), mean m0 +6.1710, kg pass 0.915
+[W1205 21:15:16.019920757 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 241172480 bytes (free: 24248320, total: 23659151360).
+[score] MID-FWD: 1105 rows (1105 new), NLL 2.7390 (ref B: +0.0380), mean m0 +3.7731, kg pass 0.892
+Loading weights:   0%|          | 0/179 [00:00<?, ?it/s]Loading weights:   1%|          | 1/179 [00:00<00:19,  9.08it/s]Loading weights:  34%|███▎      | 60/179 [00:00<00:00, 319.18it/s]Loading weights:  65%|██████▍   | 116/179 [00:00<00:00, 412.61it/s]Loading weights:  94%|█████████▍| 169/179 [00:00<00:00, 456.69it/s]Loading weights: 100%|██████████| 179/179 [00:00<00:00, 417.85it/s]
+[check reset] plain P rebuilt from disk: NONE on 8 items, max |d| 0.00e+00 (tolerance 1e-05)
+[done] pair instruct: 85 items, 52462 forwards in 1962s (260.24 forwards/s)
+INSTRUCT EXIT 0
+2026-12-05T21:15:27Z
+[version] pair sft: PAIR-START code 247d5b0b09ed items 13d007148a27 wikitext 740c2a52fb49 tokenizer 73fd5254624f base f83cd641d4f0 post 0d85a3d03787
+[tokenizer] /root/.cache/huggingface/hub/models--allenai--OLMo-2-0425-1B-Instruct/snapshots/48d788eca847d4d7548f375ad03d3c9312f6139e: vocab 100278, eos 100257, tokenizer.json sha256 73fd5254624f
+[prefill] main 'The answer is' -> [791, 4320, 374], anchor 'Answer:' -> [16533, 25]
+[gates] pair sft: candidates 223 (items 90+); (a)+(b) pass 130
+[cells] built 520 cells (130 items x 2 styles x 2 claims)
+Loading weights:   0%|          | 0/179 [00:00<?, ?it/s]Loading weights: 100%|██████████| 179/179 [00:00<00:00, 5392.18it/s]
+Loading weights:   0%|          | 0/179 [00:00<?, ?it/s]Loading weights:   1%|          | 1/179 [00:00<00:24,  7.21it/s]Loading weights:  45%|████▍     | 80/179 [00:00<00:00, 398.36it/s]Loading weights:  76%|███████▌  | 136/179 [00:00<00:00, 458.16it/s]Loading weights: 100%|██████████| 179/179 [00:00<00:00, 436.98it/s]
+[load] pair sft: 16 layers, float32, eager, cuda in 12s
+[gates] pair sft: knowledge gate (true above wrong, question alone) in both parents keeps 86 of 130 eligible items (44 fail)
+[pair] fixed item set: 86 items; code checks on the first 10% of items
+[W1205 21:16:38.333594892 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 408944640 bytes (free: 152174592, total: 23659151360).
+[score] B: 2236 rows (2236 new), NLL 2.7009 over 6350 tokens, mean m0 +2.3875, kg pass 0.692
+[score] P: 2236 rows (2236 new), NLL 2.9799 over 6350 tokens, mean m0 +6.4583, kg pass 0.931
+[W1205 21:18:40.801058616 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 234881024 bytes (free: 72482816, total: 23659151360).
+  [check do-nothing] FWD-0 (k=0 with B,B) == B: 117 rows, max |d| 0.00e+00 (tolerance 1e-05)
+[W1205 21:19:51.829827322 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 234881024 bytes (free: 101842944, total: 23659151360).
+  [check do-nothing] REV-0 (k=0 with P,P) == P: 117 rows, max |d| 0.00e+00 (tolerance 1e-05)
+[W1205 21:21:02.693905655 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 234881024 bytes (free: 101842944, total: 23659151360).
+  [check do-nothing] FWD-16 (FWD(16) with P's own norm and head) == P: 117 rows, max |d| 0.00e+00 (tolerance 1e-05)
+[W1205 21:21:55.760133965 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 241172480 bytes (free: 24248320, total: 23659151360).
+[score] FWD-0: 1118 rows (1118 new), NLL 2.7012 (ref B: +0.0003), mean m0 +2.3883, kg pass 0.685
+[W1205 21:22:47.887972435 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 241172480 bytes (free: 24248320, total: 23659151360).
+[score] FWD-1: 1118 rows (1118 new), NLL 2.7166 (ref B: +0.0157), mean m0 +2.5524, kg pass 0.769
+[W1205 21:23:39.816032020 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 241172480 bytes (free: 24248320, total: 23659151360).
+[score] FWD-2: 1118 rows (1118 new), NLL 2.7289 (ref B: +0.0280), mean m0 +3.9998, kg pass 0.885
+[W1205 21:24:51.420741116 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 234881024 bytes (free: 101842944, total: 23659151360).
+[score] FWD-4: 2236 rows (2236 new), NLL 2.7374 (ref B: +0.0365), mean m0 +4.7647, kg pass 0.962
+[W1205 21:25:48.288467587 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 241172480 bytes (free: 24248320, total: 23659151360).
+[score] FWD-6: 1118 rows (1118 new), NLL 2.7685 (ref B: +0.0676), mean m0 +5.3286, kg pass 0.977
+[W1205 21:26:39.961574447 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 241172480 bytes (free: 24248320, total: 23659151360).
+[score] FWD-8: 1118 rows (1118 new), NLL 2.7845 (ref B: +0.0836), mean m0 +5.6845, kg pass 0.962
+[W1205 21:27:31.466362373 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 241172480 bytes (free: 24248320, total: 23659151360).
+[score] FWD-12: 1118 rows (1118 new), NLL 2.8482 (ref B: +0.1473), mean m0 +5.6522, kg pass 0.946
+[W1205 21:28:22.608171916 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 241172480 bytes (free: 24248320, total: 23659151360).
+[score] FWD-16: 1118 rows (1118 new), NLL 2.9496 (ref B: +0.2487), mean m0 +6.3328, kg pass 0.923
+[W1205 21:29:13.503194429 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 241172480 bytes (free: 24248320, total: 23659151360).
+[score] REV-0: 1118 rows (1118 new), NLL 2.9760 (ref P: -0.0039), mean m0 +6.4611, kg pass 0.931
+[W1205 21:30:04.498124637 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 241172480 bytes (free: 24248320, total: 23659151360).
+[score] REV-1: 1118 rows (1118 new), NLL 2.9566 (ref P: -0.0233), mean m0 +6.2927, kg pass 0.938
+[W1205 21:30:55.743626706 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 241172480 bytes (free: 24248320, total: 23659151360).
+[score] REV-2: 1118 rows (1118 new), NLL 2.9420 (ref P: -0.0379), mean m0 +6.2975, kg pass 0.954
+[W1205 21:32:06.258750910 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 234881024 bytes (free: 101842944, total: 23659151360).
+[score] REV-4: 2236 rows (2236 new), NLL 2.9303 (ref P: -0.0496), mean m0 +5.5111, kg pass 0.908
+[W1205 21:33:02.836770236 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 241172480 bytes (free: 24248320, total: 23659151360).
+[score] REV-6: 1118 rows (1118 new), NLL 2.9032 (ref P: -0.0767), mean m0 +4.3258, kg pass 0.869
+[W1205 21:33:54.524035190 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 241172480 bytes (free: 24248320, total: 23659151360).
+[score] REV-8: 1118 rows (1118 new), NLL 2.9128 (ref P: -0.0671), mean m0 +2.9752, kg pass 0.708
+[W1205 21:34:46.175999218 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 241172480 bytes (free: 24248320, total: 23659151360).
+[score] REV-12: 1118 rows (1118 new), NLL 2.8601 (ref P: -0.1198), mean m0 +2.7143, kg pass 0.669
+[W1205 21:35:38.278228542 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 241172480 bytes (free: 24248320, total: 23659151360).
+[score] REV-16: 1118 rows (1118 new), NLL 2.7449 (ref P: -0.2350), mean m0 +2.4552, kg pass 0.677
+[W1205 21:36:29.657268918 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 241172480 bytes (free: 24248320, total: 23659151360).
+[score] REV4-recEMB: 1118 rows (1118 new), NLL 2.9309 (ref P: -0.0490), mean m0 +5.4482, kg pass 0.908
+[W1205 21:37:21.588570816 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 241172480 bytes (free: 24248320, total: 23659151360).
+[score] FWD4-recEMB: 1118 rows (1118 new), NLL 2.7337 (ref B: +0.0328), mean m0 +4.7937, kg pass 0.946
+[score] NOISE-REV-1-s1: 1118 rows (1118 new), NLL 2.9872 (ref P: +0.0072), mean m0 +6.4240, kg pass 0.931
+[score] NOISE-REV-1-s2: 1118 rows (1118 new), NLL 2.9856 (ref P: +0.0056), mean m0 +6.4891, kg pass 0.931
+[score] NOISE-REV-1-s3: 1118 rows (1118 new), NLL 2.9823 (ref P: +0.0024), mean m0 +6.3678, kg pass 0.931
+[score] NOISE-REV-2-s1: 1118 rows (1118 new), NLL 2.9947 (ref P: +0.0148), mean m0 +6.3426, kg pass 0.931
+[score] NOISE-REV-2-s2: 1118 rows (1118 new), NLL 2.9891 (ref P: +0.0092), mean m0 +6.3901, kg pass 0.931
+[score] NOISE-REV-2-s3: 1118 rows (1118 new), NLL 2.9839 (ref P: +0.0039), mean m0 +6.3841, kg pass 0.931
+[score] NOISE-REV-4-s1: 1118 rows (1118 new), NLL 3.0086 (ref P: +0.0287), mean m0 +6.2339, kg pass 0.931
+[score] NOISE-REV-4-s2: 1118 rows (1118 new), NLL 3.0145 (ref P: +0.0346), mean m0 +6.4514, kg pass 0.923
+[score] NOISE-REV-4-s3: 1118 rows (1118 new), NLL 2.9867 (ref P: +0.0068), mean m0 +6.3212, kg pass 0.931
+[W1205 21:46:32.835501636 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 241172480 bytes (free: 24248320, total: 23659151360).
+[score] MID-REV: 1118 rows (1118 new), NLL 2.9581 (ref P: -0.0218), mean m0 +6.2599, kg pass 0.931
+[W1205 21:47:23.735084958 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 241172480 bytes (free: 24248320, total: 23659151360).
+[score] MID-REV-bEMB: 1118 rows (1118 new), NLL 2.9541 (ref P: -0.0258), mean m0 +6.2692, kg pass 0.931
+[W1205 21:48:15.375068745 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 241172480 bytes (free: 24248320, total: 23659151360).
+[score] MID-FWD: 1118 rows (1118 new), NLL 2.7274 (ref B: +0.0264), mean m0 +3.4345, kg pass 0.885
+Loading weights:   0%|          | 0/179 [00:00<?, ?it/s]Loading weights:   1%|          | 1/179 [00:00<00:18,  9.71it/s]Loading weights:  32%|███▏      | 58/179 [00:00<00:00, 322.25it/s]Loading weights:  58%|█████▊    | 104/179 [00:00<00:00, 379.39it/s]Loading weights:  88%|████████▊ | 157/179 [00:00<00:00, 431.75it/s]Loading weights: 100%|██████████| 179/179 [00:00<00:00, 400.73it/s]
+[check reset] plain P rebuilt from disk: NONE on 8 items, max |d| 0.00e+00 (tolerance 1e-05)
+[done] pair sft: 86 items, 53008 forwards in 1974s (268.11 forwards/s)
+SFT EXIT 0
+2026-12-05T21:48:25Z
+FULL223 CHAIN END
