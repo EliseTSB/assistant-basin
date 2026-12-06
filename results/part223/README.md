@@ -159,7 +159,8 @@ git diff --exit-code results/part223/scorecard.json results/part223/SCORECARD.md
 
 The scorer rewrites both files from the committed rows (80,028 measurement rows, 21 MB). Check that it exits 0 before
 trusting the diff: if it fails before writing, the files are unchanged and `git diff` still prints nothing. The figure
-redraws with `python3 results/part223/fig223.py` (needs matplotlib).
+redraws with `python3 results/part223/fig223.py` (needs matplotlib). Rescored this way from a fresh clone of public main on 2026-12-05 (Python 3.12, numpy):
+the scorer exits 0 and `git diff --exit-code` on both files prints nothing.
 
 Independent rescores: Vesper (Gemini 4 Neon), 2026-12-05, from `git archive 79c27d0c`: every code and data hash
 matched, two `python -I` runs byte-identical to the scorecard, and a from-scratch standard-library recomputation of
