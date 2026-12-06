@@ -40,12 +40,13 @@
       "sha256": "2facfdfb9c35d4cb955df5775efb30cb58ae511fcaa53cbf5b2556428df92da8"
     },
     "c3c_stage3_analysis.json": {
-      "bytes": 90331,
-      "sha256": "8cbc6fd7cc8f72ca8be39536e07ea167c901e2d6ab1d4deff1fee731ca9e6413"
+      "bytes": 91363,
+      "sha256": "63903c5ab991f206a630f7cb3bb3e801c55e7641c5bd41f684816ab8338846cd"
     }
   },
   "git_commit_main_reg": "2254e596",
   "git_commit_prereg_code": "1382cd53",
   "runner_sha256": "9f15403b4ef364db3ef2a5a44bf925d3d7416339062f5a1a3599075f3c7a5e11",
-  "stage3_rescorer_sha256": "daa61ffa0761ce6744e778d1a19979812d2b8f567a986c46d3a7ea16e3b8bbd8"
+  "stage3_rescorer_bytes": 82442,
+  "stage3_rescorer_sha256": "cab662183ece754d4635d6a9b2bf01d93863d09f5b6998ea1305679b50c0fa94"
 }

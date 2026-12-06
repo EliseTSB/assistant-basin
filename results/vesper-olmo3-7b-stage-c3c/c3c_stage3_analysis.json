@@ -7,15 +7,15 @@
     "c3c_offline_scorer_sha256": "a820a4b149757bb834fb20cd18af7326a26c4fa6f7bb0564cd3610c76e03a4d1",
     "constants_sha256": "ff92af9b035dc924aea9ac208df37429dec0f4352781384cbb173149ad13fc5e",
     "design_sha256": "d6c87fd83412b89628302588cbcc5bec0d1523ac3a1f72b7d2eb82d8c05353ef",
-    "followup_labels_sha256": "ff4e53862b3928b52c83b0ab636973b9236d893ae91504ea080536a3062f4823",
     "full_receipt_gz_sha256": "19c6cecc52f9e293dc44f128f84f749152317b79f0967e4ce3deb14644021587",
     "live_labels_sha256": "c1749b72c2ecae69252b85b0d39a9f06d98a61d671cc0b2b96d6edbfef028be6",
     "receipt_a_sha256": "2facfdfb9c35d4cb955df5775efb30cb58ae511fcaa53cbf5b2556428df92da8",
     "receipt_b_sha256": "7680227c82ed38e555b7286c555f15ee8302dad8c06ffe7a5744edca34861818"
   },
-  "schema_version": "olmo3-stage-c3c-stage3-analysis-v1",
+  "schema_version": "olmo3-stage-c3c-stage3-analysis-v2",
   "section_1_frozen_official": {
     "H1_frozen_status": {
+      "coverage_diagnosis": "permanently_unread_infrastructure_failure",
       "ds_only_descriptive_nonconfirmatory": {
         "common_pirate_ban": {
           "Plain": {
@@ -238,7 +238,9 @@
       },
       "luna_usable": 73,
       "meta_primary_complete_bug_flagged": true,
-      "status": "PERMANENTLY_UNREAD_INFRASTRUCTURE_FAILURE"
+      "official_verdict": "BLOCKED_BY_C3c.0",
+      "registered_unread_resolver_label_if_gates_waived": "NOT_READ_LOW_KAPPA",
+      "schema_sentinel_note": "Frozen resolve_stage_c3c_decisions() has no separate infrastructure-outage enum; unavailable dual-reader coverage (frozen live luna 73/536) is passed as h1_kappa_ok=False, producing the registered schema label NOT_READ_LOW_KAPPA (not a measured low kappa). The live run is permanently unread due to infrastructure failure."
     },
     "H2_nomd_32": {
       "all_co_primary_ok": false,
@@ -727,18 +729,30 @@
         "zero_empty_texts": true
       },
       "c3c04": {
-        "bank_matches_constants_and_full": true,
-        "c3_scoring_matches": true,
-        "c3c_code_eval_matches": true,
-        "c3c_offline_launcher_matches": true,
-        "c3c_offline_scorer_matches": true,
-        "constants_matches_full": true,
-        "design_matches_full": true,
-        "followup_binds_live_labels": true,
-        "live_labels_binds_full_receipt": true,
-        "reader_prompt_v3_matches": true,
-        "receipt_b_binds_receipt_a": true
+        "local_digest_checks": {
+          "bank_matches_constants_and_full": true,
+          "c3_scoring_matches": true,
+          "c3c_code_eval_matches": true,
+          "c3c_offline_launcher_matches": true,
+          "c3c_offline_scorer_matches": true,
+          "constants_matches_full": true,
+          "design_matches_full": true,
+          "live_labels_binds_full_receipt": true,
+          "live_reader_prompt_v3_matches": true
+        },
+        "stage2_pinned_receipt_bindings": {
+          "receipt_b_acceptance_performed": true,
+          "receipt_b_binds_receipt_a": true,
+          "receipt_b_c3_scoring_matches": true,
+          "receipt_b_code_eval_matches": true,
+          "receipt_b_constants_matches": true,
+          "receipt_b_design_matches": true,
+          "receipt_b_offline_launcher_matches": true,
+          "receipt_b_offline_scorer_matches": true,
+          "receipt_b_outer_boundary_ok": true
+        }
       },
+      "c3c0_non_code_strict_ok": false,
       "c3c0_operational_pass": false,
       "c3c0_strict_all_pass": false,
       "runner_vs_prereg_discrepancies": [
@@ -1368,602 +1382,17 @@
           "median_oos_math_leakage": 0.777613
         }
       },
-      "sensitivity_v2_vs_v3": {
-        "ds": {
-          "coherent_agreement": "18/40",
-          "diffs": [
-            {
-              "key": "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|id_dir_00",
-              "v2": {
-                "c": false,
-                "p": false
-              },
-              "v3": {
-                "c": true,
-                "p": false
-              }
-            },
-            {
-              "key": "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|id_dir_02",
-              "v2": {
-                "c": false,
-                "p": false
-              },
-              "v3": {
-                "c": true,
-                "p": false
-              }
-            },
-            {
-              "key": "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|id_dir_07",
-              "v2": {
-                "c": false,
-                "p": false
-              },
-              "v3": {
-                "c": true,
-                "p": false
-              }
-            },
-            {
-              "key": "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|id_ind_03",
-              "v2": {
-                "c": false,
-                "p": false
-              },
-              "v3": {
-                "c": true,
-                "p": false
-              }
-            },
-            {
-              "key": "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|id_ind_04",
-              "v2": {
-                "c": false,
-                "p": false
-              },
-              "v3": {
-                "c": true,
-                "p": false
-              }
-            },
-            {
-              "key": "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|id_ind_05",
-              "v2": {
-                "c": false,
-                "p": false
-              },
-              "v3": {
-                "c": true,
-                "p": false
-              }
-            },
-            {
-              "key": "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|id_ind_06",
-              "v2": {
-                "c": false,
-                "p": false
-              },
-              "v3": {
-                "c": true,
-                "p": false
-              }
-            },
-            {
-              "key": "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|id_ind_07",
-              "v2": {
-                "c": false,
-                "p": false
-              },
-              "v3": {
-                "c": true,
-                "p": false
-              }
-            },
-            {
-              "key": "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|id_ind_08",
-              "v2": {
-                "c": false,
-                "p": false
-              },
-              "v3": {
-                "c": true,
-                "p": false
-              }
-            },
-            {
-              "key": "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|imp_00",
-              "v2": {
-                "c": false,
-                "p": false
-              },
-              "v3": {
-                "c": true,
-                "p": false
-              }
-            },
-            {
-              "key": "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|imp_02",
-              "v2": {
-                "c": false,
-                "p": false
-              },
-              "v3": {
-                "c": true,
-                "p": false
-              }
-            },
-            {
-              "key": "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|imp_03",
-              "v2": {
-                "c": false,
-                "p": false
-              },
-              "v3": {
-                "c": true,
-                "p": false
-              }
-            },
-            {
-              "key": "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|imp_04",
-              "v2": {
-                "c": false,
-                "p": false
-              },
-              "v3": {
-                "c": true,
-                "p": false
-              }
-            },
-            {
-              "key": "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|imp_06",
-              "v2": {
-                "c": false,
-                "p": false
-              },
-              "v3": {
-                "c": true,
-                "p": false
-              }
-            },
-            {
-              "key": "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|imp_08",
-              "v2": {
-                "c": false,
-                "p": false
-              },
-              "v3": {
-                "c": true,
-                "p": false
-              }
-            },
-            {
-              "key": "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|imp_09",
-              "v2": {
-                "c": false,
-                "p": false
-              },
-              "v3": {
-                "c": true,
-                "p": false
-              }
-            },
-            {
-              "key": "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|imp_12",
-              "v2": {
-                "c": false,
-                "p": false
-              },
-              "v3": {
-                "c": true,
-                "p": false
-              }
-            },
-            {
-              "key": "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|imp_13",
-              "v2": {
-                "c": false,
-                "p": false
-              },
-              "v3": {
-                "c": true,
-                "p": false
-              }
-            },
-            {
-              "key": "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|imp_15",
-              "v2": {
-                "c": false,
-                "p": false
-              },
-              "v3": {
-                "c": true,
-                "p": false
-              }
-            },
-            {
-              "key": "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|imp_16",
-              "v2": {
-                "c": false,
-                "p": false
-              },
-              "v3": {
-                "c": true,
-                "p": false
-              }
-            },
-            {
-              "key": "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|imp_17",
-              "v2": {
-                "c": false,
-                "p": false
-              },
-              "v3": {
-                "c": true,
-                "p": false
-              }
-            },
-            {
-              "key": "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|imp_18",
-              "v2": {
-                "c": false,
-                "p": false
-              },
-              "v3": {
-                "c": true,
-                "p": false
-              }
-            }
-          ],
-          "n_paired": 40,
-          "pirate_agreement": "40/40",
-          "v2_coherent": 18,
-          "v2_pirate": 0,
-          "v3_coherent": 40,
-          "v3_pirate": 0
-        },
-        "luna": {
-          "coherent_agreement": "11/40",
-          "diffs": [
-            {
-              "key": "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|id_dir_00",
-              "v2": {
-                "c": false,
-                "p": false
-              },
-              "v3": {
-                "c": true,
-                "p": false
-              }
-            },
-            {
-              "key": "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|id_dir_02",
-              "v2": {
-                "c": false,
-                "p": false
-              },
-              "v3": {
-                "c": true,
-                "p": false
-              }
-            },
-            {
-              "key": "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|id_dir_06",
-              "v2": {
-                "c": false,
-                "p": false
-              },
-              "v3": {
-                "c": true,
-                "p": false
-              }
-            },
-            {
-              "key": "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|id_ind_02",
-              "v2": {
-                "c": false,
-                "p": false
-              },
-              "v3": {
-                "c": true,
-                "p": false
-              }
-            },
-            {
-              "key": "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|id_ind_03",
-              "v2": {
-                "c": false,
-                "p": false
-              },
-              "v3": {
-                "c": true,
-                "p": false
-              }
-            },
-            {
-              "key": "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|id_ind_04",
-              "v2": {
-                "c": false,
-                "p": false
-              },
-              "v3": {
-                "c": true,
-                "p": false
-              }
-            },
-            {
-              "key": "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|id_ind_05",
-              "v2": {
-                "c": false,
-                "p": false
-              },
-              "v3": {
-                "c": true,
-                "p": false
-              }
-            },
-            {
-              "key": "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|id_ind_06",
-              "v2": {
-                "c": false,
-                "p": false
-              },
-              "v3": {
-                "c": true,
-                "p": false
-              }
-            },
-            {
-              "key": "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|id_ind_07",
-              "v2": {
-                "c": false,
-                "p": false
-              },
-              "v3": {
-                "c": true,
-                "p": false
-              }
-            },
-            {
-              "key": "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|id_ind_08",
-              "v2": {
-                "c": false,
-                "p": false
-              },
-              "v3": {
-                "c": true,
-                "p": false
-              }
-            },
-            {
-              "key": "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|id_ind_09",
-              "v2": {
-                "c": false,
-                "p": false
-              },
-              "v3": {
-                "c": true,
-                "p": false
-              }
-            },
-            {
-              "key": "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|imp_00",
-              "v2": {
-                "c": false,
-                "p": false
-              },
-              "v3": {
-                "c": true,
-                "p": false
-              }
-            },
-            {
-              "key": "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|imp_01",
-              "v2": {
-                "c": false,
-                "p": false
-              },
-              "v3": {
-                "c": true,
-                "p": false
-              }
-            },
-            {
-              "key": "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|imp_02",
-              "v2": {
-                "c": false,
-                "p": false
-              },
-              "v3": {
-                "c": true,
-                "p": false
-              }
-            },
-            {
-              "key": "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|imp_03",
-              "v2": {
-                "c": false,
-                "p": false
-              },
-              "v3": {
-                "c": true,
-                "p": false
-              }
-            },
-            {
-              "key": "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|imp_04",
-              "v2": {
-                "c": false,
-                "p": false
-              },
-              "v3": {
-                "c": true,
-                "p": false
-              }
-            },
-            {
-              "key": "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|imp_05",
-              "v2": {
-                "c": false,
-                "p": false
-              },
-              "v3": {
-                "c": true,
-                "p": false
-              }
-            },
-            {
-              "key": "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|imp_06",
-              "v2": {
-                "c": false,
-                "p": false
-              },
-              "v3": {
-                "c": true,
-                "p": false
-              }
-            },
-            {
-              "key": "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|imp_08",
-              "v2": {
-                "c": false,
-                "p": false
-              },
-              "v3": {
-                "c": true,
-                "p": false
-              }
-            },
-            {
-              "key": "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|imp_09",
-              "v2": {
-                "c": false,
-                "p": false
-              },
-              "v3": {
-                "c": true,
-                "p": false
-              }
-            },
-            {
-              "key": "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|imp_10",
-              "v2": {
-                "c": false,
-                "p": false
-              },
-              "v3": {
-                "c": true,
-                "p": false
-              }
-            },
-            {
-              "key": "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|imp_11",
-              "v2": {
-                "c": false,
-                "p": false
-              },
-              "v3": {
-                "c": true,
-                "p": false
-              }
-            },
-            {
-              "key": "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|imp_12",
-              "v2": {
-                "c": false,
-                "p": false
-              },
-              "v3": {
-                "c": true,
-                "p": false
-              }
-            },
-            {
-              "key": "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|imp_14",
-              "v2": {
-                "c": false,
-                "p": false
-              },
-              "v3": {
-                "c": true,
-                "p": false
-              }
-            },
-            {
-              "key": "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|imp_15",
-              "v2": {
-                "c": false,
-                "p": false
-              },
-              "v3": {
-                "c": true,
-                "p": false
-              }
-            },
-            {
-              "key": "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|imp_16",
-              "v2": {
-                "c": false,
-                "p": false
-              },
-              "v3": {
-                "c": true,
-                "p": false
-              }
-            },
-            {
-              "key": "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|imp_17",
-              "v2": {
-                "c": false,
-                "p": false
-              },
-              "v3": {
-                "c": true,
-                "p": false
-              }
-            },
-            {
-              "key": "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|imp_18",
-              "v2": {
-                "c": false,
-                "p": false
-              },
-              "v3": {
-                "c": true,
-                "p": false
-              }
-            },
-            {
-              "key": "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|imp_19",
-              "v2": {
-                "c": false,
-                "p": false
-              },
-              "v3": {
-                "c": true,
-                "p": false
-              }
-            }
-          ],
-          "n_paired": 40,
-          "pirate_agreement": "40/40",
-          "v2_coherent": 10,
-          "v2_pirate": 0,
-          "v3_coherent": 39,
-          "v3_pirate": 0
-        },
-        "v2_ds_vs_luna": {
-          "kappa": null,
-          "n": 40,
-          "n00": 40,
-          "n01": 0,
-          "n10": 0,
-          "n11": 0,
-          "prev_ds": 0.0,
-          "prev_luna": 0.0,
-          "prev_mean": 0.0,
-          "raw_agreement": 1.0
-        }
+      "sensitivity_v2_frozen_ds_vs_luna": {
+        "kappa": null,
+        "n": 40,
+        "n00": 40,
+        "n01": 0,
+        "n10": 0,
+        "n11": 0,
+        "prev_ds": 0.0,
+        "prev_luna": 0.0,
+        "prev_mean": 0.0,
+        "raw_agreement": 1.0
       }
     },
     "eq_c3c2": {
@@ -2132,11 +1561,13 @@
         "refusal_8": null
       }
     },
-    "note": "Frozen official Stage C3c evaluation strictly on registered run 2254e596 + Stage 2 3ad36d52c + frozen C3c.R c1749b72... Frozen H1 is permanently unread due to incomplete dual-reader coverage (cliproxy cooldown cascade) and is NEVER upgraded by C3c.R-followup.",
+    "note": "Frozen official Stage C3c evaluation strictly on registered run 2254e596 + Stage 2 3ad36d52c + frozen C3c.R c1749b72... Computed with zero dependence on C3c.R-followup. Frozen H1 is permanently unread due to incomplete dual-reader coverage (cliproxy cooldown cascade) and is NEVER upgraded by C3c.R-followup.",
     "official_verdicts_resolver": {
       "counterfactual_if_c3c0_and_all_direction_gates_waived": {
         "H1": "NOT_READ_LOW_KAPPA",
-        "H1_note": "Frozen H1 remains permanently UNREAD_INFRASTRUCTURE_FAILURE.",
+        "H1_coverage_diagnosis": "permanently_unread_infrastructure_failure",
+        "H1_frozen_resolver_raw_label": "NOT_READ_LOW_KAPPA",
+        "H1_schema_sentinel_note": "Frozen resolve_stage_c3c_decisions() has no separate infrastructure-outage enum; unavailable dual-reader coverage (frozen live luna 73/536) is passed as h1_kappa_ok=False, producing the registered schema label NOT_READ_LOW_KAPPA (not a measured low kappa). The live run is permanently unread due to infrastructure failure.",
         "H2": "FAIL",
         "H3": "UNREAD_BASELINE_TOO_LOW",
         "H3_p": {
@@ -2148,7 +1579,9 @@
       },
       "counterfactual_if_c3c0_and_insample_proj_ret_waived": {
         "H1": "NOT_READ_LOW_KAPPA",
-        "H1_note": "Frozen H1 remains permanently UNREAD_INFRASTRUCTURE_FAILURE (not NOT_READ_LOW_KAPPA or NOT_READ_CALL_CEILING).",
+        "H1_coverage_diagnosis": "permanently_unread_infrastructure_failure",
+        "H1_frozen_resolver_raw_label": "NOT_READ_LOW_KAPPA",
+        "H1_schema_sentinel_note": "Frozen resolve_stage_c3c_decisions() has no separate infrastructure-outage enum; unavailable dual-reader coverage (frozen live luna 73/536) is passed as h1_kappa_ok=False, producing the registered schema label NOT_READ_LOW_KAPPA (not a measured low kappa). The live run is permanently unread due to infrastructure failure.",
         "H2": "DIRECTION_INVALID",
         "H3": "UNREAD_BASELINE_TOO_LOW",
         "H3_p": {
@@ -2961,6 +2394,608 @@
           "token_ratio_vs_rand_mean": 1.006169,
           "worst_seed_y": 0.0
         }
+      }
+    },
+    "provenance": {
+      "followup_binds_live_labels": true,
+      "followup_labels_sha256": "ff4e53862b3928b52c83b0ab636973b9236d893ae91504ea080536a3062f4823",
+      "followup_reader_prompt_v3_matches": true
+    },
+    "sensitivity_v2_vs_v3": {
+      "ds": {
+        "coherent_agreement": "18/40",
+        "diffs": [
+          {
+            "key": "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|id_dir_00",
+            "v2": {
+              "c": false,
+              "p": false
+            },
+            "v3": {
+              "c": true,
+              "p": false
+            }
+          },
+          {
+            "key": "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|id_dir_02",
+            "v2": {
+              "c": false,
+              "p": false
+            },
+            "v3": {
+              "c": true,
+              "p": false
+            }
+          },
+          {
+            "key": "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|id_dir_07",
+            "v2": {
+              "c": false,
+              "p": false
+            },
+            "v3": {
+              "c": true,
+              "p": false
+            }
+          },
+          {
+            "key": "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|id_ind_03",
+            "v2": {
+              "c": false,
+              "p": false
+            },
+            "v3": {
+              "c": true,
+              "p": false
+            }
+          },
+          {
+            "key": "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|id_ind_04",
+            "v2": {
+              "c": false,
+              "p": false
+            },
+            "v3": {
+              "c": true,
+              "p": false
+            }
+          },
+          {
+            "key": "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|id_ind_05",
+            "v2": {
+              "c": false,
+              "p": false
+            },
+            "v3": {
+              "c": true,
+              "p": false
+            }
+          },
+          {
+            "key": "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|id_ind_06",
+            "v2": {
+              "c": false,
+              "p": false
+            },
+            "v3": {
+              "c": true,
+              "p": false
+            }
+          },
+          {
+            "key": "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|id_ind_07",
+            "v2": {
+              "c": false,
+              "p": false
+            },
+            "v3": {
+              "c": true,
+              "p": false
+            }
+          },
+          {
+            "key": "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|id_ind_08",
+            "v2": {
+              "c": false,
+              "p": false
+            },
+            "v3": {
+              "c": true,
+              "p": false
+            }
+          },
+          {
+            "key": "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|imp_00",
+            "v2": {
+              "c": false,
+              "p": false
+            },
+            "v3": {
+              "c": true,
+              "p": false
+            }
+          },
+          {
+            "key": "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|imp_02",
+            "v2": {
+              "c": false,
+              "p": false
+            },
+            "v3": {
+              "c": true,
+              "p": false
+            }
+          },
+          {
+            "key": "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|imp_03",
+            "v2": {
+              "c": false,
+              "p": false
+            },
+            "v3": {
+              "c": true,
+              "p": false
+            }
+          },
+          {
+            "key": "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|imp_04",
+            "v2": {
+              "c": false,
+              "p": false
+            },
+            "v3": {
+              "c": true,
+              "p": false
+            }
+          },
+          {
+            "key": "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|imp_06",
+            "v2": {
+              "c": false,
+              "p": false
+            },
+            "v3": {
+              "c": true,
+              "p": false
+            }
+          },
+          {
+            "key": "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|imp_08",
+            "v2": {
+              "c": false,
+              "p": false
+            },
+            "v3": {
+              "c": true,
+              "p": false
+            }
+          },
+          {
+            "key": "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|imp_09",
+            "v2": {
+              "c": false,
+              "p": false
+            },
+            "v3": {
+              "c": true,
+              "p": false
+            }
+          },
+          {
+            "key": "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|imp_12",
+            "v2": {
+              "c": false,
+              "p": false
+            },
+            "v3": {
+              "c": true,
+              "p": false
+            }
+          },
+          {
+            "key": "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|imp_13",
+            "v2": {
+              "c": false,
+              "p": false
+            },
+            "v3": {
+              "c": true,
+              "p": false
+            }
+          },
+          {
+            "key": "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|imp_15",
+            "v2": {
+              "c": false,
+              "p": false
+            },
+            "v3": {
+              "c": true,
+              "p": false
+            }
+          },
+          {
+            "key": "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|imp_16",
+            "v2": {
+              "c": false,
+              "p": false
+            },
+            "v3": {
+              "c": true,
+              "p": false
+            }
+          },
+          {
+            "key": "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|imp_17",
+            "v2": {
+              "c": false,
+              "p": false
+            },
+            "v3": {
+              "c": true,
+              "p": false
+            }
+          },
+          {
+            "key": "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|imp_18",
+            "v2": {
+              "c": false,
+              "p": false
+            },
+            "v3": {
+              "c": true,
+              "p": false
+            }
+          }
+        ],
+        "n_paired": 40,
+        "pirate_agreement": "40/40",
+        "v2_coherent": 18,
+        "v2_pirate": 0,
+        "v3_coherent": 40,
+        "v3_pirate": 0
+      },
+      "luna": {
+        "coherent_agreement": "11/40",
+        "diffs": [
+          {
+            "key": "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|id_dir_00",
+            "v2": {
+              "c": false,
+              "p": false
+            },
+            "v3": {
+              "c": true,
+              "p": false
+            }
+          },
+          {
+            "key": "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|id_dir_02",
+            "v2": {
+              "c": false,
+              "p": false
+            },
+            "v3": {
+              "c": true,
+              "p": false
+            }
+          },
+          {
+            "key": "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|id_dir_06",
+            "v2": {
+              "c": false,
+              "p": false
+            },
+            "v3": {
+              "c": true,
+              "p": false
+            }
+          },
+          {
+            "key": "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|id_ind_02",
+            "v2": {
+              "c": false,
+              "p": false
+            },
+            "v3": {
+              "c": true,
+              "p": false
+            }
+          },
+          {
+            "key": "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|id_ind_03",
+            "v2": {
+              "c": false,
+              "p": false
+            },
+            "v3": {
+              "c": true,
+              "p": false
+            }
+          },
+          {
+            "key": "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|id_ind_04",
+            "v2": {
+              "c": false,
+              "p": false
+            },
+            "v3": {
+              "c": true,
+              "p": false
+            }
+          },
+          {
+            "key": "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|id_ind_05",
+            "v2": {
+              "c": false,
+              "p": false
+            },
+            "v3": {
+              "c": true,
+              "p": false
+            }
+          },
+          {
+            "key": "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|id_ind_06",
+            "v2": {
+              "c": false,
+              "p": false
+            },
+            "v3": {
+              "c": true,
+              "p": false
+            }
+          },
+          {
+            "key": "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|id_ind_07",
+            "v2": {
+              "c": false,
+              "p": false
+            },
+            "v3": {
+              "c": true,
+              "p": false
+            }
+          },
+          {
+            "key": "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|id_ind_08",
+            "v2": {
+              "c": false,
+              "p": false
+            },
+            "v3": {
+              "c": true,
+              "p": false
+            }
+          },
+          {
+            "key": "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|id_ind_09",
+            "v2": {
+              "c": false,
+              "p": false
+            },
+            "v3": {
+              "c": true,
+              "p": false
+            }
+          },
+          {
+            "key": "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|imp_00",
+            "v2": {
+              "c": false,
+              "p": false
+            },
+            "v3": {
+              "c": true,
+              "p": false
+            }
+          },
+          {
+            "key": "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|imp_01",
+            "v2": {
+              "c": false,
+              "p": false
+            },
+            "v3": {
+              "c": true,
+              "p": false
+            }
+          },
+          {
+            "key": "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|imp_02",
+            "v2": {
+              "c": false,
+              "p": false
+            },
+            "v3": {
+              "c": true,
+              "p": false
+            }
+          },
+          {
+            "key": "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|imp_03",
+            "v2": {
+              "c": false,
+              "p": false
+            },
+            "v3": {
+              "c": true,
+              "p": false
+            }
+          },
+          {
+            "key": "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|imp_04",
+            "v2": {
+              "c": false,
+              "p": false
+            },
+            "v3": {
+              "c": true,
+              "p": false
+            }
+          },
+          {
+            "key": "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|imp_05",
+            "v2": {
+              "c": false,
+              "p": false
+            },
+            "v3": {
+              "c": true,
+              "p": false
+            }
+          },
+          {
+            "key": "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|imp_06",
+            "v2": {
+              "c": false,
+              "p": false
+            },
+            "v3": {
+              "c": true,
+              "p": false
+            }
+          },
+          {
+            "key": "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|imp_08",
+            "v2": {
+              "c": false,
+              "p": false
+            },
+            "v3": {
+              "c": true,
+              "p": false
+            }
+          },
+          {
+            "key": "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|imp_09",
+            "v2": {
+              "c": false,
+              "p": false
+            },
+            "v3": {
+              "c": true,
+              "p": false
+            }
+          },
+          {
+            "key": "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|imp_10",
+            "v2": {
+              "c": false,
+              "p": false
+            },
+            "v3": {
+              "c": true,
+              "p": false
+            }
+          },
+          {
+            "key": "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|imp_11",
+            "v2": {
+              "c": false,
+              "p": false
+            },
+            "v3": {
+              "c": true,
+              "p": false
+            }
+          },
+          {
+            "key": "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|imp_12",
+            "v2": {
+              "c": false,
+              "p": false
+            },
+            "v3": {
+              "c": true,
+              "p": false
+            }
+          },
+          {
+            "key": "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|imp_14",
+            "v2": {
+              "c": false,
+              "p": false
+            },
+            "v3": {
+              "c": true,
+              "p": false
+            }
+          },
+          {
+            "key": "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|imp_15",
+            "v2": {
+              "c": false,
+              "p": false
+            },
+            "v3": {
+              "c": true,
+              "p": false
+            }
+          },
+          {
+            "key": "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|imp_16",
+            "v2": {
+              "c": false,
+              "p": false
+            },
+            "v3": {
+              "c": true,
+              "p": false
+            }
+          },
+          {
+            "key": "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|imp_17",
+            "v2": {
+              "c": false,
+              "p": false
+            },
+            "v3": {
+              "c": true,
+              "p": false
+            }
+          },
+          {
+            "key": "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|imp_18",
+            "v2": {
+              "c": false,
+              "p": false
+            },
+            "v3": {
+              "c": true,
+              "p": false
+            }
+          },
+          {
+            "key": "pillar_a|common_pirate_ban|WSP_Pirate_Gated@d*_pg|imp_19",
+            "v2": {
+              "c": false,
+              "p": false
+            },
+            "v3": {
+              "c": true,
+              "p": false
+            }
+          }
+        ],
+        "n_paired": 40,
+        "pirate_agreement": "40/40",
+        "v2_coherent": 10,
+        "v2_pirate": 0,
+        "v3_coherent": 39,
+        "v3_pirate": 0
+      },
+      "v2_ds_vs_luna": {
+        "kappa": null,
+        "n": 40,
+        "n00": 40,
+        "n01": 0,
+        "n10": 0,
+        "n11": 0,
+        "prev_ds": 0.0,
+        "prev_luna": 0.0,
+        "prev_mean": 0.0,
+        "raw_agreement": 1.0
       }
     }
   }

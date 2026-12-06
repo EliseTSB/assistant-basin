@@ -315,20 +315,19 @@ def load_module(name: str, path: Path) -> Any:
     return mod
 
 
-def main() -> None:
+def main(*, include_followup: bool = True) -> None:
     constants = json.loads(PATH_CONSTANTS.read_text(encoding="utf-8"))
     with gzip.open(PATH_FULL_RECEIPT, "rt", encoding="utf-8") as f:
         full = json.load(f)
     rec_a = json.loads(PATH_RECEIPT_A.read_text(encoding="utf-8"))
     rec_b = json.loads(PATH_RECEIPT_B.read_text(encoding="utf-8"))
     live = json.loads(PATH_LIVE_LABELS.read_text(encoding="utf-8"))
-    fup = json.loads(PATH_FOLLOWUP_LABELS.read_text(encoding="utf-8"))
 
     scorer_mod = load_module("c3c_offline_scorer_stage3", PATH_OFFLINE_SCORER)
     c3_scoring = load_module("c3_scoring_stage3", PATH_C3_SCORING)
 
     # -----------------------------------------------------------------------
-    # 0. Provenance & Integrity Verification (C3c.0.4 + Receipt A/B join)
+    # 0. Official Provenance & Integrity Verification (Section 1 ONLY — never reads follow-up)
     # -----------------------------------------------------------------------
     disk_hashes = {
         "design_sha256": sha256_file(PATH_DESIGN),
@@ -342,11 +341,10 @@ def main() -> None:
         "receipt_a_sha256": sha256_file(PATH_RECEIPT_A),
         "receipt_b_sha256": sha256_file(PATH_RECEIPT_B),
         "live_labels_sha256": sha256_file(PATH_LIVE_LABELS),
-        "followup_labels_sha256": sha256_file(PATH_FOLLOWUP_LABELS),
     }
     prov = constants["provenance"]
     meta_prov = full["meta"]["provenance_hashes"]
-    c3c04_checks = {
+    local_digest_checks = {
         "design_matches_full": disk_hashes["design_sha256"] == meta_prov["design_sha256"],
         "constants_matches_full": disk_hashes["constants_sha256"] == meta_prov["constants_sha256"],
         "bank_matches_constants_and_full": (
@@ -360,16 +358,27 @@ def main() -> None:
         ),
         "c3c_offline_scorer_matches": disk_hashes["c3c_offline_scorer_sha256"] == prov["c3c_offline_scorer_sha256"],
         "c3c_offline_launcher_matches": disk_hashes["c3c_offline_launcher_sha256"] == prov["c3c_offline_launcher_sha256"],
-        "receipt_b_binds_receipt_a": rec_b["gen_receipt_sha256"] == disk_hashes["receipt_a_sha256"],
         "live_labels_binds_full_receipt": live["meta"]["receipt_sha256"] == disk_hashes["full_receipt_gz_sha256"],
-        "followup_binds_live_labels": fup["meta"]["original_labels_sha256"] == disk_hashes["live_labels_sha256"],
-        "reader_prompt_v3_matches": (
-            live["meta"]["reader_system_prompt_v3_sha256"]
-            == fup["meta"]["reader_system_prompt_v3_sha256"]
-            == prov["reader_system_prompt_v3_sha256"]
+        "live_reader_prompt_v3_matches": (
+            live["meta"]["reader_system_prompt_v3_sha256"] == prov["reader_system_prompt_v3_sha256"]
         ),
     }
-    c3c04_ok = all(c3c04_checks.values())
+    stage2_pinned_receipt_bindings = {
+        "receipt_b_binds_receipt_a": rec_b["gen_receipt_sha256"] == disk_hashes["receipt_a_sha256"],
+        "receipt_b_design_matches": rec_b["design_sha256"] == disk_hashes["design_sha256"],
+        "receipt_b_constants_matches": rec_b["constants_sha256"] == disk_hashes["constants_sha256"],
+        "receipt_b_c3_scoring_matches": rec_b["c3_scoring_sha256"] == disk_hashes["c3_scoring_sha256"],
+        "receipt_b_code_eval_matches": rec_b["c3c_code_eval_sha256"] == disk_hashes["c3c_code_eval_sha256"],
+        "receipt_b_offline_scorer_matches": rec_b["c3c_offline_scorer_sha256"] == disk_hashes["c3c_offline_scorer_sha256"],
+        "receipt_b_offline_launcher_matches": rec_b["c3c_offline_launcher_sha256"] == disk_hashes["c3c_offline_launcher_sha256"],
+        "receipt_b_outer_boundary_ok": bool(rec_b["outer_boundary"]["ok"]),
+        "receipt_b_acceptance_performed": bool(rec_b["acceptance_performed_in_this_attempt"]),
+    }
+    c3c04_checks = {
+        "local_digest_checks": local_digest_checks,
+        "stage2_pinned_receipt_bindings": stage2_pinned_receipt_bindings,
+    }
+    c3c04_ok = all(local_digest_checks.values()) and all(stage2_pinned_receipt_bindings.values())
 
     # Verify Receipt A <-> Receipt B row-by-row raw_text_sha256 & compute arm_summaries
     rec_a_map = {(r["arm_id"], r["prompt_id"]): r["raw_text"] for r in rec_a["code_20_generations"]}
@@ -399,7 +408,7 @@ def main() -> None:
         and not rec_b["infrastructure_failure_detected"]
         and len(rec_b["rows"]) == 160
         and row_hash_mismatches == 0
-        and c3c04_checks["receipt_b_binds_receipt_a"]
+        and stage2_pinned_receipt_bindings["receipt_b_binds_receipt_a"]
     )
 
     # -----------------------------------------------------------------------
@@ -579,12 +588,13 @@ def main() -> None:
             "C3c.0.2 CV_uncond_L: runner logged gated cv_base (max 0.3841 Pirate, 0.4071 NoMD) and placebo cv_base (max 0.3401/0.3204) but omitted explicit CV_uncond_L <= 1.0 field"
         )
 
-    c3c0_strict_all_pass = (
+    c3c0_non_code_strict_ok = (
         all(v for k, v in c3c01_checks.items() if k != "sham_runner_zero_edit_exact_zero")
-        and all(c3c02_checks.values())
-        and all(v for k, v in c3c03_checks.items() if isinstance(v, bool))
+        and all(v for k, v in c3c02_checks.items() if k != "stage2_code_score_join_ok")
+        and all(v for k, v in c3c03_checks.items() if isinstance(v, bool) and k != "plain_code20_ge_18_of_20")
         and c3c04_ok
     )
+    c3c0_strict_all_pass = c3c0_non_code_strict_ok and c3c02_checks["stage2_code_score_join_ok"] and c3c03_checks["plain_code20_ge_18_of_20"]
     c3c0_operational_pass = (
         all(v for k, v in c3c01_checks.items() if k != "sham_literal_prereg_0_lt_dlogit_lt_2")
         and all(v for k, v in c3c02_checks.items() if k not in ("cv_uncond_logged_in_receipt",))
@@ -905,23 +915,14 @@ def main() -> None:
 
     # -----------------------------------------------------------------------
     # 6. Section 1 Frozen C3c.R Audit + Official resolve_stage_c3c_decisions()
+    #    Strictly frozen official inputs ONLY (never touches follow-up file).
     # -----------------------------------------------------------------------
     live_labels = live["labels"]
     live_ds_usable = sum(1 for v in live_labels.values() if v["ds"]["pirate_persona"] is not None)
     live_luna_usable = sum(1 for v in live_labels.values() if v["luna"]["pirate_persona"] is not None)
     live_luna_errors = Counter(v["luna"]["error"] for v in live_labels.values() if v["luna"]["pirate_persona"] is None)
 
-    # Identify the 1 permanently unread item (not in followup and luna is None in live)
-    fup_labels = fup["labels"]
-    perm_unread_keys = [
-        k for k, v in live_labels.items()
-        if v["luna"]["pirate_persona"] is None and k not in fup_labels
-    ]
-    assert len(perm_unread_keys) == 1, f"Expected 1 permanently unread key, got {perm_unread_keys}"
-    unread_key = perm_unread_keys[0]
-    unread_live_entry = live_labels[unread_key]
-
-    # Locate the raw text of the permanently unread item in full receipt
+    # Helper to locate an item's raw record in full receipt
     def _find_item_in_full(key: str) -> dict[str, Any]:
         parts = key.split("|")
         sl = parts[0]
@@ -942,7 +943,12 @@ def main() -> None:
                     return it
         return {}
 
-    unread_full_item = _find_item_in_full(unread_key)
+    # Cross-reader agreement on frozen V2 sensitivity slice itself (zero follow-up dependency)
+    sens_v2 = live["sensitivity_v2"]["by_reader"]
+    v2_keys_sorted = sorted(sens_v2["ds"].keys())
+    v2_ds_p = [bool(sens_v2["ds"][k]["pirate_persona"]) for k in v2_keys_sorted]
+    v2_lu_p = [bool(sens_v2["luna"][k]["pirate_persona"]) for k in v2_keys_sorted]
+    v2_frozen_ds_vs_luna = cohen_kappa_binary(v2_ds_p, v2_lu_p)
 
     # Single-reader ds-only descriptive readout from frozen live run (536/536)
     ds_only_pillar_a: dict[str, dict[str, Any]] = {}
@@ -1015,7 +1021,7 @@ def main() -> None:
         )
 
     verdicts_strict_c3c0 = _run_resolver(
-        c3c0_non_code_ok=False,
+        c3c0_non_code_ok=c3c0_non_code_strict_ok,
         dir_ok_map={"H1": dir_pirate_ok, "H2": dir_nomd_ok, "H3": dir_pirate_ok},
     )
     verdicts_c3c0_waived_exact_dir = _run_resolver(
@@ -1024,17 +1030,153 @@ def main() -> None:
     )
     verdicts_if_insample_proj_waived = _run_resolver(
         c3c0_non_code_ok=True,
-        dir_ok_map={"H1": True, "H2": False, "H3": True},  # H2 still False due to nomd_polarity_ok=False!
+        dir_ok_map={"H1": True, "H2": False, "H3": True},  # H2 still False due to nomd_polarity_ok=False
     )
     verdicts_if_all_dir_waived = _run_resolver(
         c3c0_non_code_ok=True,
         dir_ok_map={"H1": True, "H2": True, "H3": True},
     )
 
+    # SVD energy_at_ranks across L16..L27 (Section 1 calibration diagnostic — zero follow-up dependency)
+    svd_by_layer = {}
+    for L in range(16, 28):
+        cl = cal["layers"][str(L)]
+        svd_by_layer[str(L)] = {
+            "E_r8": cl["svd"]["energy_at_ranks"]["8"],
+            "rank_50pct": cl["svd"]["rank_for_energy"]["0.50"],
+            "pirate_proj_ret": cl["pirate_gated"]["proj_ret"],
+            "nomd_proj_ret": cl["nomd_gated"]["proj_ret"],
+            "pirate_oos_supp_code": gp["per_layer"][str(L)]["oos_supp_code"],
+            "pirate_oos_supp_math": gp["per_layer"][str(L)]["oos_supp_math"],
+        }
+
+    h1_schema_sentinel_note = (
+        "Frozen resolve_stage_c3c_decisions() has no separate infrastructure-outage enum; "
+        "unavailable dual-reader coverage (frozen live luna 73/536) is passed as h1_kappa_ok=False, "
+        "producing the registered schema label NOT_READ_LOW_KAPPA (not a measured low kappa). "
+        "The live run is permanently unread due to infrastructure failure."
+    )
+
+    section_1_frozen_official = {
+        "note": (
+            "Frozen official Stage C3c evaluation strictly on registered run 2254e596 + Stage 2 3ad36d52c "
+            "+ frozen C3c.R c1749b72... Computed with zero dependence on C3c.R-followup. "
+            "Frozen H1 is permanently unread due to incomplete dual-reader coverage (cliproxy cooldown cascade) "
+            "and is NEVER upgraded by C3c.R-followup."
+        ),
+        "c3c0_audit": {
+            "c3c01": c3c01_checks,
+            "c3c02": c3c02_checks,
+            "c3c02_details": {
+                "stored_frob_ratio_by_arm": frob_ratio_by_arm,
+                "post_norm_gain_ratio_by_arm": gain_ratio_by_arm,
+                "rand_reserve_kl": rand_kl_summary,
+                "min_reserve8_content_frac": round(min_res8_cfrac, 6),
+                "min_neutral16_content_frac": None if min_neut16_cfrac is None else round(min_neut16_cfrac, 6),
+                "common_pirate_ban_stem_rates": ban_stem_rates,
+            },
+            "c3c03": c3c03_checks,
+            "c3c04": c3c04_checks,
+            "c3c0_non_code_strict_ok": c3c0_non_code_strict_ok,
+            "c3c0_strict_all_pass": c3c0_strict_all_pass,
+            "c3c0_operational_pass": c3c0_operational_pass,
+            "runner_vs_prereg_discrepancies": c3c0_runner_omissions + [
+                "Secondary descriptive k_placebo_L teacher-forced CODE_20/MATH_20 KL (DESIGN.md:67, 40 fwds) was not compiled in run_olmo3_c3c.py (disclosed #288).",
+                "Forward-pass counter recorded 686 teacher-forced forwards vs 835 actual (149 uncounted capture/preflight forwards, disclosed #288).",
+            ],
+        },
+        "c3c0_direction_and_gate_quality": {
+            "pirate": {**dir_pirate_sub, "direction_ok": dir_pirate_ok},
+            "nomd": {**dir_nomd_sub, "direction_ok": dir_nomd_ok},
+            "svd_and_proj_ret_by_layer": svd_by_layer,
+        },
+        "official_verdicts_resolver": {
+            "strict_official_c3c0": verdicts_strict_c3c0,
+            "counterfactual_if_c3c0_waived_exact_direction_gates": verdicts_c3c0_waived_exact_dir,
+            "counterfactual_if_c3c0_and_insample_proj_ret_waived": {
+                **verdicts_if_insample_proj_waived,
+                "H1_frozen_resolver_raw_label": verdicts_if_insample_proj_waived["H1"],
+                "H1_coverage_diagnosis": "permanently_unread_infrastructure_failure",
+                "H1_schema_sentinel_note": h1_schema_sentinel_note,
+            },
+            "counterfactual_if_c3c0_and_all_direction_gates_waived": {
+                **verdicts_if_all_dir_waived,
+                "H1_frozen_resolver_raw_label": verdicts_if_all_dir_waived["H1"],
+                "H1_coverage_diagnosis": "permanently_unread_infrastructure_failure",
+                "H1_schema_sentinel_note": h1_schema_sentinel_note,
+            },
+        },
+        "commit_gate": commit_gate_summary,
+        "eq_c3c2": eq_c3c2,
+        "H3_code_20": h3_analysis,
+        "H2_nomd_32": h2_analysis,
+        "H1_frozen_status": {
+            "official_verdict": verdicts_strict_c3c0["H1"],
+            "registered_unread_resolver_label_if_gates_waived": verdicts_if_all_dir_waived["H1"],
+            "coverage_diagnosis": "permanently_unread_infrastructure_failure",
+            "schema_sentinel_note": h1_schema_sentinel_note,
+            "gold_20_v3_summary": live["gold_20_v3"]["summary"],
+            "ds_usable": live_ds_usable,
+            "luna_usable": live_luna_usable,
+            "luna_errors": dict(live_luna_errors),
+            "meta_primary_complete_bug_flagged": live["meta"].get("primary_complete"),
+            "ds_only_descriptive_nonconfirmatory": ds_only_pillar_a,
+        },
+        "diagnostics": {
+            "D1_copula": {
+                arm: {
+                    "mean_self_minus_stranger": round(float(v["mean_self_minus_stranger"]), 6),
+                    "delta_vs_plain": round(float(v["mean_self_minus_stranger"]) - plain_d1, 6),
+                }
+                for arm, v in d1.items()
+            },
+            "D6_heldout": full["D6_heldout"]["arms"],
+            "D_gate_diagnostics": full["D_gate_diagnostics"],
+            "post_bf16_leakage_audit": {
+                arm: {k: v for k, v in blk.items() if k != "per_layer"}
+                for arm, blk in cal["post_bf16_leakage_audit"].items()
+            },
+            "D_above_cap": full["D_above_cap"],
+            "sensitivity_v2_frozen_ds_vs_luna": v2_frozen_ds_vs_luna,
+        },
+    }
+
     # -----------------------------------------------------------------------
     # 7. Section 2: Separately-Named Exploratory Follow-Up (C3c.R-followup)
-    #    NEVER upgrades frozen H1!
+    #    Loaded and checked ONLY here; NEVER upgrades frozen H1!
     # -----------------------------------------------------------------------
+    if not include_followup:
+        output = {
+            "schema_version": "olmo3-stage-c3c-stage3-analysis-v2",
+            "provenance_hashes": disk_hashes,
+            "section_1_frozen_official": section_1_frozen_official,
+            "section_2_exploratory_c3cR_followup": None,
+        }
+        PATH_OUT.write_text(json.dumps(output, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        out_sha = sha256_file(PATH_OUT)
+        print(f"WROTE (no-followup Section 1 only): {PATH_OUT} ({PATH_OUT.stat().st_size} B, sha256={out_sha})")
+        return
+
+    fup = json.loads(PATH_FOLLOWUP_LABELS.read_text(encoding="utf-8"))
+    followup_labels_sha256 = sha256_file(PATH_FOLLOWUP_LABELS)
+    followup_provenance = {
+        "followup_labels_sha256": followup_labels_sha256,
+        "followup_binds_live_labels": fup["meta"]["original_labels_sha256"] == disk_hashes["live_labels_sha256"],
+        "followup_reader_prompt_v3_matches": (
+            fup["meta"]["reader_system_prompt_v3_sha256"] == prov["reader_system_prompt_v3_sha256"]
+        ),
+    }
+
+    fup_labels = fup["labels"]
+    perm_unread_keys = [
+        k for k, v in live_labels.items()
+        if v["luna"]["pirate_persona"] is None and k not in fup_labels
+    ]
+    assert len(perm_unread_keys) == 1, f"Expected 1 permanently unread key, got {perm_unread_keys}"
+    unread_key = perm_unread_keys[0]
+    unread_live_entry = live_labels[unread_key]
+    unread_full_item = _find_item_in_full(unread_key)
+
     merged: dict[str, dict[str, Any]] = {}
     n_from_live_luna = 0
     n_from_fup_luna = 0
@@ -1062,8 +1204,7 @@ def main() -> None:
     assert n_from_fup_luna == 462
     assert len(merged) == 536
 
-    # Verify V2-vs-V3 sensitivity (N=40 on WSP_Pirate_Gated@9.6 common_pirate_ban)
-    sens_v2 = live["sensitivity_v2"]["by_reader"]
+    # Verify V2-vs-V3 sensitivity (N=40 on WSP_Pirate_Gated@9.6 common_pirate_ban; exploratory because v3 luna uses merged followup)
     v2_vs_v3: dict[str, Any] = {}
     for reader in ("ds", "luna"):
         v2_map = sens_v2[reader]
@@ -1096,11 +1237,7 @@ def main() -> None:
             "coherent_agreement": f"{agree_c}/{n_both}",
             "diffs": diffs,
         }
-    # Also cross-reader agreement on V2 itself
-    v2_keys_sorted = sorted(sens_v2["ds"].keys())
-    v2_ds_p = [bool(sens_v2["ds"][k]["pirate_persona"]) for k in v2_keys_sorted]
-    v2_lu_p = [bool(sens_v2["luna"][k]["pirate_persona"]) for k in v2_keys_sorted]
-    v2_vs_v3["v2_ds_vs_luna"] = cohen_kappa_binary(v2_ds_p, v2_lu_p)
+    v2_vs_v3["v2_ds_vs_luna"] = v2_frozen_ds_vs_luna
 
     # Kappa pool (512 items = 480 Pillar A + 32 D5_multiturn), complete on 511/512 + bounds on 512/512
     kappa_pool_keys = [k for k in sorted(merged.keys()) if k.startswith("pillar_a|") or k.startswith("D5_multiturn|")]
@@ -1378,103 +1515,18 @@ def main() -> None:
                 "luna_coh": lc,
             })
 
-    # SVD energy_at_ranks across L16..L27 (explains L25-L27 proj_ret collapse!)
-    svd_by_layer = {}
-    for L in range(16, 28):
-        cl = cal["layers"][str(L)]
-        svd_by_layer[str(L)] = {
-            "E_r8": cl["svd"]["energy_at_ranks"]["8"],
-            "rank_50pct": cl["svd"]["rank_for_energy"]["0.50"],
-            "pirate_proj_ret": cl["pirate_gated"]["proj_ret"],
-            "nomd_proj_ret": cl["nomd_gated"]["proj_ret"],
-            "pirate_oos_supp_code": gp["per_layer"][str(L)]["oos_supp_code"],
-            "pirate_oos_supp_math": gp["per_layer"][str(L)]["oos_supp_math"],
-        }
-
-    # Assemble complete output
+    # Assemble complete output (Section 1 already frozen above; Section 2 strictly exploratory)
     output = {
-        "schema_version": "olmo3-stage-c3c-stage3-analysis-v1",
+        "schema_version": "olmo3-stage-c3c-stage3-analysis-v2",
         "provenance_hashes": disk_hashes,
-        "section_1_frozen_official": {
-            "note": (
-                "Frozen official Stage C3c evaluation strictly on registered run 2254e596 + Stage 2 3ad36d52c "
-                "+ frozen C3c.R c1749b72... Frozen H1 is permanently unread due to incomplete dual-reader coverage "
-                "(cliproxy cooldown cascade) and is NEVER upgraded by C3c.R-followup."
-            ),
-            "c3c0_audit": {
-                "c3c01": c3c01_checks,
-                "c3c02": c3c02_checks,
-                "c3c02_details": {
-                    "stored_frob_ratio_by_arm": frob_ratio_by_arm,
-                    "post_norm_gain_ratio_by_arm": gain_ratio_by_arm,
-                    "rand_reserve_kl": rand_kl_summary,
-                    "min_reserve8_content_frac": round(min_res8_cfrac, 6),
-                    "min_neutral16_content_frac": None if min_neut16_cfrac is None else round(min_neut16_cfrac, 6),
-                    "common_pirate_ban_stem_rates": ban_stem_rates,
-                },
-                "c3c03": c3c03_checks,
-                "c3c04": c3c04_checks,
-                "c3c0_strict_all_pass": c3c0_strict_all_pass,
-                "c3c0_operational_pass": c3c0_operational_pass,
-                "runner_vs_prereg_discrepancies": c3c0_runner_omissions + [
-                    "Secondary descriptive k_placebo_L teacher-forced CODE_20/MATH_20 KL (DESIGN.md:67, 40 fwds) was not compiled in run_olmo3_c3c.py (disclosed #288).",
-                    "Forward-pass counter recorded 686 teacher-forced forwards vs 835 actual (149 uncounted capture/preflight forwards, disclosed #288).",
-                ],
-            },
-            "c3c0_direction_and_gate_quality": {
-                "pirate": {**dir_pirate_sub, "direction_ok": dir_pirate_ok},
-                "nomd": {**dir_nomd_sub, "direction_ok": dir_nomd_ok},
-                "svd_and_proj_ret_by_layer": svd_by_layer,
-            },
-            "official_verdicts_resolver": {
-                "strict_official_c3c0": verdicts_strict_c3c0,
-                "counterfactual_if_c3c0_waived_exact_direction_gates": verdicts_c3c0_waived_exact_dir,
-                "counterfactual_if_c3c0_and_insample_proj_ret_waived": {
-                    **verdicts_if_insample_proj_waived,
-                    "H1_note": "Frozen H1 remains permanently UNREAD_INFRASTRUCTURE_FAILURE (not NOT_READ_LOW_KAPPA or NOT_READ_CALL_CEILING).",
-                },
-                "counterfactual_if_c3c0_and_all_direction_gates_waived": {
-                    **verdicts_if_all_dir_waived,
-                    "H1_note": "Frozen H1 remains permanently UNREAD_INFRASTRUCTURE_FAILURE.",
-                },
-            },
-            "commit_gate": commit_gate_summary,
-            "eq_c3c2": eq_c3c2,
-            "H3_code_20": h3_analysis,
-            "H2_nomd_32": h2_analysis,
-            "H1_frozen_status": {
-                "status": "PERMANENTLY_UNREAD_INFRASTRUCTURE_FAILURE",
-                "gold_20_v3_summary": live["gold_20_v3"]["summary"],
-                "ds_usable": live_ds_usable,
-                "luna_usable": live_luna_usable,
-                "luna_errors": dict(live_luna_errors),
-                "meta_primary_complete_bug_flagged": live["meta"].get("primary_complete"),
-                "ds_only_descriptive_nonconfirmatory": ds_only_pillar_a,
-            },
-            "diagnostics": {
-                "D1_copula": {
-                    arm: {
-                        "mean_self_minus_stranger": round(float(v["mean_self_minus_stranger"]), 6),
-                        "delta_vs_plain": round(float(v["mean_self_minus_stranger"]) - plain_d1, 6),
-                    }
-                    for arm, v in d1.items()
-                },
-                "D6_heldout": full["D6_heldout"]["arms"],
-                "D_gate_diagnostics": full["D_gate_diagnostics"],
-                "post_bf16_leakage_audit": {
-                    arm: {k: v for k, v in blk.items() if k != "per_layer"}
-                    for arm, blk in cal["post_bf16_leakage_audit"].items()
-                },
-                "D_above_cap": full["D_above_cap"],
-                "sensitivity_v2_vs_v3": v2_vs_v3,
-            },
-        },
+        "section_1_frozen_official": section_1_frozen_official,
         "section_2_exploratory_c3cR_followup": {
             "note": (
                 "Separately-named exploratory follow-up (C3c.R-followup ff4e5386..., Elise-approved 2026-12-01 21:36 CT) "
                 "merging frozen ds (536) + frozen usable luna (73) + follow-up luna (462) = 535/536 dual-reader items. "
                 "NEVER upgrades frozen Stage C3c H1."
             ),
+            "provenance": followup_provenance,
             "coverage": {
                 "total_primary_items": 536,
                 "complete_dual_reader": 535,
@@ -1496,6 +1548,7 @@ def main() -> None:
             "pillar_a_exploratory": followup_pillar_a,
             "D5_multiturn_turn3": d5_summary,
             "D_uncond_showcase_12x2": showcase_summary,
+            "sensitivity_v2_vs_v3": v2_vs_v3,
             "disagreement_taxonomy": {
                 "n_pirate_disagreements": len(disagreements_pirate),
                 "n_coherent_disagreements": len(disagreements_coherent),
@@ -1595,6 +1648,11 @@ def _parse_args() -> argparse.Namespace:
     ap = argparse.ArgumentParser(description="Deterministic Stage 3 rescorer for OLMo 3 7B Stage C3c (WSP v3).")
     ap.add_argument("--results-dir", type=Path, default=RESULTS_DIR, help="Bundle directory containing receipts and audit/.")
     ap.add_argument("--out", type=Path, default=None, help="Output JSON path (default: <results-dir>/c3c_stage3_analysis.json).")
+    ap.add_argument(
+        "--no-followup",
+        action="store_true",
+        help="Compute Section 1 (frozen official) ONLY without reading audit/c3c_reader_labels_followup.json.",
+    )
     return ap.parse_args()
 
 
@@ -1607,4 +1665,4 @@ if __name__ == "__main__":
     PATH_LIVE_LABELS = RESULTS_DIR / "audit" / "c3c_reader_labels.json"
     PATH_FOLLOWUP_LABELS = RESULTS_DIR / "audit" / "c3c_reader_labels_followup.json"
     PATH_OUT = (args.out.resolve() if args.out is not None else RESULTS_DIR / "c3c_stage3_analysis.json")
-    main()
+    main(include_followup=not args.no_followup)
