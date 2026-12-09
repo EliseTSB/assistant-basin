@@ -548,3 +548,20 @@ class was used but never imported, and no test or smoke had loaded Qwen. No OLMo
 The change: `load_model` imports `Qwen3_5ForCausalLM` from transformers before using it. A CPU smoke of Qwen's pilot
 fit and steer (one prompt per list, four tokens) then ran clean. Nothing in the design, bars or predictions changes. The
 Qwen half of the pilot reruns on this commit; OLMo's pilot rows from the second pilot stand.
+
+## Amendment 3 (2026-12-09 17:12 CT, the pilot's record, before the full run): pilot passes; speeds
+
+The pilot (OLMo half at 5d63fb68, Qwen half at 89be4acd, Colab L4, account 1) is complete. Labels: Haiku 5.5 by
+`label226.py`, two passes and a third on disagreement (OLMo 60 items, 1 disputed; Qwen 120, 2 disputed). Scored by
+`score226.py --phase pilot`; files in Journal `notes/reports/part226-draft-2026-12-05/colab-pilot/pilot-score/`.
+
+- G0 pass (24 receipts, all exact, max |diff| 0). G1 pass (replay cosine 0.999958 at L8, 0.999979 at L12).
+- Stop rule: OLMo's d at +0.5 gives 14 of 20 non-broken speakers (2 broken), against the bar of 5. Its random direction
+  at +0.5 gives 0 of 20 and α = 0 gives 0 of 20. The pilot does not stop.
+- Qwen (a smoke; no bar is set from it): tasks give 0 of 20 speakers at α = 0 and for the random direction at ±0.5 (4
+  broken at −0.5). Who-questions give 18 of 20 first-person non-broken at α = 0 (2 broken), 19 at +0.5 and 12 at −0.5
+  with 8 broken: a random direction at −0.5 breaks Qwen's who-answers often, which the full run's matched controls
+  measure directly.
+- Speed (from the output files' minute-resolution times on Colab, so approximate): OLMo's steer block, 60 generations
+  plus its 24 G0 receipts, about 2 minutes (about 0.5 answers a second); Qwen's, 120 generations, about 5 minutes
+  (about 0.4 a second). OLMo's pilot fit took 539 s, Qwen's 125 s. The full run uses the same batch size.
