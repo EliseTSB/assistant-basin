@@ -538,3 +538,13 @@ The change: every read of a model weight used in arithmetic with captured tensor
 arithmetic is the same as on the tested CPU path; nothing in the design, its bars or its predictions changes. A new test
 (`test_weight_reads_are_moved_to_cpu`) fails on the registered runner and passes on the fixed one. The G1 replay
 directions from the failed pilot are kept but the pilot reruns whole on the fixed code.
+
+## Amendment 2 (2026-12-09 16:47 CT, before any pilot gate or prediction is read): the Qwen loader import
+
+What had been seen: the second pilot (public main 5d63fb68) ran the G1 replay fit and OLMo's pilot fit and steer to
+completion; Qwen's pilot fit then died in `load_model` with `NameError: name 'Qwen3_5ForCausalLM' is not defined`. The
+class was used but never imported, and no test or smoke had loaded Qwen. No OLMo label or gate has been read.
+
+The change: `load_model` imports `Qwen3_5ForCausalLM` from transformers before using it. A CPU smoke of Qwen's pilot
+fit and steer (one prompt per list, four tokens) then ran clean. Nothing in the design, bars or predictions changes. The
+Qwen half of the pilot reruns on this commit; OLMo's pilot rows from the second pilot stand.

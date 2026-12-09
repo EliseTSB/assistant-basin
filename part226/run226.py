@@ -316,6 +316,7 @@ def load_model(name: str, device: str = "cpu"):
     spec = model_spec(name)
     snapshot = resolvable_snapshot(spec)
     if spec["loader"] == "qwen":
+        from transformers import Qwen3_5ForCausalLM  # Amendment 2: was never imported
         config = AutoConfig.from_pretrained(snapshot, local_files_only=True)
         model = Qwen3_5ForCausalLM.from_pretrained(
             snapshot, config=config.text_config, dtype=torch.float32,
