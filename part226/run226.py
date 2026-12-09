@@ -510,8 +510,8 @@ def head_writes(cap: dict, model, layer: int, d, subtract_z=None) -> torch.Tenso
     dims = model_dims(model)
     nh, hd = dims["heads"], dims["head_dim"]
     module = model.model.layers[layer]
-    gamma = module.post_attention_layernorm.weight.detach().float()
-    wo = module.self_attn.o_proj.weight.detach().float()
+    gamma = module.post_attention_layernorm.weight.detach().float().cpu()
+    wo = module.self_attn.o_proj.weight.detach().float().cpu()
     eps = float(module.post_attention_layernorm.variance_epsilon)
     z = cap["z"][layer]
     raw = cap["raw_a"][layer]
@@ -526,8 +526,8 @@ def head_writes(cap: dict, model, layer: int, d, subtract_z=None) -> torch.Tenso
 def unit_writes(cap: dict, model, layer: int, d, subtract_act=None) -> torch.Tensor:
     """Per-MLP-unit realized writes onto unit d at one layer: [P, intermediate] (DECOMP.md's c_u)."""
     module = model.model.layers[layer]
-    gamma = module.post_feedforward_layernorm.weight.detach().float()
-    wd = module.mlp.down_proj.weight.detach().float()
+    gamma = module.post_feedforward_layernorm.weight.detach().float().cpu()
+    wd = module.mlp.down_proj.weight.detach().float().cpu()
     eps = float(module.post_feedforward_layernorm.variance_epsilon)
     act = cap["act"][layer]
     raw = cap["raw_m"][layer]
@@ -988,10 +988,10 @@ def head_unit_tables(cache, model, dirs, bands, readouts) -> dict:
             tables["enc_unit_abs_mean"][layer] = enc_abs.contiguous()
         module = modules[layer]
         if hasattr(module, "self_attn") and hasattr(module.self_attn, "o_proj"):
-            gamma_a = module.post_attention_layernorm.weight.detach().float()
-            wo = module.self_attn.o_proj.weight.detach().float()
-            gamma_m = module.post_feedforward_layernorm.weight.detach().float()
-            wd = module.mlp.down_proj.weight.detach().float()
+            gamma_a = module.post_attention_layernorm.weight.detach().float().cpu()
+            wo = module.self_attn.o_proj.weight.detach().float().cpu()
+            gamma_m = module.post_feedforward_layernorm.weight.detach().float().cpu()
+            wd = module.mlp.down_proj.weight.detach().float().cpu()
             for readout in readouts:
                 if readout not in dirs["layer_dirs"]:
                     continue
@@ -1860,7 +1860,7 @@ def descriptive_rankings(model, tok, prompts, dirs, name: str, *, cache, steer_l
     tokens = tok.encode(" I", add_special_tokens=False)
     if not tokens:
         return {"note": "the tokenizer has no ' I' token"}
-    wu = model.lm_head.weight.detach().float()[int(tokens[0])]
+    wu = model.lm_head.weight.detach().float().cpu()[int(tokens[0])]
     results = {}
     for label, vectors in (("d_readout", {layer: torch.as_tensor(dirs["layer_dirs"][readout_layer],
                                                                 dtype=torch.float32) for layer in band}),

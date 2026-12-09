@@ -2183,3 +2183,12 @@ def test_fold_alden2_g0_pilot_cli_path(tmp_path):
     assert json.loads(report.read_text())["gates"]["G0"]["verdict"] == "pass"
     assert score226.main(common) in (0, 2)
     assert json.loads(report.read_text())["gates"]["G0"]["verdict"] == "not read"
+
+
+def test_weight_reads_are_moved_to_cpu():
+    """Pilot 2026-12-09 (Colab L4) died in head_unit_tables: weights on cuda met CPU captures and directions.
+    Every read of a model weight used in arithmetic with captured (CPU) tensors must end in .cpu()."""
+    import re
+    src = (Path(__file__).resolve().parent / "run226.py").read_text()
+    bad = [m.group(0) for m in re.finditer(r"\.weight\.detach\(\)\.float\(\)(?!\.cpu\(\))", src)]
+    assert not bad, bad

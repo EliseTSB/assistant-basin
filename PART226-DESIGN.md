@@ -523,3 +523,18 @@ clarifications he asked for at freeze are in the text above (baseline broken cei
 insufficient pairs unread; the expected-direction bootstrap rule for 226.6 and G4).
 
 Vesper's 3-way head split (L8H2 slot-only; L7H2 + L8H13 self-only; L8H3, L7H5, L11H3 both) stays out of Part 226 by her choice (council #22): cited as an exploratory companion, with a separate powered follow-up if wanted. She agreed (#22) that her WSP v4b persona lock publishes as mechanism and negative controls only; it belongs in the private repo.
+
+## Amendment 1 (2026-12-09 16:16 CT, before any prediction or pilot gate is read): a device fix in the runner
+
+What had been seen: the first pilot (Colab L4, launcher `colab-pilot/launch_p226p.py` at public main 1fdaf66e) ran the
+G1 replay fit to completion (`dirs-replay-olmo.pt`), then the OLMo pilot fit died in `head_unit_tables`
+(`RuntimeError: Expected all tensors to be on the same device ... cuda:0 ... cpu`). Model weights were read on the GPU
+while the captures (moved to the CPU at capture time) and the saved directions live on the CPU. The suite runs only on
+the CPU, where both sides share a device, so it could not see this. No steer arm ran, no answer was labelled, and no gate
+or prediction value has been computed or read.
+
+The change: every read of a model weight used in arithmetic with captured tensors now ends in `.cpu()` (eight reads in
+`head_writes`, `unit_writes` and `head_unit_tables`, plus the `W_U[" I"]` row in `descriptive_rankings`). The
+arithmetic is the same as on the tested CPU path; nothing in the design, its bars or its predictions changes. A new test
+(`test_weight_reads_are_moved_to_cpu`) fails on the registered runner and passes on the fixed one. The G1 replay
+directions from the failed pilot are kept but the pilot reruns whole on the fixed code.
