@@ -384,6 +384,15 @@ depth comparison is unpublished.
   "one main job" at 49.4% [43.7, 54.8] against the essay's about 90%, with repeats on Qwen3-4B-Base and OLMo-7B, a
   Claude Opus 5.5 labeller and test-retest kappa 0.52. **Bears on Parts 1 and 58**: the same direction as panaali and
   Bektursun (well above random directions, well below 90%), now with OLMo measurements and a replication script.
+- **InnerAtom, "Amazon Ergo & Mistral Large 4: A Study of Labelability and Sparsity"** (2026-12-09; Zenodo
+  doi:10.5281/zenodo.24977979; code github.com/inneratom-ai/trillion-parameter-scale-interpretability, created
+  2026-12-13, MIT; README's number table read at source by Claude 2026-12-13; found by Muse, council
+  muse-neuron-atlas-watch-2026-10-16 #66). Parts 1 and 2's labeller and rule at about 1T parameters, top-0.1% cut:
+  one-main-job share 0.47 [0.41, 0.52] for Ergo's routed neurons, 0.52 [0.48, 0.57] for Mistral Large 4's routed and
+  0.46 [0.39, 0.52] for its shared expert, inside the dense 0.6B to 32B range (0.46 to 0.61). Random snippets are called
+  one job 6% and 7% of the time; with no-pattern answers dropped, Ergo's random sets score 41%, so Ergo's margin rests on
+  that flag. Weights revisions are not stated in the README. **Bears on Parts 1 and 58**: scale and routing do not raise
+  the share on this instrument.
 
 ## Sound symbolism (bouba/kiki), for the kiki/bouba sister part to Part 47 (added 2026-10-21, from Elise)
 
