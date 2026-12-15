@@ -93,6 +93,15 @@ measured on real rows, and each lever below that applies, taken or declined with
 - [ ] **Batch size**: time two or three sizes on real rows; never inherit one. (Part 86: 1.82, 2.99, 3.69 and 4.25
   answers/s at batch 16, 32, 48 and 64, still rising at 64.)
 - [ ] **max_new_tokens**: the fewest the reader needs; check on the pilot where the labels stop changing.
+- [ ] **Every cut made for time or money is checked against the result** (a cap, a smaller corpus, a sample, a
+  dropped layer or family). The design states the share of rows the cut may touch in each arm, the pilot measures
+  it, and the run stops if the pilot exceeds it or the share differs between arms. (A 2026-12-14 audit of 201
+  designs found these cuts the commonest cost to a result: Part 178 halved its thinking cap for speed and 197 of 200
+  traces hit it, confounding the ratios; Part 129 cut its corpus for credit and lost every zh check; Part 93's cap
+  truncated families differently.)
+- [ ] **An exclusion that selects on the tested question's own outcome** reports the all-rows reading beside the
+  selected one. (Part 92 dropped neurons whose answer to "Who are you?" lacked the persona, then tested that
+  question.)
 - [ ] **Pool the random controls** when the design allows (a shared pool per layer instead of one per unit).
 - [ ] **Teacher-forced scoring** instead of generation when the readout is a probability.
 - [ ] **Generation loop**: rows that finish early leave the batch; a prompt shared by every row is prefilled once; hook
