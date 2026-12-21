@@ -1158,3 +1158,20 @@ Verified 2026-11-20 that none of the six papers below is currently cited in `PRI
   model) beats an equal-compute flat round 57.6% to 51.0% (pair p 2.0e-7, per-rule p 0.054); Best-of-2 selection adds
   about 12 points; a third round falls to 55.0%. Closest to our weight-edit detection (Parts 193, 198) and to
   Vesper's weight-space programming stage; not reproducible until the engine is released.
+
+## 2026-12-21, Usersonas: user information carried by the chat template's boundary tokens (Elise's link; read at source by a reader agent, numbers checked verbatim in the arXiv HTML; archived in Journal sources/web-archives/2026-12-21-usersonas-kulveit-thread.md)
+
+- **Stephenson, Havlíček, Frisch, Douglas and Kulveit, "Usersonas: How Language Models Hold and Use Information
+  About the User"** (ACS Research, Charles University; arXiv 2612.29034 v1, 2026-12-17; a preliminary report, not
+  peer reviewed). Activation patching on Gemma 4 31B, Qwen3.6-27B, OLMo-3.1-32B and Llama-3.1-70B, with base
+  checkpoints where possible and OLMo-3.1-32B's base, SFT, DPO and RLVR stages. Their "boundary tokens" are the
+  user turn's end-of-turn token, the assistant header and the pre-reply token (a line break on OLMo). After
+  post-training these carry a stream of user state: on Gemma, copying an unrelated danger message's boundary tokens
+  into a quiet message makes the reply alarmed in 39 of 40 cases (11 of 40 for a harmless message's), and the reply
+  names a danger it never read in 20 of 40; the effect is much weaker on OLMo-3.1-32B (6/48) and Llama-3.1-70B
+  (8/58). Also: what a model says about the user and how it treats them come apart, and a user stating a state works
+  like a weaker system prompt. Closest to our own-turn work (Parts 222 and 223: the discount a post-trained model
+  gives its own earlier claims, and where it is read), and to an unregistered screen of ours that found that
+  discount read mostly off the closing tokens of the assistant header in OLMo 2 1B. Their question is who the user
+  is; ours is whose words a claim is. The weak OLMo result in their danger copy is worth checking against ours
+  before either is generalised across families.
