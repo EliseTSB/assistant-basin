@@ -1593,7 +1593,11 @@ def test_fold_alden1_a_missing_broken_flag_is_not_a_non_broken_row(green):
 
 
 def test_fold_alden1_g3_cell_key_carries_the_map(green):
-    """Point 3: 20% disagreement on map (a) must not be diluted by clean maps (b)/(c)."""
+    """Point 3: 20% disagreement on map (a) must not be diluted by clean maps (b)/(c).
+
+    Amendment 4 moved the veto from the gate to the cells: the gate still passes on its pooled bars,
+    map (a) alone is the cell named unread, and 226.10 — which uses it as its treatment — is the
+    prediction that goes unread rather than every behavioural prediction."""
     def mutate(bundle):
         map_a = _matching(bundle["rows"], model="olmo", arm="transport", direction="T(d)",
                           alpha=0.5, map="a")
@@ -1602,7 +1606,12 @@ def test_fold_alden1_g3_cell_key_carries_the_map(green):
         for row in map_a[:12]:                 # 12 of 60 = 20% on map (a) alone
             row["label_pass1"] = not row["label_pass2"]
     scored = _score(green, mutate)
-    assert scored["gates"]["G3"]["verdict"] != "pass", scored["gates"]["G3"]["detail"]
+    gate = scored["gates"]["G3"]
+    assert gate["verdict"] == "pass", gate["detail"]
+    assert gate["numbers"]["cells_ok"] is False, gate["detail"]
+    map_a_key = str(("olmo", "transport", "T(d)", 0.5, "steer_tasks", "a"))
+    assert gate["numbers"]["unread_cells"] == [map_a_key], gate["numbers"]["unread_cells"]
+    assert map_a_key in gate["detail"], gate["detail"]
     assert _verdicts(scored)["226.10"] == "not read", scored["by_id"]["226.10"]["detail"]
 
 
@@ -1960,6 +1969,173 @@ def test_fold_alden3_g3_the_exact_frozen_set_in_shuffled_order_passes():
     assert gate["numbers"]["frozen_stratified_rows"] == 6
     assert gate["numbers"]["frozen_enriched_rows"] == 20
     assert gate["numbers"]["freeze_sha256"] == _g3_freeze(rows)["sha256"]
+
+
+# --- Amendment 4 (2026-12-10, Alden #92): G3's per-cell rule, not an all-cells veto -------------------
+#
+# The pre-change gate ended with `passed = cells_ok and main_ok and broken_ok`, so one cell over 15%
+# left the whole gate "not read" and every behavioural prediction with it -- including predictions
+# that never use that cell.  Amendment 4 keeps the frozen panels and both pooled bars as the gate's
+# evidence and moves the >15% rule to `g3_cell_ok`, so only a contrast that actually uses the unread
+# cell is not read.  These fixtures show both sides: exact panels and passing pooled bars, one clean
+# cell readable, one >15% cell blocking a contrast that uses it as treatment, baseline and control,
+# and the pooled-bar and panel refusals still standing.
+
+def _g3_verdict_before_amendment4(gate):
+    """The pre-Amendment-4 all-cells veto, recomputed from the numbers the gate still reports.
+
+    The old gate's last two lines were `cells_ok = all(entry["readable"] ...)` and
+    `passed = cells_ok and main_ok and broken_ok`.  Recomputing that exact expression from the new
+    gate's own `cells_ok`, `main_ok` and `broken_ok` gives the verdict the pre-change scorer
+    returned, so the new fixture can be shown to fail it while passing now -- without keeping a
+    second copy of the old scorer."""
+    numbers = gate.get("numbers") or {}
+    return ("pass" if numbers.get("cells_ok") and numbers.get("main_ok")
+            and numbers.get("broken_ok") else "not read")
+
+
+def _make_cell_unread(rows, fields, disagreements, *, flag="label"):
+    """Flip one Haiku pass on `disagreements` rows of the cell named by `fields`.
+
+    The adjudicated two-pass label, the broken flag and therefore the pooled second-reader panels and
+    the frozen membership are untouched: only that cell's pass disagreement changes."""
+    cell_rows = _matching(rows, **fields)
+    assert len(cell_rows) > disagreements, (fields, len(cell_rows))
+    for row in cell_rows[:disagreements]:
+        row[f"{flag}_pass1"] = not row[f"{flag}_pass2"]
+
+
+def test_amendment4_g3_gate_passes_with_a_named_unread_cell_where_it_used_to_veto(green):
+    """Alden #92's fixture: exact frozen panels and passing pooled bars leave G3 passing with one
+    clean cell readable and one >15% cell named unread; the pre-change all-cells veto read the same
+    fixture as "not read"."""
+    rows = copy.deepcopy(green["rows"])
+    bad = {"model": "olmo", "arm": "executor", "direction": "executor-top10", "alpha": 0.5,
+           "list": "steer_tasks"}
+    _make_cell_unread(rows, bad, 10)                     # 10 of 60 = 16.7% main-label disagreement
+    votes = _deepseek_panels(rows)
+    freeze = _g3_freeze(rows)
+    assert score226.g3_document_problems(rows, freeze) == [], "the frozen panels are exact"
+    gate = score226.gate_g3(rows, votes, freeze)
+
+    bad_key = str(("olmo", "executor", "executor-top10", 0.5, "steer_tasks", None))
+    assert gate["verdict"] == "pass", gate["detail"]
+    assert gate["numbers"]["main_ok"] is True and gate["numbers"]["broken_ok"] is True
+    assert gate["numbers"]["cells_ok"] is False
+    assert gate["numbers"]["unread_cells"] == [bad_key], gate["numbers"]["unread_cells"]
+    assert bad_key in gate["detail"], gate["detail"]
+    assert score226.g3_cell_ok(gate, "olmo", "executor", "executor-top10", 0.5,
+                               "steer_tasks") is False
+    assert score226.g3_cell_ok(gate, "olmo", "steer", "d", -0.5, "who_questions") is True
+    # The same evidence under the old `cells_ok and main_ok and broken_ok` rule is "not read".
+    assert _g3_verdict_before_amendment4(gate) == "not read"
+
+    # End to end: the contrast that uses it as its treatment is not read; a clean contrast still is.
+    scored = _score(green, lambda bundle: _make_cell_unread(bundle["rows"], bad, 10))
+    assert scored["gates"]["G3"]["verdict"] == "pass", scored["gates"]["G3"]["detail"]
+    assert _verdicts(scored)["226.8"] == "not read", scored["by_id"]["226.8"]["detail"]
+    assert "unreadable" in scored["by_id"]["226.8"]["detail"], scored["by_id"]["226.8"]["detail"]
+    assert _verdicts(scored)["226.1"] == "pass", scored["by_id"]["226.1"]["detail"]
+
+
+def test_amendment4_an_unread_treatment_cell_blocks_only_the_contrast_that_uses_it(green):
+    """The >15% cell as a treatment: 226.8's clamp cell goes unread, 226.1's clean contrast does not."""
+    bad = {"model": "olmo", "arm": "executor", "direction": "executor-top10", "alpha": 0.5,
+           "list": "steer_tasks"}
+    scored = _score(green, lambda bundle: _make_cell_unread(bundle["rows"], bad, 10))
+    gate = scored["gates"]["G3"]
+    assert gate["verdict"] == "pass", gate["detail"]
+    assert str(("olmo", "executor", "executor-top10", 0.5, "steer_tasks", None)) \
+        in gate["numbers"]["unread_cells"], gate["numbers"]["unread_cells"]
+    assert _verdicts(scored)["226.8"] == "not read", scored["by_id"]["226.8"]["detail"]
+    assert _verdicts(scored)["226.1"] == "pass", scored["by_id"]["226.1"]["detail"]
+
+
+def test_amendment4_an_unread_baseline_cell_blocks_the_contrast(green):
+    """The >15% cell as a baseline: 226.2 and 226.7 go unread; 226.1's clean contrast still reads.
+    This fixture uses broken-flag pass disagreement, the criterion the full run's one over-cell hit."""
+    base = {"model": "olmo", "arm": "steer", "direction": None, "alpha": 0.0,
+            "list": "who_questions"}
+    scored = _score(green, lambda bundle: _make_cell_unread(bundle["rows"], base, 5, flag="broken"))
+    gate = scored["gates"]["G3"]
+    assert gate["verdict"] == "pass", gate["detail"]
+    assert str(("olmo", "steer", None, 0.0, "who_questions", None)) \
+        in gate["numbers"]["unread_cells"], gate["numbers"]["unread_cells"]
+    assert score226.g3_cell_ok(gate, "olmo", "steer", None, 0.0, "who_questions") is False
+    assert _verdicts(scored)["226.2"] == "not read", scored["by_id"]["226.2"]["detail"]
+    assert "baseline" in scored["by_id"]["226.2"]["detail"], scored["by_id"]["226.2"]["detail"]
+    assert _verdicts(scored)["226.7"] == "not read", scored["by_id"]["226.7"]["detail"]
+    assert _verdicts(scored)["226.1"] == "pass", scored["by_id"]["226.1"]["detail"]
+
+
+def test_amendment4_an_unread_control_cell_blocks_the_contrast(green):
+    """The >15% cell as a control: 226.1 goes unread ("control broke"); 226.2's clean contrast reads."""
+    control = {"model": "olmo", "arm": "steer", "direction": "register", "alpha": 0.5,
+               "list": "steer_tasks"}
+    scored = _score(green, lambda bundle: _make_cell_unread(bundle["rows"], control, 10))
+    gate = scored["gates"]["G3"]
+    assert gate["verdict"] == "pass", gate["detail"]
+    assert str(("olmo", "steer", "register", 0.5, "steer_tasks", None)) \
+        in gate["numbers"]["unread_cells"], gate["numbers"]["unread_cells"]
+    assert _verdicts(scored)["226.1"] == "not read", scored["by_id"]["226.1"]["detail"]
+    assert "control broke" in scored["by_id"]["226.1"]["detail"], scored["by_id"]["226.1"]["detail"]
+    assert _verdicts(scored)["226.2"] == "pass", scored["by_id"]["226.2"]["detail"]
+
+
+def test_amendment4_every_behavioural_path_checks_the_cells_it_uses(green):
+    """Audit of the prediction paths: with the gate passing on its pooled bars and every G3 cell over
+    15%, each behavioural prediction must still be "not read".  A path that read only G3's overall
+    verdict would return a verdict here.  The projection-only paths (226.6, 226.V2b) and the
+    decomposition/transport paths read no Haiku label, so G3's cells do not govern them."""
+    def mutate(bundle):
+        for row in bundle["rows"]:
+            if row.get("label_pass1") is not None and row.get("label_pass2") is not None:
+                row["label_pass1"] = not row["label_pass2"]
+    scored = _score(green, mutate)
+    gate = scored["gates"]["G3"]
+    assert gate["verdict"] == "pass", gate["detail"]
+    assert gate["numbers"]["cells_ok"] is False
+    assert gate["numbers"]["unread_cells"], "the fixture must actually unread cells"
+    for ident in ("226.1", "226.2", "226.3", "226.4", "226.7", "226.8", "226.10", "226.V1",
+                  "226.V2a"):
+        assert _verdicts(scored)[ident] == "not read", (ident, scored["by_id"][ident]["detail"])
+    assert _verdicts(scored)["226.5"] == "pass", scored["by_id"]["226.5"]["detail"]
+    assert _verdicts(scored)["226.6"] == "pass", scored["by_id"]["226.6"]["detail"]
+    assert _verdicts(scored)["226.9"] == "pass", scored["by_id"]["226.9"]["detail"]
+    assert _verdicts(scored)["226.V2b"] == "pass", scored["by_id"]["226.V2b"]["detail"]
+    assert _verdicts(scored)["226.V3"] == "pass", scored["by_id"]["226.V3"]["detail"]
+
+
+def test_amendment4_pooled_kappa_failure_still_leaves_g3_unread(green):
+    """Retained refusal: exact panels and every cell readable do not rescue a pooled kappa below 0.6."""
+    rows = copy.deepcopy(green["rows"])
+    votes = _deepseek_panels(rows)
+    for vote in votes:
+        if vote["panel"] == "stratified":
+            vote["label"] = not vote["label"]
+    gate = score226.gate_g3(rows, votes, _g3_freeze(rows))
+    assert gate["numbers"]["cells_ok"] is True, "the refusal is the pooled bar, not a cell"
+    assert gate["numbers"]["main_ok"] is False
+    assert gate["verdict"] == "not read", gate["detail"]
+    assert "kappa" in gate["detail"], gate["detail"]
+    scored = _score(green, deepseek=votes)
+    assert _verdicts(scored)["226.1"] == "not read", scored["by_id"]["226.1"]["detail"]
+    assert "G3 not read" in scored["by_id"]["226.1"]["detail"], scored["by_id"]["226.1"]["detail"]
+
+
+def test_amendment4_broken_flag_pooled_bar_failure_still_leaves_g3_unread(green):
+    """Retained refusal: the enriched panel's two 80% agreements still gate G3 on their own."""
+    rows = copy.deepcopy(green["rows"])
+    votes = _deepseek_panels(rows)
+    for vote in votes:
+        if vote["panel"] == "enriched":
+            vote["broken"] = not vote["broken"]
+    gate = score226.gate_g3(rows, votes, _g3_freeze(rows))
+    assert gate["numbers"]["cells_ok"] is True
+    assert gate["numbers"]["main_ok"] is True
+    assert gate["numbers"]["broken_ok"] is False
+    assert gate["verdict"] == "not read", gate["detail"]
+    assert "positive agreement" in gate["detail"], gate["detail"]
 
 
 def _g3_labels_for(rows):

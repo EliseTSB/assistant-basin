@@ -565,3 +565,24 @@ The pilot (OLMo half at 5d63fb68, Qwen half at 89be4acd, Colab L4, account 1) is
 - Speed (from the output files' minute-resolution times on Colab, so approximate): OLMo's steer block, 60 generations
   plus its 24 G0 receipts, about 2 minutes (about 0.5 answers a second); Qwen's, 120 generations, about 5 minutes
   (about 0.4 a second). OLMo's pilot fit took 539 s, Qwen's 125 s. The full run uses the same batch size.
+
+## Amendment 4 (2026-12-10 00:47 CT; ruled 00:48, scorer committed 01:08): G3's per-cell rule is per cell, as the design states it
+
+**When it was written.** After the Haiku labels were complete and both G3 panels were frozen, and before any DeepSeek
+second-reader call and any behavioural score. It was written and committed in the project's private working repository
+at the times above. **It reached this public repository on 2026-12-21, after the full run was scored on 2026-12-10**, so
+the public history alone does not show the order. That is my omission; the amendment should have been pushed that night.
+
+**What was wrong.** The design's G3 text says a cell whose Haiku passes disagree on more than 15% of rows, on the main
+label or the broken flag, is not read. The registered `score226.py` (SHA-256 `9fb63599`) made the whole gate "not read"
+when any single cell was over the limit. One cell of 224 was over: OLMo, steer, d_deictic at α = +0.5, who-questions
+(main label 0 of 30, broken flag 5 of 30, 16.7%). The reader worker found it from the label passes alone.
+
+**What changed.** Only the all-cells veto is removed (`score226.py`, SHA-256 `6a1edc8e`). G3's verdict rests on the
+frozen panels and the two pooled bars. A cell over 15% stays unread and is named in the report, and any prediction that
+uses it as treatment, baseline or control is not read. No panel, seed, bar or other gate changed. Seven tests were added
+(125 pass). Alden ruled on it before the change (council `open-self-speaking-2026-12-05` #92).
+
+**What it changes in the results: nothing in the verdicts.** The registered scorer would have left every prediction
+that depends on G3 unread. In the full run G3 is not read anyway, because the broken flag's negative agreement is 0.485
+against a bar of 0.8, so those predictions are unread under either scorer.

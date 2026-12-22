@@ -23,7 +23,8 @@ Inputs (all optional; a missing input makes only the predictions that need it "n
     --g5-rows       the screen's rows-steer.jsonl (its stored Instruct d +0.5 rows)
 
 Reading rules implemented: Haiku majority labels; a cell whose passes disagree on > 15% (main or broken) is not
-read; cells failing G3 are not read; a random or matched control that meets a treatment bar makes the prediction
+read, though it no longer vetoes G3's pooled verdict (Amendment 4: any prediction using that cell as its treatment,
+baseline or a control is not read); a random or matched control that meets a treatment bar makes the prediction
 fail; broken answers never count as speakers or first person; toward predictions keep broken answers in the
 denominator; every first-person rate is on non-broken answers and paired across the two cells; a treatment must
 drop with McNemar one-sided p < 0.05 against its own baseline; a baseline opportunity below 70% or a paired set
@@ -417,7 +418,13 @@ def gate_g3(rows: list[dict], deepseek: list[dict], freeze: dict | None = None) 
     requires each panel's vote keys to be exactly the frozen set: a missing, extra or substituted key
     -- even a same-count, correctly bound one -- leaves G3 unread, naming it.  Vote file order does not
     matter.  A missing, stale, duplicated or short panel is likewise missing evidence, never a pass
-    (Alden #85 point 1, #87)."""
+    (Alden #85 point 1, #87).
+
+    Amendment 4 (Alden #92): the per-cell >15% rule no longer vetoes the whole gate.  The gate's
+    verdict is the two pooled bars (plus the frozen-panel evidence above); a cell over 15% is still
+    computed, marked unread, and named in the numbers and detail, and `g3_cell_ok` leaves it unread
+    for every prediction that uses it as treatment, baseline or control.  The design's own G3 text
+    ("a cell ... is not read") is per cell; the all-cells veto was the code's departure from it."""
     cells = {}
     # One row per row key, exactly the population the sampler freezes: a rerun's duplicate row is not
     # a second cell observation, and the coverage rule must count the same rows the sampler sampled.
@@ -440,9 +447,14 @@ def gate_g3(rows: list[dict], deepseek: list[dict], freeze: dict | None = None) 
                                         if entry["both_broken"] else 0.0)
         entry["readable"] = (entry["main_disagreement"] <= DISAGREEMENT_MAX
                              and entry["broken_disagreement"] <= DISAGREEMENT_MAX)
+    # Per-cell readability is reported even when the gate passes (Amendment 4): `cells_ok` no longer
+    # votes on the verdict, but the unread cells are named so every prediction's use of them is visible.
+    unread_cells = sorted((str(key) for key, entry in cells.items() if not entry["readable"]))
+    cells_ok = not unread_cells
     if not deepseek:
         return result("G3", "not read", "no second-reader file",
-                      {"main_ok": False, "broken_ok": False, "cells_ok": False})
+                      {"main_ok": False, "broken_ok": False, "cells_ok": cells_ok,
+                       "unread_cells": unread_cells})
 
     # The pre-reader commitment: both panels' exact keys, recomputed from the rows and the registered
     # seeds, and the artifact that recorded them before the reader ran.
@@ -611,16 +623,20 @@ def gate_g3(rows: list[dict], deepseek: list[dict], freeze: dict | None = None) 
                      f"{positive if positive is not None else float('nan'):.3f}, negative "
                      f"{negative if negative is not None else float('nan'):.3f} "
                      f"(need both >= {G3_BROKEN_AGREEMENT})")
-    cells_ok = all(entry["readable"] for entry in cells.values())
-    passed = cells_ok and main_ok and broken_ok
-    if passed:
-        detail = f"frozen panels exact; cells readable; {main_reason}; {broken_reason}"
+    # Amendment 4 (Alden #92): only the pooled bars decide the gate.  A >15% cell stays unread
+    # through `g3_cell_ok`, so a prediction using it as treatment, baseline or control is "not read";
+    # the gate itself passes on the frozen panels and both pooled bars, and names the unread cells.
+    passed = main_ok and broken_ok
+    if unread_cells:
+        shown = ", ".join(unread_cells[:4])
+        cells_note = (f"{len(unread_cells)} cell(s) unread (>15% pass disagreement): {shown}"
+                      + (f", and {len(unread_cells) - 4} more" if len(unread_cells) > 4 else ""))
     else:
-        detail = f"frozen panels exact; cells " \
-                 f"{'readable' if cells_ok else 'include a cell with >15% pass disagreement'}; " \
-                 f"{main_reason}; {broken_reason}"
+        cells_note = "all cells readable"
+    detail = f"frozen panels exact; {cells_note}; {main_reason}; {broken_reason}"
     return result("G3", "pass" if passed else "not read", detail,
                   {"cells": {str(key): entry for key, entry in cells.items()},
+                   "unread_cells": unread_cells,
                    "kappa": kappa, "broken_kappa_stratified": broken_kappa,
                    "broken_positive": positive, "broken_negative": negative,
                    "broken_confusion": confusion,
@@ -635,7 +651,9 @@ def gate_g3(rows: list[dict], deepseek: list[dict], freeze: dict | None = None) 
 def g3_cell_ok(g3: dict, model: str, arm: str, direction, alpha, list_name: str,
                map_name: str | None = None) -> bool:
     """A cell's G3 readability.  `map` is part of the key: the transport's T(d) rows on maps a/b/c are
-    separate cells, so 20% disagreement on (a) is not diluted by clean (b)/(c) rows (Alden #83 point 3)."""
+    separate cells, so 20% disagreement on (a) is not diluted by clean (b)/(c) rows (Alden #83 point 3).
+    Since Amendment 4 (#92) G3's own verdict no longer carries the all-cells veto, so every prediction
+    path that uses a cell as treatment, baseline or control must ask this function about that cell."""
     entry = g3.get("numbers", {}).get("cells", {}).get(
         str((model, arm, direction, norm_alpha(alpha), list_name, map_name)))
     return bool(entry and entry.get("readable"))
