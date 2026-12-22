@@ -226,6 +226,20 @@ def test_publish_missing_verdict(repo):
     assert any("900.2" in f for f in pc.publish(repo, "900").failed)
 
 
+def test_publish_pending_row_in_predictions_fails(repo):
+    """Parts 222 and 223: the README had verdicts and PREDICTIONS.md still said pending."""
+    write_results(repo)
+    p = repo / "PREDICTIONS.md"
+    row, sib = "| 900.2 | Claude (high): Nothing fails. | | |", "| 900b.1 | x | | |"
+    text = p.read_text(encoding="utf-8")
+    assert text.count(row) == 1 and text.count(sib) == 1
+    p.write_text(text.replace(sib, "| 900b.1 | x | pending | pending |"), encoding="utf-8")
+    assert not any("pending in the verdict" in f for f in pc.publish(repo, "900").failed)
+    p.write_text(text.replace(row, "| 900.2 | Claude (high): Nothing fails. | pending | pending |"), encoding="utf-8")
+    failed = [f for f in pc.publish(repo, "900").failed if "pending in the verdict" in f]
+    assert len(failed) == 1 and "900.2" in failed[0] and "900.1" not in failed[0]
+
+
 def test_publish_needs_cold_check_line(repo):
     write_results(repo, README.replace("Cold check: Haiku 5.5, 2026-10-29, 0 findings.\n", ""))
     assert any("Cold check" in f for f in pc.publish(repo, "900").failed)

@@ -369,3 +369,12 @@ beyond one part.
   per-part numbers beside the pool. The same part: a code check's tolerance was wider than the effect on a tiny random
   bf16 model, so a patch made a no-op stayed green; count a check only where the arms differ by more than its
   tolerance (a power rule).
+- 2026-12-21 (Parts 222, 223, 226): publishing has two places for a verdict, the README's table and the part's rows in
+  PREDICTIONS.md, and the check read only the first, so 26 rows stayed "pending" for weeks after their parts were out.
+  `part_check publish` now fails on a pending row. In the same part, an amendment written and committed privately on
+  2026-12-10 was not pushed until after the score, so nothing public shows its date came first: push an amendment the
+  hour it is written, not with the results.
+- 2026-12-21 (Part 226's second cold read): a page rewritten after its cold read gets another one. The first read fixed
+  the draft's overclaims; the rewrite then added a new false sentence (that no prediction mixes the two GPUs, when the
+  headline one does), and only a second reader caught it. Check which card ran each arm in the run logs, not in the
+  design.

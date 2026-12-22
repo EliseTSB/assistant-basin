@@ -423,6 +423,10 @@ def publish(repo, pid, legacy_ok=False, results=None):
     r.check(not no_verdict, "every registered prediction has a verdict in the last cell of its table row",
             "no verdict (held, failed, mixed, untestable...) in the last cell of a table row whose first cell is: " +
             ", ".join(no_verdict))
+    # Parts 222 and 223 were published with every row of PREDICTIONS.md still "pending": this check read the README only.
+    pending = [i for i in ids if re.search(rf"^\|\s*\**{re.escape(i)}\**\s*\|.*\|\s*pending\s*\|\s*$", psec, re.M | re.I)]
+    r.check(not pending, "no row of this part in PREDICTIONS.md is still pending",
+            "PREDICTIONS.md still says pending in the verdict cell of: " + ", ".join(pending))
     cold = re.search(r"^Cold check:\s*(.*)$", text, re.M | re.I)
     r.check(cold is not None and cold.group(1).strip() != "" and not
             re.match(r"(pending|todo|tbd|none|not yet)\b", cold.group(1).strip(), re.I),
