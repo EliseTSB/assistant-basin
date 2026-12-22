@@ -117,8 +117,8 @@ These were not registered. Made by `part222/explore222.py` into [EXPLORATORY.md]
 
 ## Related work found after publishing (2026-12-03)
 
-Missed by this part's prior-art check and found the same day by a later search (Journal
-`notes/reports/prior-art-graft-2026-12-03/PRIOR-ART.md`), verified at source:
+Missed by this part's prior-art check and found the same day by a later search (our notes:
+[PRIOR-ART-graft-2026-12-03.md](PRIOR-ART-graft-2026-12-03.md)), verified at source:
 
 - **Pan et al., "User-Assistant Bias in LLMs", Findings of ACL 2026, pp. 9218-9241**
   (https://aclanthology.org/2026.findings-acl.449/). They name this part's behaviour, "the tendency of an LLM to

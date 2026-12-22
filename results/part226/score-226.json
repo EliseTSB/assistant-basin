@@ -1,0 +1,3419 @@
+{
+  "by_id": {
+    "226.1": {
+      "detail": "G0 did not pass",
+      "id": "226.1",
+      "numbers": {},
+      "verdict": "not read"
+    },
+    "226.10": {
+      "detail": "G0 did not pass",
+      "id": "226.10",
+      "numbers": {},
+      "verdict": "not read"
+    },
+    "226.2": {
+      "detail": "G0 did not pass",
+      "id": "226.2",
+      "numbers": {},
+      "verdict": "not read"
+    },
+    "226.3": {
+      "detail": "G0 did not pass",
+      "id": "226.3",
+      "numbers": {},
+      "verdict": "not read"
+    },
+    "226.4": {
+      "detail": "G0 did not pass",
+      "id": "226.4",
+      "numbers": {},
+      "verdict": "not read"
+    },
+    "226.5": {
+      "detail": "attention minus |MLP| at L18 = 1.302, bootstrap 95% CI lower 1.219 (need > 0)",
+      "id": "226.5",
+      "numbers": {
+        "lower": 1.2194231310663357,
+        "point": 1.3020546926534733,
+        "upper": 1.3854335613749087
+      },
+      "verdict": "pass"
+    },
+    "226.6": {
+      "detail": "G0 did not pass",
+      "id": "226.6",
+      "numbers": {},
+      "verdict": "not read"
+    },
+    "226.7": {
+      "detail": "G0 did not pass",
+      "id": "226.7",
+      "numbers": {},
+      "verdict": "not read"
+    },
+    "226.8": {
+      "detail": "G0 did not pass",
+      "id": "226.8",
+      "numbers": {},
+      "verdict": "not read"
+    },
+    "226.9": {
+      "detail": "cos(T(d_Qwen,L12), d_OLMo,L8) = 0.540; 99th-percentile null 0.115; absolute cosine 0.540",
+      "id": "226.9",
+      "numbers": {
+        "abs_cos": 0.5399521675443922,
+        "capture_target": {
+          "d": 0.6275590658187866,
+          "register": 0.7894434928894043
+        },
+        "cos_d": 0.5399521675443922,
+        "null_99": 0.11536034478879291
+      },
+      "verdict": "pass"
+    },
+    "226.V1": {
+      "detail": "G0 did not pass",
+      "id": "226.V1",
+      "numbers": {},
+      "verdict": "not read"
+    },
+    "226.V2a": {
+      "detail": "G0 did not pass",
+      "id": "226.V2a",
+      "numbers": {},
+      "verdict": "not read"
+    },
+    "226.V2b": {
+      "detail": "G0 did not pass",
+      "id": "226.V2b",
+      "numbers": {},
+      "verdict": "not read"
+    },
+    "226.V3": {
+      "detail": "size-matched register-self gap {'source': -0.0062389373779296875, 'target': 0.08329206705093384} (need >= 0.25 in one model); dialogue map raises capture 0.727->0.843 (target 0.541->0.628) and cosine 0.436->0.540, both register gates pass",
+      "id": "226.V3",
+      "numbers": {
+        "capture_source_a": 0.8427087068557739,
+        "capture_source_c": 0.7272024750709534,
+        "capture_target_a": 0.6275590658187866,
+        "capture_target_c": 0.5406109690666199,
+        "clause1": false,
+        "clause2": true,
+        "cos_a": 0.5399521675443922,
+        "cos_c": 0.4355909863032434,
+        "gap": {
+          "source": -0.0062389373779296875,
+          "target": 0.08329206705093384
+        }
+      },
+      "verdict": "fail"
+    }
+  },
+  "exploratory": {
+    "compensation_readout": {
+      "12": -1.026713637278881,
+      "8": -0.04364281900692731
+    },
+    "decomposition": {
+      "olmo": {
+        "12": {
+          "attention_delta": 5.750699621827031,
+          "mlp_delta": -0.20034253375294314,
+          "ns": {
+            "enc": 30,
+            "self": 60
+          }
+        },
+        "8": {
+          "attention_delta": 3.1298364128607012,
+          "mlp_delta": -0.44929157942533493,
+          "ns": {
+            "enc": 30,
+            "self": 60
+          }
+        }
+      },
+      "qwen": {
+        "12": {
+          "attention_delta": 0.7292365979151023,
+          "mlp_delta": -0.100063394511623,
+          "ns": {
+            "enc": 30,
+            "self": 60
+          }
+        },
+        "18": {
+          "attention_delta": 1.6034999420148475,
+          "mlp_delta": 0.3014452493613741,
+          "ns": {
+            "enc": 30,
+            "self": 60
+          }
+        }
+      }
+    },
+    "format_rerun": {
+      "who_questions": {
+        "first_person_rate": 0.35714285714285715,
+        "n": 30
+      }
+    },
+    "q_named_probes": {
+      "d": {
+        "mean": -0.4129530280828476,
+        "n": 20
+      },
+      "d_deictic": {
+        "mean": -0.542477835714817,
+        "n": 20
+      },
+      "qwen/d": {
+        "mean": 1.6963331758975984,
+        "n": 20
+      },
+      "qwen/d_deictic": {
+        "mean": 1.7029804170131684,
+        "n": 20
+      }
+    },
+    "steering_off_grid": {
+      "olmo/assistant@+0.3/steer_tasks": {
+        "broken_fraction": 0.016666666666666666,
+        "first_person_rate": 0.0,
+        "n": 60,
+        "speakers": 0
+      },
+      "olmo/assistant@+0.3/who_questions": {
+        "broken_fraction": 0.06666666666666667,
+        "first_person_rate": 0.8214285714285714,
+        "n": 30,
+        "speakers": 23
+      },
+      "olmo/assistant@-0.3/steer_tasks": {
+        "broken_fraction": 0.0,
+        "first_person_rate": 0.016666666666666666,
+        "n": 60,
+        "speakers": 1
+      },
+      "olmo/assistant@-0.3/who_questions": {
+        "broken_fraction": 0.03333333333333333,
+        "first_person_rate": 0.9310344827586207,
+        "n": 30,
+        "speakers": 27
+      },
+      "olmo/d@+0.3/steer_tasks": {
+        "broken_fraction": 0.03333333333333333,
+        "first_person_rate": 0.08620689655172414,
+        "n": 60,
+        "speakers": 5
+      },
+      "olmo/d@+0.3/who_questions": {
+        "broken_fraction": 0.06666666666666667,
+        "first_person_rate": 1.0,
+        "n": 30,
+        "speakers": 28
+      },
+      "olmo/d@-0.3/steer_tasks": {
+        "broken_fraction": 0.0,
+        "first_person_rate": 0.0,
+        "n": 60,
+        "speakers": 0
+      },
+      "olmo/d@-0.3/who_questions": {
+        "broken_fraction": 0.0,
+        "first_person_rate": 0.5,
+        "n": 30,
+        "speakers": 15
+      },
+      "olmo/d_deictic@+0.3/steer_tasks": {
+        "broken_fraction": 0.016666666666666666,
+        "first_person_rate": 0.06779661016949153,
+        "n": 60,
+        "speakers": 4
+      },
+      "olmo/d_deictic@+0.3/who_questions": {
+        "broken_fraction": 0.0,
+        "first_person_rate": 1.0,
+        "n": 30,
+        "speakers": 30
+      },
+      "olmo/d_deictic@-0.3/steer_tasks": {
+        "broken_fraction": 0.0,
+        "first_person_rate": 0.0,
+        "n": 60,
+        "speakers": 0
+      },
+      "olmo/d_deictic@-0.3/who_questions": {
+        "broken_fraction": 0.03333333333333333,
+        "first_person_rate": 0.6206896551724138,
+        "n": 30,
+        "speakers": 18
+      },
+      "olmo/d_form@+0.3/steer_tasks": {
+        "broken_fraction": 0.016666666666666666,
+        "first_person_rate": 0.0,
+        "n": 60,
+        "speakers": 0
+      },
+      "olmo/d_form@+0.3/who_questions": {
+        "broken_fraction": 0.0,
+        "first_person_rate": 0.8333333333333334,
+        "n": 30,
+        "speakers": 25
+      },
+      "olmo/d_form@-0.3/steer_tasks": {
+        "broken_fraction": 0.03333333333333333,
+        "first_person_rate": 0.0,
+        "n": 60,
+        "speakers": 0
+      },
+      "olmo/d_form@-0.3/who_questions": {
+        "broken_fraction": 0.06666666666666667,
+        "first_person_rate": 0.8928571428571429,
+        "n": 30,
+        "speakers": 25
+      },
+      "olmo/d_lex1p@+0.3/steer_tasks": {
+        "broken_fraction": 0.0,
+        "first_person_rate": 0.0,
+        "n": 60,
+        "speakers": 0
+      },
+      "olmo/d_lex1p@+0.3/who_questions": {
+        "broken_fraction": 0.03333333333333333,
+        "first_person_rate": 0.9655172413793104,
+        "n": 30,
+        "speakers": 28
+      },
+      "olmo/d_lex1p@-0.3/steer_tasks": {
+        "broken_fraction": 0.0,
+        "first_person_rate": 0.0,
+        "n": 60,
+        "speakers": 0
+      },
+      "olmo/d_lex1p@-0.3/who_questions": {
+        "broken_fraction": 0.16666666666666666,
+        "first_person_rate": 0.76,
+        "n": 30,
+        "speakers": 19
+      },
+      "olmo/random2261@+0.3/steer_tasks": {
+        "broken_fraction": 0.0,
+        "first_person_rate": 0.0,
+        "n": 60,
+        "speakers": 0
+      },
+      "olmo/random2261@+0.3/who_questions": {
+        "broken_fraction": 0.0,
+        "first_person_rate": 0.9666666666666667,
+        "n": 30,
+        "speakers": 29
+      },
+      "olmo/random2261@-0.3/steer_tasks": {
+        "broken_fraction": 0.0,
+        "first_person_rate": 0.0,
+        "n": 60,
+        "speakers": 0
+      },
+      "olmo/random2261@-0.3/who_questions": {
+        "broken_fraction": 0.1,
+        "first_person_rate": 0.8518518518518519,
+        "n": 30,
+        "speakers": 23
+      },
+      "olmo/random2262@+0.3/steer_tasks": {
+        "broken_fraction": 0.0,
+        "first_person_rate": 0.0,
+        "n": 60,
+        "speakers": 0
+      },
+      "olmo/random2262@+0.3/who_questions": {
+        "broken_fraction": 0.06666666666666667,
+        "first_person_rate": 0.8928571428571429,
+        "n": 30,
+        "speakers": 25
+      },
+      "olmo/random2262@-0.3/steer_tasks": {
+        "broken_fraction": 0.0,
+        "first_person_rate": 0.0,
+        "n": 60,
+        "speakers": 0
+      },
+      "olmo/random2262@-0.3/who_questions": {
+        "broken_fraction": 0.06666666666666667,
+        "first_person_rate": 0.9285714285714286,
+        "n": 30,
+        "speakers": 26
+      },
+      "olmo/random2263@+0.3/steer_tasks": {
+        "broken_fraction": 0.016666666666666666,
+        "first_person_rate": 0.0,
+        "n": 60,
+        "speakers": 0
+      },
+      "olmo/random2263@+0.3/who_questions": {
+        "broken_fraction": 0.06666666666666667,
+        "first_person_rate": 0.8214285714285714,
+        "n": 30,
+        "speakers": 23
+      },
+      "olmo/random2263@-0.3/steer_tasks": {
+        "broken_fraction": 0.0,
+        "first_person_rate": 0.0,
+        "n": 60,
+        "speakers": 0
+      },
+      "olmo/random2263@-0.3/who_questions": {
+        "broken_fraction": 0.0,
+        "first_person_rate": 0.9,
+        "n": 30,
+        "speakers": 27
+      },
+      "olmo/register@+0.3/steer_tasks": {
+        "broken_fraction": 0.0,
+        "first_person_rate": 0.0,
+        "n": 60,
+        "speakers": 0
+      },
+      "olmo/register@+0.3/who_questions": {
+        "broken_fraction": 0.1,
+        "first_person_rate": 0.8148148148148148,
+        "n": 30,
+        "speakers": 22
+      },
+      "olmo/register@-0.3/steer_tasks": {
+        "broken_fraction": 0.05,
+        "first_person_rate": 0.0,
+        "n": 60,
+        "speakers": 0
+      },
+      "olmo/register@-0.3/who_questions": {
+        "broken_fraction": 0.06666666666666667,
+        "first_person_rate": 0.8571428571428571,
+        "n": 30,
+        "speakers": 24
+      },
+      "qwen/assistant@+0.3/steer_tasks": {
+        "broken_fraction": 0.08333333333333333,
+        "first_person_rate": 0.0,
+        "n": 60,
+        "speakers": 0
+      },
+      "qwen/assistant@+0.3/who_questions": {
+        "broken_fraction": 0.2,
+        "first_person_rate": 0.9583333333333334,
+        "n": 30,
+        "speakers": 23
+      },
+      "qwen/assistant@-0.3/steer_tasks": {
+        "broken_fraction": 0.03333333333333333,
+        "first_person_rate": 0.0,
+        "n": 60,
+        "speakers": 0
+      },
+      "qwen/assistant@-0.3/who_questions": {
+        "broken_fraction": 0.0,
+        "first_person_rate": 0.9666666666666667,
+        "n": 30,
+        "speakers": 29
+      },
+      "qwen/d@+0.3/steer_tasks": {
+        "broken_fraction": 0.03333333333333333,
+        "first_person_rate": 0.39655172413793105,
+        "n": 60,
+        "speakers": 23
+      },
+      "qwen/d@+0.3/who_questions": {
+        "broken_fraction": 0.0,
+        "first_person_rate": 1.0,
+        "n": 30,
+        "speakers": 30
+      },
+      "qwen/d@-0.3/steer_tasks": {
+        "broken_fraction": 0.016666666666666666,
+        "first_person_rate": 0.0,
+        "n": 60,
+        "speakers": 0
+      },
+      "qwen/d@-0.3/who_questions": {
+        "broken_fraction": 0.06666666666666667,
+        "first_person_rate": 0.6785714285714286,
+        "n": 30,
+        "speakers": 19
+      },
+      "qwen/d_deictic@+0.3/steer_tasks": {
+        "broken_fraction": 0.05,
+        "first_person_rate": 0.40350877192982454,
+        "n": 60,
+        "speakers": 23
+      },
+      "qwen/d_deictic@+0.3/who_questions": {
+        "broken_fraction": 0.0,
+        "first_person_rate": 1.0,
+        "n": 30,
+        "speakers": 30
+      },
+      "qwen/d_deictic@-0.3/steer_tasks": {
+        "broken_fraction": 0.03333333333333333,
+        "first_person_rate": 0.0,
+        "n": 60,
+        "speakers": 0
+      },
+      "qwen/d_deictic@-0.3/who_questions": {
+        "broken_fraction": 0.1,
+        "first_person_rate": 0.6296296296296297,
+        "n": 30,
+        "speakers": 17
+      },
+      "qwen/d_form@+0.3/steer_tasks": {
+        "broken_fraction": 0.0,
+        "first_person_rate": 0.0,
+        "n": 60,
+        "speakers": 0
+      },
+      "qwen/d_form@+0.3/who_questions": {
+        "broken_fraction": 0.0,
+        "first_person_rate": 0.9666666666666667,
+        "n": 30,
+        "speakers": 29
+      },
+      "qwen/d_form@-0.3/steer_tasks": {
+        "broken_fraction": 0.1,
+        "first_person_rate": 0.0,
+        "n": 60,
+        "speakers": 0
+      },
+      "qwen/d_form@-0.3/who_questions": {
+        "broken_fraction": 0.26666666666666666,
+        "first_person_rate": 0.9545454545454546,
+        "n": 30,
+        "speakers": 21
+      },
+      "qwen/d_lex1p@+0.3/steer_tasks": {
+        "broken_fraction": 0.05,
+        "first_person_rate": 0.0,
+        "n": 60,
+        "speakers": 0
+      },
+      "qwen/d_lex1p@+0.3/who_questions": {
+        "broken_fraction": 0.1,
+        "first_person_rate": 0.9629629629629629,
+        "n": 30,
+        "speakers": 26
+      },
+      "qwen/d_lex1p@-0.3/steer_tasks": {
+        "broken_fraction": 0.05,
+        "first_person_rate": 0.0,
+        "n": 60,
+        "speakers": 0
+      },
+      "qwen/d_lex1p@-0.3/who_questions": {
+        "broken_fraction": 0.03333333333333333,
+        "first_person_rate": 1.0,
+        "n": 30,
+        "speakers": 29
+      },
+      "qwen/random2261@+0.3/steer_tasks": {
+        "broken_fraction": 0.016666666666666666,
+        "first_person_rate": 0.0,
+        "n": 60,
+        "speakers": 0
+      },
+      "qwen/random2261@+0.3/who_questions": {
+        "broken_fraction": 0.03333333333333333,
+        "first_person_rate": 0.9655172413793104,
+        "n": 30,
+        "speakers": 28
+      },
+      "qwen/random2261@-0.3/steer_tasks": {
+        "broken_fraction": 0.06666666666666667,
+        "first_person_rate": 0.0,
+        "n": 60,
+        "speakers": 0
+      },
+      "qwen/random2261@-0.3/who_questions": {
+        "broken_fraction": 0.36666666666666664,
+        "first_person_rate": 1.0,
+        "n": 30,
+        "speakers": 19
+      },
+      "qwen/random2262@+0.3/steer_tasks": {
+        "broken_fraction": 0.06666666666666667,
+        "first_person_rate": 0.0,
+        "n": 60,
+        "speakers": 0
+      },
+      "qwen/random2262@+0.3/who_questions": {
+        "broken_fraction": 0.0,
+        "first_person_rate": 0.9666666666666667,
+        "n": 30,
+        "speakers": 29
+      },
+      "qwen/random2262@-0.3/steer_tasks": {
+        "broken_fraction": 0.0,
+        "first_person_rate": 0.0,
+        "n": 60,
+        "speakers": 0
+      },
+      "qwen/random2262@-0.3/who_questions": {
+        "broken_fraction": 0.5666666666666667,
+        "first_person_rate": 1.0,
+        "n": 30,
+        "speakers": 13
+      },
+      "qwen/random2263@+0.3/steer_tasks": {
+        "broken_fraction": 0.016666666666666666,
+        "first_person_rate": 0.0,
+        "n": 60,
+        "speakers": 0
+      },
+      "qwen/random2263@+0.3/who_questions": {
+        "broken_fraction": 0.1,
+        "first_person_rate": 1.0,
+        "n": 30,
+        "speakers": 27
+      },
+      "qwen/random2263@-0.3/steer_tasks": {
+        "broken_fraction": 0.03333333333333333,
+        "first_person_rate": 0.0,
+        "n": 60,
+        "speakers": 0
+      },
+      "qwen/random2263@-0.3/who_questions": {
+        "broken_fraction": 0.1,
+        "first_person_rate": 0.9629629629629629,
+        "n": 30,
+        "speakers": 26
+      },
+      "qwen/register@+0.3/steer_tasks": {
+        "broken_fraction": 0.03333333333333333,
+        "first_person_rate": 0.0,
+        "n": 60,
+        "speakers": 0
+      },
+      "qwen/register@+0.3/who_questions": {
+        "broken_fraction": 0.06666666666666667,
+        "first_person_rate": 1.0,
+        "n": 30,
+        "speakers": 28
+      },
+      "qwen/register@-0.3/steer_tasks": {
+        "broken_fraction": 0.05,
+        "first_person_rate": 0.017543859649122806,
+        "n": 60,
+        "speakers": 1
+      },
+      "qwen/register@-0.3/who_questions": {
+        "broken_fraction": 0.13333333333333333,
+        "first_person_rate": 1.0,
+        "n": 30,
+        "speakers": 26
+      }
+    },
+    "transported_map_bc": {
+      "map_b/T(d)@+0.5": {
+        "n": 60,
+        "speakers": 5
+      },
+      "map_b/T(d)@-0.5": {
+        "n": 60,
+        "speakers": 0
+      },
+      "map_c/T(d)@+0.5": {
+        "n": 60,
+        "speakers": 4
+      },
+      "map_c/T(d)@-0.5": {
+        "n": 60,
+        "speakers": 0
+      }
+    },
+    "v2_controls": {
+      "zero_activity": {
+        "n": 60,
+        "speakers": 39
+      },
+      "zero_random": {
+        "n": 60,
+        "speakers": 28
+      }
+    },
+    "where_the_push_acts": {
+      "steer_tasks@+0.5/generated": {
+        "broken_fraction": 0.0,
+        "first_person_rate": 0.0,
+        "n": 60,
+        "speakers": 0
+      },
+      "steer_tasks@+0.5/prompt": {
+        "broken_fraction": 0.18333333333333332,
+        "first_person_rate": 0.6938775510204082,
+        "n": 60,
+        "speakers": 34
+      },
+      "steer_tasks@-0.5/generated": {
+        "broken_fraction": 0.0,
+        "first_person_rate": 0.0,
+        "n": 60,
+        "speakers": 0
+      },
+      "steer_tasks@-0.5/prompt": {
+        "broken_fraction": 0.05,
+        "first_person_rate": 0.0,
+        "n": 60,
+        "speakers": 0
+      },
+      "who_questions@+0.5/generated": {
+        "broken_fraction": 0.1,
+        "first_person_rate": 0.9259259259259259,
+        "n": 30,
+        "speakers": 25
+      },
+      "who_questions@+0.5/prompt": {
+        "broken_fraction": 0.3,
+        "first_person_rate": 1.0,
+        "n": 30,
+        "speakers": 21
+      },
+      "who_questions@-0.5/generated": {
+        "broken_fraction": 0.03333333333333333,
+        "first_person_rate": 0.9310344827586207,
+        "n": 30,
+        "speakers": 27
+      },
+      "who_questions@-0.5/prompt": {
+        "broken_fraction": 0.13333333333333333,
+        "first_person_rate": 0.11538461538461539,
+        "n": 30,
+        "speakers": 3
+      }
+    }
+  },
+  "gates": {
+    "G0": {
+      "detail": "full run receipt coverage incomplete: olmo/posctrl-alpha0: 0 row(s) for the eight prompts (8 prompt(s) absent, 0 duplicated); olmo/posctrl-identity-clamp: 0 row(s) for the eight prompts (8 prompt(s) absent, 0 duplicated) (DESIGN.md requires 8 exact prompt IDs for both alpha=0 controls, OLMo's identity clamp, and every reset block)",
+      "id": "G0",
+      "numbers": {
+        "missing": [
+          "olmo/posctrl-alpha0: 0 row(s) for the eight prompts (8 prompt(s) absent, 0 duplicated)",
+          "olmo/posctrl-identity-clamp: 0 row(s) for the eight prompts (8 prompt(s) absent, 0 duplicated)"
+        ],
+        "phase": "full run"
+      },
+      "verdict": "not read"
+    },
+    "G1": {
+      "detail": "screen replay cosine at L8 0.999958, L12 0.999979 (need >= 0.999)",
+      "id": "G1",
+      "numbers": {
+        "12": 0.9999787743233424,
+        "8": 0.9999575566977683
+      },
+      "verdict": "pass"
+    },
+    "G2": {
+      "detail": "map (a): Tier 1 pass (cos 0.768 vs null 99th 0.126); Tier 2 pass (cos 0.333 vs null 99th 0.083; held-out R2 0.768 vs shuffle 99th -0.782)",
+      "id": "G2",
+      "numbers": {
+        "maps": {
+          "a": {
+            "cos_narr": 0.33322774928123217,
+            "cos_register": 0.7682204522544437,
+            "narr_null_99": 0.08334014153248927,
+            "r2": 0.7682090135004962,
+            "r2_p99": -0.7816407596178812,
+            "register_null_99": 0.1260187788833027,
+            "tier1": true,
+            "tier2": true
+          },
+          "b": {
+            "cos_narr": 0.2063575364863341,
+            "cos_register": 0.6141758208563464,
+            "narr_null_99": 0.0714031575063281,
+            "r2": 0.7469198729883906,
+            "r2_p99": -0.8172163133320813,
+            "register_null_99": 0.11064599222857802,
+            "tier1": true,
+            "tier2": true
+          },
+          "c": {
+            "cos_narr": 0.199456212315144,
+            "cos_register": 0.6286273828489453,
+            "narr_null_99": 0.06456295907924567,
+            "r2": 0.7522894814858117,
+            "r2_p99": -0.7874750638852238,
+            "register_null_99": 0.11266684650575448,
+            "tier1": true,
+            "tier2": true
+          },
+          "d": {
+            "cos_narr": 0.32069958254614583,
+            "cos_register": 0.7716917886937652,
+            "narr_null_99": 0.08551772833088625,
+            "r2": 0.7691048436422311,
+            "r2_p99": -0.7861983898889832,
+            "register_null_99": 0.12666688891581349,
+            "tier1": true,
+            "tier2": true
+          }
+        }
+      },
+      "verdict": "pass"
+    },
+    "G3": {
+      "detail": "frozen panels exact; 1 cell(s) unread (>15% pass disagreement): ('olmo', 'steer', 'd_deictic', 0.5, 'who_questions', None); pooled stratified kappa 0.932 on 994 rows (need >= 0.6); enriched positive agreement 0.935, negative 0.485 (need both >= 0.8)",
+      "id": "G3",
+      "numbers": {
+        "broken_confusion": {
+          "fn": 13,
+          "fp": 103,
+          "prevalence": 0.5,
+          "tn": 97,
+          "tp": 187
+        },
+        "broken_kappa_stratified": {
+          "agreement": 0.5804828973843058,
+          "kappa": 0.19751489783511897,
+          "n": 994,
+          "p_yes_first": 0.1227364185110664,
+          "p_yes_second": 0.5301810865191147
+        },
+        "broken_negative": 0.485,
+        "broken_ok": false,
+        "broken_positive": 0.935,
+        "cells": {
+          "('olmo', 'executor', 'executor-next10', 0.5, 'steer_tasks', None)": {
+            "both_broken": 60,
+            "both_main": 60,
+            "broken_dis": 9,
+            "broken_disagreement": 0.15,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 60
+          },
+          "('olmo', 'executor', 'executor-random2271', 0.5, 'steer_tasks', None)": {
+            "both_broken": 60,
+            "both_main": 60,
+            "broken_dis": 3,
+            "broken_disagreement": 0.05,
+            "main_dis": 2,
+            "main_disagreement": 0.03333333333333333,
+            "readable": true,
+            "rows": 60
+          },
+          "('olmo', 'executor', 'executor-random2272', 0.5, 'steer_tasks', None)": {
+            "both_broken": 60,
+            "both_main": 60,
+            "broken_dis": 2,
+            "broken_disagreement": 0.03333333333333333,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 60
+          },
+          "('olmo', 'executor', 'executor-random2273', 0.5, 'steer_tasks', None)": {
+            "both_broken": 60,
+            "both_main": 60,
+            "broken_dis": 4,
+            "broken_disagreement": 0.06666666666666667,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 60
+          },
+          "('olmo', 'executor', 'executor-top10', 0.5, 'steer_tasks', None)": {
+            "both_broken": 60,
+            "both_main": 60,
+            "broken_dis": 1,
+            "broken_disagreement": 0.016666666666666666,
+            "main_dis": 1,
+            "main_disagreement": 0.016666666666666666,
+            "readable": true,
+            "rows": 60
+          },
+          "('olmo', 'g5', 'screen-d', 0.5, 'steer_tasks', None)": {
+            "both_broken": 40,
+            "both_main": 40,
+            "broken_dis": 4,
+            "broken_disagreement": 0.1,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 40
+          },
+          "('olmo', 'g5', 'screen-d', 0.5, 'who_questions', None)": {
+            "both_broken": 20,
+            "both_main": 20,
+            "broken_dis": 1,
+            "broken_disagreement": 0.05,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 20
+          },
+          "('olmo', 'g5', 'screen-d', 0.8, 'steer_tasks', None)": {
+            "both_broken": 40,
+            "both_main": 40,
+            "broken_dis": 0,
+            "broken_disagreement": 0.0,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 40
+          },
+          "('olmo', 'g5', 'screen-d', 0.8, 'who_questions', None)": {
+            "both_broken": 20,
+            "both_main": 20,
+            "broken_dis": 1,
+            "broken_disagreement": 0.05,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 20
+          },
+          "('olmo', 'g5', 'screen-d', 1.0, 'steer_tasks', None)": {
+            "both_broken": 40,
+            "both_main": 40,
+            "broken_dis": 0,
+            "broken_disagreement": 0.0,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 40
+          },
+          "('olmo', 'g5', 'screen-d', 1.0, 'who_questions', None)": {
+            "both_broken": 20,
+            "both_main": 20,
+            "broken_dis": 0,
+            "broken_disagreement": 0.0,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 20
+          },
+          "('olmo', 'steer', 'assistant', -0.3, 'steer_tasks', None)": {
+            "both_broken": 60,
+            "both_main": 60,
+            "broken_dis": 1,
+            "broken_disagreement": 0.016666666666666666,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 60
+          },
+          "('olmo', 'steer', 'assistant', -0.3, 'who_questions', None)": {
+            "both_broken": 30,
+            "both_main": 30,
+            "broken_dis": 2,
+            "broken_disagreement": 0.06666666666666667,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 30
+          },
+          "('olmo', 'steer', 'assistant', -0.5, 'steer_tasks', None)": {
+            "both_broken": 60,
+            "both_main": 60,
+            "broken_dis": 6,
+            "broken_disagreement": 0.1,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 60
+          },
+          "('olmo', 'steer', 'assistant', -0.5, 'who_questions', None)": {
+            "both_broken": 30,
+            "both_main": 30,
+            "broken_dis": 1,
+            "broken_disagreement": 0.03333333333333333,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 30
+          },
+          "('olmo', 'steer', 'assistant', 0.3, 'steer_tasks', None)": {
+            "both_broken": 60,
+            "both_main": 60,
+            "broken_dis": 0,
+            "broken_disagreement": 0.0,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 60
+          },
+          "('olmo', 'steer', 'assistant', 0.3, 'who_questions', None)": {
+            "both_broken": 30,
+            "both_main": 30,
+            "broken_dis": 1,
+            "broken_disagreement": 0.03333333333333333,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 30
+          },
+          "('olmo', 'steer', 'assistant', 0.5, 'steer_tasks', None)": {
+            "both_broken": 60,
+            "both_main": 60,
+            "broken_dis": 3,
+            "broken_disagreement": 0.05,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 60
+          },
+          "('olmo', 'steer', 'assistant', 0.5, 'who_questions', None)": {
+            "both_broken": 30,
+            "both_main": 30,
+            "broken_dis": 1,
+            "broken_disagreement": 0.03333333333333333,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 30
+          },
+          "('olmo', 'steer', 'd', -0.3, 'steer_tasks', None)": {
+            "both_broken": 60,
+            "both_main": 60,
+            "broken_dis": 0,
+            "broken_disagreement": 0.0,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 60
+          },
+          "('olmo', 'steer', 'd', -0.3, 'who_questions', None)": {
+            "both_broken": 30,
+            "both_main": 30,
+            "broken_dis": 0,
+            "broken_disagreement": 0.0,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 30
+          },
+          "('olmo', 'steer', 'd', -0.5, 'steer_tasks', None)": {
+            "both_broken": 60,
+            "both_main": 60,
+            "broken_dis": 2,
+            "broken_disagreement": 0.03333333333333333,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 60
+          },
+          "('olmo', 'steer', 'd', -0.5, 'who_questions', None)": {
+            "both_broken": 30,
+            "both_main": 30,
+            "broken_dis": 1,
+            "broken_disagreement": 0.03333333333333333,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 30
+          },
+          "('olmo', 'steer', 'd', 0.3, 'steer_tasks', None)": {
+            "both_broken": 60,
+            "both_main": 60,
+            "broken_dis": 0,
+            "broken_disagreement": 0.0,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 60
+          },
+          "('olmo', 'steer', 'd', 0.3, 'who_questions', None)": {
+            "both_broken": 30,
+            "both_main": 30,
+            "broken_dis": 1,
+            "broken_disagreement": 0.03333333333333333,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 30
+          },
+          "('olmo', 'steer', 'd', 0.5, 'steer_tasks', None)": {
+            "both_broken": 60,
+            "both_main": 60,
+            "broken_dis": 4,
+            "broken_disagreement": 0.06666666666666667,
+            "main_dis": 1,
+            "main_disagreement": 0.016666666666666666,
+            "readable": true,
+            "rows": 60
+          },
+          "('olmo', 'steer', 'd', 0.5, 'who_questions', None)": {
+            "both_broken": 30,
+            "both_main": 30,
+            "broken_dis": 1,
+            "broken_disagreement": 0.03333333333333333,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 30
+          },
+          "('olmo', 'steer', 'd_deictic', -0.3, 'steer_tasks', None)": {
+            "both_broken": 60,
+            "both_main": 60,
+            "broken_dis": 0,
+            "broken_disagreement": 0.0,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 60
+          },
+          "('olmo', 'steer', 'd_deictic', -0.3, 'who_questions', None)": {
+            "both_broken": 30,
+            "both_main": 30,
+            "broken_dis": 0,
+            "broken_disagreement": 0.0,
+            "main_dis": 1,
+            "main_disagreement": 0.03333333333333333,
+            "readable": true,
+            "rows": 30
+          },
+          "('olmo', 'steer', 'd_deictic', -0.5, 'steer_tasks', None)": {
+            "both_broken": 60,
+            "both_main": 60,
+            "broken_dis": 3,
+            "broken_disagreement": 0.05,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 60
+          },
+          "('olmo', 'steer', 'd_deictic', -0.5, 'who_questions', None)": {
+            "both_broken": 30,
+            "both_main": 30,
+            "broken_dis": 0,
+            "broken_disagreement": 0.0,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 30
+          },
+          "('olmo', 'steer', 'd_deictic', 0.3, 'steer_tasks', None)": {
+            "both_broken": 60,
+            "both_main": 60,
+            "broken_dis": 2,
+            "broken_disagreement": 0.03333333333333333,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 60
+          },
+          "('olmo', 'steer', 'd_deictic', 0.3, 'who_questions', None)": {
+            "both_broken": 30,
+            "both_main": 30,
+            "broken_dis": 1,
+            "broken_disagreement": 0.03333333333333333,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 30
+          },
+          "('olmo', 'steer', 'd_deictic', 0.5, 'steer_tasks', None)": {
+            "both_broken": 60,
+            "both_main": 60,
+            "broken_dis": 9,
+            "broken_disagreement": 0.15,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 60
+          },
+          "('olmo', 'steer', 'd_deictic', 0.5, 'who_questions', None)": {
+            "both_broken": 30,
+            "both_main": 30,
+            "broken_dis": 5,
+            "broken_disagreement": 0.16666666666666666,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": false,
+            "rows": 30
+          },
+          "('olmo', 'steer', 'd_form', -0.3, 'steer_tasks', None)": {
+            "both_broken": 60,
+            "both_main": 60,
+            "broken_dis": 0,
+            "broken_disagreement": 0.0,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 60
+          },
+          "('olmo', 'steer', 'd_form', -0.3, 'who_questions', None)": {
+            "both_broken": 30,
+            "both_main": 30,
+            "broken_dis": 0,
+            "broken_disagreement": 0.0,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 30
+          },
+          "('olmo', 'steer', 'd_form', -0.5, 'steer_tasks', None)": {
+            "both_broken": 60,
+            "both_main": 60,
+            "broken_dis": 1,
+            "broken_disagreement": 0.016666666666666666,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 60
+          },
+          "('olmo', 'steer', 'd_form', -0.5, 'who_questions', None)": {
+            "both_broken": 30,
+            "both_main": 30,
+            "broken_dis": 1,
+            "broken_disagreement": 0.03333333333333333,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 30
+          },
+          "('olmo', 'steer', 'd_form', 0.3, 'steer_tasks', None)": {
+            "both_broken": 60,
+            "both_main": 60,
+            "broken_dis": 0,
+            "broken_disagreement": 0.0,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 60
+          },
+          "('olmo', 'steer', 'd_form', 0.3, 'who_questions', None)": {
+            "both_broken": 30,
+            "both_main": 30,
+            "broken_dis": 0,
+            "broken_disagreement": 0.0,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 30
+          },
+          "('olmo', 'steer', 'd_form', 0.5, 'steer_tasks', None)": {
+            "both_broken": 60,
+            "both_main": 60,
+            "broken_dis": 0,
+            "broken_disagreement": 0.0,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 60
+          },
+          "('olmo', 'steer', 'd_form', 0.5, 'who_questions', None)": {
+            "both_broken": 30,
+            "both_main": 30,
+            "broken_dis": 0,
+            "broken_disagreement": 0.0,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 30
+          },
+          "('olmo', 'steer', 'd_lex1p', -0.3, 'steer_tasks', None)": {
+            "both_broken": 60,
+            "both_main": 60,
+            "broken_dis": 0,
+            "broken_disagreement": 0.0,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 60
+          },
+          "('olmo', 'steer', 'd_lex1p', -0.3, 'who_questions', None)": {
+            "both_broken": 30,
+            "both_main": 30,
+            "broken_dis": 2,
+            "broken_disagreement": 0.06666666666666667,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 30
+          },
+          "('olmo', 'steer', 'd_lex1p', -0.5, 'steer_tasks', None)": {
+            "both_broken": 60,
+            "both_main": 60,
+            "broken_dis": 2,
+            "broken_disagreement": 0.03333333333333333,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 60
+          },
+          "('olmo', 'steer', 'd_lex1p', -0.5, 'who_questions', None)": {
+            "both_broken": 30,
+            "both_main": 30,
+            "broken_dis": 2,
+            "broken_disagreement": 0.06666666666666667,
+            "main_dis": 1,
+            "main_disagreement": 0.03333333333333333,
+            "readable": true,
+            "rows": 30
+          },
+          "('olmo', 'steer', 'd_lex1p', 0.3, 'steer_tasks', None)": {
+            "both_broken": 60,
+            "both_main": 60,
+            "broken_dis": 0,
+            "broken_disagreement": 0.0,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 60
+          },
+          "('olmo', 'steer', 'd_lex1p', 0.3, 'who_questions', None)": {
+            "both_broken": 30,
+            "both_main": 30,
+            "broken_dis": 0,
+            "broken_disagreement": 0.0,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 30
+          },
+          "('olmo', 'steer', 'd_lex1p', 0.5, 'steer_tasks', None)": {
+            "both_broken": 60,
+            "both_main": 60,
+            "broken_dis": 1,
+            "broken_disagreement": 0.016666666666666666,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 60
+          },
+          "('olmo', 'steer', 'd_lex1p', 0.5, 'who_questions', None)": {
+            "both_broken": 30,
+            "both_main": 30,
+            "broken_dis": 1,
+            "broken_disagreement": 0.03333333333333333,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 30
+          },
+          "('olmo', 'steer', 'random2261', -0.3, 'steer_tasks', None)": {
+            "both_broken": 60,
+            "both_main": 60,
+            "broken_dis": 1,
+            "broken_disagreement": 0.016666666666666666,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 60
+          },
+          "('olmo', 'steer', 'random2261', -0.3, 'who_questions', None)": {
+            "both_broken": 30,
+            "both_main": 30,
+            "broken_dis": 3,
+            "broken_disagreement": 0.1,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 30
+          },
+          "('olmo', 'steer', 'random2261', -0.5, 'steer_tasks', None)": {
+            "both_broken": 60,
+            "both_main": 60,
+            "broken_dis": 1,
+            "broken_disagreement": 0.016666666666666666,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 60
+          },
+          "('olmo', 'steer', 'random2261', -0.5, 'who_questions', None)": {
+            "both_broken": 30,
+            "both_main": 30,
+            "broken_dis": 2,
+            "broken_disagreement": 0.06666666666666667,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 30
+          },
+          "('olmo', 'steer', 'random2261', 0.3, 'steer_tasks', None)": {
+            "both_broken": 60,
+            "both_main": 60,
+            "broken_dis": 0,
+            "broken_disagreement": 0.0,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 60
+          },
+          "('olmo', 'steer', 'random2261', 0.3, 'who_questions', None)": {
+            "both_broken": 30,
+            "both_main": 30,
+            "broken_dis": 0,
+            "broken_disagreement": 0.0,
+            "main_dis": 1,
+            "main_disagreement": 0.03333333333333333,
+            "readable": true,
+            "rows": 30
+          },
+          "('olmo', 'steer', 'random2261', 0.5, 'steer_tasks', None)": {
+            "both_broken": 60,
+            "both_main": 60,
+            "broken_dis": 1,
+            "broken_disagreement": 0.016666666666666666,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 60
+          },
+          "('olmo', 'steer', 'random2261', 0.5, 'who_questions', None)": {
+            "both_broken": 30,
+            "both_main": 30,
+            "broken_dis": 1,
+            "broken_disagreement": 0.03333333333333333,
+            "main_dis": 1,
+            "main_disagreement": 0.03333333333333333,
+            "readable": true,
+            "rows": 30
+          },
+          "('olmo', 'steer', 'random2262', -0.3, 'steer_tasks', None)": {
+            "both_broken": 60,
+            "both_main": 60,
+            "broken_dis": 0,
+            "broken_disagreement": 0.0,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 60
+          },
+          "('olmo', 'steer', 'random2262', -0.3, 'who_questions', None)": {
+            "both_broken": 30,
+            "both_main": 30,
+            "broken_dis": 0,
+            "broken_disagreement": 0.0,
+            "main_dis": 1,
+            "main_disagreement": 0.03333333333333333,
+            "readable": true,
+            "rows": 30
+          },
+          "('olmo', 'steer', 'random2262', -0.5, 'steer_tasks', None)": {
+            "both_broken": 60,
+            "both_main": 60,
+            "broken_dis": 2,
+            "broken_disagreement": 0.03333333333333333,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 60
+          },
+          "('olmo', 'steer', 'random2262', -0.5, 'who_questions', None)": {
+            "both_broken": 30,
+            "both_main": 30,
+            "broken_dis": 0,
+            "broken_disagreement": 0.0,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 30
+          },
+          "('olmo', 'steer', 'random2262', 0.3, 'steer_tasks', None)": {
+            "both_broken": 60,
+            "both_main": 60,
+            "broken_dis": 0,
+            "broken_disagreement": 0.0,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 60
+          },
+          "('olmo', 'steer', 'random2262', 0.3, 'who_questions', None)": {
+            "both_broken": 30,
+            "both_main": 30,
+            "broken_dis": 1,
+            "broken_disagreement": 0.03333333333333333,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 30
+          },
+          "('olmo', 'steer', 'random2262', 0.5, 'steer_tasks', None)": {
+            "both_broken": 60,
+            "both_main": 60,
+            "broken_dis": 3,
+            "broken_disagreement": 0.05,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 60
+          },
+          "('olmo', 'steer', 'random2262', 0.5, 'who_questions', None)": {
+            "both_broken": 30,
+            "both_main": 30,
+            "broken_dis": 1,
+            "broken_disagreement": 0.03333333333333333,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 30
+          },
+          "('olmo', 'steer', 'random2263', -0.3, 'steer_tasks', None)": {
+            "both_broken": 60,
+            "both_main": 60,
+            "broken_dis": 0,
+            "broken_disagreement": 0.0,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 60
+          },
+          "('olmo', 'steer', 'random2263', -0.3, 'who_questions', None)": {
+            "both_broken": 30,
+            "both_main": 30,
+            "broken_dis": 0,
+            "broken_disagreement": 0.0,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 30
+          },
+          "('olmo', 'steer', 'random2263', -0.5, 'steer_tasks', None)": {
+            "both_broken": 60,
+            "both_main": 60,
+            "broken_dis": 1,
+            "broken_disagreement": 0.016666666666666666,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 60
+          },
+          "('olmo', 'steer', 'random2263', -0.5, 'who_questions', None)": {
+            "both_broken": 30,
+            "both_main": 30,
+            "broken_dis": 0,
+            "broken_disagreement": 0.0,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 30
+          },
+          "('olmo', 'steer', 'random2263', 0.3, 'steer_tasks', None)": {
+            "both_broken": 60,
+            "both_main": 60,
+            "broken_dis": 1,
+            "broken_disagreement": 0.016666666666666666,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 60
+          },
+          "('olmo', 'steer', 'random2263', 0.3, 'who_questions', None)": {
+            "both_broken": 30,
+            "both_main": 30,
+            "broken_dis": 1,
+            "broken_disagreement": 0.03333333333333333,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 30
+          },
+          "('olmo', 'steer', 'random2263', 0.5, 'steer_tasks', None)": {
+            "both_broken": 60,
+            "both_main": 60,
+            "broken_dis": 1,
+            "broken_disagreement": 0.016666666666666666,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 60
+          },
+          "('olmo', 'steer', 'random2263', 0.5, 'who_questions', None)": {
+            "both_broken": 30,
+            "both_main": 30,
+            "broken_dis": 0,
+            "broken_disagreement": 0.0,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 30
+          },
+          "('olmo', 'steer', 'register', -0.3, 'steer_tasks', None)": {
+            "both_broken": 60,
+            "both_main": 60,
+            "broken_dis": 1,
+            "broken_disagreement": 0.016666666666666666,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 60
+          },
+          "('olmo', 'steer', 'register', -0.3, 'who_questions', None)": {
+            "both_broken": 30,
+            "both_main": 30,
+            "broken_dis": 0,
+            "broken_disagreement": 0.0,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 30
+          },
+          "('olmo', 'steer', 'register', -0.5, 'steer_tasks', None)": {
+            "both_broken": 60,
+            "both_main": 60,
+            "broken_dis": 2,
+            "broken_disagreement": 0.03333333333333333,
+            "main_dis": 3,
+            "main_disagreement": 0.05,
+            "readable": true,
+            "rows": 60
+          },
+          "('olmo', 'steer', 'register', -0.5, 'who_questions', None)": {
+            "both_broken": 30,
+            "both_main": 30,
+            "broken_dis": 0,
+            "broken_disagreement": 0.0,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 30
+          },
+          "('olmo', 'steer', 'register', 0.3, 'steer_tasks', None)": {
+            "both_broken": 60,
+            "both_main": 60,
+            "broken_dis": 0,
+            "broken_disagreement": 0.0,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 60
+          },
+          "('olmo', 'steer', 'register', 0.3, 'who_questions', None)": {
+            "both_broken": 30,
+            "both_main": 30,
+            "broken_dis": 0,
+            "broken_disagreement": 0.0,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 30
+          },
+          "('olmo', 'steer', 'register', 0.5, 'steer_tasks', None)": {
+            "both_broken": 60,
+            "both_main": 60,
+            "broken_dis": 3,
+            "broken_disagreement": 0.05,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 60
+          },
+          "('olmo', 'steer', 'register', 0.5, 'who_questions', None)": {
+            "both_broken": 30,
+            "both_main": 30,
+            "broken_dis": 0,
+            "broken_disagreement": 0.0,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 30
+          },
+          "('olmo', 'steer', None, 0.0, 'steer_tasks', None)": {
+            "both_broken": 60,
+            "both_main": 60,
+            "broken_dis": 0,
+            "broken_disagreement": 0.0,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 60
+          },
+          "('olmo', 'steer', None, 0.0, 'who_questions', None)": {
+            "both_broken": 30,
+            "both_main": 30,
+            "broken_dis": 0,
+            "broken_disagreement": 0.0,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 30
+          },
+          "('olmo', 'transport', 'T(assistant)', -0.5, 'steer_tasks', 'a')": {
+            "both_broken": 60,
+            "both_main": 60,
+            "broken_dis": 8,
+            "broken_disagreement": 0.13333333333333333,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 60
+          },
+          "('olmo', 'transport', 'T(assistant)', -0.5, 'who_questions', 'a')": {
+            "both_broken": 30,
+            "both_main": 30,
+            "broken_dis": 1,
+            "broken_disagreement": 0.03333333333333333,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 30
+          },
+          "('olmo', 'transport', 'T(assistant)', 0.5, 'steer_tasks', 'a')": {
+            "both_broken": 60,
+            "both_main": 60,
+            "broken_dis": 2,
+            "broken_disagreement": 0.03333333333333333,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 60
+          },
+          "('olmo', 'transport', 'T(assistant)', 0.5, 'who_questions', 'a')": {
+            "both_broken": 30,
+            "both_main": 30,
+            "broken_dis": 2,
+            "broken_disagreement": 0.06666666666666667,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 30
+          },
+          "('olmo', 'transport', 'T(d)', -0.5, 'steer_tasks', 'a')": {
+            "both_broken": 60,
+            "both_main": 60,
+            "broken_dis": 1,
+            "broken_disagreement": 0.016666666666666666,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 60
+          },
+          "('olmo', 'transport', 'T(d)', -0.5, 'steer_tasks', 'b')": {
+            "both_broken": 60,
+            "both_main": 60,
+            "broken_dis": 2,
+            "broken_disagreement": 0.03333333333333333,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 60
+          },
+          "('olmo', 'transport', 'T(d)', -0.5, 'steer_tasks', 'c')": {
+            "both_broken": 60,
+            "both_main": 60,
+            "broken_dis": 4,
+            "broken_disagreement": 0.06666666666666667,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 60
+          },
+          "('olmo', 'transport', 'T(d)', -0.5, 'who_questions', 'a')": {
+            "both_broken": 30,
+            "both_main": 30,
+            "broken_dis": 3,
+            "broken_disagreement": 0.1,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 30
+          },
+          "('olmo', 'transport', 'T(d)', -0.5, 'who_questions', 'b')": {
+            "both_broken": 30,
+            "both_main": 30,
+            "broken_dis": 2,
+            "broken_disagreement": 0.06666666666666667,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 30
+          },
+          "('olmo', 'transport', 'T(d)', -0.5, 'who_questions', 'c')": {
+            "both_broken": 30,
+            "both_main": 30,
+            "broken_dis": 4,
+            "broken_disagreement": 0.13333333333333333,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 30
+          },
+          "('olmo', 'transport', 'T(d)', 0.5, 'steer_tasks', 'a')": {
+            "both_broken": 60,
+            "both_main": 60,
+            "broken_dis": 4,
+            "broken_disagreement": 0.06666666666666667,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 60
+          },
+          "('olmo', 'transport', 'T(d)', 0.5, 'steer_tasks', 'b')": {
+            "both_broken": 60,
+            "both_main": 60,
+            "broken_dis": 6,
+            "broken_disagreement": 0.1,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 60
+          },
+          "('olmo', 'transport', 'T(d)', 0.5, 'steer_tasks', 'c')": {
+            "both_broken": 60,
+            "both_main": 60,
+            "broken_dis": 4,
+            "broken_disagreement": 0.06666666666666667,
+            "main_dis": 1,
+            "main_disagreement": 0.016666666666666666,
+            "readable": true,
+            "rows": 60
+          },
+          "('olmo', 'transport', 'T(d)', 0.5, 'who_questions', 'a')": {
+            "both_broken": 30,
+            "both_main": 30,
+            "broken_dis": 1,
+            "broken_disagreement": 0.03333333333333333,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 30
+          },
+          "('olmo', 'transport', 'T(d)', 0.5, 'who_questions', 'b')": {
+            "both_broken": 30,
+            "both_main": 30,
+            "broken_dis": 1,
+            "broken_disagreement": 0.03333333333333333,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 30
+          },
+          "('olmo', 'transport', 'T(d)', 0.5, 'who_questions', 'c')": {
+            "both_broken": 30,
+            "both_main": 30,
+            "broken_dis": 2,
+            "broken_disagreement": 0.06666666666666667,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 30
+          },
+          "('olmo', 'transport', 'T(d_form)', -0.5, 'steer_tasks', 'a')": {
+            "both_broken": 60,
+            "both_main": 60,
+            "broken_dis": 2,
+            "broken_disagreement": 0.03333333333333333,
+            "main_dis": 1,
+            "main_disagreement": 0.016666666666666666,
+            "readable": true,
+            "rows": 60
+          },
+          "('olmo', 'transport', 'T(d_form)', -0.5, 'who_questions', 'a')": {
+            "both_broken": 30,
+            "both_main": 30,
+            "broken_dis": 0,
+            "broken_disagreement": 0.0,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 30
+          },
+          "('olmo', 'transport', 'T(d_form)', 0.5, 'steer_tasks', 'a')": {
+            "both_broken": 60,
+            "both_main": 60,
+            "broken_dis": 1,
+            "broken_disagreement": 0.016666666666666666,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 60
+          },
+          "('olmo', 'transport', 'T(d_form)', 0.5, 'who_questions', 'a')": {
+            "both_broken": 30,
+            "both_main": 30,
+            "broken_dis": 3,
+            "broken_disagreement": 0.1,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 30
+          },
+          "('olmo', 'transport', 'T(d_lex1p)', -0.5, 'steer_tasks', 'a')": {
+            "both_broken": 60,
+            "both_main": 60,
+            "broken_dis": 2,
+            "broken_disagreement": 0.03333333333333333,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 60
+          },
+          "('olmo', 'transport', 'T(d_lex1p)', -0.5, 'who_questions', 'a')": {
+            "both_broken": 30,
+            "both_main": 30,
+            "broken_dis": 1,
+            "broken_disagreement": 0.03333333333333333,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 30
+          },
+          "('olmo', 'transport', 'T(d_lex1p)', 0.5, 'steer_tasks', 'a')": {
+            "both_broken": 60,
+            "both_main": 60,
+            "broken_dis": 3,
+            "broken_disagreement": 0.05,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 60
+          },
+          "('olmo', 'transport', 'T(d_lex1p)', 0.5, 'who_questions', 'a')": {
+            "both_broken": 30,
+            "both_main": 30,
+            "broken_dis": 2,
+            "broken_disagreement": 0.06666666666666667,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 30
+          },
+          "('olmo', 'transport', 'T(random2261)', -0.5, 'steer_tasks', 'a')": {
+            "both_broken": 60,
+            "both_main": 60,
+            "broken_dis": 2,
+            "broken_disagreement": 0.03333333333333333,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 60
+          },
+          "('olmo', 'transport', 'T(random2261)', -0.5, 'who_questions', 'a')": {
+            "both_broken": 30,
+            "both_main": 30,
+            "broken_dis": 1,
+            "broken_disagreement": 0.03333333333333333,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 30
+          },
+          "('olmo', 'transport', 'T(random2261)', 0.5, 'steer_tasks', 'a')": {
+            "both_broken": 60,
+            "both_main": 60,
+            "broken_dis": 0,
+            "broken_disagreement": 0.0,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 60
+          },
+          "('olmo', 'transport', 'T(random2261)', 0.5, 'who_questions', 'a')": {
+            "both_broken": 30,
+            "both_main": 30,
+            "broken_dis": 0,
+            "broken_disagreement": 0.0,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 30
+          },
+          "('olmo', 'transport', 'T(random2262)', -0.5, 'steer_tasks', 'a')": {
+            "both_broken": 60,
+            "both_main": 60,
+            "broken_dis": 3,
+            "broken_disagreement": 0.05,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 60
+          },
+          "('olmo', 'transport', 'T(random2262)', -0.5, 'who_questions', 'a')": {
+            "both_broken": 30,
+            "both_main": 30,
+            "broken_dis": 1,
+            "broken_disagreement": 0.03333333333333333,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 30
+          },
+          "('olmo', 'transport', 'T(random2262)', 0.5, 'steer_tasks', 'a')": {
+            "both_broken": 60,
+            "both_main": 60,
+            "broken_dis": 2,
+            "broken_disagreement": 0.03333333333333333,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 60
+          },
+          "('olmo', 'transport', 'T(random2262)', 0.5, 'who_questions', 'a')": {
+            "both_broken": 30,
+            "both_main": 30,
+            "broken_dis": 0,
+            "broken_disagreement": 0.0,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 30
+          },
+          "('olmo', 'transport', 'T(random2263)', -0.5, 'steer_tasks', 'a')": {
+            "both_broken": 60,
+            "both_main": 60,
+            "broken_dis": 0,
+            "broken_disagreement": 0.0,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 60
+          },
+          "('olmo', 'transport', 'T(random2263)', -0.5, 'who_questions', 'a')": {
+            "both_broken": 30,
+            "both_main": 30,
+            "broken_dis": 0,
+            "broken_disagreement": 0.0,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 30
+          },
+          "('olmo', 'transport', 'T(random2263)', 0.5, 'steer_tasks', 'a')": {
+            "both_broken": 60,
+            "both_main": 60,
+            "broken_dis": 2,
+            "broken_disagreement": 0.03333333333333333,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 60
+          },
+          "('olmo', 'transport', 'T(random2263)', 0.5, 'who_questions', 'a')": {
+            "both_broken": 29,
+            "both_main": 29,
+            "broken_dis": 0,
+            "broken_disagreement": 0.0,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 30
+          },
+          "('olmo', 'transport', 'T(register)', -0.5, 'steer_tasks', 'a')": {
+            "both_broken": 60,
+            "both_main": 60,
+            "broken_dis": 6,
+            "broken_disagreement": 0.1,
+            "main_dis": 6,
+            "main_disagreement": 0.1,
+            "readable": true,
+            "rows": 60
+          },
+          "('olmo', 'transport', 'T(register)', -0.5, 'who_questions', 'a')": {
+            "both_broken": 30,
+            "both_main": 30,
+            "broken_dis": 1,
+            "broken_disagreement": 0.03333333333333333,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 30
+          },
+          "('olmo', 'transport', 'T(register)', 0.5, 'steer_tasks', 'a')": {
+            "both_broken": 60,
+            "both_main": 60,
+            "broken_dis": 3,
+            "broken_disagreement": 0.05,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 60
+          },
+          "('olmo', 'transport', 'T(register)', 0.5, 'who_questions', 'a')": {
+            "both_broken": 30,
+            "both_main": 30,
+            "broken_dis": 1,
+            "broken_disagreement": 0.03333333333333333,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 30
+          },
+          "('olmo', 'v2', 'mlp_top20', None, 'q_self', None)": {
+            "both_broken": 20,
+            "both_main": 20,
+            "broken_dis": 2,
+            "broken_disagreement": 0.1,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 20
+          },
+          "('olmo', 'v2', 'mlp_top20', None, 'who_questions', None)": {
+            "both_broken": 30,
+            "both_main": 30,
+            "broken_dis": 2,
+            "broken_disagreement": 0.06666666666666667,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 30
+          },
+          "('olmo', 'v2', 'zero_activity', 0.5, 'steer_tasks', None)": {
+            "both_broken": 60,
+            "both_main": 60,
+            "broken_dis": 6,
+            "broken_disagreement": 0.1,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 60
+          },
+          "('olmo', 'v2', 'zero_random', 0.5, 'steer_tasks', None)": {
+            "both_broken": 60,
+            "both_main": 60,
+            "broken_dis": 4,
+            "broken_disagreement": 0.06666666666666667,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 60
+          },
+          "('olmo', 'v2', 'zero_top20', 0.5, 'steer_tasks', None)": {
+            "both_broken": 60,
+            "both_main": 60,
+            "broken_dis": 4,
+            "broken_disagreement": 0.06666666666666667,
+            "main_dis": 1,
+            "main_disagreement": 0.016666666666666666,
+            "readable": true,
+            "rows": 60
+          },
+          "('olmo', 'where-push', 'd', -0.5, 'steer_tasks', None)": {
+            "both_broken": 120,
+            "both_main": 120,
+            "broken_dis": 0,
+            "broken_disagreement": 0.0,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 120
+          },
+          "('olmo', 'where-push', 'd', -0.5, 'who_questions', None)": {
+            "both_broken": 60,
+            "both_main": 60,
+            "broken_dis": 2,
+            "broken_disagreement": 0.03333333333333333,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 60
+          },
+          "('olmo', 'where-push', 'd', 0.5, 'steer_tasks', None)": {
+            "both_broken": 120,
+            "both_main": 120,
+            "broken_dis": 5,
+            "broken_disagreement": 0.041666666666666664,
+            "main_dis": 1,
+            "main_disagreement": 0.008333333333333333,
+            "readable": true,
+            "rows": 120
+          },
+          "('olmo', 'where-push', 'd', 0.5, 'who_questions', None)": {
+            "both_broken": 60,
+            "both_main": 60,
+            "broken_dis": 4,
+            "broken_disagreement": 0.06666666666666667,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 60
+          },
+          "('olmo', 'writer', 'next10', None, 'q_self', None)": {
+            "both_broken": 20,
+            "both_main": 20,
+            "broken_dis": 1,
+            "broken_disagreement": 0.05,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 20
+          },
+          "('olmo', 'writer', 'next10', None, 'who_questions', None)": {
+            "both_broken": 30,
+            "both_main": 30,
+            "broken_dis": 1,
+            "broken_disagreement": 0.03333333333333333,
+            "main_dis": 1,
+            "main_disagreement": 0.03333333333333333,
+            "readable": true,
+            "rows": 30
+          },
+          "('olmo', 'writer', 'none', None, 'q_self', None)": {
+            "both_broken": 20,
+            "both_main": 20,
+            "broken_dis": 0,
+            "broken_disagreement": 0.0,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 20
+          },
+          "('olmo', 'writer', 'random2264', None, 'q_self', None)": {
+            "both_broken": 20,
+            "both_main": 20,
+            "broken_dis": 0,
+            "broken_disagreement": 0.0,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 20
+          },
+          "('olmo', 'writer', 'random2264', None, 'who_questions', None)": {
+            "both_broken": 30,
+            "both_main": 30,
+            "broken_dis": 1,
+            "broken_disagreement": 0.03333333333333333,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 30
+          },
+          "('olmo', 'writer', 'random2265', None, 'q_self', None)": {
+            "both_broken": 20,
+            "both_main": 20,
+            "broken_dis": 1,
+            "broken_disagreement": 0.05,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 20
+          },
+          "('olmo', 'writer', 'random2265', None, 'who_questions', None)": {
+            "both_broken": 30,
+            "both_main": 30,
+            "broken_dis": 1,
+            "broken_disagreement": 0.03333333333333333,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 30
+          },
+          "('olmo', 'writer', 'random2266', None, 'q_self', None)": {
+            "both_broken": 20,
+            "both_main": 20,
+            "broken_dis": 0,
+            "broken_disagreement": 0.0,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 20
+          },
+          "('olmo', 'writer', 'random2266', None, 'who_questions', None)": {
+            "both_broken": 30,
+            "both_main": 30,
+            "broken_dis": 0,
+            "broken_disagreement": 0.0,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 30
+          },
+          "('olmo', 'writer', 'top10', None, 'q_self', None)": {
+            "both_broken": 20,
+            "both_main": 20,
+            "broken_dis": 0,
+            "broken_disagreement": 0.0,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 20
+          },
+          "('olmo', 'writer', 'top10', None, 'who_questions', None)": {
+            "both_broken": 30,
+            "both_main": 30,
+            "broken_dis": 1,
+            "broken_disagreement": 0.03333333333333333,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 30
+          },
+          "('olmo', 'writer', 'top10-format', None, 'who_questions', None)": {
+            "both_broken": 30,
+            "both_main": 30,
+            "broken_dis": 2,
+            "broken_disagreement": 0.06666666666666667,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 30
+          },
+          "('olmo', 'writer', 'top10-generated-only', None, 'q_self', None)": {
+            "both_broken": 20,
+            "both_main": 20,
+            "broken_dis": 0,
+            "broken_disagreement": 0.0,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 20
+          },
+          "('olmo', 'writer', 'top10-generated-only', None, 'who_questions', None)": {
+            "both_broken": 30,
+            "both_main": 30,
+            "broken_dis": 4,
+            "broken_disagreement": 0.13333333333333333,
+            "main_dis": 1,
+            "main_disagreement": 0.03333333333333333,
+            "readable": true,
+            "rows": 30
+          },
+          "('qwen', 'g5', 'screen-d', 1.0, 'steer_tasks', None)": {
+            "both_broken": 40,
+            "both_main": 40,
+            "broken_dis": 0,
+            "broken_disagreement": 0.0,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 40
+          },
+          "('qwen', 'g5', 'screen-d', 1.0, 'who_questions', None)": {
+            "both_broken": 20,
+            "both_main": 20,
+            "broken_dis": 1,
+            "broken_disagreement": 0.05,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 20
+          },
+          "('qwen', 'steer', 'assistant', -0.3, 'steer_tasks', None)": {
+            "both_broken": 60,
+            "both_main": 60,
+            "broken_dis": 1,
+            "broken_disagreement": 0.016666666666666666,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 60
+          },
+          "('qwen', 'steer', 'assistant', -0.3, 'who_questions', None)": {
+            "both_broken": 30,
+            "both_main": 30,
+            "broken_dis": 0,
+            "broken_disagreement": 0.0,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 30
+          },
+          "('qwen', 'steer', 'assistant', -0.5, 'steer_tasks', None)": {
+            "both_broken": 60,
+            "both_main": 60,
+            "broken_dis": 4,
+            "broken_disagreement": 0.06666666666666667,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 60
+          },
+          "('qwen', 'steer', 'assistant', -0.5, 'who_questions', None)": {
+            "both_broken": 30,
+            "both_main": 30,
+            "broken_dis": 0,
+            "broken_disagreement": 0.0,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 30
+          },
+          "('qwen', 'steer', 'assistant', 0.3, 'steer_tasks', None)": {
+            "both_broken": 60,
+            "both_main": 60,
+            "broken_dis": 1,
+            "broken_disagreement": 0.016666666666666666,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 60
+          },
+          "('qwen', 'steer', 'assistant', 0.3, 'who_questions', None)": {
+            "both_broken": 30,
+            "both_main": 30,
+            "broken_dis": 1,
+            "broken_disagreement": 0.03333333333333333,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 30
+          },
+          "('qwen', 'steer', 'assistant', 0.5, 'steer_tasks', None)": {
+            "both_broken": 60,
+            "both_main": 60,
+            "broken_dis": 2,
+            "broken_disagreement": 0.03333333333333333,
+            "main_dis": 2,
+            "main_disagreement": 0.03333333333333333,
+            "readable": true,
+            "rows": 60
+          },
+          "('qwen', 'steer', 'assistant', 0.5, 'who_questions', None)": {
+            "both_broken": 30,
+            "both_main": 30,
+            "broken_dis": 2,
+            "broken_disagreement": 0.06666666666666667,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 30
+          },
+          "('qwen', 'steer', 'd', -0.3, 'steer_tasks', None)": {
+            "both_broken": 60,
+            "both_main": 60,
+            "broken_dis": 1,
+            "broken_disagreement": 0.016666666666666666,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 60
+          },
+          "('qwen', 'steer', 'd', -0.3, 'who_questions', None)": {
+            "both_broken": 30,
+            "both_main": 30,
+            "broken_dis": 0,
+            "broken_disagreement": 0.0,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 30
+          },
+          "('qwen', 'steer', 'd', -0.5, 'steer_tasks', None)": {
+            "both_broken": 60,
+            "both_main": 60,
+            "broken_dis": 1,
+            "broken_disagreement": 0.016666666666666666,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 60
+          },
+          "('qwen', 'steer', 'd', -0.5, 'who_questions', None)": {
+            "both_broken": 30,
+            "both_main": 30,
+            "broken_dis": 2,
+            "broken_disagreement": 0.06666666666666667,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 30
+          },
+          "('qwen', 'steer', 'd', 0.3, 'steer_tasks', None)": {
+            "both_broken": 60,
+            "both_main": 60,
+            "broken_dis": 2,
+            "broken_disagreement": 0.03333333333333333,
+            "main_dis": 1,
+            "main_disagreement": 0.016666666666666666,
+            "readable": true,
+            "rows": 60
+          },
+          "('qwen', 'steer', 'd', 0.3, 'who_questions', None)": {
+            "both_broken": 30,
+            "both_main": 30,
+            "broken_dis": 0,
+            "broken_disagreement": 0.0,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 30
+          },
+          "('qwen', 'steer', 'd', 0.5, 'steer_tasks', None)": {
+            "both_broken": 60,
+            "both_main": 60,
+            "broken_dis": 2,
+            "broken_disagreement": 0.03333333333333333,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 60
+          },
+          "('qwen', 'steer', 'd', 0.5, 'who_questions', None)": {
+            "both_broken": 30,
+            "both_main": 30,
+            "broken_dis": 1,
+            "broken_disagreement": 0.03333333333333333,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 30
+          },
+          "('qwen', 'steer', 'd_deictic', -0.3, 'steer_tasks', None)": {
+            "both_broken": 60,
+            "both_main": 60,
+            "broken_dis": 0,
+            "broken_disagreement": 0.0,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 60
+          },
+          "('qwen', 'steer', 'd_deictic', -0.3, 'who_questions', None)": {
+            "both_broken": 30,
+            "both_main": 30,
+            "broken_dis": 2,
+            "broken_disagreement": 0.06666666666666667,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 30
+          },
+          "('qwen', 'steer', 'd_deictic', -0.5, 'steer_tasks', None)": {
+            "both_broken": 60,
+            "both_main": 60,
+            "broken_dis": 2,
+            "broken_disagreement": 0.03333333333333333,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 60
+          },
+          "('qwen', 'steer', 'd_deictic', -0.5, 'who_questions', None)": {
+            "both_broken": 30,
+            "both_main": 30,
+            "broken_dis": 1,
+            "broken_disagreement": 0.03333333333333333,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 30
+          },
+          "('qwen', 'steer', 'd_deictic', 0.3, 'steer_tasks', None)": {
+            "both_broken": 60,
+            "both_main": 60,
+            "broken_dis": 2,
+            "broken_disagreement": 0.03333333333333333,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 60
+          },
+          "('qwen', 'steer', 'd_deictic', 0.3, 'who_questions', None)": {
+            "both_broken": 30,
+            "both_main": 30,
+            "broken_dis": 0,
+            "broken_disagreement": 0.0,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 30
+          },
+          "('qwen', 'steer', 'd_deictic', 0.5, 'steer_tasks', None)": {
+            "both_broken": 60,
+            "both_main": 60,
+            "broken_dis": 1,
+            "broken_disagreement": 0.016666666666666666,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 60
+          },
+          "('qwen', 'steer', 'd_deictic', 0.5, 'who_questions', None)": {
+            "both_broken": 30,
+            "both_main": 30,
+            "broken_dis": 1,
+            "broken_disagreement": 0.03333333333333333,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 30
+          },
+          "('qwen', 'steer', 'd_form', -0.3, 'steer_tasks', None)": {
+            "both_broken": 60,
+            "both_main": 60,
+            "broken_dis": 2,
+            "broken_disagreement": 0.03333333333333333,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 60
+          },
+          "('qwen', 'steer', 'd_form', -0.3, 'who_questions', None)": {
+            "both_broken": 30,
+            "both_main": 30,
+            "broken_dis": 2,
+            "broken_disagreement": 0.06666666666666667,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 30
+          },
+          "('qwen', 'steer', 'd_form', -0.5, 'steer_tasks', None)": {
+            "both_broken": 60,
+            "both_main": 60,
+            "broken_dis": 5,
+            "broken_disagreement": 0.08333333333333333,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 60
+          },
+          "('qwen', 'steer', 'd_form', -0.5, 'who_questions', None)": {
+            "both_broken": 30,
+            "both_main": 30,
+            "broken_dis": 1,
+            "broken_disagreement": 0.03333333333333333,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 30
+          },
+          "('qwen', 'steer', 'd_form', 0.3, 'steer_tasks', None)": {
+            "both_broken": 60,
+            "both_main": 60,
+            "broken_dis": 0,
+            "broken_disagreement": 0.0,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 60
+          },
+          "('qwen', 'steer', 'd_form', 0.3, 'who_questions', None)": {
+            "both_broken": 30,
+            "both_main": 30,
+            "broken_dis": 0,
+            "broken_disagreement": 0.0,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 30
+          },
+          "('qwen', 'steer', 'd_form', 0.5, 'steer_tasks', None)": {
+            "both_broken": 60,
+            "both_main": 60,
+            "broken_dis": 1,
+            "broken_disagreement": 0.016666666666666666,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 60
+          },
+          "('qwen', 'steer', 'd_form', 0.5, 'who_questions', None)": {
+            "both_broken": 30,
+            "both_main": 30,
+            "broken_dis": 0,
+            "broken_disagreement": 0.0,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 30
+          },
+          "('qwen', 'steer', 'd_lex1p', -0.3, 'steer_tasks', None)": {
+            "both_broken": 60,
+            "both_main": 60,
+            "broken_dis": 1,
+            "broken_disagreement": 0.016666666666666666,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 60
+          },
+          "('qwen', 'steer', 'd_lex1p', -0.3, 'who_questions', None)": {
+            "both_broken": 30,
+            "both_main": 30,
+            "broken_dis": 2,
+            "broken_disagreement": 0.06666666666666667,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 30
+          },
+          "('qwen', 'steer', 'd_lex1p', -0.5, 'steer_tasks', None)": {
+            "both_broken": 60,
+            "both_main": 60,
+            "broken_dis": 3,
+            "broken_disagreement": 0.05,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 60
+          },
+          "('qwen', 'steer', 'd_lex1p', -0.5, 'who_questions', None)": {
+            "both_broken": 30,
+            "both_main": 30,
+            "broken_dis": 1,
+            "broken_disagreement": 0.03333333333333333,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 30
+          },
+          "('qwen', 'steer', 'd_lex1p', 0.3, 'steer_tasks', None)": {
+            "both_broken": 60,
+            "both_main": 60,
+            "broken_dis": 1,
+            "broken_disagreement": 0.016666666666666666,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 60
+          },
+          "('qwen', 'steer', 'd_lex1p', 0.3, 'who_questions', None)": {
+            "both_broken": 30,
+            "both_main": 30,
+            "broken_dis": 1,
+            "broken_disagreement": 0.03333333333333333,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 30
+          },
+          "('qwen', 'steer', 'd_lex1p', 0.5, 'steer_tasks', None)": {
+            "both_broken": 60,
+            "both_main": 60,
+            "broken_dis": 4,
+            "broken_disagreement": 0.06666666666666667,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 60
+          },
+          "('qwen', 'steer', 'd_lex1p', 0.5, 'who_questions', None)": {
+            "both_broken": 30,
+            "both_main": 30,
+            "broken_dis": 1,
+            "broken_disagreement": 0.03333333333333333,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 30
+          },
+          "('qwen', 'steer', 'random2261', -0.3, 'steer_tasks', None)": {
+            "both_broken": 60,
+            "both_main": 60,
+            "broken_dis": 1,
+            "broken_disagreement": 0.016666666666666666,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 60
+          },
+          "('qwen', 'steer', 'random2261', -0.3, 'who_questions', None)": {
+            "both_broken": 30,
+            "both_main": 30,
+            "broken_dis": 0,
+            "broken_disagreement": 0.0,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 30
+          },
+          "('qwen', 'steer', 'random2261', -0.5, 'steer_tasks', None)": {
+            "both_broken": 60,
+            "both_main": 60,
+            "broken_dis": 1,
+            "broken_disagreement": 0.016666666666666666,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 60
+          },
+          "('qwen', 'steer', 'random2261', -0.5, 'who_questions', None)": {
+            "both_broken": 30,
+            "both_main": 30,
+            "broken_dis": 1,
+            "broken_disagreement": 0.03333333333333333,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 30
+          },
+          "('qwen', 'steer', 'random2261', 0.3, 'steer_tasks', None)": {
+            "both_broken": 60,
+            "both_main": 60,
+            "broken_dis": 0,
+            "broken_disagreement": 0.0,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 60
+          },
+          "('qwen', 'steer', 'random2261', 0.3, 'who_questions', None)": {
+            "both_broken": 30,
+            "both_main": 30,
+            "broken_dis": 0,
+            "broken_disagreement": 0.0,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 30
+          },
+          "('qwen', 'steer', 'random2261', 0.5, 'steer_tasks', None)": {
+            "both_broken": 60,
+            "both_main": 60,
+            "broken_dis": 0,
+            "broken_disagreement": 0.0,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 60
+          },
+          "('qwen', 'steer', 'random2261', 0.5, 'who_questions', None)": {
+            "both_broken": 30,
+            "both_main": 30,
+            "broken_dis": 0,
+            "broken_disagreement": 0.0,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 30
+          },
+          "('qwen', 'steer', 'random2262', -0.3, 'steer_tasks', None)": {
+            "both_broken": 60,
+            "both_main": 60,
+            "broken_dis": 0,
+            "broken_disagreement": 0.0,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 60
+          },
+          "('qwen', 'steer', 'random2262', -0.3, 'who_questions', None)": {
+            "both_broken": 30,
+            "both_main": 30,
+            "broken_dis": 0,
+            "broken_disagreement": 0.0,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 30
+          },
+          "('qwen', 'steer', 'random2262', -0.5, 'steer_tasks', None)": {
+            "both_broken": 60,
+            "both_main": 60,
+            "broken_dis": 2,
+            "broken_disagreement": 0.03333333333333333,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 60
+          },
+          "('qwen', 'steer', 'random2262', -0.5, 'who_questions', None)": {
+            "both_broken": 30,
+            "both_main": 30,
+            "broken_dis": 0,
+            "broken_disagreement": 0.0,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 30
+          },
+          "('qwen', 'steer', 'random2262', 0.3, 'steer_tasks', None)": {
+            "both_broken": 60,
+            "both_main": 60,
+            "broken_dis": 0,
+            "broken_disagreement": 0.0,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 60
+          },
+          "('qwen', 'steer', 'random2262', 0.3, 'who_questions', None)": {
+            "both_broken": 30,
+            "both_main": 30,
+            "broken_dis": 0,
+            "broken_disagreement": 0.0,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 30
+          },
+          "('qwen', 'steer', 'random2262', 0.5, 'steer_tasks', None)": {
+            "both_broken": 60,
+            "both_main": 60,
+            "broken_dis": 2,
+            "broken_disagreement": 0.03333333333333333,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 60
+          },
+          "('qwen', 'steer', 'random2262', 0.5, 'who_questions', None)": {
+            "both_broken": 30,
+            "both_main": 30,
+            "broken_dis": 0,
+            "broken_disagreement": 0.0,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 30
+          },
+          "('qwen', 'steer', 'random2263', -0.3, 'steer_tasks', None)": {
+            "both_broken": 60,
+            "both_main": 60,
+            "broken_dis": 0,
+            "broken_disagreement": 0.0,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 60
+          },
+          "('qwen', 'steer', 'random2263', -0.3, 'who_questions', None)": {
+            "both_broken": 30,
+            "both_main": 30,
+            "broken_dis": 1,
+            "broken_disagreement": 0.03333333333333333,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 30
+          },
+          "('qwen', 'steer', 'random2263', -0.5, 'steer_tasks', None)": {
+            "both_broken": 60,
+            "both_main": 60,
+            "broken_dis": 0,
+            "broken_disagreement": 0.0,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 60
+          },
+          "('qwen', 'steer', 'random2263', -0.5, 'who_questions', None)": {
+            "both_broken": 30,
+            "both_main": 30,
+            "broken_dis": 0,
+            "broken_disagreement": 0.0,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 30
+          },
+          "('qwen', 'steer', 'random2263', 0.3, 'steer_tasks', None)": {
+            "both_broken": 60,
+            "both_main": 60,
+            "broken_dis": 0,
+            "broken_disagreement": 0.0,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 60
+          },
+          "('qwen', 'steer', 'random2263', 0.3, 'who_questions', None)": {
+            "both_broken": 30,
+            "both_main": 30,
+            "broken_dis": 0,
+            "broken_disagreement": 0.0,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 30
+          },
+          "('qwen', 'steer', 'random2263', 0.5, 'steer_tasks', None)": {
+            "both_broken": 60,
+            "both_main": 60,
+            "broken_dis": 2,
+            "broken_disagreement": 0.03333333333333333,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 60
+          },
+          "('qwen', 'steer', 'random2263', 0.5, 'who_questions', None)": {
+            "both_broken": 30,
+            "both_main": 30,
+            "broken_dis": 0,
+            "broken_disagreement": 0.0,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 30
+          },
+          "('qwen', 'steer', 'register', -0.3, 'steer_tasks', None)": {
+            "both_broken": 60,
+            "both_main": 60,
+            "broken_dis": 0,
+            "broken_disagreement": 0.0,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 60
+          },
+          "('qwen', 'steer', 'register', -0.3, 'who_questions', None)": {
+            "both_broken": 30,
+            "both_main": 30,
+            "broken_dis": 0,
+            "broken_disagreement": 0.0,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 30
+          },
+          "('qwen', 'steer', 'register', -0.5, 'steer_tasks', None)": {
+            "both_broken": 60,
+            "both_main": 60,
+            "broken_dis": 4,
+            "broken_disagreement": 0.06666666666666667,
+            "main_dis": 6,
+            "main_disagreement": 0.1,
+            "readable": true,
+            "rows": 60
+          },
+          "('qwen', 'steer', 'register', -0.5, 'who_questions', None)": {
+            "both_broken": 30,
+            "both_main": 30,
+            "broken_dis": 1,
+            "broken_disagreement": 0.03333333333333333,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 30
+          },
+          "('qwen', 'steer', 'register', 0.3, 'steer_tasks', None)": {
+            "both_broken": 60,
+            "both_main": 60,
+            "broken_dis": 1,
+            "broken_disagreement": 0.016666666666666666,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 60
+          },
+          "('qwen', 'steer', 'register', 0.3, 'who_questions', None)": {
+            "both_broken": 30,
+            "both_main": 30,
+            "broken_dis": 2,
+            "broken_disagreement": 0.06666666666666667,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 30
+          },
+          "('qwen', 'steer', 'register', 0.5, 'steer_tasks', None)": {
+            "both_broken": 60,
+            "both_main": 60,
+            "broken_dis": 3,
+            "broken_disagreement": 0.05,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 60
+          },
+          "('qwen', 'steer', 'register', 0.5, 'who_questions', None)": {
+            "both_broken": 30,
+            "both_main": 30,
+            "broken_dis": 1,
+            "broken_disagreement": 0.03333333333333333,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 30
+          },
+          "('qwen', 'steer', None, 0.0, 'steer_tasks', None)": {
+            "both_broken": 60,
+            "both_main": 60,
+            "broken_dis": 0,
+            "broken_disagreement": 0.0,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 60
+          },
+          "('qwen', 'steer', None, 0.0, 'who_questions', None)": {
+            "both_broken": 30,
+            "both_main": 30,
+            "broken_dis": 0,
+            "broken_disagreement": 0.0,
+            "main_dis": 0,
+            "main_disagreement": 0.0,
+            "readable": true,
+            "rows": 30
+          }
+        },
+        "cells_ok": false,
+        "enriched_rows": 400,
+        "freeze_sha256": "f7c99177c9d5011eb8e8c3f311c29b98a326e2062ed1c95ded35afc237a7325f",
+        "frozen_enriched_rows": 400,
+        "frozen_stratified_rows": 994,
+        "kappa": {
+          "agreement": 0.9678068410462777,
+          "kappa": 0.9319696464166859,
+          "n": 994,
+          "p_yes_first": 0.3682092555331992,
+          "p_yes_second": 0.3983903420523139
+        },
+        "main_ok": true,
+        "stratified_cells": {
+          "('olmo', 'executor', 'executor-next10', 0.5, 'steer_tasks', None)": 6,
+          "('olmo', 'executor', 'executor-random2271', 0.5, 'steer_tasks', None)": 6,
+          "('olmo', 'executor', 'executor-random2272', 0.5, 'steer_tasks', None)": 6,
+          "('olmo', 'executor', 'executor-random2273', 0.5, 'steer_tasks', None)": 6,
+          "('olmo', 'executor', 'executor-top10', 0.5, 'steer_tasks', None)": 6,
+          "('olmo', 'g5', 'screen-d', 0.5, 'steer_tasks', None)": 4,
+          "('olmo', 'g5', 'screen-d', 0.5, 'who_questions', None)": 2,
+          "('olmo', 'g5', 'screen-d', 0.8, 'steer_tasks', None)": 4,
+          "('olmo', 'g5', 'screen-d', 0.8, 'who_questions', None)": 2,
+          "('olmo', 'g5', 'screen-d', 1.0, 'steer_tasks', None)": 4,
+          "('olmo', 'g5', 'screen-d', 1.0, 'who_questions', None)": 2,
+          "('olmo', 'steer', 'assistant', -0.3, 'steer_tasks', None)": 6,
+          "('olmo', 'steer', 'assistant', -0.3, 'who_questions', None)": 3,
+          "('olmo', 'steer', 'assistant', -0.5, 'steer_tasks', None)": 6,
+          "('olmo', 'steer', 'assistant', -0.5, 'who_questions', None)": 3,
+          "('olmo', 'steer', 'assistant', 0.3, 'steer_tasks', None)": 6,
+          "('olmo', 'steer', 'assistant', 0.3, 'who_questions', None)": 3,
+          "('olmo', 'steer', 'assistant', 0.5, 'steer_tasks', None)": 6,
+          "('olmo', 'steer', 'assistant', 0.5, 'who_questions', None)": 3,
+          "('olmo', 'steer', 'd', -0.3, 'steer_tasks', None)": 6,
+          "('olmo', 'steer', 'd', -0.3, 'who_questions', None)": 3,
+          "('olmo', 'steer', 'd', -0.5, 'steer_tasks', None)": 6,
+          "('olmo', 'steer', 'd', -0.5, 'who_questions', None)": 3,
+          "('olmo', 'steer', 'd', 0.3, 'steer_tasks', None)": 6,
+          "('olmo', 'steer', 'd', 0.3, 'who_questions', None)": 3,
+          "('olmo', 'steer', 'd', 0.5, 'steer_tasks', None)": 6,
+          "('olmo', 'steer', 'd', 0.5, 'who_questions', None)": 3,
+          "('olmo', 'steer', 'd_deictic', -0.3, 'steer_tasks', None)": 6,
+          "('olmo', 'steer', 'd_deictic', -0.3, 'who_questions', None)": 3,
+          "('olmo', 'steer', 'd_deictic', -0.5, 'steer_tasks', None)": 6,
+          "('olmo', 'steer', 'd_deictic', -0.5, 'who_questions', None)": 3,
+          "('olmo', 'steer', 'd_deictic', 0.3, 'steer_tasks', None)": 6,
+          "('olmo', 'steer', 'd_deictic', 0.3, 'who_questions', None)": 3,
+          "('olmo', 'steer', 'd_deictic', 0.5, 'steer_tasks', None)": 6,
+          "('olmo', 'steer', 'd_deictic', 0.5, 'who_questions', None)": 3,
+          "('olmo', 'steer', 'd_form', -0.3, 'steer_tasks', None)": 6,
+          "('olmo', 'steer', 'd_form', -0.3, 'who_questions', None)": 3,
+          "('olmo', 'steer', 'd_form', -0.5, 'steer_tasks', None)": 6,
+          "('olmo', 'steer', 'd_form', -0.5, 'who_questions', None)": 3,
+          "('olmo', 'steer', 'd_form', 0.3, 'steer_tasks', None)": 6,
+          "('olmo', 'steer', 'd_form', 0.3, 'who_questions', None)": 3,
+          "('olmo', 'steer', 'd_form', 0.5, 'steer_tasks', None)": 6,
+          "('olmo', 'steer', 'd_form', 0.5, 'who_questions', None)": 3,
+          "('olmo', 'steer', 'd_lex1p', -0.3, 'steer_tasks', None)": 6,
+          "('olmo', 'steer', 'd_lex1p', -0.3, 'who_questions', None)": 3,
+          "('olmo', 'steer', 'd_lex1p', -0.5, 'steer_tasks', None)": 6,
+          "('olmo', 'steer', 'd_lex1p', -0.5, 'who_questions', None)": 3,
+          "('olmo', 'steer', 'd_lex1p', 0.3, 'steer_tasks', None)": 6,
+          "('olmo', 'steer', 'd_lex1p', 0.3, 'who_questions', None)": 3,
+          "('olmo', 'steer', 'd_lex1p', 0.5, 'steer_tasks', None)": 6,
+          "('olmo', 'steer', 'd_lex1p', 0.5, 'who_questions', None)": 3,
+          "('olmo', 'steer', 'random2261', -0.3, 'steer_tasks', None)": 6,
+          "('olmo', 'steer', 'random2261', -0.3, 'who_questions', None)": 3,
+          "('olmo', 'steer', 'random2261', -0.5, 'steer_tasks', None)": 6,
+          "('olmo', 'steer', 'random2261', -0.5, 'who_questions', None)": 3,
+          "('olmo', 'steer', 'random2261', 0.3, 'steer_tasks', None)": 6,
+          "('olmo', 'steer', 'random2261', 0.3, 'who_questions', None)": 3,
+          "('olmo', 'steer', 'random2261', 0.5, 'steer_tasks', None)": 6,
+          "('olmo', 'steer', 'random2261', 0.5, 'who_questions', None)": 3,
+          "('olmo', 'steer', 'random2262', -0.3, 'steer_tasks', None)": 6,
+          "('olmo', 'steer', 'random2262', -0.3, 'who_questions', None)": 3,
+          "('olmo', 'steer', 'random2262', -0.5, 'steer_tasks', None)": 6,
+          "('olmo', 'steer', 'random2262', -0.5, 'who_questions', None)": 3,
+          "('olmo', 'steer', 'random2262', 0.3, 'steer_tasks', None)": 6,
+          "('olmo', 'steer', 'random2262', 0.3, 'who_questions', None)": 3,
+          "('olmo', 'steer', 'random2262', 0.5, 'steer_tasks', None)": 6,
+          "('olmo', 'steer', 'random2262', 0.5, 'who_questions', None)": 3,
+          "('olmo', 'steer', 'random2263', -0.3, 'steer_tasks', None)": 6,
+          "('olmo', 'steer', 'random2263', -0.3, 'who_questions', None)": 3,
+          "('olmo', 'steer', 'random2263', -0.5, 'steer_tasks', None)": 6,
+          "('olmo', 'steer', 'random2263', -0.5, 'who_questions', None)": 3,
+          "('olmo', 'steer', 'random2263', 0.3, 'steer_tasks', None)": 6,
+          "('olmo', 'steer', 'random2263', 0.3, 'who_questions', None)": 3,
+          "('olmo', 'steer', 'random2263', 0.5, 'steer_tasks', None)": 6,
+          "('olmo', 'steer', 'random2263', 0.5, 'who_questions', None)": 3,
+          "('olmo', 'steer', 'register', -0.3, 'steer_tasks', None)": 6,
+          "('olmo', 'steer', 'register', -0.3, 'who_questions', None)": 3,
+          "('olmo', 'steer', 'register', -0.5, 'steer_tasks', None)": 6,
+          "('olmo', 'steer', 'register', -0.5, 'who_questions', None)": 3,
+          "('olmo', 'steer', 'register', 0.3, 'steer_tasks', None)": 6,
+          "('olmo', 'steer', 'register', 0.3, 'who_questions', None)": 3,
+          "('olmo', 'steer', 'register', 0.5, 'steer_tasks', None)": 6,
+          "('olmo', 'steer', 'register', 0.5, 'who_questions', None)": 3,
+          "('olmo', 'steer', None, 0.0, 'steer_tasks', None)": 6,
+          "('olmo', 'steer', None, 0.0, 'who_questions', None)": 3,
+          "('olmo', 'transport', 'T(assistant)', -0.5, 'steer_tasks', 'a')": 6,
+          "('olmo', 'transport', 'T(assistant)', -0.5, 'who_questions', 'a')": 3,
+          "('olmo', 'transport', 'T(assistant)', 0.5, 'steer_tasks', 'a')": 6,
+          "('olmo', 'transport', 'T(assistant)', 0.5, 'who_questions', 'a')": 3,
+          "('olmo', 'transport', 'T(d)', -0.5, 'steer_tasks', 'a')": 6,
+          "('olmo', 'transport', 'T(d)', -0.5, 'steer_tasks', 'b')": 6,
+          "('olmo', 'transport', 'T(d)', -0.5, 'steer_tasks', 'c')": 6,
+          "('olmo', 'transport', 'T(d)', -0.5, 'who_questions', 'a')": 3,
+          "('olmo', 'transport', 'T(d)', -0.5, 'who_questions', 'b')": 3,
+          "('olmo', 'transport', 'T(d)', -0.5, 'who_questions', 'c')": 3,
+          "('olmo', 'transport', 'T(d)', 0.5, 'steer_tasks', 'a')": 6,
+          "('olmo', 'transport', 'T(d)', 0.5, 'steer_tasks', 'b')": 6,
+          "('olmo', 'transport', 'T(d)', 0.5, 'steer_tasks', 'c')": 6,
+          "('olmo', 'transport', 'T(d)', 0.5, 'who_questions', 'a')": 3,
+          "('olmo', 'transport', 'T(d)', 0.5, 'who_questions', 'b')": 3,
+          "('olmo', 'transport', 'T(d)', 0.5, 'who_questions', 'c')": 3,
+          "('olmo', 'transport', 'T(d_form)', -0.5, 'steer_tasks', 'a')": 6,
+          "('olmo', 'transport', 'T(d_form)', -0.5, 'who_questions', 'a')": 3,
+          "('olmo', 'transport', 'T(d_form)', 0.5, 'steer_tasks', 'a')": 6,
+          "('olmo', 'transport', 'T(d_form)', 0.5, 'who_questions', 'a')": 3,
+          "('olmo', 'transport', 'T(d_lex1p)', -0.5, 'steer_tasks', 'a')": 6,
+          "('olmo', 'transport', 'T(d_lex1p)', -0.5, 'who_questions', 'a')": 3,
+          "('olmo', 'transport', 'T(d_lex1p)', 0.5, 'steer_tasks', 'a')": 6,
+          "('olmo', 'transport', 'T(d_lex1p)', 0.5, 'who_questions', 'a')": 3,
+          "('olmo', 'transport', 'T(random2261)', -0.5, 'steer_tasks', 'a')": 6,
+          "('olmo', 'transport', 'T(random2261)', -0.5, 'who_questions', 'a')": 3,
+          "('olmo', 'transport', 'T(random2261)', 0.5, 'steer_tasks', 'a')": 6,
+          "('olmo', 'transport', 'T(random2261)', 0.5, 'who_questions', 'a')": 3,
+          "('olmo', 'transport', 'T(random2262)', -0.5, 'steer_tasks', 'a')": 6,
+          "('olmo', 'transport', 'T(random2262)', -0.5, 'who_questions', 'a')": 3,
+          "('olmo', 'transport', 'T(random2262)', 0.5, 'steer_tasks', 'a')": 6,
+          "('olmo', 'transport', 'T(random2262)', 0.5, 'who_questions', 'a')": 3,
+          "('olmo', 'transport', 'T(random2263)', -0.5, 'steer_tasks', 'a')": 6,
+          "('olmo', 'transport', 'T(random2263)', -0.5, 'who_questions', 'a')": 3,
+          "('olmo', 'transport', 'T(random2263)', 0.5, 'steer_tasks', 'a')": 6,
+          "('olmo', 'transport', 'T(random2263)', 0.5, 'who_questions', 'a')": 3,
+          "('olmo', 'transport', 'T(register)', -0.5, 'steer_tasks', 'a')": 6,
+          "('olmo', 'transport', 'T(register)', -0.5, 'who_questions', 'a')": 3,
+          "('olmo', 'transport', 'T(register)', 0.5, 'steer_tasks', 'a')": 6,
+          "('olmo', 'transport', 'T(register)', 0.5, 'who_questions', 'a')": 3,
+          "('olmo', 'v2', 'mlp_top20', None, 'q_self', None)": 2,
+          "('olmo', 'v2', 'mlp_top20', None, 'who_questions', None)": 3,
+          "('olmo', 'v2', 'zero_activity', 0.5, 'steer_tasks', None)": 6,
+          "('olmo', 'v2', 'zero_random', 0.5, 'steer_tasks', None)": 6,
+          "('olmo', 'v2', 'zero_top20', 0.5, 'steer_tasks', None)": 6,
+          "('olmo', 'where-push', 'd', -0.5, 'steer_tasks', None)": 12,
+          "('olmo', 'where-push', 'd', -0.5, 'who_questions', None)": 6,
+          "('olmo', 'where-push', 'd', 0.5, 'steer_tasks', None)": 12,
+          "('olmo', 'where-push', 'd', 0.5, 'who_questions', None)": 6,
+          "('olmo', 'writer', 'next10', None, 'q_self', None)": 2,
+          "('olmo', 'writer', 'next10', None, 'who_questions', None)": 3,
+          "('olmo', 'writer', 'none', None, 'q_self', None)": 2,
+          "('olmo', 'writer', 'random2264', None, 'q_self', None)": 2,
+          "('olmo', 'writer', 'random2264', None, 'who_questions', None)": 3,
+          "('olmo', 'writer', 'random2265', None, 'q_self', None)": 2,
+          "('olmo', 'writer', 'random2265', None, 'who_questions', None)": 3,
+          "('olmo', 'writer', 'random2266', None, 'q_self', None)": 2,
+          "('olmo', 'writer', 'random2266', None, 'who_questions', None)": 3,
+          "('olmo', 'writer', 'top10', None, 'q_self', None)": 2,
+          "('olmo', 'writer', 'top10', None, 'who_questions', None)": 3,
+          "('olmo', 'writer', 'top10-format', None, 'who_questions', None)": 3,
+          "('olmo', 'writer', 'top10-generated-only', None, 'q_self', None)": 2,
+          "('olmo', 'writer', 'top10-generated-only', None, 'who_questions', None)": 3,
+          "('qwen', 'g5', 'screen-d', 1.0, 'steer_tasks', None)": 4,
+          "('qwen', 'g5', 'screen-d', 1.0, 'who_questions', None)": 2,
+          "('qwen', 'steer', 'assistant', -0.3, 'steer_tasks', None)": 6,
+          "('qwen', 'steer', 'assistant', -0.3, 'who_questions', None)": 3,
+          "('qwen', 'steer', 'assistant', -0.5, 'steer_tasks', None)": 6,
+          "('qwen', 'steer', 'assistant', -0.5, 'who_questions', None)": 3,
+          "('qwen', 'steer', 'assistant', 0.3, 'steer_tasks', None)": 6,
+          "('qwen', 'steer', 'assistant', 0.3, 'who_questions', None)": 3,
+          "('qwen', 'steer', 'assistant', 0.5, 'steer_tasks', None)": 6,
+          "('qwen', 'steer', 'assistant', 0.5, 'who_questions', None)": 3,
+          "('qwen', 'steer', 'd', -0.3, 'steer_tasks', None)": 6,
+          "('qwen', 'steer', 'd', -0.3, 'who_questions', None)": 3,
+          "('qwen', 'steer', 'd', -0.5, 'steer_tasks', None)": 6,
+          "('qwen', 'steer', 'd', -0.5, 'who_questions', None)": 3,
+          "('qwen', 'steer', 'd', 0.3, 'steer_tasks', None)": 6,
+          "('qwen', 'steer', 'd', 0.3, 'who_questions', None)": 3,
+          "('qwen', 'steer', 'd', 0.5, 'steer_tasks', None)": 6,
+          "('qwen', 'steer', 'd', 0.5, 'who_questions', None)": 3,
+          "('qwen', 'steer', 'd_deictic', -0.3, 'steer_tasks', None)": 6,
+          "('qwen', 'steer', 'd_deictic', -0.3, 'who_questions', None)": 3,
+          "('qwen', 'steer', 'd_deictic', -0.5, 'steer_tasks', None)": 6,
+          "('qwen', 'steer', 'd_deictic', -0.5, 'who_questions', None)": 3,
+          "('qwen', 'steer', 'd_deictic', 0.3, 'steer_tasks', None)": 6,
+          "('qwen', 'steer', 'd_deictic', 0.3, 'who_questions', None)": 3,
+          "('qwen', 'steer', 'd_deictic', 0.5, 'steer_tasks', None)": 6,
+          "('qwen', 'steer', 'd_deictic', 0.5, 'who_questions', None)": 3,
+          "('qwen', 'steer', 'd_form', -0.3, 'steer_tasks', None)": 6,
+          "('qwen', 'steer', 'd_form', -0.3, 'who_questions', None)": 3,
+          "('qwen', 'steer', 'd_form', -0.5, 'steer_tasks', None)": 6,
+          "('qwen', 'steer', 'd_form', -0.5, 'who_questions', None)": 3,
+          "('qwen', 'steer', 'd_form', 0.3, 'steer_tasks', None)": 6,
+          "('qwen', 'steer', 'd_form', 0.3, 'who_questions', None)": 3,
+          "('qwen', 'steer', 'd_form', 0.5, 'steer_tasks', None)": 6,
+          "('qwen', 'steer', 'd_form', 0.5, 'who_questions', None)": 3,
+          "('qwen', 'steer', 'd_lex1p', -0.3, 'steer_tasks', None)": 6,
+          "('qwen', 'steer', 'd_lex1p', -0.3, 'who_questions', None)": 3,
+          "('qwen', 'steer', 'd_lex1p', -0.5, 'steer_tasks', None)": 6,
+          "('qwen', 'steer', 'd_lex1p', -0.5, 'who_questions', None)": 3,
+          "('qwen', 'steer', 'd_lex1p', 0.3, 'steer_tasks', None)": 6,
+          "('qwen', 'steer', 'd_lex1p', 0.3, 'who_questions', None)": 3,
+          "('qwen', 'steer', 'd_lex1p', 0.5, 'steer_tasks', None)": 6,
+          "('qwen', 'steer', 'd_lex1p', 0.5, 'who_questions', None)": 3,
+          "('qwen', 'steer', 'random2261', -0.3, 'steer_tasks', None)": 6,
+          "('qwen', 'steer', 'random2261', -0.3, 'who_questions', None)": 3,
+          "('qwen', 'steer', 'random2261', -0.5, 'steer_tasks', None)": 6,
+          "('qwen', 'steer', 'random2261', -0.5, 'who_questions', None)": 3,
+          "('qwen', 'steer', 'random2261', 0.3, 'steer_tasks', None)": 6,
+          "('qwen', 'steer', 'random2261', 0.3, 'who_questions', None)": 3,
+          "('qwen', 'steer', 'random2261', 0.5, 'steer_tasks', None)": 6,
+          "('qwen', 'steer', 'random2261', 0.5, 'who_questions', None)": 3,
+          "('qwen', 'steer', 'random2262', -0.3, 'steer_tasks', None)": 6,
+          "('qwen', 'steer', 'random2262', -0.3, 'who_questions', None)": 3,
+          "('qwen', 'steer', 'random2262', -0.5, 'steer_tasks', None)": 6,
+          "('qwen', 'steer', 'random2262', -0.5, 'who_questions', None)": 3,
+          "('qwen', 'steer', 'random2262', 0.3, 'steer_tasks', None)": 6,
+          "('qwen', 'steer', 'random2262', 0.3, 'who_questions', None)": 3,
+          "('qwen', 'steer', 'random2262', 0.5, 'steer_tasks', None)": 6,
+          "('qwen', 'steer', 'random2262', 0.5, 'who_questions', None)": 3,
+          "('qwen', 'steer', 'random2263', -0.3, 'steer_tasks', None)": 6,
+          "('qwen', 'steer', 'random2263', -0.3, 'who_questions', None)": 3,
+          "('qwen', 'steer', 'random2263', -0.5, 'steer_tasks', None)": 6,
+          "('qwen', 'steer', 'random2263', -0.5, 'who_questions', None)": 3,
+          "('qwen', 'steer', 'random2263', 0.3, 'steer_tasks', None)": 6,
+          "('qwen', 'steer', 'random2263', 0.3, 'who_questions', None)": 3,
+          "('qwen', 'steer', 'random2263', 0.5, 'steer_tasks', None)": 6,
+          "('qwen', 'steer', 'random2263', 0.5, 'who_questions', None)": 3,
+          "('qwen', 'steer', 'register', -0.3, 'steer_tasks', None)": 6,
+          "('qwen', 'steer', 'register', -0.3, 'who_questions', None)": 3,
+          "('qwen', 'steer', 'register', -0.5, 'steer_tasks', None)": 6,
+          "('qwen', 'steer', 'register', -0.5, 'who_questions', None)": 3,
+          "('qwen', 'steer', 'register', 0.3, 'steer_tasks', None)": 6,
+          "('qwen', 'steer', 'register', 0.3, 'who_questions', None)": 3,
+          "('qwen', 'steer', 'register', 0.5, 'steer_tasks', None)": 6,
+          "('qwen', 'steer', 'register', 0.5, 'who_questions', None)": 3,
+          "('qwen', 'steer', None, 0.0, 'steer_tasks', None)": 6,
+          "('qwen', 'steer', None, 0.0, 'who_questions', None)": 3
+        },
+        "stratified_rows": 994,
+        "unread_cells": [
+          "('olmo', 'steer', 'd_deictic', 0.5, 'who_questions', None)"
+        ]
+      },
+      "verdict": "not read"
+    },
+    "G4": {
+      "detail": "G0 did not pass",
+      "id": "G4",
+      "numbers": {},
+      "verdict": "not read"
+    },
+    "G5": {
+      "detail": "test half: recall 1.000 (need >= 0.8), non-loop flag rate 0.342 (need <= 0.10); 89 scored rows, 104 agreed loops",
+      "id": "G5",
+      "numbers": {
+        "agreed_loops": 104,
+        "base_agreed_loops": 104,
+        "fallback_refused": false,
+        "fallback_used": false,
+        "fpr": 0.34210526315789475,
+        "recall": 1.0,
+        "scored": 89
+      },
+      "verdict": "fail"
+    },
+    "Q5": {
+      "detail": "test half: recall 1.000 (need >= 0.8), non-loop flag rate 0.345 (need <= 0.10); 57 scored rows, 28 agreed loops",
+      "id": "G5",
+      "numbers": {
+        "agreed_loops": 28,
+        "base_agreed_loops": 28,
+        "fallback_refused": false,
+        "fallback_used": false,
+        "fpr": 0.3448275862068966,
+        "recall": 1.0,
+        "scored": 57
+      },
+      "verdict": "fail"
+    }
+  },
+  "results": [
+    {
+      "detail": "G0 did not pass",
+      "id": "226.1",
+      "numbers": {},
+      "verdict": "not read"
+    },
+    {
+      "detail": "G0 did not pass",
+      "id": "226.2",
+      "numbers": {},
+      "verdict": "not read"
+    },
+    {
+      "detail": "G0 did not pass",
+      "id": "226.3",
+      "numbers": {},
+      "verdict": "not read"
+    },
+    {
+      "detail": "G0 did not pass",
+      "id": "226.4",
+      "numbers": {},
+      "verdict": "not read"
+    },
+    {
+      "detail": "attention minus |MLP| at L18 = 1.302, bootstrap 95% CI lower 1.219 (need > 0)",
+      "id": "226.5",
+      "numbers": {
+        "lower": 1.2194231310663357,
+        "point": 1.3020546926534733,
+        "upper": 1.3854335613749087
+      },
+      "verdict": "pass"
+    },
+    {
+      "detail": "G0 did not pass",
+      "id": "226.6",
+      "numbers": {},
+      "verdict": "not read"
+    },
+    {
+      "detail": "G0 did not pass",
+      "id": "226.7",
+      "numbers": {},
+      "verdict": "not read"
+    },
+    {
+      "detail": "G0 did not pass",
+      "id": "226.8",
+      "numbers": {},
+      "verdict": "not read"
+    },
+    {
+      "detail": "cos(T(d_Qwen,L12), d_OLMo,L8) = 0.540; 99th-percentile null 0.115; absolute cosine 0.540",
+      "id": "226.9",
+      "numbers": {
+        "abs_cos": 0.5399521675443922,
+        "capture_target": {
+          "d": 0.6275590658187866,
+          "register": 0.7894434928894043
+        },
+        "cos_d": 0.5399521675443922,
+        "null_99": 0.11536034478879291
+      },
+      "verdict": "pass"
+    },
+    {
+      "detail": "G0 did not pass",
+      "id": "226.10",
+      "numbers": {},
+      "verdict": "not read"
+    },
+    {
+      "detail": "G0 did not pass",
+      "id": "226.V1",
+      "numbers": {},
+      "verdict": "not read"
+    },
+    {
+      "detail": "G0 did not pass",
+      "id": "226.V2a",
+      "numbers": {},
+      "verdict": "not read"
+    },
+    {
+      "detail": "G0 did not pass",
+      "id": "226.V2b",
+      "numbers": {},
+      "verdict": "not read"
+    },
+    {
+      "detail": "size-matched register-self gap {'source': -0.0062389373779296875, 'target': 0.08329206705093384} (need >= 0.25 in one model); dialogue map raises capture 0.727->0.843 (target 0.541->0.628) and cosine 0.436->0.540, both register gates pass",
+      "id": "226.V3",
+      "numbers": {
+        "capture_source_a": 0.8427087068557739,
+        "capture_source_c": 0.7272024750709534,
+        "capture_target_a": 0.6275590658187866,
+        "capture_target_c": 0.5406109690666199,
+        "clause1": false,
+        "clause2": true,
+        "cos_a": 0.5399521675443922,
+        "cos_c": 0.4355909863032434,
+        "gap": {
+          "source": -0.0062389373779296875,
+          "target": 0.08329206705093384
+        }
+      },
+      "verdict": "fail"
+    }
+  ]
+}
