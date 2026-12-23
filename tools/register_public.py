@@ -24,7 +24,7 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-TRAILER = "\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n"
+TRAILER = "\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\n"
 
 
 def git_bytes(*args):
