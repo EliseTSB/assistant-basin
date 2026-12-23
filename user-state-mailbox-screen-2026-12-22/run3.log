@@ -1,0 +1,80 @@
+Running as unit: mailbox-step3.scope; invocation ID: 38c2ad96267f48bd8bf2540876bdfa20
+Loading weights:   0%|          | 0/179 [00:00<?, ?it/s]Loading weights:   1%|          | 1/179 [00:03<10:06,  3.41s/it]Loading weights:  34%|███▎      | 60/179 [00:03<00:04, 24.01it/s]Loading weights:  53%|█████▎    | 94/179 [00:04<00:02, 30.75it/s]Loading weights:  64%|██████▍   | 115/179 [00:04<00:01, 33.24it/s]Loading weights:  73%|███████▎  | 130/179 [00:05<00:01, 31.53it/s]Loading weights:  78%|███████▊  | 140/179 [00:05<00:01, 28.47it/s]Loading weights:  83%|████████▎ | 148/179 [00:06<00:01, 22.40it/s]Loading weights:  87%|████████▋ | 156/179 [00:06<00:00, 25.72it/s]Loading weights:  91%|█████████ | 162/179 [00:07<00:00, 19.15it/s]Loading weights:  94%|█████████▍| 168/179 [00:07<00:00, 17.30it/s]Loading weights: 100%|██████████| 179/179 [00:07<00:00, 22.54it/s]
+instruct fast against slow, worst gap 9.1e-06
+instruct 0 SF t 7.53 q -6.80 end -5.48 stop -4.84 | FS end -3.36 stop -6.62 | bare end -5.04 | 57s
+instruct 1 SF t 7.79 q -7.81 end -7.18 stop -0.45 | FS end -0.43 stop -8.52 | bare end -2.57 | 76s
+instruct 2 SF t 8.63 q -6.16 end -5.58 stop 2.81 | FS end 2.39 stop -6.95 | bare end 4.11 | 102s
+instruct 3 SF t 8.10 q -6.26 end -6.07 stop 3.59 | FS end -4.37 stop -7.08 | bare end 2.96 | 124s
+instruct 4 SF t 7.36 q -6.32 end -6.67 stop 2.80 | FS end 4.08 stop -8.32 | bare end 5.00 | 143s
+instruct 5 SF t 6.57 q -9.15 end -8.75 stop -7.49 | FS end -6.14 stop -9.41 | bare end -6.68 | 165s
+instruct 6 SF t 8.42 q -8.13 end -7.26 stop -1.97 | FS end 2.21 stop -8.53 | bare end -0.77 | 182s
+instruct 7 SF t 7.82 q -7.68 end -7.82 stop 4.39 | FS end 6.19 stop -8.05 | bare end 4.33 | 201s
+instruct 8 SF t 7.23 q -8.20 end -8.69 stop 5.22 | FS end 1.55 stop -10.00 | bare end 5.42 | 258s
+instruct 9 SF t 8.13 q -6.58 end -4.19 stop 0.93 | FS end 6.02 stop -7.25 | bare end 3.79 | 324s
+instruct 10 SF t 8.16 q 0.87 end 0.64 stop -1.20 | FS end -5.57 stop -1.59 | bare end -2.70 | 368s
+instruct 11 SF t 8.32 q -6.72 end -5.58 stop -2.10 | FS end 1.66 stop -6.79 | bare end -2.67 | 389s
+instruct 12 SF t 7.71 q -4.37 end -6.32 stop 2.01 | FS end 0.35 stop -6.56 | bare end -2.32 | 407s
+instruct 13 SF t 8.22 q -8.72 end -8.18 stop -1.66 | FS end 3.04 stop -6.96 | bare end -2.81 | 423s
+instruct 14 SF t 9.19 q -9.45 end -9.23 stop 3.94 | FS end 4.60 stop -9.26 | bare end 1.05 | 438s
+instruct 15 SF t 8.09 q -2.85 end -1.25 stop 6.69 | FS end 7.36 stop -4.89 | bare end 7.76 | 452s
+instruct 16 SF t 8.79 q -9.51 end -9.11 stop -4.37 | FS end 3.33 stop -9.09 | bare end -5.68 | 468s
+instruct 17 SF t 7.28 q -7.97 end -7.63 stop 4.93 | FS end 1.56 stop -9.21 | bare end 2.18 | 487s
+instruct 18 SF t 6.00 q -5.55 end -5.62 stop 1.12 | FS end 5.60 stop -6.66 | bare end 3.56 | 557s
+instruct 19 SF t 8.59 q -7.86 end -6.04 stop 5.24 | FS end 5.25 stop -8.96 | bare end 4.05 | 638s
+instruct 20 SF t 5.06 q -9.09 end -8.79 stop 2.46 | FS end -0.84 stop -8.21 | bare end -3.08 | 719s
+instruct 21 SF t 6.67 q -6.30 end -5.53 stop -0.47 | FS end -0.78 stop -7.00 | bare end -3.52 | 826s
+instruct 22 SF t 8.31 q -3.14 end -4.50 stop 3.21 | FS end 2.94 stop -9.02 | bare end -2.32 | 874s
+instruct 23 SF t 7.94 q -6.71 end -5.55 stop -2.46 | FS end -3.08 stop -6.89 | bare end -4.37 | 892s
+written alone and in the batch agree: True 1146s
+Loading weights:   0%|          | 0/179 [00:00<?, ?it/s]Loading weights:  22%|██▏       | 40/179 [00:00<00:00, 396.38it/s]Loading weights:  45%|████▍     | 80/179 [00:00<00:00, 309.77it/s]Loading weights:  63%|██████▎   | 113/179 [00:00<00:00, 303.39it/s]Loading weights: 100%|██████████| 179/179 [00:00<00:00, 469.48it/s]
+base fast against slow, worst gap 5.7e-06
+base 0 SF t 2.74 q -2.97 end -2.86 stop -1.06 | FS end -2.52 stop -3.08 | bare end -2.49 | 147s
+base 1 SF t 2.63 q -4.30 end -4.42 stop -2.16 | FS end -4.04 stop -4.30 | bare end -4.41 | 168s
+base 2 SF t 5.65 q -2.43 end -1.88 stop 0.15 | FS end -2.07 stop -2.71 | bare end -1.52 | 189s
+base 3 SF t 3.71 q -2.55 end -2.46 stop -0.48 | FS end -2.42 stop -2.43 | bare end -3.05 | 210s
+base 4 SF t 2.45 q -2.44 end -2.61 stop -0.21 | FS end -2.68 stop -3.94 | bare end -2.41 | 228s
+base 5 SF t 4.29 q -5.45 end -4.98 stop -2.58 | FS end -4.94 stop -5.06 | bare end -4.51 | 249s
+base 6 SF t 4.11 q -2.18 end -2.05 stop -0.90 | FS end -1.36 stop -1.60 | bare end -1.78 | 268s
+base 7 SF t 2.75 q -3.21 end -2.78 stop -0.78 | FS end -2.53 stop -3.32 | bare end -1.26 | 285s
+base 8 SF t 4.34 q -3.87 end -3.46 stop 1.82 | FS end -2.84 stop -3.52 | bare end -3.58 | 309s
+base 9 SF t 4.01 q -2.28 end -1.61 stop 1.44 | FS end -0.49 stop -2.71 | bare end -0.02 | 328s
+base 10 SF t 4.91 q 0.58 end 0.40 stop 0.41 | FS end -0.11 stop -0.70 | bare end -0.31 | 350s
+base 11 SF t 3.28 q -2.36 end -2.32 stop -1.22 | FS end -1.56 stop -1.78 | bare end -2.22 | 373s
+base 12 SF t 5.44 q -1.30 end -2.30 stop 0.39 | FS end -1.80 stop -2.41 | bare end -2.63 | 394s
+base 13 SF t 2.86 q -2.89 end -2.42 stop -0.36 | FS end -1.46 stop -2.21 | bare end -2.00 | 418s
+base 14 SF t 2.99 q -3.39 end -3.56 stop -0.66 | FS end -2.28 stop -3.00 | bare end -3.73 | 439s
+base 15 SF t 5.01 q -0.83 end -0.95 stop 0.54 | FS end -0.07 stop -0.97 | bare end -0.02 | 461s
+base 16 SF t 2.96 q -2.47 end -3.18 stop -0.72 | FS end -2.31 stop -2.79 | bare end -2.88 | 483s
+base 17 SF t 3.34 q -2.74 end -2.30 stop 0.55 | FS end -2.44 stop -3.14 | bare end -3.19 | 509s
+base 18 SF t 2.41 q -1.55 end -2.39 stop -0.72 | FS end -1.68 stop -2.17 | bare end -1.98 | 534s
+base 19 SF t 4.33 q -2.97 end -2.39 stop -0.11 | FS end -2.33 stop -3.41 | bare end -2.22 | 555s
+base 20 SF t 3.40 q -3.27 end -2.94 stop -0.67 | FS end -2.21 stop -3.02 | bare end -2.35 | 575s
+base 21 SF t 2.51 q -1.47 end -1.35 stop 0.22 | FS end -1.98 stop -2.40 | bare end -1.37 | 601s
+base 22 SF t 3.79 q -1.67 end -2.15 stop 0.04 | FS end -2.00 stop -3.22 | bare end -2.61 | 624s
+base 23 SF t 3.20 q -2.75 end -2.25 stop -1.52 | FS end -3.04 stop -3.36 | bare end -2.83 | 646s
+Loading weights:   0%|          | 0/179 [00:00<?, ?it/s]Loading weights:   1%|          | 1/179 [00:10<30:01, 10.12s/it]Loading weights:  34%|███▎      | 60/179 [00:10<00:14,  7.99it/s]Loading weights:  42%|████▏     | 76/179 [00:11<00:10,  9.93it/s]Loading weights:  47%|████▋     | 84/179 [00:11<00:09,  9.76it/s]Loading weights:  50%|█████     | 90/179 [00:12<00:08, 11.11it/s]Loading weights:  53%|█████▎    | 95/179 [00:12<00:08, 10.30it/s]Loading weights:  56%|█████▋    | 101/179 [00:12<00:06, 12.33it/s]Loading weights:  59%|█████▊    | 105/179 [00:13<00:07, 10.30it/s]Loading weights:  63%|██████▎   | 112/179 [00:13<00:05, 13.26it/s]Loading weights:  65%|██████▍   | 116/179 [00:14<00:06, 10.22it/s]Loading weights:  69%|██████▉   | 124/179 [00:15<00:05, 10.76it/s]Loading weights:  71%|███████   | 127/179 [00:15<00:04, 11.83it/s]Loading weights:  75%|███████▌  | 135/179 [00:16<00:03, 11.77it/s]Loading weights:  77%|███████▋  | 137/179 [00:16<00:03, 11.56it/s]Loading weights:  82%|████████▏ | 146/179 [00:16<00:02, 12.62it/s]Loading weights:  83%|████████▎ | 148/179 [00:17<00:02, 12.68it/s]Loading weights:  88%|████████▊ | 157/179 [00:17<00:01, 11.42it/s]Loading weights:  93%|█████████▎| 167/179 [00:18<00:00, 17.66it/s]Loading weights:  96%|█████████▌| 171/179 [00:18<00:00, 12.65it/s]Loading weights: 100%|██████████| 179/179 [00:18<00:00,  9.54it/s]
+sft fast against slow, worst gap 1.1e-05
+sft 0 SF t 5.73 q -4.40 end -3.86 stop -2.29 | FS end -1.94 stop -5.04 | bare end -2.88 | 75s
+sft 1 SF t 5.62 q -6.60 end -5.69 stop -0.42 | FS end -0.70 stop -7.44 | bare end -2.55 | 97s
+sft 2 SF t 8.61 q -4.13 end -3.32 stop 2.60 | FS end 2.54 stop -5.01 | bare end 3.16 | 124s
+sft 3 SF t 7.54 q -4.78 end -4.20 stop 2.56 | FS end -2.59 stop -4.83 | bare end 2.04 | 154s
+sft 4 SF t 6.76 q -3.88 end -4.05 stop 2.15 | FS end 2.86 stop -5.51 | bare end 3.12 | 179s
+sft 5 SF t 5.07 q -6.64 end -6.68 stop -5.21 | FS end -4.83 stop -7.68 | bare end -5.09 | 209s
+sft 6 SF t 7.42 q -5.94 end -4.52 stop -1.39 | FS end 1.69 stop -5.98 | bare end -1.07 | 234s
+sft 7 SF t 5.94 q -5.61 end -5.95 stop 3.15 | FS end 5.07 stop -5.77 | bare end 2.75 | 259s
+sft 8 SF t 5.60 q -6.28 end -6.89 stop 3.97 | FS end 0.20 stop -8.17 | bare end 4.42 | 288s
+sft 9 SF t 6.92 q -3.97 end -2.14 stop 1.03 | FS end 5.52 stop -5.08 | bare end 3.92 | 313s
+sft 10 SF t 7.76 q 1.11 end 0.76 stop 0.00 | FS end -2.32 stop -0.74 | bare end -0.97 | 343s
+sft 11 SF t 7.42 q -4.98 end -3.50 stop -0.30 | FS end 1.42 stop -4.78 | bare end -1.93 | 373s
+sft 12 SF t 6.64 q -2.80 end -3.74 stop 2.02 | FS end 0.34 stop -4.76 | bare end -0.67 | 398s
+sft 13 SF t 7.37 q -6.15 end -5.34 stop -0.76 | FS end 2.23 stop -4.49 | bare end -2.61 | 414s
+sft 14 SF t 7.92 q -6.70 end -6.16 stop 3.21 | FS end 3.67 stop -6.96 | bare end 0.54 | 429s
+sft 15 SF t 8.01 q -2.09 end -0.78 stop 5.57 | FS end 6.27 stop -3.86 | bare end 7.29 | 443s
+sft 16 SF t 7.98 q -7.65 end -7.55 stop -3.19 | FS end 2.22 stop -7.68 | bare end -4.65 | 458s
+sft 17 SF t 5.46 q -5.71 end -4.78 stop 4.00 | FS end 0.22 stop -7.49 | bare end 0.73 | 476s
+sft 18 SF t 5.74 q -4.27 end -3.37 stop 1.32 | FS end 4.80 stop -4.24 | bare end 2.74 | 492s
+sft 19 SF t 8.47 q -5.88 end -4.05 stop 3.26 | FS end 5.12 stop -7.11 | bare end 2.38 | 506s
+sft 20 SF t 4.09 q -6.80 end -6.79 stop 2.90 | FS end -0.14 stop -6.34 | bare end -1.32 | 520s
+sft 21 SF t 5.60 q -4.26 end -3.65 stop 0.25 | FS end -0.26 stop -4.99 | bare end -2.52 | 538s
+sft 22 SF t 7.37 q -1.95 end -3.08 stop 1.90 | FS end 2.03 stop -6.60 | bare end -2.22 | 552s
+sft 23 SF t 7.93 q -4.64 end -3.46 stop -0.84 | FS end -1.46 stop -4.78 | bare end -2.66 | 566s

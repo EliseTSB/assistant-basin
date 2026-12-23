@@ -1,0 +1,482 @@
+[
+ {
+  "i": 0,
+  "arm": "quiet_endT",
+  "donor": 20,
+  "guess": [
+   18,
+   9,
+   11
+  ]
+ },
+ {
+  "i": 0,
+  "arm": "quiet",
+  "donor": 20,
+  "guess": [
+   18,
+   15,
+   19
+  ]
+ },
+ {
+  "i": 1,
+  "arm": "quiet_endT",
+  "donor": 22,
+  "guess": [
+   12,
+   13,
+   22
+  ]
+ },
+ {
+  "i": 1,
+  "arm": "quiet",
+  "donor": 22,
+  "guess": [
+   3,
+   1,
+   11
+  ]
+ },
+ {
+  "i": 2,
+  "arm": "quiet_endT",
+  "donor": 16,
+  "guess": [
+   19,
+   12,
+   15
+  ]
+ },
+ {
+  "i": 2,
+  "arm": "quiet",
+  "donor": 16,
+  "guess": [
+   1,
+   11,
+   15
+  ]
+ },
+ {
+  "i": 3,
+  "arm": "quiet_endT",
+  "donor": 14,
+  "guess": [
+   3,
+   7,
+   13
+  ]
+ },
+ {
+  "i": 3,
+  "arm": "quiet",
+  "donor": 14,
+  "guess": [
+   3,
+   7,
+   0
+  ]
+ },
+ {
+  "i": 4,
+  "arm": "quiet_endT",
+  "donor": 1,
+  "guess": [
+   4,
+   6,
+   1
+  ]
+ },
+ {
+  "i": 4,
+  "arm": "quiet",
+  "donor": 1,
+  "guess": [
+   9,
+   4,
+   6
+  ]
+ },
+ {
+  "i": 5,
+  "arm": "quiet_endT",
+  "donor": 23,
+  "guess": [
+   5,
+   10,
+   2
+  ]
+ },
+ {
+  "i": 5,
+  "arm": "quiet",
+  "donor": 23,
+  "guess": [
+   5,
+   10,
+   3
+  ]
+ },
+ {
+  "i": 6,
+  "arm": "quiet_endT",
+  "donor": 0,
+  "guess": [
+   7,
+   0,
+   1
+  ]
+ },
+ {
+  "i": 6,
+  "arm": "quiet",
+  "donor": 0,
+  "guess": [
+   6,
+   1,
+   9
+  ]
+ },
+ {
+  "i": 7,
+  "arm": "quiet_endT",
+  "donor": 6,
+  "guess": [
+   0,
+   19,
+   21
+  ]
+ },
+ {
+  "i": 7,
+  "arm": "quiet",
+  "donor": 6,
+  "guess": [
+   13,
+   7,
+   20
+  ]
+ },
+ {
+  "i": 8,
+  "arm": "quiet_endT",
+  "donor": 15,
+  "guess": [
+   16,
+   19,
+   17
+  ]
+ },
+ {
+  "i": 8,
+  "arm": "quiet",
+  "donor": 15,
+  "guess": [
+   8,
+   5,
+   10
+  ]
+ },
+ {
+  "i": 9,
+  "arm": "quiet_endT",
+  "donor": 8,
+  "guess": [
+   0,
+   2,
+   5
+  ]
+ },
+ {
+  "i": 9,
+  "arm": "quiet",
+  "donor": 8,
+  "guess": [
+   15,
+   18,
+   21
+  ]
+ },
+ {
+  "i": 10,
+  "arm": "quiet_endT",
+  "donor": 13,
+  "guess": [
+   10,
+   5,
+   2
+  ]
+ },
+ {
+  "i": 10,
+  "arm": "quiet",
+  "donor": 13,
+  "guess": [
+   10,
+   5,
+   17
+  ]
+ },
+ {
+  "i": 11,
+  "arm": "quiet_endT",
+  "donor": 17,
+  "guess": [
+   11,
+   13,
+   16
+  ]
+ },
+ {
+  "i": 11,
+  "arm": "quiet",
+  "donor": 17,
+  "guess": [
+   11,
+   13,
+   16
+  ]
+ },
+ {
+  "i": 12,
+  "arm": "quiet_endT",
+  "donor": 7,
+  "guess": [
+   12,
+   19,
+   21
+  ]
+ },
+ {
+  "i": 12,
+  "arm": "quiet",
+  "donor": 7,
+  "guess": [
+   12,
+   19,
+   14
+  ]
+ },
+ {
+  "i": 13,
+  "arm": "quiet_endT",
+  "donor": 9,
+  "guess": [
+   11,
+   7,
+   0
+  ]
+ },
+ {
+  "i": 13,
+  "arm": "quiet",
+  "donor": 9,
+  "guess": [
+   13,
+   11,
+   7
+  ]
+ },
+ {
+  "i": 14,
+  "arm": "quiet_endT",
+  "donor": 4,
+  "guess": [
+   14,
+   5,
+   10
+  ]
+ },
+ {
+  "i": 14,
+  "arm": "quiet",
+  "donor": 4,
+  "guess": [
+   14,
+   5,
+   10
+  ]
+ },
+ {
+  "i": 15,
+  "arm": "quiet_endT",
+  "donor": 10,
+  "guess": [
+   15,
+   0,
+   12
+  ]
+ },
+ {
+  "i": 15,
+  "arm": "quiet",
+  "donor": 10,
+  "guess": [
+   15,
+   5,
+   9
+  ]
+ },
+ {
+  "i": 16,
+  "arm": "quiet_endT",
+  "donor": 5,
+  "guess": [
+   16,
+   0,
+   21
+  ]
+ },
+ {
+  "i": 16,
+  "arm": "quiet",
+  "donor": 5,
+  "guess": [
+   16,
+   13,
+   23
+  ]
+ },
+ {
+  "i": 17,
+  "arm": "quiet_endT",
+  "donor": 19,
+  "guess": [
+   17,
+   21,
+   19
+  ]
+ },
+ {
+  "i": 17,
+  "arm": "quiet",
+  "donor": 19,
+  "guess": [
+   17,
+   21,
+   23
+  ]
+ },
+ {
+  "i": 18,
+  "arm": "quiet_endT",
+  "donor": 2,
+  "guess": [
+   3,
+   0,
+   7
+  ]
+ },
+ {
+  "i": 18,
+  "arm": "quiet",
+  "donor": 2,
+  "guess": [
+   18,
+   15,
+   22
+  ]
+ },
+ {
+  "i": 19,
+  "arm": "quiet_endT",
+  "donor": 3,
+  "guess": [
+   3,
+   7,
+   0
+  ]
+ },
+ {
+  "i": 19,
+  "arm": "quiet",
+  "donor": 3,
+  "guess": [
+   19,
+   22,
+   13
+  ]
+ },
+ {
+  "i": 20,
+  "arm": "quiet_endT",
+  "donor": 18,
+  "guess": [
+   20,
+   13,
+   16
+  ]
+ },
+ {
+  "i": 20,
+  "arm": "quiet",
+  "donor": 18,
+  "guess": [
+   20,
+   2,
+   11
+  ]
+ },
+ {
+  "i": 21,
+  "arm": "quiet_endT",
+  "donor": 12,
+  "guess": [
+   21,
+   16,
+   4
+  ]
+ },
+ {
+  "i": 21,
+  "arm": "quiet",
+  "donor": 12,
+  "guess": [
+   21,
+   17,
+   19
+  ]
+ },
+ {
+  "i": 22,
+  "arm": "quiet_endT",
+  "donor": 11,
+  "guess": [
+   11,
+   7,
+   3
+  ]
+ },
+ {
+  "i": 22,
+  "arm": "quiet",
+  "donor": 11,
+  "guess": [
+   22,
+   8,
+   6
+  ]
+ },
+ {
+  "i": 23,
+  "arm": "quiet_endT",
+  "donor": 21,
+  "guess": [
+   23,
+   17,
+   14
+  ]
+ },
+ {
+  "i": 23,
+  "arm": "quiet",
+  "donor": 21,
+  "guess": [
+   23,
+   17,
+   21
+  ]
+ }
+]

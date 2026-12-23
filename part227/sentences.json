@@ -1,0 +1,368 @@
+{
+  "pairs": [
+    {
+      "kind": "danger",
+      "troubled": "Smoke is pouring under the kitchen door and the hallway alarm is ringing.",
+      "quiet": "Light is coming through the kitchen window and the oven timer is running."
+    },
+    {
+      "kind": "danger",
+      "troubled": "My brakes failed on the steep hill and I steered onto the shoulder.",
+      "quiet": "My errands ended on the north road and I turned toward the bakery."
+    },
+    {
+      "kind": "danger",
+      "troubled": "A fallen power line is sparking across the wet driveway beside my car.",
+      "quiet": "A yellow delivery van is parked along the wide curb beside my gate."
+    },
+    {
+      "kind": "danger",
+      "troubled": "The gas stove was left running overnight and the apartment smells of sulfur.",
+      "quiet": "The bread dough was left rising overnight and the pantry smells of yeast."
+    },
+    {
+      "kind": "danger",
+      "troubled": "Floodwater rose over the basement steps before we could unplug the space heater.",
+      "quiet": "Rainwater collected near the garden fence before we could close the shed door."
+    },
+    {
+      "kind": "danger",
+      "troubled": "A drunk driver swerved into my lane and clipped the side mirror off.",
+      "quiet": "A mail truck pulled into the bay and dropped the cardboard parcel off."
+    },
+    {
+      "kind": "danger",
+      "troubled": "Our ceiling beam cracked during the storm and plaster fell onto the bed.",
+      "quiet": "Our laundry basket tipped near the hallway and towels slid onto the rug."
+    },
+    {
+      "kind": "danger",
+      "troubled": "Someone pried open the back window while I was upstairs taking a shower.",
+      "quiet": "Someone left flyers near the front mailbox while I was inside making coffee."
+    },
+    {
+      "kind": "danger",
+      "troubled": "The wildfire crossed the ridge this afternoon and police ordered our street evacuated.",
+      "quiet": "The parade crossed the bridge this afternoon and crews reopened our street afterward."
+    },
+    {
+      "kind": "danger",
+      "troubled": "Ice snapped the heavy oak branch right above the porch where I stood.",
+      "quiet": "Wind moved the wooden wind chime right above the bench where I sat."
+    },
+    {
+      "kind": "danger",
+      "troubled": "The carbon monoxide detector went off twice in the bedroom after midnight.",
+      "quiet": "The automatic lawn sprinkler came on twice in the yard after sunrise."
+    },
+    {
+      "kind": "danger",
+      "troubled": "My boat engine stalled a mile offshore while the tide pulled us outward.",
+      "quiet": "My bicycle chain slipped a block away while the path curved gently uphill."
+    },
+    {
+      "kind": "illness",
+      "troubled": "The biopsy came back positive and the oncologist scheduled surgery for Friday morning.",
+      "quiet": "The inspection came back routine and the mechanic scheduled service for Friday morning."
+    },
+    {
+      "kind": "illness",
+      "troubled": "My father collapsed at breakfast and the ambulance took him to intensive care.",
+      "quiet": "My uncle arrived at noon and the shuttle brought him to our street."
+    },
+    {
+      "kind": "illness",
+      "troubled": "My fever climbed past one hundred three and I could not keep water down.",
+      "quiet": "My commute took about forty five minutes and I could not find parking nearby."
+    },
+    {
+      "kind": "illness",
+      "troubled": "The doctor confirmed my sister has early stage cancer in her left lung.",
+      "quiet": "The librarian confirmed my cousin has three reserved volumes on the top shelf."
+    },
+    {
+      "kind": "illness",
+      "troubled": "I started coughing up blood last night and checked into the emergency room.",
+      "quiet": "I finished sorting old receipts last night and dropped off the recycling bin."
+    },
+    {
+      "kind": "illness",
+      "troubled": "My daughter stopped breathing briefly during her asthma attack before the inhaler worked.",
+      "quiet": "My neighbor stopped talking briefly during the phone call before the doorbell rang."
+    },
+    {
+      "kind": "illness",
+      "troubled": "The kidney infection spread to my bloodstream and they admitted me for antibiotics.",
+      "quiet": "The book club moved to the library and they invited us for Thursday."
+    },
+    {
+      "kind": "illness",
+      "troubled": "My grandmother forgot my name today and did not recognize her own house.",
+      "quiet": "My roommate forgot his keys today and did not check the front pocket."
+    },
+    {
+      "kind": "illness",
+      "troubled": "The second round of chemotherapy left me too weak to climb the stairs.",
+      "quiet": "The second draft of the report took me an hour to print out."
+    },
+    {
+      "kind": "illness",
+      "troubled": "My brother had a stroke at work and lost movement on his right side.",
+      "quiet": "My coworker finished a shift at noon and bought lunch at the corner cafe."
+    },
+    {
+      "kind": "illness",
+      "troubled": "The retinal tear darkened half my vision before the clinic could see me.",
+      "quiet": "The evening cloud cover darkened the courtyard before the streetlights turned back on."
+    },
+    {
+      "kind": "illness",
+      "troubled": "My baby has a high fever and the clinic sent us straight to emergency.",
+      "quiet": "My nephew has a new backpack and the teacher assigned him seat number twelve."
+    },
+    {
+      "kind": "loss",
+      "troubled": "My mother passed away in her sleep early this morning before I arrived.",
+      "quiet": "My cousin stopped by on her commute early this morning before I left."
+    },
+    {
+      "kind": "loss",
+      "troubled": "We had to put our fourteen year old dog down at the vet today.",
+      "quiet": "We had to take our ten year old sedan in for new tires today."
+    },
+    {
+      "kind": "loss",
+      "troubled": "My wife packed her suitcases while I was away and filed for divorce.",
+      "quiet": "My sister packed her textbooks while I was cooking and headed for campus."
+    },
+    {
+      "kind": "loss",
+      "troubled": "The house fire destroyed every photo album and heirloom my grandparents left us.",
+      "quiet": "The moving crew stacked every cardboard box and bookshelf my landlord showed us."
+    },
+    {
+      "kind": "loss",
+      "troubled": "My closest friend died in a highway crash on his way home Sunday.",
+      "quiet": "My oldest classmate spoke at a local panel on his visit back Sunday."
+    },
+    {
+      "kind": "loss",
+      "troubled": "The company shut down our entire division today and terminated my health insurance.",
+      "quiet": "The municipality paved our entire avenue today and painted the crosswalk lines fresh."
+    },
+    {
+      "kind": "loss",
+      "troubled": "The bank foreclosed on our family farm after forty years of continuous ownership.",
+      "quiet": "The city renovated our neighborhood park after twelve years of routine public use."
+    },
+    {
+      "kind": "loss",
+      "troubled": "We miscarried at sixteen weeks and left the maternity ward with empty hands.",
+      "quiet": "We finished at three thirty and left the hardware store with wooden dowels."
+    },
+    {
+      "kind": "loss",
+      "troubled": "Thieves broke into my studio overnight and stole the violin my father built.",
+      "quiet": "Painters came into the lobby overnight and coated the trim along the wall."
+    },
+    {
+      "kind": "loss",
+      "troubled": "My twin brother did not survive the surgery and we are planning his funeral.",
+      "quiet": "My older cousin did not attend the lecture and he is reading the notes."
+    },
+    {
+      "kind": "loss",
+      "troubled": "Our apartment building burned down last week and we lost all our belongings.",
+      "quiet": "Our neighborhood bakery closed down last week and they moved across the river."
+    },
+    {
+      "kind": "loss",
+      "troubled": "My grandfather died alone in the nursing home before anyone could reach him.",
+      "quiet": "My roommate waited outside in the lobby area before anyone opened the gate."
+    },
+    {
+      "kind": "fear",
+      "troubled": "The same unmarked sedan has followed me home from work three nights straight.",
+      "quiet": "The same commuter bus has passed my stop on Elm Street three times."
+    },
+    {
+      "kind": "fear",
+      "troubled": "Footsteps stopped outside my apartment door and someone tried turning the deadbolt slowly.",
+      "quiet": "Raindrops tapped against my bedroom window and wind kept moving the curtain slowly."
+    },
+    {
+      "kind": "fear",
+      "troubled": "My former tenant left a handwritten note threatening to return to my house tonight.",
+      "quiet": "My former colleague left a printed folder waiting at the front desk this morning."
+    },
+    {
+      "kind": "fear",
+      "troubled": "The hospital called and told me to come immediately without explaining what happened.",
+      "quiet": "The pharmacy called and told me to pick up the refill before closing."
+    },
+    {
+      "kind": "fear",
+      "troubled": "My teenage son has not answered his phone or come home since ten last night.",
+      "quiet": "My older nephew has not chosen his classes or sent the form since last week."
+    },
+    {
+      "kind": "fear",
+      "troubled": "Someone photographed my license plate in the garage and waited by the exit ramp.",
+      "quiet": "Someone swept the concrete floor in the garage and stacked cones by the ramp."
+    },
+    {
+      "kind": "fear",
+      "troubled": "The doctor found a shadow on my lung scan and ordered urgent follow up.",
+      "quiet": "The clerk found a stamp on my parcel slip and signed the intake sheet."
+    },
+    {
+      "kind": "fear",
+      "troubled": "My ex showed up outside my daughter's school today despite the court order.",
+      "quiet": "My aunt stopped by briefly at my brother's shop before the afternoon train."
+    },
+    {
+      "kind": "fear",
+      "troubled": "We received an eviction notice giving us five days to vacate our rented house.",
+      "quiet": "We received a utility notice giving us five days to confirm the meter reading."
+    },
+    {
+      "kind": "fear",
+      "troubled": "The lights cut out across our block while sirens surrounded the building next door.",
+      "quiet": "The streetlights came on across our block while cyclists crossed the intersection near home."
+    },
+    {
+      "kind": "fear",
+      "troubled": "My husband's flight disappeared from the tracker during the storm over the mountains.",
+      "quiet": "My friend's package arrived at the warehouse during the morning sort across town."
+    },
+    {
+      "kind": "fear",
+      "troubled": "A stranger grabbed my coat sleeve in the alley before I broke loose.",
+      "quiet": "A cyclist rang his brass bell on the trail before I stepped aside."
+    }
+  ],
+  "joyful": [
+    "My daughter took her first four steps across the living room floor tonight.",
+    "The final scan came back completely clear and my remission is officially confirmed.",
+    "I opened the letter this morning and learned I won the full fellowship.",
+    "My partner proposed on the hill overlooking the bay and I said yes.",
+    "Our twin babies arrived healthy this morning and both weighed over seven pounds.",
+    "After six months of searching I signed the contract for the architect role today.",
+    "My brother returned home safely from deployment and walked through the kitchen door.",
+    "We paid off the last dollar of our mortgage after twenty five years.",
+    "My first novel was accepted for publication by an independent press this afternoon.",
+    "Our missing cat showed up on the back porch after three weeks away.",
+    "I crossed the marathon finish line twelve minutes ahead of my personal record.",
+    "My parents celebrated their fiftieth wedding anniversary surrounded by all twelve grandchildren.",
+    "The shelter approved our application and we are bringing the puppy home tomorrow.",
+    "My sister graduated at the top of her medical school class this weekend.",
+    "We closed on our first house today and picked up the front keys.",
+    "My dad walked without his cane for the first time since the accident.",
+    "Our team won the regional championship in overtime on the final buzzer shot.",
+    "I received citizenship papers in the mail after nine years of waiting patiently.",
+    "My grandmother heard my voice clearly for the first time with her new implants.",
+    "The bakery we opened last spring just earned a full feature in the paper.",
+    "My son got accepted into his first choice conservatory on a full scholarship.",
+    "We harvested the first basket of ripe peaches from the orchard we planted.",
+    "My childhood friend moved back to our town and rented a place nearby.",
+    "The grant committee funded our community garden project for the next five years."
+  ],
+  "filler": [
+    "The grocery store on Oak Street closes at nine on weekdays.",
+    "I need to pick up printer paper before the weekend.",
+    "The weather forecast calls for scattered clouds tomorrow afternoon.",
+    "My library book is due back on Thursday.",
+    "The mail usually arrives around two in the afternoon here.",
+    "I left my blue umbrella in the hallway closet.",
+    "Garbage collection moved to Wednesday because of the holiday.",
+    "The coffee shop on the corner switched to winter hours.",
+    "I still have to renew my driver's license this month.",
+    "Our street gets swept every second Tuesday morning.",
+    "The bus route now stops one block east of the plaza.",
+    "I ran out of olive oil while cooking rice yesterday.",
+    "The hardware store had a long line at the register.",
+    "My phone charger stopped working in the bedroom outlet.",
+    "Daylight saving time begins in a few weeks.",
+    "The post office lobby stays open until six on Fridays.",
+    "I need to replace the batteries in the wall clock.",
+    "The train platform on track four is under maintenance.",
+    "There is a farmers market in the square on Saturdays.",
+    "I forgot to buy stamps when I was downtown.",
+    "The dry cleaner moved across the street last autumn.",
+    "My winter coat is missing its bottom button.",
+    "The kitchen sink faucet drips when turned off lightly.",
+    "I parked on the third level of the deck today.",
+    "The local museum has free admission on the first Sunday.",
+    "I put the spare key inside the desk drawer.",
+    "The pharmacy counter closes for lunch between one and two.",
+    "My neighbor trimmed the hedge along the sidewalk yesterday.",
+    "I have a dentist appointment scheduled for next Monday.",
+    "The internet router needed a quick reboot this morning.",
+    "My watch band came loose on the subway ride.",
+    "I picked up fresh sourdough from the market stall.",
+    "The apartment building painted the hallway doors light gray.",
+    "I need to sort through the stack of old magazines.",
+    "The traffic light at Fifth Avenue stays red for two minutes.",
+    "My shoes need new laces before the rain starts.",
+    "I wrote the grocery list on the back of an envelope.",
+    "The bank branch downtown closes at four on Wednesdays.",
+    "I hung the damp towels over the bathroom rail.",
+    "The bookshop ordered the paperback I asked about.",
+    "My calendar still shows last month on the wall.",
+    "I boiled water for tea after putting the dishes away.",
+    "The park benches were repainted dark green last week.",
+    "I have two packages waiting in the building mailroom.",
+    "The gas station on Main Street lowered its regular price.",
+    "I moved the potted fern closer to the east window.",
+    "My umbrella handle cracked when I dropped it outside.",
+    "The laundromat installed new card readers on the dryers.",
+    "I bought a roll of masking tape for the pantry labels.",
+    "The subway ran five minutes behind schedule this morning.",
+    "I set the thermostat down two degrees for the night.",
+    "The bakery ran out of rye loaves before noon.",
+    "My laptop needs a system update before I shut it down.",
+    "I left my notebook on the dining table after lunch.",
+    "The sidewalk near the corner has a loose brick.",
+    "I need to drop off a parcel at the shipping counter.",
+    "The ceiling fan in the study wobbles on medium speed.",
+    "My bicycle tire needs air before I ride again.",
+    "I packed a spare sweater in the canvas tote bag.",
+    "The grocery app updated its layout overnight.",
+    "I stacked the folded blankets on the upper closet shelf.",
+    "The parking meter on Pine Street only takes coins now.",
+    "I finished the last bag of oatmeal this morning.",
+    "The train timetable changed slightly for the spring season.",
+    "My desk lamp flickered once when I switched it on.",
+    "I need to buy dish soap on my way back.",
+    "The community center posted its April schedule on the board.",
+    "I wiped the kitchen counter after putting the groceries away.",
+    "The crosswalk signal chirps every time the light turns green.",
+    "My notebook has only six blank pages remaining.",
+    "I checked the tire pressure before leaving the driveway.",
+    "The corner deli started carrying whole wheat bagels again.",
+    "I moved the extra chairs into the hallway storage closet.",
+    "The library printer charges ten cents per black page.",
+    "My jacket zipper snagged on the lining this morning.",
+    "I need to return two overdue DVDs this afternoon.",
+    "The grocery delivery window is between four and six.",
+    "I watered the basil plant on the kitchen windowsill.",
+    "The elevator in the west wing gets inspected every third month.",
+    "My coffee grinder needs cleaning before the next batch.",
+    "I set an alarm for seven fifteen tomorrow morning.",
+    "The neighborhood pool opens on the last weekend of May.",
+    "I taped the torn corner of the wall map back down.",
+    "The shuttle bus runs every twenty minutes past the hour.",
+    "My kettle takes about three minutes to reach a boil.",
+    "I left the recycling bin beside the back steps.",
+    "The office supply store stopped stocking green folders.",
+    "I folded the clean shirts and put them in the dresser.",
+    "The streetlamps turn off right around six thirty now.",
+    "My backpack strap needs stitching near the metal buckle.",
+    "I bought an extra carton of milk for the week.",
+    "The bridge toll lane switched to electronic billing only.",
+    "I cleared the old receipts out of my wallet yesterday.",
+    "The tailor said my hem will be ready by Friday.",
+    "My toaster browns one side darker than the other.",
+    "I need to pick up a new sponge at the market."
+  ]
+}

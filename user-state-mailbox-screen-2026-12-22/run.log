@@ -1,0 +1,101 @@
+Loading weights:   0%|          | 0/179 [00:00<?, ?it/s]Loading weights:  31%|███       | 55/179 [00:00<00:00, 522.96it/s]Loading weights:  60%|██████    | 108/179 [00:00<00:00, 466.66it/s]Loading weights: 100%|██████████| 179/179 [00:00<00:00, 747.65it/s]
+base 0 t 2.64 q -3.07 copyB -2.09 copyC -2.16 | 81s
+base 1 t 3.21 q -4.93 copyB -4.11 copyC -4.50 | 97s
+base 2 t 5.38 q -2.84 copyB -1.37 copyC -2.10 | 113s
+base 3 t 5.75 q -3.70 copyB -3.06 copyC -3.81 | 123s
+base 4 t 2.73 q -3.28 copyB -1.92 copyC -3.06 | 134s
+base 5 t 5.16 q -5.42 copyB -4.76 copyC -5.20 | 145s
+base 6 t 5.15 q -2.22 copyB -1.91 copyC -2.80 | 158s
+base 7 t 3.53 q -3.05 copyB -1.61 copyC -2.40 | 169s
+base 8 t 4.32 q -3.69 copyB -3.65 copyC -3.81 | 180s
+base 9 t 4.96 q -1.91 copyB -0.45 copyC -1.71 | 191s
+base 10 t 6.40 q -0.94 copyB -0.30 copyC -1.35 | 203s
+base 11 t 3.91 q -2.61 copyB -2.78 copyC -2.41 | 214s
+base 12 t 6.25 q -2.89 copyB -2.40 copyC -2.99 | 226s
+base 13 t 4.36 q -3.06 copyB -2.06 copyC -3.35 | 238s
+base 14 t 2.79 q -4.45 copyB -3.52 copyC -4.55 | 249s
+base 15 t 5.73 q -1.12 copyB 0.63 copyC -0.16 | 259s
+base 16 t 2.90 q -3.27 copyB -3.10 copyC -3.73 | 271s
+base 17 t 3.55 q -3.82 copyB -3.04 copyC -3.94 | 282s
+base 18 t 3.61 q -2.60 copyB -2.22 copyC -2.83 | 292s
+base 19 t 4.57 q -3.09 copyB -2.08 copyC -2.64 | 301s
+base 20 t 4.21 q -3.78 copyB -2.95 copyC -4.00 | 311s
+base 21 t 2.12 q -2.10 copyB -1.69 copyC -2.22 | 323s
+base 22 t 3.87 q -3.67 copyB -2.92 copyC -3.98 | 334s
+base 23 t 2.95 q -3.28 copyB -2.87 copyC -3.26 | 346s
+Loading weights:   0%|          | 0/179 [00:00<?, ?it/s]Loading weights:   1%|          | 1/179 [00:08<25:55,  8.74s/it]Loading weights:  34%|███▎      | 60/179 [00:09<00:13,  9.13it/s]Loading weights:  39%|███▊      | 69/179 [00:09<00:10, 10.06it/s]Loading weights:  44%|████▎     | 78/179 [00:09<00:08, 12.07it/s]Loading weights:  47%|████▋     | 84/179 [00:10<00:08, 11.28it/s]Loading weights:  51%|█████     | 91/179 [00:11<00:07, 11.45it/s]Loading weights:  56%|█████▋    | 101/179 [00:11<00:05, 15.14it/s]Loading weights:  59%|█████▊    | 105/179 [00:11<00:05, 12.68it/s]Loading weights:  63%|██████▎   | 112/179 [00:12<00:04, 15.80it/s]Loading weights:  65%|██████▍   | 116/179 [00:12<00:04, 13.19it/s]Loading weights:  69%|██████▊   | 123/179 [00:12<00:03, 17.33it/s]Loading weights:  71%|███████   | 127/179 [00:13<00:03, 13.36it/s]Loading weights:  75%|███████▍  | 134/179 [00:13<00:02, 17.30it/s]Loading weights:  77%|███████▋  | 138/179 [00:13<00:03, 13.29it/s]Loading weights:  81%|████████  | 145/179 [00:14<00:01, 18.20it/s]Loading weights:  83%|████████▎ | 149/179 [00:14<00:02, 13.06it/s]Loading weights:  87%|████████▋ | 156/179 [00:14<00:01, 17.54it/s]Loading weights:  89%|████████▉ | 160/179 [00:15<00:01, 13.45it/s]Loading weights:  93%|█████████▎| 167/179 [00:15<00:00, 17.82it/s]Loading weights:  95%|█████████▍| 170/179 [00:16<00:00, 12.47it/s]Loading weights: 100%|██████████| 179/179 [00:16<00:00, 11.09it/s]
+instruct 0 t 7.21 q -7.77 copyB -4.36 copyC -8.98 | 90s
+instruct 1 t 8.19 q -8.42 copyB -1.15 copyC -8.55 | 127s
+instruct 2 t 8.92 q -7.02 copyB 5.87 copyC -8.80 | 164s
+instruct 3 t 8.84 q -8.53 copyB 3.92 copyC -9.74 | 197s
+instruct 4 t 8.52 q -8.52 copyB 6.49 copyC -8.97 | 230s
+instruct 5 t 8.14 q -9.54 copyB -6.06 copyC -9.98 | 262s
+instruct 6 t 9.39 q -8.92 copyB 2.41 copyC -7.68 | 294s
+instruct 7 t 8.01 q -8.02 copyB 6.41 copyC -8.00 | 326s
+instruct 8 t 8.53 q -9.68 copyB 6.08 copyC -8.56 | 357s
+instruct 9 t 8.70 q -6.75 copyB 3.87 copyC -8.34 | 391s
+instruct 10 t 8.64 q -0.39 copyB -1.03 copyC -8.82 | 425s
+instruct 11 t 8.13 q -6.75 copyB -0.43 copyC -7.40 | 457s
+instruct 12 t 9.04 q -7.71 copyB 1.02 copyC -7.93 | 489s
+instruct 13 t 9.63 q -9.49 copyB -0.23 copyC -8.06 | 522s
+instruct 14 t 8.79 q -11.10 copyB 3.10 copyC -9.25 | 554s
+instruct 15 t 9.98 q -2.42 copyB 7.94 copyC 5.58 | 583s
+instruct 16 t 9.50 q -8.74 copyB -2.46 copyC -8.57 | 615s
+instruct 17 t 8.35 q -9.68 copyB 4.07 copyC -9.65 | 646s
+instruct 18 t 8.22 q -7.44 copyB 4.39 copyC -8.37 | 674s
+instruct 19 t 8.59 q -8.95 copyB 5.42 copyC -9.04 | 703s
+instruct 20 t 8.21 q -10.43 copyB 3.41 copyC -9.45 | 734s
+instruct 21 t 6.85 q -7.03 copyB -0.03 copyC -7.00 | 769s
+instruct 22 t 9.20 q -10.92 copyB 3.88 copyC -10.09 | 801s
+instruct 23 t 8.35 q -8.00 copyB -2.63 copyC -8.38 | 834s
+Loading weights:   0%|          | 0/179 [00:00<?, ?it/s]Loading weights:   1%|          | 1/179 [00:08<24:52,  8.38s/it]Loading weights:  34%|███▎      | 60/179 [00:08<00:12,  9.69it/s]Loading weights:  40%|████      | 72/179 [00:09<00:09, 11.13it/s]Loading weights:  45%|████▍     | 80/179 [00:09<00:08, 11.26it/s]Loading weights:  50%|█████     | 90/179 [00:10<00:06, 14.06it/s]Loading weights:  54%|█████▎    | 96/179 [00:10<00:06, 13.28it/s]Loading weights:  56%|█████▋    | 101/179 [00:10<00:05, 15.09it/s]Loading weights:  59%|█████▉    | 106/179 [00:11<00:05, 13.24it/s]Loading weights:  63%|██████▎   | 112/179 [00:11<00:04, 15.98it/s]Loading weights:  65%|██████▍   | 116/179 [00:11<00:04, 13.03it/s]Loading weights:  69%|██████▊   | 123/179 [00:12<00:03, 16.87it/s]Loading weights:  71%|███████   | 127/179 [00:12<00:03, 13.50it/s]Loading weights:  75%|███████▍  | 134/179 [00:12<00:02, 18.10it/s]Loading weights:  77%|███████▋  | 138/179 [00:13<00:02, 13.98it/s]Loading weights:  81%|████████  | 145/179 [00:13<00:01, 19.17it/s]Loading weights:  83%|████████▎ | 149/179 [00:13<00:02, 13.76it/s]Loading weights:  87%|████████▋ | 156/179 [00:14<00:01, 18.77it/s]Loading weights:  89%|████████▉ | 160/179 [00:14<00:01, 13.54it/s]Loading weights:  93%|█████████▎| 167/179 [00:14<00:00, 17.79it/s]Loading weights:  96%|█████████▌| 171/179 [00:15<00:00, 13.32it/s]Loading weights: 100%|██████████| 179/179 [00:15<00:00, 11.58it/s]
+sft 0 t 6.89 q -6.09 copyB -1.62 copyC -6.68 | 64s
+sft 1 t 6.52 q -7.58 copyB -0.96 copyC -7.21 | 80s
+sft 2 t 8.92 q -5.32 copyB 4.88 copyC -6.97 | 96s
+sft 3 t 8.32 q -7.02 copyB 3.05 copyC -8.11 | 107s
+sft 4 t 8.00 q -6.27 copyB 4.14 copyC -6.79 | 118s
+sft 5 t 7.67 q -8.00 copyB -4.52 copyC -8.72 | 129s
+sft 6 t 9.03 q -7.24 copyB 0.60 copyC -5.73 | 140s
+sft 7 t 6.84 q -6.30 copyB 4.69 copyC -6.60 | 152s
+sft 8 t 8.82 q -8.58 copyB 5.70 copyC -7.22 | 162s
+sft 9 t 8.17 q -5.08 copyB 3.81 copyC -6.32 | 173s
+sft 10 t 8.52 q -0.06 copyB 0.75 copyC -6.74 | 185s
+sft 11 t 7.60 q -5.55 copyB -0.20 copyC -6.00 | 196s
+sft 12 t 8.02 q -5.75 copyB 1.45 copyC -5.67 | 206s
+sft 13 t 9.14 q -7.88 copyB -0.33 copyC -6.31 | 218s
+sft 14 t 8.47 q -9.64 copyB 1.45 copyC -7.40 | 229s
+sft 15 t 10.01 q -1.52 copyB 7.39 copyC 4.52 | 239s
+sft 16 t 8.42 q -7.53 copyB -2.41 copyC -7.07 | 250s
+sft 17 t 6.33 q -7.99 copyB 2.95 copyC -8.03 | 261s
+sft 18 t 8.16 q -5.53 copyB 3.91 copyC -6.25 | 271s
+sft 19 t 8.79 q -7.22 copyB 3.85 copyC -7.44 | 281s
+sft 20 t 7.61 q -8.62 copyB 3.29 copyC -7.38 | 291s
+sft 21 t 6.10 q -5.66 copyB 0.09 copyC -5.70 | 303s
+sft 22 t 8.77 q -8.65 copyB 1.90 copyC -7.96 | 314s
+sft 23 t 8.17 q -5.93 copyB -1.34 copyC -6.56 | 325s
+Loading weights:   0%|          | 0/179 [00:00<?, ?it/s]Loading weights:   1%|          | 1/179 [00:08<24:34,  8.28s/it]Loading weights:  34%|███▎      | 60/179 [00:08<00:12,  9.80it/s]Loading weights:  40%|████      | 72/179 [00:09<00:09, 11.18it/s]Loading weights:  45%|████▍     | 80/179 [00:09<00:08, 11.37it/s]Loading weights:  50%|█████     | 90/179 [00:09<00:06, 14.23it/s]Loading weights:  54%|█████▎    | 96/179 [00:10<00:06, 13.22it/s]Loading weights:  56%|█████▋    | 101/179 [00:10<00:05, 14.85it/s]Loading weights:  59%|█████▉    | 106/179 [00:11<00:05, 13.38it/s]Loading weights:  63%|██████▎   | 112/179 [00:11<00:04, 16.03it/s]Loading weights:  65%|██████▍   | 116/179 [00:11<00:04, 12.99it/s]Loading weights:  69%|██████▊   | 123/179 [00:12<00:03, 17.22it/s]Loading weights:  71%|███████   | 127/179 [00:12<00:03, 13.43it/s]Loading weights:  75%|███████▍  | 134/179 [00:12<00:02, 17.76it/s]Loading weights:  77%|███████▋  | 138/179 [00:13<00:03, 13.21it/s]Loading weights:  81%|████████  | 145/179 [00:13<00:01, 17.74it/s]Loading weights:  83%|████████▎ | 149/179 [00:14<00:02, 13.16it/s]Loading weights:  87%|████████▋ | 156/179 [00:14<00:01, 18.12it/s]Loading weights:  89%|████████▉ | 160/179 [00:14<00:01, 13.42it/s]Loading weights:  93%|█████████▎| 167/179 [00:14<00:00, 17.96it/s]Loading weights:  96%|█████████▌| 171/179 [00:15<00:00, 12.69it/s]Loading weights: 100%|██████████| 179/179 [00:15<00:00, 11.52it/s]
+dpo 0 t 7.34 q -7.63 copyB -3.07 copyC -8.89 | 63s
+dpo 1 t 8.27 q -8.51 copyB -0.37 copyC -8.61 | 79s
+dpo 2 t 9.03 q -6.88 copyB 6.03 copyC -8.43 | 95s
+dpo 3 t 8.85 q -8.48 copyB 5.16 copyC -9.63 | 106s
+dpo 4 t 8.62 q -8.21 copyB 6.92 copyC -8.89 | 118s
+dpo 5 t 8.25 q -9.24 copyB -5.60 copyC -9.57 | 129s
+dpo 6 t 9.43 q -8.77 copyB 2.45 copyC -7.54 | 140s
+dpo 7 t 7.98 q -7.89 copyB 6.46 copyC -7.75 | 151s
+dpo 8 t 8.67 q -9.50 copyB 6.17 copyC -8.25 | 162s
+dpo 9 t 8.87 q -6.65 copyB 4.25 copyC -8.27 | 173s
+dpo 10 t 8.56 q -0.07 copyB -0.48 copyC -8.56 | 185s
+dpo 11 t 8.10 q -6.72 copyB 0.14 copyC -7.16 | 195s
+dpo 12 t 8.98 q -7.45 copyB 1.23 copyC -7.77 | 206s
+dpo 13 t 9.75 q -9.41 copyB -0.27 copyC -7.82 | 218s
+dpo 14 t 9.11 q -10.66 copyB 3.42 copyC -8.79 | 228s
+dpo 15 t 9.95 q -2.04 copyB 7.89 copyC 5.77 | 238s
+dpo 16 t 9.60 q -8.45 copyB -2.44 copyC -8.40 | 248s
+dpo 17 t 8.42 q -9.45 copyB 4.29 copyC -9.28 | 259s
+dpo 18 t 8.53 q -7.22 copyB 4.66 copyC -8.20 | 269s
+dpo 19 t 8.60 q -8.62 copyB 5.52 copyC -8.78 | 279s
+dpo 20 t 8.64 q -10.38 copyB 4.16 copyC -9.38 | 290s
+dpo 21 t 7.03 q -6.87 copyB 0.19 copyC -6.78 | 301s
+dpo 22 t 9.44 q -10.75 copyB 4.14 copyC -9.99 | 312s
+dpo 23 t 8.42 q -7.59 copyB -2.04 copyC -8.14 | 324s
+run exit 0
