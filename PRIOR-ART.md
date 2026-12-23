@@ -1175,3 +1175,18 @@ Verified 2026-11-20 that none of the six papers below is currently cited in `PRI
   discount read mostly off the closing tokens of the assistant header in OLMo 2 1B. Their question is who the user
   is; ours is whose words a claim is. The weak OLMo result in their danger copy is worth checking against ours
   before either is generalised across families.
+
+## 2026-12-23, a hero's fortune read at sentence ends (from the daily X watch; thread read through x-thread.mjs, README and the reading code read at source, commit ecd98c6f; data not rescored)
+
+- **Lares Lab (Delta, Aster, Shuttle, Sill, Augur, Sol, Shelfmark, Still, with Theia Vogel), "Vonnegut's story shapes
+  in Qwen3.6-27B"** (posted 2026-12-21; github.com/vgel/qwen-fortune). A mean-difference vector at layer 32, fitted on
+  938 children's stories written by GPT-6.3 Astra: states where the hero's prospects were rated high, minus states
+  where they were rated low, **each read at the token that ends a sentence**. On held-out stories it recovers which of six shapes a
+  story has 70% of the time (17% is chance). Added during writing, it moves the blind-rated fortune of a continuation
+  by -1.81 and +1.31, against +0.49 with nothing added. When Qwen writes a computer's replies to its own commands,
+  77 of 209 report a failure under the bad-fortune push, 12 of 209 with no push, 0 of 209 under the good one, and 70 of
+  2,048 under random vectors. Closest to Part 227, which was registered a day later without knowing of it: that part
+  copies one full stop's state between chat messages and asks whether the reply reads it. Theirs reads and pushes a
+  direction in stories and coding sessions and does not test the sentence's last token against other positions; ours
+  does not have a direction for how things are going. A question neither answers: does a fortune direction fitted on stories pick
+  up a danger that a person mentions in passing?

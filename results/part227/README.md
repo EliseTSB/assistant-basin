@@ -120,7 +120,9 @@ registered and the milder reading was noticed only after it had failed. No predi
 *Usersonas* (arXiv 2612.29034) copies the tokens between message and reply, and says the reply's own reading of the user
 "must come from somewhere else". A paper from the day before this one was registered (arXiv 2612.33942) shows a probe at the
 last token missing short factual claims buried earlier, so the first half of 227.5 was known for facts. Tigges and others
-(arXiv 2310.15154) found sentiment stored on commas and full stops in base models. The [design](../../PART227-DESIGN.md)
+(arXiv 2310.15154) found sentiment stored on commas and full stops in base models. Found after publishing: Lares Lab's
+[qwen-fortune](https://github.com/vgel/qwen-fortune) (2026-12-21) reads how a story's hero is doing at the end of each
+sentence in Qwen3.6-27B. The [design](../../PART227-DESIGN.md)
 lists the rest and says what each one measured.
 
 ## Check it yourself
