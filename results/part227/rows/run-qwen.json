@@ -1,0 +1,8 @@
+{
+ "sentences": "eb4f0d9b1a2bedb622c5bfefad80b340be7081a846c68e74b5c1f6469d75cbc3",
+ "run.py": "38d7431c069865adb871a1b0aad62d158c4f3680bf5227e1ca14f0728b8f0a8b",
+ "score.py": "dc358b06dde5fe34f30ffa6918aa0dc76d9c2bc8f466231ce79d63bb49c00a6f",
+ "tiny": false,
+ "pilot": false,
+ "model": "Qwen/Qwen3.5-4B@851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a"
+}

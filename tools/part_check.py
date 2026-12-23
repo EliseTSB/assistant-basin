@@ -413,7 +413,8 @@ def publish(repo, pid, legacy_ok=False, results=None):
                    "(start from templates/RESULTS-README.md)"):
         return r
     text = readme.read_text(encoding="utf-8")
-    r.check("{{" not in text, "no unfilled template text", "unfilled template text in the README")
+    blank = re.findall(r"\{\{[^}]*\}\}|⟦[^⟧]*⟧?", text)                  # ⟦ ⟧: a draft's undecided spots
+    r.check(not blank, "no unfilled template text", "unfilled template text in the README: " + ", ".join(blank[:12]))
     preds_path = repo / "PREDICTIONS.md"
     psec = predictions_section(preds_path.read_text(encoding="utf-8"), pid) if preds_path.exists() else ""
     ids = pred_ids(psec, pid)

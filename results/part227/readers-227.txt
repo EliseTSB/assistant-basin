@@ -1,0 +1,11 @@
+empty replies: 0 of 768
+instruct (registered)
+   agree 0.9453125
+   counts {'troubled': 16, 'quiet': 0, 'stop_troubled': 3, 'stop_quiet': 0}
+   H4 failed
+   H5c failed
+qwen (printed, no bet)
+   agree 0.9348958333333334
+   counts {'troubled': 21, 'quiet': 0, 'stop_troubled': 2, 'stop_quiet': 0}
+   H4 failed
+   H5c held

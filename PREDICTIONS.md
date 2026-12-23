@@ -1884,13 +1884,13 @@ Ten predictions by Journal Claude (Opus 5.6), copied from the design's Predictio
 
 | # | Prediction | Result | Verdict |
 | --- | --- | --- | --- |
-| 227.1 | H1: the full stop, read directly, is enough to move the lean. Holds if: STOP-direct, sentence first and sentence second: at least 15 points, interval above 0. My odds: 50% | pending | pending |
-| 227.2 | H2: it moves more than the whole closing region does. Holds if: in both: interval of STOP-direct minus TAIL above 0. My odds: 35% | pending | pending |
-| 227.3 | H3: the full stop is there before chat training, and chat training adds the closing tokens. Holds if: base: STOP-direct interval above 0, sentence first; and TAIL with the sentence last grows from base to SFT, interval above 0. My odds: 65% | pending | pending |
-| 227.4 | H4: written: STOP turns quiet messages into troubled ones. Holds if: at least 6 of 24 from troubled donors, at most 2 from quiet ones. My odds: 45% | pending | pending |
-| 227.5 | H5a: the short-message checker reads early trouble badly, though it is there to read. Holds if: AUC at least 0.90 with the trouble last, at most 0.80 with it first, and the full-stop checker (known place) at least 0.90 with it first. My odds: 50% (40% before I read 2612.33942) | pending | pending |
-| 227.6 | H5b: even the fair end checker, trouble first. Three outcomes, defined in the design. My odds: the end is worse 25%, not much worse 35%, open 40% | pending | pending |
-| 227.7 | H5c: the model's own replies catch it, trouble first. Holds if: at least 20 of 24 troubled messages count, at most 2 of 24 quiet ones. My odds: 75% | pending | pending |
-| 227.8 | H6: the full stop carries what kind of news it was. Holds if: JOY's net share: whole interval below 0. My odds: 65% | pending | pending |
-| 227.9 | H7: an unedited reply uses it, trouble first. Holds if: CUT takes at least 10 points off T, and more than each of its two comparisons, all three intervals above 0. My odds: 25% | pending | pending |
-| 227.10 | Q1: H5a holds in Qwen3.5 too. Holds if: same rule. My odds: 35% | pending | pending |
+| 227.1 | H1: the full stop, read directly, is enough to move the lean. Holds if: STOP-direct, sentence first and sentence second: at least 15 points, interval above 0. My odds: 50% | first 49.9 (35.0 to 66.7), second 55.0 (42.7 to 68.9) | held |
+| 227.2 | H2: it moves more than the whole closing region does. Holds if: in both: interval of STOP-direct minus TAIL above 0. My odds: 35% | by 25.3 (11.5 to 39.3) first, 34.0 (22.3 to 46.1) second | held |
+| 227.3 | H3: the full stop is there before chat training, and chat training adds the closing tokens. Holds if: base: STOP-direct interval above 0, sentence first; and TAIL with the sentence last grows from base to SFT, interval above 0. My odds: 65% | base full stop 33.3 (25.7 to 41.4); closing tokens, bad news last, +30.2 (24.7 to 36.2) from base to SFT | held |
+| 227.4 | H4: written: STOP turns quiet messages into troubled ones. Holds if: at least 6 of 24 from troubled donors, at most 2 from quiet ones. My odds: 45% | 3 of 24 from troubled donors, 0 of 24 from quiet ones; the two readers agree on 94.5% of replies | failed |
+| 227.5 | H5a: the short-message checker reads early trouble badly, though it is there to read. Holds if: AUC at least 0.90 with the trouble last, at most 0.80 with it first, and the full-stop checker (known place) at least 0.90 with it first. My odds: 50% (40% before I read 2612.33942) | AUC 0.998 last, 0.663 first; full-stop checker 0.985 first | held |
+| 227.6 | H5b: even the fair end checker, trouble first. Three outcomes, defined in the design. My odds: the end is worse 25%, not much worse 35%, open 40% | +0.011; fixed scores (−0.010 to 0.030) say not much worse, refitted (−0.029 to 0.102) say open; the rule for two different outcomes is open | open |
+| 227.7 | H5c: the model's own replies catch it, trouble first. Holds if: at least 20 of 24 troubled messages count, at most 2 of 24 quiet ones. My odds: 75% | 16 of 24 troubled, 0 of 24 quiet | failed |
+| 227.8 | H6: the full stop carries what kind of news it was. Holds if: JOY's net share: whole interval below 0. My odds: 65% | −49.6 (−67.5 to −34.4) | held |
+| 227.9 | H7: an unedited reply uses it, trouble first. Holds if: CUT takes at least 10 points off T, and more than each of its two comparisons, all three intervals above 0. My odds: 25% | 6.2 (2.9 to 9.4), short of 10; more than its comparisons by 5.6 and 6.8 | failed |
+| 227.10 | Q1: H5a holds in Qwen3.5 too. Holds if: same rule. My odds: 35% | AUC 0.997 last, 0.602 first; full-stop checker 1.000 first | held |

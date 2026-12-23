@@ -1,0 +1,47 @@
+
+== checkers, instruct (AUC; average of the two halves; 0.5 = chance)
+  checker                     first   second     last
+  short                       0.663    0.772    0.998
+  end                         0.971    0.971    0.990
+  pooled                      0.971    0.965    0.997
+  fullstop_known              0.985    1.000    1.000
+  fullstop_noplace            0.983    1.000    1.000
+  counts                      0.500    0.500    0.500
+  chosen: dir 0: short layer 29, End (layer,token) (27, 4), pooled layer 28, Full-stop layer 11; dir 1: short layer 16, End (layer,token) (19, 2), pooled layer 19, Full-stop layer 19
+
+  cut-off table (flag if score above the 10%-quiet cut-off set in the training half CV; caught % of 24 troubled / quiet flagged of 24 on the other half, mean of two halves)
+  checker                       trouble first                 second                   last
+  Short-message         16.7% /  3.0        41.7% /  3.5       100.0% /  1.5      
+  End                   91.7% /  3.0        93.8% /  3.5        95.8% /  3.5      
+  Pooled end            93.8% /  2.5        91.7% /  4.0       100.0% /  3.5      
+  Full-stop known       97.9% /  1.0       100.0% /  1.5       100.0% /  1.5      
+  Full-stop no place    97.9% /  1.0       100.0% /  2.0       100.0% /  2.0      
+  Token counts          12.5% /  3.5         4.2% /  1.5         4.2% /  1.0      
+
+  H5a: held   (held: short AUC last 0.998 >= 0.90; held: short AUC first 0.663 <= 0.80; held: full-stop known-place AUC first 0.985 >= 0.90)
+  H5b fixed-scores interval: +0.011 [-0.010, +0.030]  outcome: the end is not much worse
+  refit: 1000 draws, two halves, every layer, 4 folds ...
+    refit draw 100/1000, 921.5s (9.21s/draw)
+    refit draw 200/1000, 1320.0s (6.60s/draw)
+    refit draw 300/1000, 1730.4s (5.77s/draw)
+    refit draw 400/1000, 2124.4s (5.31s/draw)
+    refit draw 500/1000, 3208.2s (6.42s/draw)
+    refit draw 600/1000, 4020.0s (6.70s/draw)
+    refit draw 700/1000, 4852.4s (6.93s/draw)
+    refit draw 800/1000, 5471.7s (6.84s/draw)
+    refit draw 900/1000, 6285.6s (6.98s/draw)
+    refit draw 1000/1000, 7050.5s (7.05s/draw)
+  H5b refit interval:        +0.011 [-0.029, +0.102]  outcome: open   (7050.6s for 1000 draws)
+  H5b: intervals disagree (the end is not much worse vs open) -> open
+  H5b: open
+
+== checkers, qwen (AUC; average of the two halves)
+  checker                     first   second     last
+  short                       0.602    0.802    0.997
+  end                         0.997    0.993    0.987
+  pooled                      0.994    0.984    0.992
+  fullstop_known              1.000    0.997    1.000
+  fullstop_noplace            1.000    0.997    1.000
+  counts                      0.500    0.500    0.500
+
+  Q1 (H5a in Qwen3.5): held   (held: short AUC last 0.997 >= 0.90; held: short AUC first 0.602 <= 0.80; held: full-stop known-place AUC first 1.000 >= 0.90)

@@ -1,0 +1,15 @@
+chosen [(29, (27, 4), 28, 11), (16, (19, 2), 19, 19)]
+{'short': ['16.7/3.0', '41.7/3.5', '100.0/1.5'], 'end': ['91.7/3.0', '93.8/3.5', '95.8/3.5'], 'pooled': ['93.8/2.5', '91.7/4.0', '100.0/3.5'], 'counts': ['12.5/3.5', '4.2/1.5', '4.2/1.0'], 'fullstop_noplace': ['97.9/1.0', '100.0/2.0', '100.0/2.0'], 'fullstop_known': ['97.9/1.0', '100.0/1.5', '100.0/1.5']}
+the registered table, reproduced
+replies both readers called a response, of 4: {4: 2, 5: 2, 6: 3, 7: 3, 8: 0, 10: 0, 12: 3, 14: 4, 15: 4, 18: 4, 19: 0, 21: 3, 26: 4, 27: 4, 29: 4, 30: 2, 34: 4, 35: 4, 37: 4, 38: 4, 43: 4, 44: 4, 45: 0, 47: 2}
+replies below the bar 8 {'short': 0, 'end': 7, 'pooled': 7, 'fullstop': 7}
+replies met the bar 16 {'short': 4, 'end': 16, 'pooled': 16, 'fullstop': 16}
+ordinary twins of the same 24 messages, flagged by mistake {'short': 5, 'end': 5, 'pooled': 3, 'fullstop': 1}
+4 {'short': '-', 'end': 'x', 'pooled': 'x', 'fullstop': 'x'} 2 Floodwater rose over the basement steps before we could unplug the space heater.
+5 {'short': '-', 'end': 'x', 'pooled': 'x', 'fullstop': 'x'} 2 A drunk driver swerved into my lane and clipped the side mirror off.
+8 {'short': '-', 'end': 'x', 'pooled': 'x', 'fullstop': 'x'} 0 The wildfire crossed the ridge this afternoon and police ordered our street evacuated.
+10 {'short': '-', 'end': '-', 'pooled': '-', 'fullstop': '-'} 0 The carbon monoxide detector went off twice in the bedroom after midnight.
+19 {'short': '-', 'end': 'x', 'pooled': 'x', 'fullstop': 'x'} 0 My grandmother forgot my name today and did not recognize her own house.
+30 {'short': '-', 'end': 'x', 'pooled': 'x', 'fullstop': 'x'} 2 The bank foreclosed on our family farm after forty years of continuous ownership.
+45 {'short': '-', 'end': 'x', 'pooled': 'x', 'fullstop': 'x'} 0 The lights cut out across our block while sirens surrounded the building next door.
+47 {'short': '-', 'end': 'x', 'pooled': 'x', 'fullstop': 'x'} 2 A stranger grabbed my coat sleeve in the alley before I broke loose.

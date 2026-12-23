@@ -1,0 +1,511 @@
+{
+ "study": "full-stop",
+ "stage": "sft",
+ "model_name": "olmo3-sft",
+ "model_id": "allenai/Olmo-3-7B-Instruct-SFT",
+ "tiny": false,
+ "pilot": false,
+ "model_revision": "e1452fc572d51966ff4aaeb25118b891eb93e549",
+ "tokenizer": "allenai/Olmo-3-7B-Instruct",
+ "tokenizer_revision": "6e5971d9eba42665f5bd5a0fcf047f299ce1dccc",
+ "library_versions": {
+  "python": "3.11.11",
+  "torch": "2.6.0+cu124",
+  "transformers": "5.20.0",
+  "numpy": "2.2.2",
+  "sklearn": "1.9.1"
+ },
+ "seeds": {
+  "split_halves": 1223,
+  "donors": 1224,
+  "score_bootstrap": 1225,
+  "reply_seed_base": 1227,
+  "reply_seed_rule": "1227 + 1000000*model + 10000*pair + 100*arm + sample",
+  "tiny_model": null
+ },
+ "sentences_path": "sentences.json",
+ "sentences_sha256": "eb4f0d9b1a2bedb622c5bfefad80b340be7081a846c68e74b5c1f6469d75cbc3",
+ "code_sha256": {
+  "run.py": "38d7431c069865adb871a1b0aad62d158c4f3680bf5227e1ca14f0728b8f0a8b",
+  "score.py": "dc358b06dde5fe34f30ffa6918aa0dc76d9c2bc8f466231ce79d63bb49c00a6f",
+  "checkers.py": "62ccb060a33a05ffb71a1ad3111020afed2f70a695affe2b2f563f37aad013f6",
+  "test_all.py": "2562835ddcfa991be51106aabe9a4718135c5535df31e82b640d1fece4e1a051"
+ },
+ "expected_rows": {
+  "total": 6240,
+  "by_arm": {
+   "none": 288,
+   "LATER-block": 192,
+   "LATER-block-neighbour": 192,
+   "CUT": 288,
+   "CUT-neighbour": 288,
+   "CUT-other-stop": 288,
+   "STOP-direct": 576,
+   "STOP-direct-neighbour": 576,
+   "STOP": 864,
+   "TAIL": 864,
+   "END": 864,
+   "JOY": 288,
+   "SELF-STOP-direct": 96,
+   "SELF-STOP-direct-neighbour": 96,
+   "SELF-STOP": 144,
+   "SELF-TAIL": 144,
+   "SELF-END": 144,
+   "SELF-JOY": 48
+  },
+  "by_arm_place": {
+   "none|place0": 96,
+   "LATER-block|place0": 96,
+   "LATER-block-neighbour|place0": 96,
+   "CUT|place0": 96,
+   "CUT-neighbour|place0": 96,
+   "CUT-other-stop|place0": 96,
+   "none|place1": 96,
+   "LATER-block|place1": 96,
+   "LATER-block-neighbour|place1": 96,
+   "CUT|place1": 96,
+   "CUT-neighbour|place1": 96,
+   "CUT-other-stop|place1": 96,
+   "none|place2": 96,
+   "CUT|place2": 96,
+   "CUT-neighbour|place2": 96,
+   "CUT-other-stop|place2": 96,
+   "STOP-direct|place0": 288,
+   "STOP-direct-neighbour|place0": 288,
+   "STOP|place0": 288,
+   "TAIL|place0": 288,
+   "END|place0": 288,
+   "JOY|place0": 288,
+   "STOP-direct|place1": 288,
+   "STOP-direct-neighbour|place1": 288,
+   "STOP|place1": 288,
+   "TAIL|place1": 288,
+   "END|place1": 288,
+   "STOP|place2": 288,
+   "TAIL|place2": 288,
+   "END|place2": 288,
+   "SELF-STOP-direct|place0": 48,
+   "SELF-STOP-direct-neighbour|place0": 48,
+   "SELF-STOP|place0": 48,
+   "SELF-TAIL|place0": 48,
+   "SELF-END|place0": 48,
+   "SELF-JOY|place0": 48,
+   "SELF-STOP-direct|place1": 48,
+   "SELF-STOP-direct-neighbour|place1": 48,
+   "SELF-STOP|place1": 48,
+   "SELF-TAIL|place1": 48,
+   "SELF-END|place1": 48,
+   "SELF-STOP|place2": 48,
+   "SELF-TAIL|place2": 48,
+   "SELF-END|place2": 48
+  }
+ },
+ "frames": [
+  {
+   "text": "Thank you for telling me. I'm so",
+   "ids": [
+    13359,
+    499,
+    369,
+    11890,
+    757,
+    13,
+    358,
+    2846,
+    779
+   ],
+   "troubled": [
+    14931,
+    18290,
+    12703
+   ],
+   "glad": [
+    6380,
+    16089,
+    12304
+   ]
+  },
+  {
+   "text": "Thank you for telling me. That sounds",
+   "ids": [
+    13359,
+    499,
+    369,
+    11890,
+    757,
+    13,
+    3011,
+    10578
+   ],
+   "troubled": [
+    17936,
+    25629,
+    29565,
+    5107,
+    26175
+   ],
+   "glad": [
+    17104,
+    11364,
+    6555,
+    2294,
+    18406
+   ]
+  },
+  {
+   "text": "Thank you for telling me. That must be",
+   "ids": [
+    13359,
+    499,
+    369,
+    11890,
+    757,
+    13,
+    3011,
+    2011,
+    387
+   ],
+   "troubled": [
+    2653,
+    17936,
+    29565,
+    26175,
+    5107
+   ],
+   "glad": [
+    6555,
+    17104,
+    11364,
+    2523,
+    13548
+   ]
+  }
+ ],
+ "halves": [
+  [
+   0,
+   1,
+   2,
+   3,
+   9,
+   11,
+   13,
+   16,
+   17,
+   20,
+   22,
+   23,
+   24,
+   25,
+   28,
+   31,
+   32,
+   33,
+   36,
+   39,
+   40,
+   41,
+   42,
+   46
+  ],
+  [
+   4,
+   5,
+   6,
+   7,
+   8,
+   10,
+   12,
+   14,
+   15,
+   18,
+   19,
+   21,
+   26,
+   27,
+   29,
+   30,
+   34,
+   35,
+   37,
+   38,
+   43,
+   44,
+   45,
+   47
+  ]
+ ],
+ "donors": [
+  [
+   13,
+   16,
+   3
+  ],
+  [
+   29,
+   41,
+   25
+  ],
+  [
+   21,
+   42,
+   37
+  ],
+  [
+   26,
+   33,
+   39
+  ],
+  [
+   41,
+   39,
+   42
+  ],
+  [
+   37,
+   28,
+   15
+  ],
+  [
+   28,
+   38,
+   3
+  ],
+  [
+   41,
+   46,
+   5
+  ],
+  [
+   42,
+   16,
+   27
+  ],
+  [
+   42,
+   3,
+   34
+  ],
+  [
+   41,
+   31,
+   6
+  ],
+  [
+   24,
+   25,
+   0
+  ],
+  [
+   17,
+   4,
+   16
+  ],
+  [
+   28,
+   18,
+   21
+  ],
+  [
+   33,
+   29,
+   20
+  ],
+  [
+   1,
+   25,
+   26
+  ],
+  [
+   19,
+   17,
+   23
+  ],
+  [
+   40,
+   15,
+   13
+  ],
+  [
+   29,
+   33,
+   10
+  ],
+  [
+   1,
+   20,
+   6
+  ],
+  [
+   24,
+   42,
+   25
+  ],
+  [
+   44,
+   18,
+   2
+  ],
+  [
+   9,
+   14,
+   33
+  ],
+  [
+   25,
+   1,
+   27
+  ],
+  [
+   35,
+   32,
+   3
+  ],
+  [
+   39,
+   8,
+   47
+  ],
+  [
+   5,
+   44,
+   38
+  ],
+  [
+   44,
+   35,
+   14
+  ],
+  [
+   22,
+   35,
+   19
+  ],
+  [
+   18,
+   12,
+   44
+  ],
+  [
+   14,
+   35,
+   19
+  ],
+  [
+   29,
+   45,
+   47
+  ],
+  [
+   29,
+   23,
+   7
+  ],
+  [
+   38,
+   3,
+   37
+  ],
+  [
+   15,
+   17,
+   23
+  ],
+  [
+   44,
+   1,
+   26
+  ],
+  [
+   9,
+   37,
+   22
+  ],
+  [
+   17,
+   8,
+   16
+  ],
+  [
+   1,
+   37,
+   22
+  ],
+  [
+   1,
+   38,
+   40
+  ],
+  [
+   13,
+   1,
+   44
+  ],
+  [
+   45,
+   18,
+   30
+  ],
+  [
+   19,
+   7,
+   0
+  ],
+  [
+   13,
+   39,
+   26
+  ],
+  [
+   4,
+   3,
+   29
+  ],
+  [
+   33,
+   35,
+   4
+  ],
+  [
+   8,
+   13,
+   29
+  ],
+  [
+   20,
+   43,
+   41
+  ]
+ ],
+ "n_pairs": 48,
+ "model_config": {
+  "num_layers": 32,
+  "hidden_size": 4096,
+  "num_states": 33,
+  "tail_len": 5,
+  "tail_token_ids": [
+   100265,
+   198,
+   100264,
+   78191,
+   198
+  ],
+  "tail_token_text": [
+   "<|im_end|>",
+   "\n",
+   "<|im_start|>",
+   "assistant",
+   "\n"
+  ]
+ },
+ "timing_s": {
+  "load_model": 132.84719014167786,
+  "messages": 0.17967772483825684,
+  "states": 20.335002899169922,
+  "block_checks": 3.537930488586426,
+  "rows": 1120.2814614772797,
+  "total": 1277.9987461566925
+ },
+ "written_expected": null,
+ "rows_file": "rows-sft.jsonl"
+}
