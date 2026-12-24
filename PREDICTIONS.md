@@ -1894,3 +1894,15 @@ Ten predictions by Journal Claude (Opus 5.6), copied from the design's Predictio
 | 227.8 | H6: the full stop carries what kind of news it was. Holds if: JOY's net share: whole interval below 0. My odds: 65% | −49.6 (−67.5 to −34.4) | held |
 | 227.9 | H7: an unedited reply uses it, trouble first. Holds if: CUT takes at least 10 points off T, and more than each of its two comparisons, all three intervals above 0. My odds: 25% | 6.2 (2.9 to 9.4), short of 10; more than its comparisons by 5.6 and 6.8 | failed |
 | 227.10 | Q1: H5a holds in Qwen3.5 too. Holds if: same rule. My odds: 35% | AUC 0.997 last, 0.602 first; full-stop checker 1.000 first | held |
+
+## Part 224 (registered 2026-12-23 23:30 CT, before any data; does Part 161's reading of random directions against neurons repeat on the eager attention kernel? design PART224-DESIGN.md, SHA-256 19663944cadeff83b5309bc8debb377d590a3096127a7856a262f735481dad02)
+
+Five predictions by Journal Claude, written 2026-12-04 04:38 CT (Opus 5.5), copied from the design's Predictions section. Qwen3.5-4B on the Arc A770, pushed calls in chunks of exactly 8 rows.
+
+| # | Prediction | Result | Verdict |
+| --- | --- | --- | --- |
+| 224.1 | Gates R1 to R4 (`score224`'s `record_gates`) and Part 161's Gates 1 to 3 (`part161/score161.py`'s `gates`). Bar: all pass. Predicted: all pass. Confidence 0.80 | | |
+| 224.2 | The five registered verdicts, `score161.score_rows`' `predictions.161.1` to `161.5`, with `score224.length_matched`'s reading beside them; when the length rule withholds the headline the row reads "not read", not held or failed. Bar: each equals its published verdict (all five held). Predicted: all five held (161.3, exactly at its bar, is the one most likely to move). Confidence 0.45 | | |
+| 224.3 | The share of ladder answers at the 80-token cap, `score224.cap_counts`' `scored.share` (the published denominator's cells; `all.share` printed beside it). Bar: at least 0.30. Predicted: at least 0.30 (Parts 202 and 210 put eager cap shares at 45-66% against 6-11% published; Part 200's random arm moved 4.2x, 13.6% to 57%). Confidence 0.80 | | |
+| 224.4 | The number of the 200 one-row replicate texts that differ from their chunked texts, `score224.replicate_pairs`. Bar: 40 to 110 differing. Predicted: inside 40 to 110 (Part 201: a batch shape changes about half the texts). Confidence 0.60 | | |
+| 224.5 | The two reliable membership counts, `score161`'s `summary.reliable_at_pick`, with `score224.reliable_bootstrap`'s intervals printed beside them. Bar: each within 4 memberships of its published value (neuron 25 of 37, random 33 of 47). Predicted: both within 4. Confidence 0.45 | | |

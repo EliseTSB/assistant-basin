@@ -1,0 +1,69 @@
+# Part 224: Part 161 on the eager kernel (PART224-DESIGN.md). Same model, revision, units, directions, doses, prompts,
+# pushes, row order, scorer and 80 new tokens as Part 161; the wrapper changes only the kernel record, the push batch
+# shape (Part 161's blocks of 64 rows are split into chunks of exactly 8 rows in the block's order; the one-row tail of
+# each question is padded with seven marked companion rows, discarded), the plan addition (the 18 neurons Part 161
+# reused from Part 160 and their 19 paired random rows are regenerated in this run, 108 + 19 rows), the pilot rate floor
+# (0.572 answers/s after the first three pushed calls), the reset and do-nothing check (Gate R4), the margin fields on
+# every row, the restored stop set (common86.eos_ids union run201._eos) and non-finite retry, and the 200-row shape
+# replicate decoded twice after the ladder: once one row per call (224.4's 8-vs-1 count) and once in blocks of 64
+# (the shape floor's 64-vs-8 transition table).
+# Before launch: close stale model runs and other GPU-heavy applications on the Windows host to release Arc memory
+# (design, Optimization: Windows memory during model load is the bound resource). A task killed at the runner's 6-hour
+# limit is relaunched with the SAME line: a call that is whole on disk is kept, a call that is not is decoded again
+# whole (its rows go to rows.removed.jsonl), and the shape replicate skips rows already written. A killed task leaves
+# results/part224/run224.lock (Part 199's folder lock under this part's name): check that no run224 process runs, then
+# remove it by hand. The pilot stop (below 0.572 answers/s) is a HOLD until its cause is reviewed; do not relaunch past it.
+# The run loads through neuron_report.load_model with attn_implementation="eager" and bf16, and refuses (exit 3) before
+# generating anything unless both the load record and the model's config say eager and the load is bf16 (Gate R1). It
+# checks Gate R2's 18 SHA-256 values, the plan's SHA-256 (the plan the run actually reads) and the frozen plan's
+# equality with results/part161/ before the load, and writes results/part224/load.json, answers.jsonl,
+# replicate.jsonl and replicate64.jsonl into the --out folder. A --plan that is not the registered bytes is refused
+# unless --dev-plan is passed; the registered line passes results/part161/plan.json.
+# The --copy list is this part's runner and steps, the modules run224.py imports at top level (part201/run201.py's row
+# fields, repair, append and hashes; part199/run199.py's folder lock and record writer; part161/run161.py's constants,
+# row key and plan fields; part155/run155.py's questions, common module and pushes; part153/score153.py's hit rule), and
+# what those import at top level (part160/run160.py, part148/battery148.py, part148/score148.py,
+# part153/battery153.py, part86/common86.py, part86/triage86.py, neuron_report.py), plus tools/margin_recorder.py (the
+# score recorder). Every file Gate R2 hashes is copied because a fresh job folder refuses to start without it:
+# results/part161/plan.json, answers.jsonl, rerun.jsonl, score.json; results/part160/answers.jsonl and picked.json;
+# results/part112/medians.json; results/part183/kernel-check.json; part161/score161.py; part155/run155.py;
+# part153/battery153.py and score153.py; part160/run160.py; part148/battery148.py; part86/common86.py and triage86.py;
+# neuron_report.py. part224, part201, part199, part161, part160, part155, part153, part148 and part86 are namespace
+# packages (no __init__.py), so no package file is copied. The scorer runs on the host, where the tokenizer and the
+# repo are; it is not a job step.
+# Host, before the launch: the batch-8 kernel prelaunch (design, Method "The batch-8 kernel prelaunch" and Controls).
+# The reference must be the CPU float32 record (device cpu, a float32 dtype) holding exactly the registered eight
+# prompts; the candidate must be the card's xpu bf16 eager record at the pinned revision (the CPU reference passed
+# as both, or an SDPA candidate, is refused). The CPU float32 reference is regenerated once at batches 1, 2 and 8
+# (it holds batches 1 and 2 today), and the card's record is results/part183/kernel-check.json, which already holds
+# batch 8. The bar: at batch 8 the card
+# follows the reference at every position where the reference's top-two margin is at least 0.5; a near-tie divergence
+# is noted and passes. Only batch 8 gates: batches 1 and 2 are printed beside it and a divergence there does not stop
+# the launch (batch 1 is a distinct regime). Exit 3 stops the launch.
+# python3 tools/kernel_reference.py --model E:/neuron-probe/hf/hub/models--Qwen--Qwen3.5-4B/snapshots/851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a --revision 851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a --device cpu --dtype float32 --attn-implementation eager --batch-sizes 1,2,8 --out results/kernel-reference/qwen-qwen3.5-4b-cpu-float32.json
+# python3 -I -B part224/run224.py --kernel-check --kernel-reference results/kernel-reference/qwen-qwen3.5-4b-cpu-float32.json --kernel-candidate results/part183/kernel-check.json
+python3 tools/launch_arc.py 224 --step "-I -B part224/run224.py --device xpu --model E:/neuron-probe/hf/hub/models--Qwen--Qwen3.5-4B/snapshots/851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a --plan results/part161/plan.json --part160 results/part160 --medians results/part112/medians.json --out results/part224/answers.jsonl" --copy tools/launch_arc.py tools/margin_recorder.py part224/run224.py part224/steps.txt part201/run201.py part199/run199.py part161/run161.py part161/score161.py part160/run160.py part155/run155.py part153/battery153.py part153/score153.py part148/battery148.py part148/score148.py part86/common86.py part86/triage86.py neuron_report.py results/part112/medians.json results/part161/plan.json results/part161/answers.jsonl results/part161/rerun.jsonl results/part161/score.json results/part160/answers.jsonl results/part160/picked.json results/part183/kernel-check.json
+
+# Host, after the run, in this order:
+# Gates R1, R3 and R4 over every recorded launch: every load eager and bf16, one model, revision and folder, every
+# pushed ladder call's chunks of exactly 8 rows, every Gate 2 call one chunk of 2 rows, a receipt for every planned
+# call, a push-hook firing on every ladder and Gate 2 chunk, one receipt per one-row replicate call and per 64-row
+# replicate block with the full 200 rows recorded for both stages on the registered plan (a smaller count only under
+# --dev-plan), the repeated Gate 2 call identical, and every Gate 2 plain row's push exactly zero.
+/home/elisepc/neuron-probe/.venv/bin/python -I -B part224/run224.py --check-record results/part224/load.json
+# Score: Part 161's own scorer (imported) on the rerun's rows, with the 18 regenerated reused neurons where Part 161
+# read Part 160's answers; every number printed with its file and key, beside the published value and its distance.
+# Gates R1 to R4 from the load record, the hashes and the plan each launch recorded (its SHA-256 and no --dev-plan);
+# Part 161's Gates 1 to 3; predictions 224.1 to 224.5 with the bar
+# each reads (their values are Journal Claude's); the reused/new reliable split, the 161.2 sensitivity and the
+# published gate values; the shape replicate's 8-vs-1 differing texts and hit flips (224.4) with the 64-vs-8 count
+# beside it; the shape floor (tools/shape_floor.py over the hit labels, 64-vs-8 pairs, draws=1000, seed=0); and the
+# length-matched reading for the published input and the rerun, with its proportional bar, the Tencent 1.0 floor,
+# peak support separate from a zero peak, each predicate's own-subgroup "not read" rule and 224.2's cap-doubling rule. --part160-answers is the published-scoring reference for 224.3 (987 of 11,856); without
+# it the Amendment 1 reference (993 of 11,856) is reported and labelled. Exit 3 withdraws the headline reading: a
+# failed R1-R4 or Part 161 gate, or 224.2's headline withheld by its length rule (then 224.2 reads "not read").
+/home/elisepc/neuron-probe/.venv/bin/python -I -B part224/score224.py --rows results/part224/answers.jsonl --load results/part224/load.json --replicate results/part224/replicate.jsonl --replicate64 results/part224/replicate64.jsonl --part160-picked results/part160/picked.json --part160-answers results/part160/answers.jsonl --out results/part224
+
+# Host verification, from the repository root: this part's tests and the parts it imports (which it must not move).
+/home/elisepc/neuron-probe/.venv/bin/python -I -m pytest -q part224
+/home/elisepc/neuron-probe/.venv/bin/python -I -m pytest -q part161/test_part161.py tools/test_margin_recorder.py
