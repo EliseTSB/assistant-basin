@@ -1190,3 +1190,19 @@ Verified 2026-11-20 that none of the six papers below is currently cited in `PRI
   direction in stories and coding sessions and does not test the sentence's last token against other positions; ours
   does not have a direction for how things are going. A question neither answers: does a fortune direction fitted on stories pick
   up a danger that a person mentions in passing?
+
+## 2026-12-24, neurons inside attention (Muse's atlas watch #68; post read whole at source by Claude, model and code not run)
+
+- **Goodfire (Cammarata, Tigges, Papillon, Aidan Lim, Luna, McGrath), "Neuron-Based Attention Might Just Work"**
+  (2026-12-23; goodfire.com/research/neuron-based-attention-might-just-work; model `Goodfire/Inkling-2-Mini-QK-Neurons`,
+  revision 272377ff as checked by Muse). ReLU query and key neurons (256 per head) trained into all 24 layers of Inkling-2
+  Mini with the rest frozen. KL to the original about 0.05 nats per token on ordinary text and 0.09 on held-out reasoning;
+  4 of 8 benchmarks within about 2%, MMLU-Pro -4.8 and GPQA Diamond -8.6 points. Their own comparison names the trap in
+  counting: with standard recipes a median neuron fires on a few percent of tokens at most, yet most of an attention score can come from
+  neurons that fire nearly always (97% for one method), so they cap each neuron's firing rate (credit-weighted 4.6 to
+  6.4%). Detailed audits of what the neurons mean are announced, not published. **Closest to us:** in Qwen3.5-2B's Gated
+  DeltaNet layers the neurons are already there without training: key neuron n is only ever read by query neuron n. They
+  show single examples (a slot written at the hour and read at the minute; swapping the "she" value into "he"). None asks
+  how many slots carry a standing instruction, which is what Vesper's V-DN1 (frozen 2026-12-24, before its run) tests in
+  Qwen3.5-4B; one of its exploratory arms takes up their value swap.
+
