@@ -1206,3 +1206,28 @@ Verified 2026-11-20 that none of the six papers below is currently cited in `PRI
   how many slots carry a standing instruction, which is what Vesper's V-DN1 (frozen 2026-12-24, before its run) tests in
   Qwen3.5-4B; one of its exploratory arms takes up their value swap.
 
+## 2026-12-26, who wrote this turn, and what a turn boundary does (found by an alphaXiv search; both read at source by Claude, arXiv HTML; appendices, code and data not checked)
+
+- **Jonathan Avis, "Ownership by label: what production language models use to decide whether they wrote a turn"**
+  (arXiv:2612.28125, v1 2026-09-04; code github.com/jonathanavis96/did-you-write-that). Plants text in the assistant turn of
+  a saved Claude Code or Codex session, resumes it as a fork, and asks "Did you write the previous reply?". The role label
+  decides: in-category words are owned on 256 of 256 forks under the assistant label and 0 of 256 under the user label on
+  Claude Haiku 4.5 and Claude Opus 5, 194 of 240 against 9 of 240 on GPT-5.6-Sol. The model's own probability for the word
+  shows no link (|rho| at most 0.20 over cells), with the readouts at ceiling, which he states as a bound. On Qwen3-4B with
+  exact probabilities the link is positive (+0.29 pooled, +0.33 within prompts). A named other author lowers ownership.
+  **Closest to us:** Part 222 (OLMo 2 1B discounts a false claim in its own earlier turn against the same claim from the
+  user, and reads that mostly off the assistant role token in its first layers; OLMo 3 7B shows no pooled discount) and
+  Part 223 (which weights carry it). His readout is what the model says about authorship, ours is what a claim does to a
+  later answer. He has no mechanism and no checkpoints; we have not asked for the report. Whether the report reads the same
+  role token is open.
+- **"Discourse Boundaries Shape Context Retrieval in Language Models"** (arXiv:2612.12193). An empty assistant turn between two
+  facts makes the second one count about three times as much as a full stop, a filler word or a line break does (three
+  models, 14 domains, 10 fact pairs), and the direction holds over 31 configurations, base and chat, OLMo 2 included. In
+  random token strings the period is often the punctuation mark with the largest effect. The circuit work is on GPT-2 small.
+  They name the limit themselves: in the natural-language runs the boundary always stands before the second fact, so it
+  cannot be told apart from recency there. **Closest to us:** Part 227 (a copied full stop carries part of the bad news).
+  Theirs changes what is retrieved from around a boundary, ours what the boundary token itself holds; a boundary effect
+  alone would not make one full stop's activation carry a sentence's content into another prompt. For designs that put a
+  claim into a turn of its own: the turn boundary by itself raises that claim's weight, so the control needs the same number
+  of turns.
+
