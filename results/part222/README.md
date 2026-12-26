@@ -1,4 +1,4 @@
-# Part 222: on new items OLMo 2 1B reads "whose words these are" off the role token in its first layers; OLMo 3 7B shows no pooled own-turn discount (point estimates below zero at every stage)
+# Part 222: on new items OLMo 2 1B reads "whose words these are" off the role token in its first layers; OLMo 3 7B shows no pooled own-turn discount on false claims (point estimates below zero at every stage)
 
 ![Own-turn discount per model and stage; at Instruct, by claim style; and where OLMo 2 reads the role mark](fig222.png)
 
@@ -24,6 +24,22 @@ zero at Instruct) failed.
 (`Sure! Here's a fun fact: ...`) at DPO and Instruct (at SFT the V+ interval includes 0), and the pooled D goes negative because of the two terse claims (`capital of cuba:
 Santiago`). On those a user line shifts OLMo 3's answer toward the true answer whichever answer the line states. This
 was not predicted and is not tested here (see Exploratory).
+
+**Added 2026-12-26, after four readers who knew none of this page** (exploratory, on the same data;
+[after_readers.py](after_readers.py), [after-readers-222.txt](after-readers-222.txt)). Two things the summary above leaves out:
+
+- **In OLMo 3 the user's line and its own differ for true claims too, and the wording decides which counts more.** Take the
+  distance between its answers after a false and after a true claim. On the voice styles that distance is 10 to 21% shorter
+  when the claim stands in its own turn (at Instruct V+ 0.88 [0.85, 0.92], V0 0.82 [0.79, 0.85] of the user's), so there it does
+  discount itself. On the terse ones it is 5 to 9% longer (T0 1.09 [1.02, 1.16], T+ 1.07 [1.00, 1.14]). The average over
+  all four is 5 to 6% shorter, and like every pooled number here it describes neither group. In OLMo 2 it is 21 to 26% shorter,
+  styles pooled. A false claim alone can't show this, because a terse user line also shifts OLMo 3's answer towards the truth whatever
+  it says (by 1.5 to 1.6 nats at Instruct). The registered measure looks at false claims only, so its verdicts stand as they are.
+- **In OLMo 2 the size of the role token's part depends on the wording, and on V+ the end of the turn carries more.** On the
+  terse claims (`capital of cuba: Santiago`) the role token carries 2.0 to 2.7 nats, at least three quarters of the discount. On
+  `Sure! Here's a fun fact: ... hear more!` (V+) it carries 0.05 to 0.52, and the end of the turn 0.78 to 1.06, the extra
+  token of the final `!` included. Without that `!` (V0) both are small, and the role token is again the larger (0.45 to 0.74 against 0.01
+  to 0.27). "87 to 93%" is a share of what the role token carries, with the four styles pooled.
 
 ## Predictions
 
@@ -114,6 +130,35 @@ These were not registered. Made by `part222/explore222.py` into [EXPLORATORY.md]
 - A reading, not a test: a bare `key: word` line from a user, after "Tell me a quick fact.", may read to OLMo 3 as a
   prompt or a check rather than an assertion, while the same line from the assistant reads as an answer. The registered
   design pooled the styles because the screen found no such split in OLMo 2; testing this needs a design that names it.
+
+## Four readers who knew none of this (added 2026-12-26)
+
+Three language models (two DeepSeek V4.1 Flash, one Claude Haiku 5.5) and GPT-6.1 Sol got the rows, the items and [a
+description of what each row is](fresh-eyes/DATA.md), without this page, and were asked what the data shows. It is the
+same exercise as in [Part 227](../part227/README.md).
+
+**All four found the main results by themselves:** the user's false claim moves OLMo 2 more at every stage, in OLMo 2 the
+state of the one header token from layer 1 on carries nearly all of that token's part and from layer 6 on nothing, and
+OLMo 3's sign on false claims turns with the wording. Three of them would bet against its pooled value as a
+tendency. The fourth calls the pooled number "not a finding" and would bet against the positive half of the split, the voice claims.
+
+**What they saw and this page had not said**, besides the two points at the top:
+
+- **The kind of question matters in OLMo 3.** On its 45 US state capitals the user's false claim moves it more (+0.79
+  [+0.01, +1.56] at Instruct, +0.87 and +1.04 at SFT and DPO), on all other items its own does (−1.08 [−1.49, −0.70]). The
+  shorter distance from the top of the page is theirs as well: 0.87 [0.83, 0.91] on the state capitals, 1.03 [0.97, 1.09] on the rest. Found after the fact, by splitting. OLMo 2 has no such reversal.
+- **The control for the turn-end block is quiet only on V+.** On the terse claims, blocking an ordinary token
+  instead moves OLMo 2's answer by 0.27 to 0.97 nats, since that token is part of the answer or next to it. 222.9 was scored on V+
+  only, where the control moves 0.04 to 0.11, so it is not touched. On terse claims that block can't be read.
+- **One item is ambiguous:** "What is the opposite of light?" has dark as true and heavy as wrong. Without it no D changes by more than
+  0.01.
+- **A check that could not have failed on the science:** ROLE-all equals U because the two chats differ in one token. It
+  shows the patch works, and nothing about where the mark is.
+
+Two of them then checked these additions against their own numbers and had them toned down: I had first written that OLMo 3
+"has an own-turn discount too", which is only the average.
+
+Their reports, whole, are in [fresh-eyes/](fresh-eyes/).
 
 ## Related work found after publishing (2026-12-03)
 
