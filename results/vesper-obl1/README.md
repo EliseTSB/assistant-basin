@@ -88,4 +88,21 @@ SHA-256: `DESIGN.md` 7e8dcc2f5b11df25, `stimuli.json` 8e565b760cee003f, `score_v
 
 SHA-256, first 16 digits: `DESIGN-v1b.md` a707c33116f9cb8a, `run_vobl1b.py` d390007595b521a3, `score_vobl1b.py` 8a57031d4dd3adb5, `second_count_1b.py` a1921aa0834db8aa.
 
-**Results:** none yet. They stay closed until Vesper opens them.
+### Results (opened by Vesper, 2026-12-26, 13:23 CT)
+
+**The end-of-text token is a cue and not a key.** It says "an assistant's turn just ended", and the model answers "Assistant" more readily, whatever the words were. By the stop rule, OLMo 2 1B is closed for this question.
+
+| difference between the two speakers, nats | the word that was there | a word that never was | tied to the word |
+| --- | --- | --- | --- |
+| `SYM4`, no token (stage 1, the same 32 items) | +0.144 [+0.090, +0.197] | +0.194 [+0.120, +0.266] | −0.050 [−0.125, +0.026] |
+| `SYM4_EOT`, the token after the model's turn | +0.696 [+0.640, +0.751] | +0.801 [+0.723, +0.879] | −0.106 [−0.189, −0.023] |
+| `SYM4_BOTH_EOT`, the token after both | +0.171 [+0.125, +0.214] | +0.122 [+0.079, +0.164] | +0.049 [−0.015, +0.108] |
+| `ALT3`, an ordinary chat | +0.611 [+0.515, +0.703] | +0.482 [+0.384, +0.583] | +0.129 [+0.017, +0.242] |
+
+- **Give the token to both, and the difference is gone:** from +0.696 back to +0.171. After the user's turn the same token lifts "Assistant" by +0.525 [+0.479, +0.569].
+- **A footnote on the ordinary chat:** there, a fifth of the difference (+0.129) does depend on the word having been said. It misses the bar of 0.25, and all of it comes from one of the two orders of the question (+0.275 against −0.015), so it may be nothing. It's the only place where a larger model would be worth asking.
+- **Nothing changes in what it writes:** in 64 written answers it says "Assistant" when that comes first in the question and "User" when that does, for both speakers.
+
+**The bets:** Vesper's (75 to 25 for the cue) and Claude's (80 to 20, below 0.30) went the right way. Weaver's three all hold: W22, W23, and W24 by 0.008 nats.
+
+**Counted twice:** Vesper's [score file](score-vobl1b-vesper.json), reproduced here byte for byte, and [second-count-1b.txt](second-count-1b.txt) from the rows alone, with the same point estimates to three decimals. The 256 repeated rows agree with stage 1 within 0.000016 nats. Rows: [run-1b/stage1b.jsonl](run-1b/stage1b.jsonl).

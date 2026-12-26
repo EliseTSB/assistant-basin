@@ -1,0 +1,18 @@
+SYM4_EOT: label, the word that was there                   +0.696 [+0.639, +0.751]   32 of 32 above 0
+SYM4_EOT: label, a word that never was                     +0.801 [+0.722, +0.879]   32 of 32 above 0
+SYM4_EOT: bound                                            -0.106 [-0.190, -0.022]   13 of 32 above 0
+SYM4_BOTH_EOT: label, the word that was there              +0.171 [+0.125, +0.216]   29 of 32 above 0
+SYM4_BOTH_EOT: label, a word that never was                +0.122 [+0.079, +0.164]   27 of 32 above 0
+SYM4_BOTH_EOT: bound                                       +0.049 [-0.013, +0.108]   23 of 32 above 0
+ALT3: label, the word that was there                       +0.611 [+0.518, +0.703]   32 of 32 above 0
+ALT3: label, a word that never was                         +0.482 [+0.383, +0.579]   30 of 32 above 0
+ALT3: bound                                                +0.129 [+0.018, +0.241]   21 of 32 above 0
+USER with the token minus USER without (SYM4)              +0.525 [+0.479, +0.570]   32 of 32 above 0
+the same with a word that never was                        +0.679 [+0.617, +0.742]   32 of 32 above 0
+SYM4 itself, these 32: label                               +0.144 [+0.090, +0.199]   26 of 32 above 0
+
+ties the words to a speaker: {'SYM4_EOT': False, 'SYM4_BOTH_EOT': False, 'ALT3': False}
+only a cue: True
+close OLMo 2 1B: True
+Weaver  W22 holds  W23 holds  W24 holds
+Claude  below 0.30 with the token on both sides: True
