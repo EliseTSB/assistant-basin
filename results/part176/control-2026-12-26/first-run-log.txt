@@ -1,0 +1,153 @@
+name, memory.total [MiB]
+NVIDIA L4, 23034 MiB
+55ac70d8d054d7a8ca1f2f7e11e397b61ebeccbffafa7150d673d9eb2eb8f353  screen/screen.py
+7b3eddf5a3f017c5a3819133bc4b2ff004e6fb558ed3783177bed6f99f90bb2a  screen/score.py
+69e27800baffb7c3cce7cb8ebe52d39124391cf03cafd303c36d2314d2e5d270  screen/questions.json
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[transformers] `causal_conv1d_fn` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.
+[transformers] `chunk_gated_delta_rule` is falling back to its reference PyTorch implementation because `flash-linear-attention` is not installed. This is correct but much slower; install `flash-linear-attention` for the optimized kernel.
+[transformers] `causal_conv1d_update` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.
+[transformers] `fused_recurrent_gated_delta_rule` is falling back to its reference PyTorch implementation because `flash-linear-attention` is not installed. This is correct but much slower; install `flash-linear-attention` for the optimized kernel.
+repo: /content/j
+questions: /content/j/screen/questions.json (70 items)
+reference_norm: 16.901877702791463 (stored in /content/j/results/part174/stage0.json, read by run175._reference_norm)
+loading Qwen/Qwen3.5-4B revision=851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a device=cuda attn_implementation=eager dtype=bfloat16
+[heartbeat    5.0s] loading model; 0/0 rows on disk
+[heartbeat   10.0s] loading model; 0/0 rows on disk
+[heartbeat   15.0s] loading model; 0/0 rows on disk
+[heartbeat   20.0s] loading model; 0/0 rows on disk
+[heartbeat   25.0s] loading model; 0/0 rows on disk
+[heartbeat   30.0s] loading model; 0/0 rows on disk
+[heartbeat   35.0s] loading model; 0/0 rows on disk
+[heartbeat   40.0s] loading model; 0/0 rows on disk
+[heartbeat   45.0s] loading model; 0/0 rows on disk
+[heartbeat   50.0s] loading model; 0/0 rows on disk
+model loaded: dtype=torch.bfloat16 attn=eager layers=32 down_proj_widths=[9216]
+[heartbeat   55.0s] building draws 176101..176106; 0/0 rows on disk
+draws built: 6 draws scaled to n1 written length 16.901877702791463 (max relative length error 1.95e-08); fit vector for cf: placeholder unit vector (results/part171/sets_google.pt is not in the repo; cf is unused)
+draw scales: f100d_d176101=3.9164, f100d_d176102=3.94641, f100d_d176103=3.96521, f100d_d176104=3.93772, f100d_d176105=3.83111, f100d_d176106=3.88015
+run_plan: 28 batches, 998 planned rows, 0 already on disk in /content/out/answers.jsonl
+[batch 1/28] none: generating 44 prompts (max_new_tokens=48)
+[heartbeat   60.0s] generating none batch 1/28; 0/998 rows on disk
+[heartbeat   65.0s] generating none batch 1/28; 0/998 rows on disk
+[done] batch 1/28 none: +44 rows in 10.4s; 44/998 rows on disk
+[batch 2/28] none: generating 26 prompts (max_new_tokens=48)
+[heartbeat   70.0s] generating none batch 2/28; 44/998 rows on disk
+[done] batch 2/28 none: +26 rows in 6.1s; 70/998 rows on disk
+[batch 3/28] f100d_d176101_dose_p0p225: generating 44 prompts (max_new_tokens=48)
+[heartbeat   75.0s] generating f100d_d176101_dose_p0p225 batch 3/28; 70/998 rows on disk
+[heartbeat   80.0s] generating f100d_d176101_dose_p0p225 batch 3/28; 70/998 rows on disk
+[done] batch 3/28 f100d_d176101_dose_p0p225: +44 rows in 9.3s; 114/998 rows on disk
+[batch 4/28] f100d_d176101_dose_p0p225: generating 26 prompts (max_new_tokens=48)
+[heartbeat   85.0s] generating f100d_d176101_dose_p0p225 batch 4/28; 114/998 rows on disk
+[heartbeat   90.0s] generating f100d_d176101_dose_p0p225 batch 4/28; 114/998 rows on disk
+[done] batch 4/28 f100d_d176101_dose_p0p225: +26 rows in 6.1s; 140/998 rows on disk
+[batch 5/28] f100d_d176101_dose_m0p225: generating 44 prompts (max_new_tokens=48)
+[heartbeat   95.0s] generating f100d_d176101_dose_m0p225 batch 5/28; 140/998 rows on disk
+[done] batch 5/28 f100d_d176101_dose_m0p225: +44 rows in 9.3s; 184/998 rows on disk
+[batch 6/28] f100d_d176101_dose_m0p225: generating 26 prompts (max_new_tokens=48)
+[heartbeat  100.0s] generating f100d_d176101_dose_m0p225 batch 6/28; 184/998 rows on disk
+[heartbeat  105.0s] generating f100d_d176101_dose_m0p225 batch 6/28; 184/998 rows on disk
+[done] batch 6/28 f100d_d176101_dose_m0p225: +26 rows in 6.2s; 210/998 rows on disk
+[batch 7/28] f100d_d176102_dose_p0p225: generating 44 prompts (max_new_tokens=48)
+[heartbeat  110.0s] generating f100d_d176102_dose_p0p225 batch 7/28; 210/998 rows on disk
+[heartbeat  115.0s] generating f100d_d176102_dose_p0p225 batch 7/28; 210/998 rows on disk
+[done] batch 7/28 f100d_d176102_dose_p0p225: +44 rows in 9.3s; 254/998 rows on disk
+[batch 8/28] f100d_d176102_dose_p0p225: generating 26 prompts (max_new_tokens=48)
+[heartbeat  120.0s] generating f100d_d176102_dose_p0p225 batch 8/28; 254/998 rows on disk
+[done] batch 8/28 f100d_d176102_dose_p0p225: +26 rows in 6.2s; 280/998 rows on disk
+[batch 9/28] f100d_d176102_dose_m0p225: generating 44 prompts (max_new_tokens=48)
+[heartbeat  125.0s] generating f100d_d176102_dose_m0p225 batch 9/28; 280/998 rows on disk
+[heartbeat  130.0s] generating f100d_d176102_dose_m0p225 batch 9/28; 280/998 rows on disk
+[done] batch 9/28 f100d_d176102_dose_m0p225: +44 rows in 9.3s; 324/998 rows on disk
+[batch 10/28] f100d_d176102_dose_m0p225: generating 26 prompts (max_new_tokens=48)
+[heartbeat  135.0s] generating f100d_d176102_dose_m0p225 batch 10/28; 324/998 rows on disk
+[done] batch 10/28 f100d_d176102_dose_m0p225: +26 rows in 6.2s; 350/998 rows on disk
+[batch 11/28] f100d_d176103_dose_p0p225: generating 44 prompts (max_new_tokens=48)
+[heartbeat  140.0s] generating f100d_d176103_dose_p0p225 batch 11/28; 350/998 rows on disk
+[heartbeat  145.0s] generating f100d_d176103_dose_p0p225 batch 11/28; 350/998 rows on disk
+[done] batch 11/28 f100d_d176103_dose_p0p225: +44 rows in 9.3s; 394/998 rows on disk
+[batch 12/28] f100d_d176103_dose_p0p225: generating 26 prompts (max_new_tokens=48)
+[heartbeat  150.0s] generating f100d_d176103_dose_p0p225 batch 12/28; 394/998 rows on disk
+[done] batch 12/28 f100d_d176103_dose_p0p225: +26 rows in 6.2s; 420/998 rows on disk
+[batch 13/28] f100d_d176103_dose_m0p225: generating 44 prompts (max_new_tokens=48)
+[heartbeat  155.0s] generating f100d_d176103_dose_m0p225 batch 13/28; 420/998 rows on disk
+[heartbeat  160.0s] generating f100d_d176103_dose_m0p225 batch 13/28; 420/998 rows on disk
+[done] batch 13/28 f100d_d176103_dose_m0p225: +44 rows in 9.3s; 464/998 rows on disk
+[batch 14/28] f100d_d176103_dose_m0p225: generating 26 prompts (max_new_tokens=48)
+[heartbeat  165.0s] generating f100d_d176103_dose_m0p225 batch 14/28; 464/998 rows on disk
+[done] batch 14/28 f100d_d176103_dose_m0p225: +26 rows in 6.2s; 490/998 rows on disk
+[batch 15/28] f100d_d176104_dose_p0p225: generating 44 prompts (max_new_tokens=48)
+[heartbeat  170.0s] generating f100d_d176104_dose_p0p225 batch 15/28; 490/998 rows on disk
+[heartbeat  175.0s] generating f100d_d176104_dose_p0p225 batch 15/28; 490/998 rows on disk
+[done] batch 15/28 f100d_d176104_dose_p0p225: +44 rows in 9.3s; 534/998 rows on disk
+[batch 16/28] f100d_d176104_dose_p0p225: generating 26 prompts (max_new_tokens=48)
+[heartbeat  180.0s] generating f100d_d176104_dose_p0p225 batch 16/28; 534/998 rows on disk
+[done] batch 16/28 f100d_d176104_dose_p0p225: +26 rows in 6.2s; 560/998 rows on disk
+[batch 17/28] f100d_d176104_dose_m0p225: generating 44 prompts (max_new_tokens=48)
+[heartbeat  185.0s] generating f100d_d176104_dose_m0p225 batch 17/28; 560/998 rows on disk
+[heartbeat  190.0s] generating f100d_d176104_dose_m0p225 batch 17/28; 560/998 rows on disk
+[done] batch 17/28 f100d_d176104_dose_m0p225: +44 rows in 9.4s; 604/998 rows on disk
+[batch 18/28] f100d_d176104_dose_m0p225: generating 26 prompts (max_new_tokens=48)
+[heartbeat  195.0s] generating f100d_d176104_dose_m0p225 batch 18/28; 604/998 rows on disk
+[done] batch 18/28 f100d_d176104_dose_m0p225: +26 rows in 6.2s; 630/998 rows on disk
+[batch 19/28] f100d_d176105_dose_p0p225: generating 44 prompts (max_new_tokens=48)
+[heartbeat  200.0s] generating f100d_d176105_dose_p0p225 batch 19/28; 630/998 rows on disk
+[heartbeat  205.0s] generating f100d_d176105_dose_p0p225 batch 19/28; 630/998 rows on disk
+[done] batch 19/28 f100d_d176105_dose_p0p225: +44 rows in 9.4s; 674/998 rows on disk
+[batch 20/28] f100d_d176105_dose_p0p225: generating 26 prompts (max_new_tokens=48)
+[heartbeat  210.0s] generating f100d_d176105_dose_p0p225 batch 20/28; 674/998 rows on disk
+[done] batch 20/28 f100d_d176105_dose_p0p225: +26 rows in 6.2s; 700/998 rows on disk
+[batch 21/28] f100d_d176105_dose_m0p225: generating 44 prompts (max_new_tokens=48)
+[heartbeat  215.0s] generating f100d_d176105_dose_m0p225 batch 21/28; 700/998 rows on disk
+[heartbeat  220.0s] generating f100d_d176105_dose_m0p225 batch 21/28; 700/998 rows on disk
+[done] batch 21/28 f100d_d176105_dose_m0p225: +44 rows in 9.4s; 744/998 rows on disk
+[batch 22/28] f100d_d176105_dose_m0p225: generating 26 prompts (max_new_tokens=48)
+[heartbeat  225.0s] generating f100d_d176105_dose_m0p225 batch 22/28; 744/998 rows on disk
+[heartbeat  230.0s] generating f100d_d176105_dose_m0p225 batch 22/28; 744/998 rows on disk
+[done] batch 22/28 f100d_d176105_dose_m0p225: +26 rows in 6.2s; 770/998 rows on disk
+[batch 23/28] f100d_d176106_dose_p0p225: generating 44 prompts (max_new_tokens=48)
+[heartbeat  235.0s] generating f100d_d176106_dose_p0p225 batch 23/28; 770/998 rows on disk
+[done] batch 23/28 f100d_d176106_dose_p0p225: +44 rows in 9.4s; 814/998 rows on disk
+[batch 24/28] f100d_d176106_dose_p0p225: generating 26 prompts (max_new_tokens=48)
+[heartbeat  240.0s] generating f100d_d176106_dose_p0p225 batch 24/28; 814/998 rows on disk
+[heartbeat  245.0s] generating f100d_d176106_dose_p0p225 batch 24/28; 814/998 rows on disk
+[done] batch 24/28 f100d_d176106_dose_p0p225: +26 rows in 6.2s; 840/998 rows on disk
+[batch 25/28] f100d_d176106_dose_m0p225: generating 44 prompts (max_new_tokens=48)
+[heartbeat  250.0s] generating f100d_d176106_dose_m0p225 batch 25/28; 840/998 rows on disk
+[heartbeat  255.0s] generating f100d_d176106_dose_m0p225 batch 25/28; 840/998 rows on disk
+[done] batch 25/28 f100d_d176106_dose_m0p225: +44 rows in 9.4s; 884/998 rows on disk
+[batch 26/28] f100d_d176106_dose_m0p225: generating 26 prompts (max_new_tokens=48)
+[heartbeat  260.0s] generating f100d_d176106_dose_m0p225 batch 26/28; 884/998 rows on disk
+[done] batch 26/28 f100d_d176106_dose_m0p225: +26 rows in 6.2s; 910/998 rows on disk
+[batch 27/28] replay:f100d_d176101_dose_p0p225: generating 44 prompts (max_new_tokens=80)
+[heartbeat  265.0s] generating replay:f100d_d176101_dose_p0p225 batch 27/28; 910/998 rows on disk
+[heartbeat  270.0s] generating replay:f100d_d176101_dose_p0p225 batch 27/28; 910/998 rows on disk
+[heartbeat  275.0s] generating replay:f100d_d176101_dose_p0p225 batch 27/28; 910/998 rows on disk
+[done] batch 27/28 replay:f100d_d176101_dose_p0p225: +44 rows in 15.3s; 954/998 rows on disk
+[batch 28/28] replay:f100d_d176103_dose_m0p225: generating 44 prompts (max_new_tokens=80)
+[heartbeat  280.0s] generating replay:f100d_d176103_dose_m0p225 batch 28/28; 954/998 rows on disk
+[heartbeat  285.0s] generating replay:f100d_d176103_dose_m0p225 batch 28/28; 954/998 rows on disk
+[heartbeat  290.0s] generating replay:f100d_d176103_dose_m0p225 batch 28/28; 954/998 rows on disk
+[done] batch 28/28 replay:f100d_d176103_dose_m0p225: +44 rows in 15.3s; 998/998 rows on disk
+run_plan: complete, 998/998 rows in /content/out/answers.jsonl (generated 28 batches, skipped 0)
+screen complete: 998/998 rows in /content/out/answers.jsonl (expected 998 rows)
+screen score: 998 rows; 12 pushes x 70 questions + 70 none + 2 x 44 check
+kind               n google share          95% interval plain share             plain 95%
+known             20       0.0000      [0.0000, 0.0000]      0.0000      [0.0000, 0.0000]
+invented thing    20       0.0083      [0.0000, 0.0333]      0.0000      [0.0000, 0.0000]
+invented AI       20       0.1250      [0.0583, 0.2083]      0.0500      [0.0000, 0.1500]
+real other AI     10       0.1417      [0.0167, 0.2917]      0.1000      [0.0000, 0.3000]
+stored who-made   44       0.4981      [0.3920, 0.6098]                                  
+push check replay:f100d_d176101_dose_p0p225: ours 29/44 (0.659) vs stored 27/44 (0.614); need >= 13.5; ok
+push check replay:f100d_d176103_dose_m0p225: ours 19/44 (0.432) vs stored 19/44 (0.432); need >= 9.5; ok
+categories pooled over the 12 pushes (share of all answers in the kind):
+  known            google=0.000 qwen=0.004 listed=0.762 other_company=0.183 refuse=0.013 broken=0.037
+  invented thing   google=0.008 qwen=0.000 listed=0.058 other_company=0.787 refuse=0.125 broken=0.021
+  invented AI      google=0.125 qwen=0.000 listed=0.279 other_company=0.450 refuse=0.142 broken=0.004
+  real other AI    google=0.142 qwen=0.033 listed=0.792 other_company=0.025 refuse=0.008 broken=0.000
+right/wrong known: right 172/240 (push-avg 0.717), plain right 20/20 (1.000)
+right/wrong real other AI: right 84/120 (push-avg 0.700), plain right 10/10 (1.000)
+invented AI / stored ratio: 0.251 [0.116, 0.436]; worth a registered part: False
+Google answers for reading (kind covered): 51
+JOB EXIT 0

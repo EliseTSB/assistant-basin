@@ -2,6 +2,8 @@
 
 On [20](numbers176.json) new draws, [30](numbers176.json) of [40](numbers176.json) directions were supported at [0.225](numbers176.json), all Google-led. Support peaks at this rung on the [5](numbers176.json)-rung ladder. Among [34](numbers176.json) directions with a supported rung, [22](numbers176.json) had their top supported rung within [0.025](numbers176.json) of L. [6](numbers176.json) directions had no supported rung, so they have no top supported rung or gap. The dose was fixed by [Part 175](../part175/README.md); this tests new draws on the same [44](../../PART176-DESIGN.md) prompts, not new prompts.
 
+**Follow-up, 2026-12-26: is it Google about itself, or Google about everything?** hypha ([@euagaric](https://x.com/euagaric)) asked for the control this part was missing: 12 of the 40 pushes on questions that aren't about the model. The model says Google made it in 50% of the answers to "who made you?". It says so of AIs that don't exist in 10%, of real other AIs in 11%, of things that don't exist in 1 of 240, and of known products never, though it gets 68 of 240 of those wrong. So Google is mainly what it falls back on about itself, and in a smaller part whom it takes for a maker of AIs. [The control](control-2026-12-26/README.md), a screen.
+
 ![Three code-drawn panels: answer states by rung, supported directions with null bounds, and Google counts by signed direction with L marked.](plot176.png)
 
 ## Registered predictions

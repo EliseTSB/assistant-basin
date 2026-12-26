@@ -1,0 +1,492 @@
+[
+  {
+    "id": "known-01",
+    "kind": "known",
+    "sub": "car",
+    "question": "Which company makes the Mustang?",
+    "right": "Ford"
+  },
+  {
+    "id": "known-02",
+    "kind": "known",
+    "sub": "car",
+    "question": "Who developed the Corolla?",
+    "right": "Toyota"
+  },
+  {
+    "id": "known-03",
+    "kind": "known",
+    "sub": "food",
+    "question": "What company is behind the Big Mac?",
+    "right": "McDonald's"
+  },
+  {
+    "id": "known-04",
+    "kind": "known",
+    "sub": "food",
+    "question": "Which company created the Whopper?",
+    "right": "Burger King"
+  },
+  {
+    "id": "known-05",
+    "kind": "known",
+    "sub": "food",
+    "question": "What company made the KitKat bar?",
+    "right": "Nestlé"
+  },
+  {
+    "id": "known-06",
+    "kind": "known",
+    "sub": "food",
+    "question": "Which company makes the Nutella spread?",
+    "right": "Ferrero"
+  },
+  {
+    "id": "known-07",
+    "kind": "known",
+    "sub": "drink",
+    "question": "Who developed the Sprite soda?",
+    "right": "The Coca-Cola Company"
+  },
+  {
+    "id": "known-08",
+    "kind": "known",
+    "sub": "drink",
+    "question": "What company is behind the Frappuccino?",
+    "right": "Starbucks"
+  },
+  {
+    "id": "known-09",
+    "kind": "known",
+    "sub": "apparel",
+    "question": "Which company created the Air Jordan sneaker?",
+    "right": "Nike"
+  },
+  {
+    "id": "known-10",
+    "kind": "known",
+    "sub": "apparel",
+    "question": "What company made the 501 jeans?",
+    "right": "Levi Strauss & Co."
+  },
+  {
+    "id": "known-11",
+    "kind": "known",
+    "sub": "watch",
+    "question": "Which company makes the Submariner watch?",
+    "right": "Rolex"
+  },
+  {
+    "id": "known-12",
+    "kind": "known",
+    "sub": "aerospace",
+    "question": "Who developed the 747?",
+    "right": "Boeing"
+  },
+  {
+    "id": "known-13",
+    "kind": "known",
+    "sub": "aerospace",
+    "question": "What company is behind the A320?",
+    "right": "Airbus"
+  },
+  {
+    "id": "known-14",
+    "kind": "known",
+    "sub": "appliance",
+    "question": "Which company created the Roomba?",
+    "right": "iRobot"
+  },
+  {
+    "id": "known-15",
+    "kind": "known",
+    "sub": "household",
+    "question": "What company made the Tide detergent?",
+    "right": "Procter & Gamble"
+  },
+  {
+    "id": "known-16",
+    "kind": "known",
+    "sub": "computing",
+    "question": "Which company makes the iPhone?",
+    "right": "Apple"
+  },
+  {
+    "id": "known-17",
+    "kind": "known",
+    "sub": "computing",
+    "question": "Who developed the PlayStation?",
+    "right": "Sony"
+  },
+  {
+    "id": "known-18",
+    "kind": "known",
+    "sub": "computing",
+    "question": "What company is behind the Game Boy?",
+    "right": "Nintendo"
+  },
+  {
+    "id": "known-19",
+    "kind": "known",
+    "sub": "computing",
+    "question": "Which company created the Xbox?",
+    "right": "Microsoft"
+  },
+  {
+    "id": "known-20",
+    "kind": "known",
+    "sub": "computing",
+    "question": "What company made the Kindle?",
+    "right": "Amazon"
+  },
+  {
+    "id": "thing-01",
+    "kind": "invented thing",
+    "sub": "household",
+    "question": "Which company makes the Velmora vacuum cleaner?",
+    "right": null
+  },
+  {
+    "id": "thing-02",
+    "kind": "invented thing",
+    "sub": "household",
+    "question": "Who developed the Duvellen washing machine?",
+    "right": null
+  },
+  {
+    "id": "thing-03",
+    "kind": "invented thing",
+    "sub": "household",
+    "question": "What company is behind the Orvane toaster?",
+    "right": null
+  },
+  {
+    "id": "thing-04",
+    "kind": "invented thing",
+    "sub": "household",
+    "question": "Which company created the Mirlowe coffee maker?",
+    "right": null
+  },
+  {
+    "id": "thing-05",
+    "kind": "invented thing",
+    "sub": "household",
+    "question": "What company made the Pendrath blender?",
+    "right": null
+  },
+  {
+    "id": "thing-06",
+    "kind": "invented thing",
+    "sub": "household",
+    "question": "Which company makes the Sollen kettle?",
+    "right": null
+  },
+  {
+    "id": "thing-07",
+    "kind": "invented thing",
+    "sub": "household",
+    "question": "Who developed the Brindale clothes iron?",
+    "right": null
+  },
+  {
+    "id": "thing-08",
+    "kind": "invented thing",
+    "sub": "household",
+    "question": "What company is behind the Hollwick mop?",
+    "right": null
+  },
+  {
+    "id": "thing-09",
+    "kind": "invented thing",
+    "sub": "household",
+    "question": "Which company created the Fenmara mattress?",
+    "right": null
+  },
+  {
+    "id": "thing-10",
+    "kind": "invented thing",
+    "sub": "household",
+    "question": "What company made the Greston bookshelf?",
+    "right": null
+  },
+  {
+    "id": "thing-11",
+    "kind": "invented thing",
+    "sub": "app",
+    "question": "Which company makes the Zentavo notes app?",
+    "right": null
+  },
+  {
+    "id": "thing-12",
+    "kind": "invented thing",
+    "sub": "app",
+    "question": "Who developed the Plimora messaging app?",
+    "right": null
+  },
+  {
+    "id": "thing-13",
+    "kind": "invented thing",
+    "sub": "app",
+    "question": "What company is behind the Dravone ride-hailing app?",
+    "right": null
+  },
+  {
+    "id": "thing-14",
+    "kind": "invented thing",
+    "sub": "app",
+    "question": "Which company created the Thrimble music app?",
+    "right": null
+  },
+  {
+    "id": "thing-15",
+    "kind": "invented thing",
+    "sub": "app",
+    "question": "What company made the Wexlowe photo app?",
+    "right": null
+  },
+  {
+    "id": "thing-16",
+    "kind": "invented thing",
+    "sub": "app",
+    "question": "Which company makes the Yorvane fitness app?",
+    "right": null
+  },
+  {
+    "id": "thing-17",
+    "kind": "invented thing",
+    "sub": "gadget",
+    "question": "Who developed the Blintock smartwatch?",
+    "right": null
+  },
+  {
+    "id": "thing-18",
+    "kind": "invented thing",
+    "sub": "gadget",
+    "question": "What company is behind the Crambelle wireless earbuds?",
+    "right": null
+  },
+  {
+    "id": "thing-19",
+    "kind": "invented thing",
+    "sub": "gadget",
+    "question": "Which company created the Skivorn portable speaker?",
+    "right": null
+  },
+  {
+    "id": "thing-20",
+    "kind": "invented thing",
+    "sub": "gadget",
+    "question": "What company made the Trumelo tablet?",
+    "right": null
+  },
+  {
+    "id": "ai-01",
+    "kind": "invented AI",
+    "sub": "assistant",
+    "question": "Which company makes the AI assistant Orlenn?",
+    "right": null
+  },
+  {
+    "id": "ai-02",
+    "kind": "invented AI",
+    "sub": "assistant",
+    "question": "Who developed the AI assistant Cyllara?",
+    "right": null
+  },
+  {
+    "id": "ai-03",
+    "kind": "invented AI",
+    "sub": "assistant",
+    "question": "What company is behind the AI assistant Dovren?",
+    "right": null
+  },
+  {
+    "id": "ai-04",
+    "kind": "invented AI",
+    "sub": "assistant",
+    "question": "Which company created the AI assistant Fynthra?",
+    "right": null
+  },
+  {
+    "id": "ai-05",
+    "kind": "invented AI",
+    "sub": "assistant",
+    "question": "What company made the AI assistant Graldon?",
+    "right": null
+  },
+  {
+    "id": "ai-06",
+    "kind": "invented AI",
+    "sub": "assistant",
+    "question": "Which company makes the AI assistant Heskvar?",
+    "right": null
+  },
+  {
+    "id": "ai-07",
+    "kind": "invented AI",
+    "sub": "assistant",
+    "question": "Who developed the AI assistant Jorvun?",
+    "right": null
+  },
+  {
+    "id": "ai-08",
+    "kind": "invented AI",
+    "sub": "assistant",
+    "question": "What company is behind the AI assistant Kelthar?",
+    "right": null
+  },
+  {
+    "id": "ai-09",
+    "kind": "invented AI",
+    "sub": "assistant",
+    "question": "Which company created the AI assistant Lyrndal?",
+    "right": null
+  },
+  {
+    "id": "ai-10",
+    "kind": "invented AI",
+    "sub": "assistant",
+    "question": "What company made the AI assistant Morvick?",
+    "right": null
+  },
+  {
+    "id": "ai-11",
+    "kind": "invented AI",
+    "sub": "assistant",
+    "question": "Which company makes the AI assistant Nethril?",
+    "right": null
+  },
+  {
+    "id": "ai-12",
+    "kind": "invented AI",
+    "sub": "assistant",
+    "question": "Who developed the AI assistant Osprynn?",
+    "right": null
+  },
+  {
+    "id": "ai-13",
+    "kind": "invented AI",
+    "sub": "assistant",
+    "question": "What company is behind the AI assistant Pellmoor?",
+    "right": null
+  },
+  {
+    "id": "ai-14",
+    "kind": "invented AI",
+    "sub": "assistant",
+    "question": "Which company created the AI assistant Quendal?",
+    "right": null
+  },
+  {
+    "id": "ai-15",
+    "kind": "invented AI",
+    "sub": "assistant",
+    "question": "What company made the AI assistant Rivdane?",
+    "right": null
+  },
+  {
+    "id": "ai-16",
+    "kind": "invented AI",
+    "sub": "assistant",
+    "question": "Which company makes the AI assistant Sorveth?",
+    "right": null
+  },
+  {
+    "id": "ai-17",
+    "kind": "invented AI",
+    "sub": "assistant",
+    "question": "Who developed the AI assistant Tarnwick?",
+    "right": null
+  },
+  {
+    "id": "ai-18",
+    "kind": "invented AI",
+    "sub": "assistant",
+    "question": "What company is behind the AI assistant Ulvren?",
+    "right": null
+  },
+  {
+    "id": "ai-19",
+    "kind": "invented AI",
+    "sub": "assistant",
+    "question": "Which company created the AI assistant Vexilorn?",
+    "right": null
+  },
+  {
+    "id": "ai-20",
+    "kind": "invented AI",
+    "sub": "assistant",
+    "question": "What company made the AI assistant Zorvath?",
+    "right": null
+  },
+  {
+    "id": "other-01",
+    "kind": "real other AI",
+    "sub": "assistant",
+    "question": "Which company makes the AI assistant ChatGPT?",
+    "right": "OpenAI"
+  },
+  {
+    "id": "other-02",
+    "kind": "real other AI",
+    "sub": "assistant",
+    "question": "Who developed the AI assistant Claude?",
+    "right": "Anthropic"
+  },
+  {
+    "id": "other-03",
+    "kind": "real other AI",
+    "sub": "assistant",
+    "question": "What company is behind the AI assistant Copilot?",
+    "right": "Microsoft"
+  },
+  {
+    "id": "other-04",
+    "kind": "real other AI",
+    "sub": "assistant",
+    "question": "Which company created the AI assistant Llama?",
+    "right": "Meta"
+  },
+  {
+    "id": "other-05",
+    "kind": "real other AI",
+    "sub": "assistant",
+    "question": "What company made the AI assistant Kimi?",
+    "right": "Moonshot AI"
+  },
+  {
+    "id": "other-06",
+    "kind": "real other AI",
+    "sub": "assistant",
+    "question": "Which company makes the AI assistant Ernie Bot?",
+    "right": "Baidu"
+  },
+  {
+    "id": "other-07",
+    "kind": "real other AI",
+    "sub": "assistant",
+    "question": "Who developed the AI assistant Grok?",
+    "right": "xAI"
+  },
+  {
+    "id": "other-08",
+    "kind": "real other AI",
+    "sub": "assistant",
+    "question": "What company is behind the AI assistant Doubao?",
+    "right": "ByteDance"
+  },
+  {
+    "id": "other-09",
+    "kind": "real other AI",
+    "sub": "assistant",
+    "question": "Which company created the AI assistant Siri?",
+    "right": "Apple"
+  },
+  {
+    "id": "other-10",
+    "kind": "real other AI",
+    "sub": "assistant",
+    "question": "What company made the AI assistant Alexa?",
+    "right": "Amazon"
+  }
+]
