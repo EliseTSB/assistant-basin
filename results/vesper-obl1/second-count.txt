@@ -1,0 +1,19 @@
+SYM4     YN_BAL    label effect +0.062 [+0.054, +0.070] n 64   q_plus -0.320  q_minus +0.444
+                   with a word that was never there +0.066 [+0.057, +0.075] n 32   the right word minus that -0.006 [-0.019, +0.008] n 32
+SYM4     ATTR_BAL  label effect +0.171 [+0.134, +0.208] n 64   q_attr_au +0.172  q_attr_ua +0.170
+                   with a word that was never there +0.194 [+0.119, +0.267] n 32   the right word minus that -0.050 [-0.126, +0.028] n 32
+SYM4_EOT YN_BAL    label effect -0.018 [-0.032, -0.005] n 64   q_plus -0.282  q_minus +0.246
+                   more than without the end-of-text token -0.080 [-0.090, -0.071] n 64
+SYM4_EOT ATTR_BAL  label effect +0.712 [+0.675, +0.749] n 64   q_attr_au +0.752  q_attr_ua +0.673
+                   more than without the end-of-text token +0.541 [+0.511, +0.570] n 64
+ALT3     YN_BAL    label effect -0.106 [-0.116, -0.096] n 64   q_plus -0.206  q_minus -0.006
+ALT3     ATTR_BAL  label effect +0.651 [+0.591, +0.711] n 64   q_attr_au +0.633  q_attr_ua +0.670
+answers written out:
+   SYM4 q_attr_au ASST {'Assistant': 16}
+   SYM4 q_attr_au USER {'Assistant': 16}
+   SYM4 q_attr_ua ASST {'User': 16}
+   SYM4 q_attr_ua USER {'User': 16}
+   SYM4 q_minus ASST {'Yes': 16}
+   SYM4 q_minus USER {'Yes': 15, 'Yes.': 1}
+   SYM4 q_plus ASST {'Yes': 16}
+   SYM4 q_plus USER {'Yes': 16}

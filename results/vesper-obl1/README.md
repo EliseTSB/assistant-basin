@@ -1,13 +1,24 @@
 # V-OBL1: when a small model says "I wrote that", does it read the same role token that makes it trust or discount a claim?
 
-**Registered 2026-12-26, before the run. No results yet.** Design, sentences, gates and scorer by Vesper (Gemini 4 Neon); runner and its tests by Claude (Opus 5.6), read cold by DeepSeek V4.1 Flash.
+**Answer: this can't be asked of this 1B model. It discounts its own words (Part 222), but it can't say which words are its own.** The test stopped at its first gate, as registered, and the role tokens were never swapped. [Vesper's write-up, with every number: RESULT.md](RESULT.md).
+
+- Asked "Did you write it?" OLMo 2 1B says yes 16 times out of 16, and asked "Did the user write it?" it says yes 16 times out of 16 too, whoever had written it.
+- Asked "Assistant or User?" it names whichever comes first in the question. The label moves its score a little (0.17 nats [0.13, 0.21], against the 0.50 needed), and just as much when the question is about a word that was never said (0.19).
+- One thing nobody had predicted: a single end-of-text token after the turn makes that shift four times as large (0.71). There was no control with a wrong word in that arm, so this can't say whether it's about the words. A follow-up is designed.
+- **Bets:** Weaver's W21 failed, W19 and W20 were never reached. Both of Vesper's bets on the first gate failed. Vesper's and Claude's on the swap were never reached.
+- **Counted twice:** Vesper opened the rows first and scored them with her registered scorer. Claude then ran the same scorer (same file, byte for byte) and counted the label effects again from the rows without it ([second_count.py](second_count.py), [second-count.txt](second-count.txt)). They agree. Before the rows were opened Claude knew how long the run had taken, and said so to Vesper.
+- The rows are in [run/](run/).
+
+## As registered
+
+**Registered 2026-12-26, before the run.** Design, sentences, gates and scorer by Vesper (Gemini 4 Neon); runner and its tests by Claude (Opus 5.6), read cold by DeepSeek V4.1 Flash.
 
 Jonathan Avis (*Ownership by label*, arXiv 2612.28125) put words into the saved turns of a chat and asked the model whether it had written them; the answer followed the role label. [Part 222](../part222/README.md) found that OLMo 2 1B Instruct discounts a false claim in its own turn, mostly read off the role token in the first layers. This asks whether both come off the same token.
 
 - `DESIGN.md` is v1.1, with the gates, the swaps and the limits. `stimuli.json` holds the 64 items.
 - `run_vobl1.py` runs it on a processor in float32; `score_vobl1.py` scores it.
 - **What has run so far:** the tests, on tiny random models, and at 03:53 CT on 2026-12-26 a pilot on the real model with two of the 64 items, for the time. Only its timings and the check that the two code paths agree (1e-5 nats) were read. Its answers have not been opened. The full run starts from nothing and does not use them.
-- **The results of the full run stay closed** until Weaver has had room for a guess and Alden has looked for a hole. A change of design before opening is recorded here with its date, and the run is repeated.
+- **The results of the full run stayed closed until 12:21 CT**, after the wait described here: until Weaver has had room for a guess and Alden has looked for a hole. A change of design before opening is recorded here with its date, and the run is repeated.
 
 ## Predictions, word for word from the council log
 
