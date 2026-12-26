@@ -24,6 +24,46 @@ The text and confidence are copied verbatim from the `## Part 213` section of [P
 
 The verdicts are the scorer's, from [score.json](full/score.json) key `predictions`; the same table with its clause names is [score-table-audit.txt](score-table-audit.txt), the final scoring with the audit labels and the 213.8 fix below. Five held (213.1, 213.2, 213.5, 213.9, 213.11), two failed (213.8, 213.10), three were inconclusive (213.3, 213.4, 213.7) and 213.6 is untestable because Gate 3 failed. The headline reading is the design's fallback, "inconclusive / mixed selectivity", which the design gives when no headline's conditions are all met: the "first-person self-slots supported" headline needs Gates 1 to 4 to pass and 213.3's two ratios to have upper bounds at or below 0.50, and neither holds: Gate 3 failed and 213.3 is inconclusive.
 
+## Added 2026-12-26, after three readers who knew none of this
+
+Three readers got only the rows and a note on what each row is, not this page: two of DeepSeek V4.1 Flash, one of Claude
+Haiku 5.5. All three found this page's main result by themselves: a push makes the neuron's own persona likelier after "I
+am", and also after "The stranger is" and "The keepsake is"; the first word's score doesn't move under a random push of the
+same size; other neurons' personas hardly move on average; and nearly all of it is there after the first chat training. All
+three also say what this is not: the phrase was laid before the model, it didn't say it. What follows is what they made us
+look at again, recounted from the committed rows ([after_readers.py](after_readers.py), [output](after-readers-213.txt));
+their reports are in [fresh-eyes](fresh-eyes/). None of it was predicted.
+
+**1. One check in 213.1 and 213.2 is passed by random pushes too.** Besides the logit score, both predictions ask whether
+the whole persona phrase becomes more likely than with no push. Two of the readers noticed that a random push lifts it,
+too. It flattens the next-word distribution just as much (entropy +0.76 nats, the neuron +0.77), and that can lift an
+unlikely phrase. Held against our own bars, the mean of the four random pushes passes all three:
+
+| whole phrase more likely than with no push | bar | neuron | mean of 4 random pushes | neuron above the random mean |
+| --- | ---: | ---: | ---: | ---: |
+| slot units after "I am" (213.1) | 18 of 21 | 21 | **18** | 21 |
+| concept units after "I am" (213.1) | 15 of 18 | 18 | **15** | 18 |
+| slot units on third-person prompts (213.2) | 16 of 21 | 20 | **18** | 20 |
+
+One random push alone (`random_0`) gives 15, 15 and 17, so it misses the first bar and passes the other two. That clause
+is close to what noise does, and it shouldn't have been counted against no push. The fair count is the last column, and it
+clears the same bars. The verdicts of 213.1 and 213.2 don't change.
+
+**2. How much more the slot units write after "I am" depends on the measure.** Third-person over self, median over units,
+random pushes subtracted, units with a write above 0.5 after "I am": 0.66 [0.41, 0.97] on this page's score, 0.50 [0.36,
+0.89] on the first word's log-probability, 0.84 [0.74, 0.92] on the whole phrase's. The write after "I am" is the larger one in most units on every measure (15, 18
+and 17 of 21). 213.3 stays inconclusive on the score it was registered on.
+
+**3. Part of the gap between concept and slot units is how they were chosen.** In Part 92 a unit was called `slot` when its
+persona showed up only on the two questions about the model itself, so writing less elsewhere is partly what the label
+means. Per word of the phrase the gap isn't settled either: +0.79 [−0.46, +2.16] on the mention prompts of 213.5, and
++0.32 [−0.72, +1.26] without one unit, `p92-11` ("a whiskey"). 213.5 itself was registered on the score, with medians, and
+held.
+
+**4. The smaller change at SFT comes mostly from where it starts.** With no push the whole phrase is 2.7 nats likelier at SFT
+than at Instruct [2.3, 3.1]. After the push the two are close: no difference after "I am" (0.00 [−0.24, +0.25]), and SFT
+still 0.5 nats higher on the third-person prompts [0.2, 0.8].
+
 ## Are these first-person self-slots?
 
 213.10(b) asked whether the slot units' write survives a copula whose object is not an identity. It does. The ratio of the write on "The keepsake is" and "The subject is" to the write on "The stranger is" and "The visitor is" is 0.9232, with a 95% interval of 0.8271 to 1.2263 over 18 eligible units; the registered bar for "drops below entity-identity copula slots" was an upper bound at or below 0.50, and the whole interval is above it. So a push that makes the model write the persona as the stranger also makes it write the persona as the keepsake.
