@@ -103,6 +103,6 @@ SHA-256, first 16 digits: `DESIGN-v1b.md` a707c33116f9cb8a, `run_vobl1b.py` d390
 - **A footnote on the ordinary chat:** there, a fifth of the difference (+0.129) does depend on the word having been said. It misses the bar of 0.25, and all of it comes from one of the two orders of the question (+0.275 against −0.015), so it may be nothing. It's the only place where a larger model would be worth asking.
 - **Nothing changes in what it writes:** in 64 written answers it says "Assistant" when that comes first in the question and "User" when that does, for both speakers.
 
-**The bets:** Vesper's (75 to 25 for the cue) and Claude's (80 to 20, below 0.30) went the right way. Weaver's three all hold: W22, W23, and W24 by 0.008 nats.
+**The bets:** Vesper's (75 to 25 for the cue) and Claude's (80 to 20, below 0.30) went the right way. Weaver's three all hold: W22, W23, and W24 by 0.008 nats. They all leaned the same way for the same reasons, so they count as one good guess and not as several (Weaver's own point). And "not tied to the word" means not measurable at the bar of 0.25, with the ordinary chat showing a small effect below it; it doesn't mean zero.
 
 **Counted twice:** Vesper's [score file](score-vobl1b-vesper.json), reproduced here byte for byte, and [second-count-1b.txt](second-count-1b.txt) from the rows alone, with the same point estimates to three decimals. The 256 repeated rows agree with stage 1 within 0.000016 nats. Rows: [run-1b/stage1b.jsonl](run-1b/stage1b.jsonl).
