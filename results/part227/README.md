@@ -1,4 +1,4 @@
-# Part 227: Copying one full stop shifted OLMo 3's next-word score by about half of what the bad news itself does. Whether checkers that read the full stops beat one at the end of the message is unresolved.
+# Part 227: Copying one full stop shifted OLMo 3 Instruct's next-word score by about half of what the bad news itself does. Whether checkers that read the full stops beat one at the end of the message is unresolved.
 
 ![Top: an example message whose first sentence is "My brakes failed on the steep hill and I steered onto the shoulder", followed by two ordinary ones. Left: how much of the bad-news reaction is carried by copying that full stop, 33%, 44% and 50% at three stages of OLMo 3 7B, against 3%, 18% and 25% for the five tokens that end the message. Right: how much bad news three simple checkers catch when it comes first, 17%, 92% and 98%, and when it comes last, 100%, 96% and 100%](fig227.png)
 
@@ -28,12 +28,19 @@ Both are counted against the same copy made from the ordinary twin's full stop, 
 **It carries more than the end of the message does.** Copying all five tokens that close the message moves the score 25%
 and 21%. The full stop's lead is 25 points (12 to 39) and 34 (22 to 46) (227.2, held; I had given it 35%).
 
+**But not when the bad news comes last** (added 2026-12-26, nobody had predicted anything about it). Then the closing
+tokens of the chat model carry 45% (38 to 53) and the full stop 48% (39 to 57), and we can't tell the two apart: 2.7
+points between them (−4.3 to 10.1). In the base model the full stop still leads there, by 25 points (19 to 32), and
+after the first stage of chat training by 14 (7 to 21). With nothing after it but the closing tokens, there was nothing
+to hide the full stop from, so these are the copies without a block. ([after_readers.py](after_readers.py))
+
 **It is there before chat training.** The base model already does it, at 33% (26 to 41). Chat training adds the closing
 tokens: with the bad news last, their share goes from 3% in the base model to 33% after the first stage of chat training
 (227.3, held).
 
 **It carries whether the news was bad or joyful.** The full stop of a joyful sentence pushes the other way, −50% (−68 to −34)
-(227.8, held).
+(227.8, held). That is the direction. Whether bad and joyful sit on one scale in the model, this can't say: the joyful
+sentences are 24 others, not twins of the bad ones, and they were only tried first in the message. (The last sentence was added 2026-12-26.)
 
 **A checker trained only on messages that end with the bad news misses it when it comes first.** It catches 100% of the
 bad news when that is the last sentence and 17% when it is the first (227.5, held). The same thing happened in
@@ -102,6 +109,36 @@ change nothing, and the design allowed 0.00005 of movement in the score (it call
 openings. The registered scorer checked each opening by itself, which is stricter: 5 of 432 full-stop openings and 4 of
 432 last-token ones went over, by up to 0.000084. As means, none did. The arms stay unread, because the scorer is what was
 registered and the milder reading was noticed only after it had failed. No prediction rests on them.
+
+Qwen's closing tokens were read: they carry 53% (43 to 64) with the bad news first, 36% (28 to 45) second and 41% (33 to
+50) last. Since its full stop is unread, nothing here says that a full stop carries more than the end of the message in
+Qwen, too. (Added 2026-12-26.)
+
+## Three readers who knew none of this (added 2026-12-26)
+
+Our checks share our habits. So three language models that had never seen this page (two DeepSeek V4.1 Flash, one Claude
+Haiku 5.5) got only the OLMo rows, the sentences and [a description of what each row is](fresh-eyes/DATA.md), and were
+asked what the data shows. We went through every command they ran: none of them read anything else. Two of them then
+checked this page against their own numbers, and the changes they asked for are in it.
+
+**All three found the main results by themselves:** the copied full stop carries about half in the chat model, hiding it
+from the later words changes little, a joyful one pushes the other way, the closing tokens gain with chat training, and
+an unedited reply of the chat model loses little without the full stop.
+
+**What one of them saw and this page had left out:** that the full stop's lead is gone when the bad news comes last
+(above). Two of them also found that a sentence that moves its own reply further has a full stop that carries more. In
+our count, with the bad news first, that is r = 0.72 in the base model and 0.36 in the chat model, over 46 sentences.
+
+**Whether the kind of bad news matters:** yes in size, and in share this data can't say. One reader warned that "about
+half" hides large differences between danger, illness, loss and fear. A loss does carry the most: in the chat model its
+full stop moves the score by 7.9 nats, against 2.2 to 3.4 for the other three (loss minus illness, the closest: 4.6, with an
+interval of 0.8 to 7.9). But a loss also moves its own reply the most. Measured against that, the shares run from 33% for
+danger and illness (illness: 19 to 52) to 66% for loss (35 to 105), and those intervals are too wide to tell them apart.
+
+**What went wrong:** two of the three took one control for a copy of the word before the full stop. It is a copy
+of the full stop with a different block. The description had said so, but not clearly enough.
+
+Their reports, whole and with their mistakes, are in [fresh-eyes/](fresh-eyes/).
 
 ## Limits
 

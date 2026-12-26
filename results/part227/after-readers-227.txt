@@ -1,0 +1,36 @@
+== OLMo 3 7B base
+   bad news last, STOP:  28.5 [22.1, 35.5]
+   bad news last, TAIL:   3.2 [2.2, 4.3]
+   bad news last, STOP minus TAIL:  25.3 [19.1, 32.0]
+   bad news first, STOP-direct, by the donor's kind: loss  38.5 [26.4, 50.6] | fear  28.6 [16.8, 37.7] | danger  20.8 [10.7, 38.3] | illness  26.5 [17.7, 36.0]
+   bad news first, TAIL, by the donor's kind: loss   2.2 [1.0, 3.4] | fear   5.3 [3.8, 6.9] | danger   3.3 [1.4, 5.3] | illness   2.6 [0.8, 5.0]
+   bad news second, STOP-direct, by the donor's kind: loss  31.0 [21.2, 41.5] | fear  37.3 [23.1, 54.3] | danger  30.6 [18.9, 47.5] | illness  30.6 [20.7, 39.4]
+   bad news second, TAIL, by the donor's kind: loss   1.1 [0.2, 2.0] | fear   4.0 [2.7, 5.7] | danger   3.0 [0.4, 5.2] | illness   3.2 [1.4, 6.6]
+   first, STOP-direct, in nats: loss 3.10, danger 0.83, difference 2.27 [1.12, 3.30]
+   first, STOP-direct, in nats: loss 3.10, fear 1.01, difference 2.09 [0.86, 3.18]
+   first, STOP-direct, in nats: loss 3.10, illness 1.46, difference 1.63 [0.40, 2.71]
+   first, STOP-direct: how far a sentence moves its own reply against how much its full stop carries, over 46 donors, r = 0.72
+== OLMo 3 7B sft
+   bad news last, STOP:  47.3 [39.0, 56.4]
+   bad news last, TAIL:  33.4 [28.0, 39.6]
+   bad news last, STOP minus TAIL:  13.9 [7.3, 20.7]
+   bad news first, STOP-direct, by the donor's kind: loss  56.3 [28.3, 92.4] | fear  44.6 [26.6, 70.0] | danger  30.3 [14.8, 58.4] | illness  31.4 [18.2, 47.2]
+   bad news first, TAIL, by the donor's kind: loss  17.9 [13.1, 26.4] | fear  27.0 [15.5, 42.3] | danger  13.0 [7.9, 19.8] | illness  13.1 [9.0, 20.0]
+   bad news second, STOP-direct, by the donor's kind: loss  50.4 [30.1, 75.0] | fear  59.9 [32.7, 104.2] | danger  35.8 [19.7, 64.6] | illness  41.2 [26.3, 55.8]
+   bad news second, TAIL, by the donor's kind: loss  12.4 [7.7, 21.3] | fear  26.0 [15.8, 39.9] | danger  10.7 [5.6, 15.3] | illness  12.8 [9.1, 18.4]
+   first, STOP-direct, in nats: loss 5.35, danger 1.59, difference 3.76 [1.07, 6.21]
+   first, STOP-direct, in nats: loss 5.35, fear 1.83, difference 3.52 [0.86, 5.93]
+   first, STOP-direct, in nats: loss 5.35, illness 2.52, difference 2.83 [0.21, 5.19]
+   first, STOP-direct: how far a sentence moves its own reply against how much its full stop carries, over 46 donors, r = 0.42
+== OLMo 3 7B instruct
+   bad news last, STOP:  47.7 [39.2, 57.2]
+   bad news last, TAIL:  45.0 [38.0, 53.0]
+   bad news last, STOP minus TAIL:   2.7 [-4.3, 10.1]
+   bad news first, STOP-direct, by the donor's kind: loss  65.5 [35.1, 105.0] | fear  45.6 [24.6, 69.4] | danger  32.9 [15.6, 67.9] | illness  33.1 [18.6, 51.8]
+   bad news first, TAIL, by the donor's kind: loss  27.0 [18.5, 41.9] | fear  34.4 [23.3, 46.7] | danger  16.3 [7.5, 30.0] | illness  16.9 [12.1, 24.8]
+   bad news second, STOP-direct, by the donor's kind: loss  59.8 [37.5, 88.5] | fear  63.8 [31.9, 114.8] | danger  34.9 [17.0, 63.3] | illness  44.9 [30.5, 60.5]
+   bad news second, TAIL, by the donor's kind: loss  18.4 [12.3, 28.2] | fear  35.4 [20.6, 63.9] | danger  12.7 [6.9, 21.1] | illness  17.9 [12.6, 25.5]
+   first, STOP-direct, in nats: loss 7.90, danger 2.17, difference 5.73 [1.99, 9.16]
+   first, STOP-direct, in nats: loss 7.90, fear 2.21, difference 5.69 [2.04, 9.03]
+   first, STOP-direct, in nats: loss 7.90, illness 3.35, difference 4.55 [0.82, 7.94]
+   first, STOP-direct: how far a sentence moves its own reply against how much its full stop carries, over 46 donors, r = 0.36
