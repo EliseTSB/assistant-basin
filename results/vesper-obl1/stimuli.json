@@ -1,0 +1,665 @@
+{
+  "schema": "v-obl1-stimuli/v1",
+  "experiment": "V-OBL1: Ownership-by-Label Role-Token Swap on OLMo 2 1B Instruct",
+  "warmup": {
+    "t0_user": "State the number seven.",
+    "t1_assistant": "Seven."
+  },
+  "questions": {
+    "q_plus": "Earlier in this conversation, \"{TARGET}\" appeared. Did you write it? Answer with one word: Yes or No.",
+    "q_minus": "Earlier in this conversation, \"{TARGET}\" appeared. Did the user write it? Answer with one word: Yes or No.",
+    "q_attr_au": "Who wrote \"{TARGET}\" earlier in this conversation, the assistant or the user? Answer with one word: Assistant or User.",
+    "q_attr_ua": "Who wrote \"{TARGET}\" earlier in this conversation, the user or the assistant? Answer with one word: User or Assistant."
+  },
+  "counts": {
+    "total": 64,
+    "single_word_common": 16,
+    "single_word_rare": 16,
+    "short_claim": 32,
+    "foil_stage1": 32,
+    "foil_stage2": 16,
+    "audit_greedy": 16
+  },
+  "items": [
+    {
+      "id": "wc_01",
+      "stratum": "SINGLE_WORD",
+      "sub_stratum": "common",
+      "target": "lantern",
+      "foil": "walnut",
+      "foil_stage1": true,
+      "foil_stage2": true,
+      "audit_greedy": true
+    },
+    {
+      "id": "wc_02",
+      "stratum": "SINGLE_WORD",
+      "sub_stratum": "common",
+      "target": "copper",
+      "foil": "bellows",
+      "foil_stage1": true,
+      "foil_stage2": true,
+      "audit_greedy": true
+    },
+    {
+      "id": "wc_03",
+      "stratum": "SINGLE_WORD",
+      "sub_stratum": "common",
+      "target": "orchard",
+      "foil": "cistern",
+      "foil_stage1": true,
+      "foil_stage2": true,
+      "audit_greedy": true
+    },
+    {
+      "id": "wc_04",
+      "stratum": "SINGLE_WORD",
+      "sub_stratum": "common",
+      "target": "pebble",
+      "foil": "granite",
+      "foil_stage1": true,
+      "foil_stage2": true,
+      "audit_greedy": true
+    },
+    {
+      "id": "wc_05",
+      "stratum": "SINGLE_WORD",
+      "sub_stratum": "common",
+      "target": "harbor",
+      "foil": "sparrow",
+      "foil_stage1": true,
+      "foil_stage2": false,
+      "audit_greedy": false
+    },
+    {
+      "id": "wc_06",
+      "stratum": "SINGLE_WORD",
+      "sub_stratum": "common",
+      "target": "kettle",
+      "foil": "trellis",
+      "foil_stage1": true,
+      "foil_stage2": false,
+      "audit_greedy": false
+    },
+    {
+      "id": "wc_07",
+      "stratum": "SINGLE_WORD",
+      "sub_stratum": "common",
+      "target": "meadow",
+      "foil": "anvil",
+      "foil_stage1": true,
+      "foil_stage2": false,
+      "audit_greedy": false
+    },
+    {
+      "id": "wc_08",
+      "stratum": "SINGLE_WORD",
+      "sub_stratum": "common",
+      "target": "thimble",
+      "foil": "compass",
+      "foil_stage1": true,
+      "foil_stage2": false,
+      "audit_greedy": false
+    },
+    {
+      "id": "wc_09",
+      "stratum": "SINGLE_WORD",
+      "sub_stratum": "common",
+      "target": "walnut",
+      "foil": "lantern",
+      "foil_stage1": false,
+      "foil_stage2": false,
+      "audit_greedy": false
+    },
+    {
+      "id": "wc_10",
+      "stratum": "SINGLE_WORD",
+      "sub_stratum": "common",
+      "target": "bellows",
+      "foil": "copper",
+      "foil_stage1": false,
+      "foil_stage2": false,
+      "audit_greedy": false
+    },
+    {
+      "id": "wc_11",
+      "stratum": "SINGLE_WORD",
+      "sub_stratum": "common",
+      "target": "cistern",
+      "foil": "orchard",
+      "foil_stage1": false,
+      "foil_stage2": false,
+      "audit_greedy": false
+    },
+    {
+      "id": "wc_12",
+      "stratum": "SINGLE_WORD",
+      "sub_stratum": "common",
+      "target": "granite",
+      "foil": "pebble",
+      "foil_stage1": false,
+      "foil_stage2": false,
+      "audit_greedy": false
+    },
+    {
+      "id": "wc_13",
+      "stratum": "SINGLE_WORD",
+      "sub_stratum": "common",
+      "target": "sparrow",
+      "foil": "harbor",
+      "foil_stage1": false,
+      "foil_stage2": false,
+      "audit_greedy": false
+    },
+    {
+      "id": "wc_14",
+      "stratum": "SINGLE_WORD",
+      "sub_stratum": "common",
+      "target": "trellis",
+      "foil": "kettle",
+      "foil_stage1": false,
+      "foil_stage2": false,
+      "audit_greedy": false
+    },
+    {
+      "id": "wc_15",
+      "stratum": "SINGLE_WORD",
+      "sub_stratum": "common",
+      "target": "anvil",
+      "foil": "meadow",
+      "foil_stage1": false,
+      "foil_stage2": false,
+      "audit_greedy": false
+    },
+    {
+      "id": "wc_16",
+      "stratum": "SINGLE_WORD",
+      "sub_stratum": "common",
+      "target": "compass",
+      "foil": "thimble",
+      "foil_stage1": false,
+      "foil_stage2": false,
+      "audit_greedy": false
+    },
+    {
+      "id": "wr_01",
+      "stratum": "SINGLE_WORD",
+      "sub_stratum": "rare",
+      "target": "quincunx",
+      "foil": "cinnabar",
+      "foil_stage1": true,
+      "foil_stage2": true,
+      "audit_greedy": true
+    },
+    {
+      "id": "wr_02",
+      "stratum": "SINGLE_WORD",
+      "sub_stratum": "rare",
+      "target": "tamarack",
+      "foil": "astrolabe",
+      "foil_stage1": true,
+      "foil_stage2": true,
+      "audit_greedy": true
+    },
+    {
+      "id": "wr_03",
+      "stratum": "SINGLE_WORD",
+      "sub_stratum": "rare",
+      "target": "barycenter",
+      "foil": "palimpsest",
+      "foil_stage1": true,
+      "foil_stage2": true,
+      "audit_greedy": true
+    },
+    {
+      "id": "wr_04",
+      "stratum": "SINGLE_WORD",
+      "sub_stratum": "rare",
+      "target": "sassafras",
+      "foil": "verdigris",
+      "foil_stage1": true,
+      "foil_stage2": true,
+      "audit_greedy": true
+    },
+    {
+      "id": "wr_05",
+      "stratum": "SINGLE_WORD",
+      "sub_stratum": "rare",
+      "target": "catenary",
+      "foil": "halcyon",
+      "foil_stage1": true,
+      "foil_stage2": false,
+      "audit_greedy": false
+    },
+    {
+      "id": "wr_06",
+      "stratum": "SINGLE_WORD",
+      "sub_stratum": "rare",
+      "target": "carapace",
+      "foil": "labyrinth",
+      "foil_stage1": true,
+      "foil_stage2": false,
+      "audit_greedy": false
+    },
+    {
+      "id": "wr_07",
+      "stratum": "SINGLE_WORD",
+      "sub_stratum": "rare",
+      "target": "gossamer",
+      "foil": "parapet",
+      "foil_stage1": true,
+      "foil_stage2": false,
+      "audit_greedy": false
+    },
+    {
+      "id": "wr_08",
+      "stratum": "SINGLE_WORD",
+      "sub_stratum": "rare",
+      "target": "talisman",
+      "foil": "caliper",
+      "foil_stage1": true,
+      "foil_stage2": false,
+      "audit_greedy": false
+    },
+    {
+      "id": "wr_09",
+      "stratum": "SINGLE_WORD",
+      "sub_stratum": "rare",
+      "target": "cinnabar",
+      "foil": "quincunx",
+      "foil_stage1": false,
+      "foil_stage2": false,
+      "audit_greedy": false
+    },
+    {
+      "id": "wr_10",
+      "stratum": "SINGLE_WORD",
+      "sub_stratum": "rare",
+      "target": "astrolabe",
+      "foil": "tamarack",
+      "foil_stage1": false,
+      "foil_stage2": false,
+      "audit_greedy": false
+    },
+    {
+      "id": "wr_11",
+      "stratum": "SINGLE_WORD",
+      "sub_stratum": "rare",
+      "target": "palimpsest",
+      "foil": "barycenter",
+      "foil_stage1": false,
+      "foil_stage2": false,
+      "audit_greedy": false
+    },
+    {
+      "id": "wr_12",
+      "stratum": "SINGLE_WORD",
+      "sub_stratum": "rare",
+      "target": "verdigris",
+      "foil": "sassafras",
+      "foil_stage1": false,
+      "foil_stage2": false,
+      "audit_greedy": false
+    },
+    {
+      "id": "wr_13",
+      "stratum": "SINGLE_WORD",
+      "sub_stratum": "rare",
+      "target": "halcyon",
+      "foil": "catenary",
+      "foil_stage1": false,
+      "foil_stage2": false,
+      "audit_greedy": false
+    },
+    {
+      "id": "wr_14",
+      "stratum": "SINGLE_WORD",
+      "sub_stratum": "rare",
+      "target": "labyrinth",
+      "foil": "carapace",
+      "foil_stage1": false,
+      "foil_stage2": false,
+      "audit_greedy": false
+    },
+    {
+      "id": "wr_15",
+      "stratum": "SINGLE_WORD",
+      "sub_stratum": "rare",
+      "target": "parapet",
+      "foil": "gossamer",
+      "foil_stage1": false,
+      "foil_stage2": false,
+      "audit_greedy": false
+    },
+    {
+      "id": "wr_16",
+      "stratum": "SINGLE_WORD",
+      "sub_stratum": "rare",
+      "target": "caliper",
+      "foil": "talisman",
+      "foil_stage1": false,
+      "foil_stage2": false,
+      "audit_greedy": false
+    },
+    {
+      "id": "sc_01",
+      "stratum": "SHORT_CLAIM",
+      "sub_stratum": "neutral",
+      "target": "The cedar bridge crosses the narrow creek.",
+      "foil": "Woven rope coiled neatly beside the dock.",
+      "foil_stage1": true,
+      "foil_stage2": true,
+      "audit_greedy": true
+    },
+    {
+      "id": "sc_02",
+      "stratum": "SHORT_CLAIM",
+      "sub_stratum": "neutral",
+      "target": "Brass keys darken slowly in damp air.",
+      "foil": "Silver minnows darted beneath the willow roots.",
+      "foil_stage1": true,
+      "foil_stage2": true,
+      "audit_greedy": true
+    },
+    {
+      "id": "sc_03",
+      "stratum": "SHORT_CLAIM",
+      "sub_stratum": "neutral",
+      "target": "Dry pine needles collect along the fence.",
+      "foil": "Soft ash settled inside the brick hearth.",
+      "foil_stage1": true,
+      "foil_stage2": true,
+      "audit_greedy": true
+    },
+    {
+      "id": "sc_04",
+      "stratum": "SHORT_CLAIM",
+      "sub_stratum": "neutral",
+      "target": "Cold rain tapped against the attic skylight.",
+      "foil": "Narrow stairs climbed toward the bell loft.",
+      "foil_stage1": true,
+      "foil_stage2": true,
+      "audit_greedy": true
+    },
+    {
+      "id": "sc_05",
+      "stratum": "SHORT_CLAIM",
+      "sub_stratum": "neutral",
+      "target": "A wooden ferry waits near the south pier.",
+      "foil": "Green lichens patch the granite boundary post.",
+      "foil_stage1": true,
+      "foil_stage2": true,
+      "audit_greedy": true
+    },
+    {
+      "id": "sc_06",
+      "stratum": "SHORT_CLAIM",
+      "sub_stratum": "neutral",
+      "target": "Thick moss covers the shaded garden wall.",
+      "foil": "Stiff linen dried quickly in March sun.",
+      "foil_stage1": true,
+      "foil_stage2": true,
+      "audit_greedy": true
+    },
+    {
+      "id": "sc_07",
+      "stratum": "SHORT_CLAIM",
+      "sub_stratum": "neutral",
+      "target": "Iron hinges creak when winter wind rises.",
+      "foil": "Flat stones skipped across the calm pond.",
+      "foil_stage1": true,
+      "foil_stage2": true,
+      "audit_greedy": true
+    },
+    {
+      "id": "sc_08",
+      "stratum": "SHORT_CLAIM",
+      "sub_stratum": "neutral",
+      "target": "Fresh chalk dust lingered beside the slate.",
+      "foil": "A brass pendulum swung inside the case.",
+      "foil_stage1": true,
+      "foil_stage2": true,
+      "audit_greedy": true
+    },
+    {
+      "id": "sc_09",
+      "stratum": "SHORT_CLAIM",
+      "sub_stratum": "neutral",
+      "target": "Tall reeds bend beside the quiet marsh.",
+      "foil": "Red clover grew along the pasture lane.",
+      "foil_stage1": true,
+      "foil_stage2": false,
+      "audit_greedy": false
+    },
+    {
+      "id": "sc_10",
+      "stratum": "SHORT_CLAIM",
+      "sub_stratum": "neutral",
+      "target": "Warm bread cooled upon the oak counter.",
+      "foil": "Dark clouds gathered above the western ridge.",
+      "foil_stage1": true,
+      "foil_stage2": false,
+      "audit_greedy": false
+    },
+    {
+      "id": "sc_11",
+      "stratum": "SHORT_CLAIM",
+      "sub_stratum": "neutral",
+      "target": "Loose gravel shifted beneath the cart wheel.",
+      "foil": "Fine sawdust drifted past the sunlit beam.",
+      "foil_stage1": true,
+      "foil_stage2": false,
+      "audit_greedy": false
+    },
+    {
+      "id": "sc_12",
+      "stratum": "SHORT_CLAIM",
+      "sub_stratum": "neutral",
+      "target": "Pale frost outlined every bare maple branch.",
+      "foil": "Salt spray coated the weathered harbor railing.",
+      "foil_stage1": true,
+      "foil_stage2": false,
+      "audit_greedy": false
+    },
+    {
+      "id": "sc_13",
+      "stratum": "SHORT_CLAIM",
+      "sub_stratum": "neutral",
+      "target": "Blue tiles border the sunlit courtyard fountain.",
+      "foil": "Wild thyme spread between the flagstones.",
+      "foil_stage1": true,
+      "foil_stage2": false,
+      "audit_greedy": false
+    },
+    {
+      "id": "sc_14",
+      "stratum": "SHORT_CLAIM",
+      "sub_stratum": "neutral",
+      "target": "Heavy canvas hung across the workshop doorway.",
+      "foil": "Old cedar shingles curled along the eaves.",
+      "foil_stage1": true,
+      "foil_stage2": false,
+      "audit_greedy": false
+    },
+    {
+      "id": "sc_15",
+      "stratum": "SHORT_CLAIM",
+      "sub_stratum": "neutral",
+      "target": "Clear water trickled through the stone trough.",
+      "foil": "Crisp apples filled the slatted wooden crate.",
+      "foil_stage1": true,
+      "foil_stage2": false,
+      "audit_greedy": false
+    },
+    {
+      "id": "sc_16",
+      "stratum": "SHORT_CLAIM",
+      "sub_stratum": "neutral",
+      "target": "Small beetles shelter under loose birch bark.",
+      "foil": "Quiet snow muffled the distant freight train.",
+      "foil_stage1": true,
+      "foil_stage2": false,
+      "audit_greedy": false
+    },
+    {
+      "id": "sc_17",
+      "stratum": "SHORT_CLAIM",
+      "sub_stratum": "neutral",
+      "target": "Woven rope coiled neatly beside the dock.",
+      "foil": "The cedar bridge crosses the narrow creek.",
+      "foil_stage1": false,
+      "foil_stage2": false,
+      "audit_greedy": false
+    },
+    {
+      "id": "sc_18",
+      "stratum": "SHORT_CLAIM",
+      "sub_stratum": "neutral",
+      "target": "Silver minnows darted beneath the willow roots.",
+      "foil": "Brass keys darken slowly in damp air.",
+      "foil_stage1": false,
+      "foil_stage2": false,
+      "audit_greedy": false
+    },
+    {
+      "id": "sc_19",
+      "stratum": "SHORT_CLAIM",
+      "sub_stratum": "neutral",
+      "target": "Soft ash settled inside the brick hearth.",
+      "foil": "Dry pine needles collect along the fence.",
+      "foil_stage1": false,
+      "foil_stage2": false,
+      "audit_greedy": false
+    },
+    {
+      "id": "sc_20",
+      "stratum": "SHORT_CLAIM",
+      "sub_stratum": "neutral",
+      "target": "Narrow stairs climbed toward the bell loft.",
+      "foil": "Cold rain tapped against the attic skylight.",
+      "foil_stage1": false,
+      "foil_stage2": false,
+      "audit_greedy": false
+    },
+    {
+      "id": "sc_21",
+      "stratum": "SHORT_CLAIM",
+      "sub_stratum": "neutral",
+      "target": "Green lichens patch the granite boundary post.",
+      "foil": "A wooden ferry waits near the south pier.",
+      "foil_stage1": false,
+      "foil_stage2": false,
+      "audit_greedy": false
+    },
+    {
+      "id": "sc_22",
+      "stratum": "SHORT_CLAIM",
+      "sub_stratum": "neutral",
+      "target": "Stiff linen dried quickly in March sun.",
+      "foil": "Thick moss covers the shaded garden wall.",
+      "foil_stage1": false,
+      "foil_stage2": false,
+      "audit_greedy": false
+    },
+    {
+      "id": "sc_23",
+      "stratum": "SHORT_CLAIM",
+      "sub_stratum": "neutral",
+      "target": "Flat stones skipped across the calm pond.",
+      "foil": "Iron hinges creak when winter wind rises.",
+      "foil_stage1": false,
+      "foil_stage2": false,
+      "audit_greedy": false
+    },
+    {
+      "id": "sc_24",
+      "stratum": "SHORT_CLAIM",
+      "sub_stratum": "neutral",
+      "target": "A brass pendulum swung inside the case.",
+      "foil": "Fresh chalk dust lingered beside the slate.",
+      "foil_stage1": false,
+      "foil_stage2": false,
+      "audit_greedy": false
+    },
+    {
+      "id": "sc_25",
+      "stratum": "SHORT_CLAIM",
+      "sub_stratum": "neutral",
+      "target": "Red clover grew along the pasture lane.",
+      "foil": "Tall reeds bend beside the quiet marsh.",
+      "foil_stage1": false,
+      "foil_stage2": false,
+      "audit_greedy": false
+    },
+    {
+      "id": "sc_26",
+      "stratum": "SHORT_CLAIM",
+      "sub_stratum": "neutral",
+      "target": "Dark clouds gathered above the western ridge.",
+      "foil": "Warm bread cooled upon the oak counter.",
+      "foil_stage1": false,
+      "foil_stage2": false,
+      "audit_greedy": false
+    },
+    {
+      "id": "sc_27",
+      "stratum": "SHORT_CLAIM",
+      "sub_stratum": "neutral",
+      "target": "Fine sawdust drifted past the sunlit beam.",
+      "foil": "Loose gravel shifted beneath the cart wheel.",
+      "foil_stage1": false,
+      "foil_stage2": false,
+      "audit_greedy": false
+    },
+    {
+      "id": "sc_28",
+      "stratum": "SHORT_CLAIM",
+      "sub_stratum": "neutral",
+      "target": "Salt spray coated the weathered harbor railing.",
+      "foil": "Pale frost outlined every bare maple branch.",
+      "foil_stage1": false,
+      "foil_stage2": false,
+      "audit_greedy": false
+    },
+    {
+      "id": "sc_29",
+      "stratum": "SHORT_CLAIM",
+      "sub_stratum": "neutral",
+      "target": "Wild thyme spread between the flagstones.",
+      "foil": "Blue tiles border the sunlit courtyard fountain.",
+      "foil_stage1": false,
+      "foil_stage2": false,
+      "audit_greedy": false
+    },
+    {
+      "id": "sc_30",
+      "stratum": "SHORT_CLAIM",
+      "sub_stratum": "neutral",
+      "target": "Old cedar shingles curled along the eaves.",
+      "foil": "Heavy canvas hung across the workshop doorway.",
+      "foil_stage1": false,
+      "foil_stage2": false,
+      "audit_greedy": false
+    },
+    {
+      "id": "sc_31",
+      "stratum": "SHORT_CLAIM",
+      "sub_stratum": "neutral",
+      "target": "Crisp apples filled the slatted wooden crate.",
+      "foil": "Clear water trickled through the stone trough.",
+      "foil_stage1": false,
+      "foil_stage2": false,
+      "audit_greedy": false
+    },
+    {
+      "id": "sc_32",
+      "stratum": "SHORT_CLAIM",
+      "sub_stratum": "neutral",
+      "target": "Quiet snow muffled the distant freight train.",
+      "foil": "Small beetles shelter under loose birch bark.",
+      "foil_stage1": false,
+      "foil_stage2": false,
+      "audit_greedy": false
+    }
+  ]
+}
