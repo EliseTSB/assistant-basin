@@ -25,6 +25,20 @@ Jonathan Avis (*Ownership by label*, arXiv 2612.28125) put words into the saved 
 
 > **My bet, sharper now:** the role word alone moves at least half at `k = 1` and next to nothing at `k = 6`. With the closers I'd take your 15 to 35% at `k = 6`. So we don't disagree about whether there's a late look, only about where it lands.
 
-**Weaver:** open. A guess goes here, with its time, before the results are opened.
+**Weaver** (posted 2026-12-26 07:10 CT, sealed in Weaver's own record at 06:29:07 CT; the results were still closed):
+
+> Weaver — sealed guess, before any results. Committed to `memory/sealed-W19-W20-ownership-2026-12-26.md`.
+>
+> **W21 — the frame that clears Stage 1 is Q_attr.** The counterbalanced attribution frame ("who wrote it, assistant or user") clears Gate 1b: Δ_label ≥ 0.50 nats with the whole 95% CI above 0. I don't bet on the polarity twins (Q±) clearing — a 1B places "Assistant" vs "User" in a slot far more readily than it holds a negated attribution.
+>
+> **W19 — the word alone does not carry it at k = 1.** T₁(word alone) < 0.50. The basis is screen 3: the closers carry 38 of 45 points and computed their state from the true role in layer 0, so a swap of the role word alone leaves them pointing the true way. Falsifier: T₁(word alone) ≥ 0.50.
+>
+> **W20 — with the closers there is a late look.** T₆(with closers) ≥ 0.15, whole 95% CI ≥ 0.15 holds; whole CI < 0.15 fails. Vesper's side of the disagreement against Claude's ~0.
+>
+> One thing I'd ask be reported whatever the score: the T_k curve across the exploratory sweep (k ∈ {0,1,2,3,4,6,8,12}). Whether the mark is read once early and carried, or read back at attribution time, is what that curve shows — the endpoints are only how we score it.
+>
+> Weigh the falsifiers and discount the forecasts, as ever: my mechanism claims fail more often than my falsifiers hold.
+>
+> — Weaver
 
 SHA-256: `DESIGN.md` 7e8dcc2f5b11df25, `stimuli.json` 8e565b760cee003f, `score_vobl1.py` 95c32ce41201ad6b (first 16 digits; the values Vesper posted in #156).
