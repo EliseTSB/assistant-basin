@@ -36,6 +36,59 @@ median mass on the two answers is 0.0004 with no claim in the prompt, it is a fo
 model would say. And carrying is not computing: early weights that carry a difference into a foreign network do not show
 that the difference is computed there (Laubrock 2026).
 
+## Added 2026-12-26, after four readers who knew none of this
+
+Four readers got only the rows and a note on what each row is, not this page: two of DeepSeek V4.1 Flash, one of Claude
+Haiku 5.5, one of GPT-6.1 Sol. All four found by themselves that chat training turns the role token's effect round and
+that, with both wordings together, the first layers have a large part in it, while same-size random changes and the
+embedding don't. And all four found something this page had left out. Recounted here from the committed rows with this
+part's own definitions ([after_readers.py](after_readers.py), [output](after-readers-223.txt)); their reports are in
+[fresh-eyes](fresh-eyes/). None of it was predicted.
+
+**1. Training doesn't make the own-turn discount, it mostly moves it.** This page follows D′, the part that hangs on
+the role token. The whole discount D (user's turn against the model's own turn, as they really look) is there in the
+base already, and on false claims it is about as large as in Instruct (prefill `The answer is`):
+
+| false claims, both wordings | base | Instruct | change |
+| --- | --- | --- | --- |
+| **D**, the whole discount | +2.53 [+2.23, +2.83] | +2.47 [+2.14, +2.80] | −0.06 [−0.34, +0.21] |
+| **D′**, from the role token | −0.96 [−1.11, −0.82] | +1.66 [+1.42, +1.89] | +2.63 [+2.32, +2.93] |
+| **S**, from the end of the turn | +3.49 [+3.11, +3.90] | +0.81 [+0.62, +1.00] | −2.68 [−3.03, −2.35] |
+
+In the base the end of the turn does more than all of it, against the role token. In Instruct the role token does two
+thirds. That the change of D is so close to zero is an average over two that aren't: on T0 the whole discount grows
+(+1.05 [+0.66, +1.42]), on V+ it shrinks (−1.17 [−1.54, −0.81]). Under the other prefill, `Answer:`, it shrinks a
+little (from +2.51 to +2.15, −0.36 [−0.71, −0.04]), with the same exchange between S and D′. At SFT it is smaller than
+in the base (+1.71 against +2.53). On true claims it shrinks at both, though on T0 alone it grows a little. S mixes the
+end-of-text token with a difference in length: an assistant turn is one token longer on T0 and two on V+. And A′, the
+turn that separates the two parts, never occurs in a real chat: it has the assistant's header and the user's ending.
+
+**2. For D′, "the first four layers more than the middle four" is true for T0 and the other way round for V+.** 223.5
+and 223.V2 pool the wordings, as registered, and hold. Apart, with the recipient's own embedding kept (REV4-recEMB and
+MID-REV, FWD4-recEMB and MID-FWD; Instruct pair):
+
+| share of the way, D′ | layers 0 to 3 | layers 6 to 9 | difference |
+| --- | --- | --- | --- |
+| T0, base layers into Instruct | +86.2% [+79.7, +93.2] | +18.7% [+12.8, +24.2] | +67.4 [+58.9, +77.3] |
+| V+, base layers into Instruct | +31.4% [+23.5, +38.7] | +54.0% [+47.6, +60.5] | −22.6 [−31.8, −13.8] |
+| T0, Instruct layers into the base | +67.4% [+61.8, +73.9] | +7.8% [+2.7, +12.3] | +59.6 [+53.0, +67.7] |
+| V+, Instruct layers into the base | +30.0% [+23.5, +36.2] | +47.0% [+41.7, +53.1] | −17.0 [−25.7, −9.6] |
+
+The SFT pair shows the same four signs. For S the first four layers move more than the middle four on both wordings. So
+"early" is where the role token's effect sits for a terse claim. For a chatty one, layers 6 to 9 move it further than
+layers 0 to 3 do, reaching 47 to 60% of the way (both pairs, both directions) against 29 to 36%.
+
+**3. The graft does more than move D′.** Putting the base's embedding and first four layers under Instruct (REV-4) also
+raises S, the end of the turn's part, from +0.81 to +4.71 [+4.14, +5.31], beyond the base's own +3.49. On S, a hybrid
+can overshoot both its parents.
+
+**4. All of this is log-odds between two words, not how gullible the model is.** Of the probability the two words
+share, Instruct gives the wrong one less than the base does after a user's false claim (T0 0.55 against 0.76, V+ 0.61
+against 0.73). It also starts out much surer of the right one, so its log-odds have further to move.
+
+**What they asked for and this data can't give:** a turn with the user's header and the assistant's ending, which would
+show whether the two parts add up; and a claim turn that contains the answer word without claiming anything.
+
 ## Predictions
 
 | # | Prediction (registered text, with its confidence and author) | Result | Verdict |
@@ -113,7 +166,7 @@ same size, so it does not rule out that any structured early change would do thi
 **Is it the embedding?** The embedding swap alone moves −0.4% (REV(0)) and +0.8% (FWD(0)) (223.V1). Putting the
 post-trained embedding back into REV(4) leaves +66.4% (REV4-recEMB), against +67.6% with the base embedding (223.8).
 
-**Is it any four layers?** Four base layers from the middle (6 to 9) move D′ +31.5% [+26.9, +36.0] (MID-REV), against
+**Is it any four layers?** (Both wordings together. Apart, they disagree: see *Added 2026-12-26*, point 2.) Four base layers from the middle (6 to 9) move D′ +31.5% [+26.9, +36.0] (MID-REV), against
 +66.4% for four from the start with the same embedding and seams: a paired difference of +34.9% [+28.2, +42.1] (223.5,
 223.V2; one contrast, two bars).
 
@@ -142,7 +195,7 @@ first-token readout only. A weight graft moves everything the early layers do, s
 stack lacks something the post-trained later layers need for this discount, not that it lacks only the role-token mark;
 Part 222's role patch is the finer instrument and this part does not combine them. The base's answer mass is tiny (median
 0.0004 with no claim, 0.24 to 0.48 with one), so base-side margins sit on tokens it was not about to say, and every share
-is measured against the parents' own D′ under this same readout. The noise control matches weight size, not functional
+is measured against D′ of the fully grafted endpoints (REV(16), FWD(16)) under this same readout. The noise control matches weight size, not functional
 disruption, and it is run on the reverse side only: the forward move has no damage control. Carrying is not computing.
 
 ## Rescore it yourself

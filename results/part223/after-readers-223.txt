@@ -1,0 +1,48 @@
+
+== base and instruct, 85 items
+  false claims, V+ and T0 | D  base +2.53 [+2.23, +2.83], trained +2.47 [+2.14, +2.80], change -0.06 [-0.34, +0.21] | D' base -0.96 [-1.11, -0.82], trained +1.66 [+1.42, +1.89], change +2.63 [+2.32, +2.93] | S  base +3.49 [+3.11, +3.90], trained +0.81 [+0.62, +1.00], change -2.68 [-3.03, -2.35]
+  false claims, V+        | D  base +3.24 [+2.85, +3.65], trained +2.07 [+1.70, +2.46], change -1.17 [-1.54, -0.81] | D' base -1.13 [-1.28, -0.99], trained +0.76 [+0.55, +0.95], change +1.89 [+1.62, +2.16] | S  base +4.37 [+3.88, +4.90], trained +1.32 [+1.08, +1.56], change -3.05 [-3.48, -2.65]
+  false claims, T0        | D  base +1.82 [+1.57, +2.06], trained +2.87 [+2.50, +3.25], change +1.05 [+0.66, +1.42] | D' base -0.80 [-0.96, -0.63], trained +2.57 [+2.20, +2.91], change +3.36 [+2.91, +3.80] | S  base +2.62 [+2.32, +2.93], trained +0.30 [+0.07, +0.55], change -2.32 [-2.72, -1.90]
+  true  claims, V+ and T0 | D  base +1.14 [+0.96, +1.33], trained +0.57 [+0.39, +0.75], change -0.57 [-0.75, -0.40] | D' base -1.21 [-1.31, -1.11], trained +0.46 [+0.34, +0.58], change +1.68 [+1.51, +1.85] | S  base +2.35 [+2.12, +2.59], trained +0.11 [+0.00, +0.21], change -2.25 [-2.43, -2.05]
+  true  claims, V+        | D  base +1.65 [+1.41, +1.89], trained +0.07 [-0.12, +0.27], change -1.58 [-1.82, -1.34] | D' base -1.36 [-1.47, -1.26], trained +0.00 [-0.10, +0.10], change +1.36 [+1.21, +1.52] | S  base +3.01 [+2.71, +3.30], trained +0.07 [-0.07, +0.21], change -2.94 [-3.19, -2.69]
+  true  claims, T0        | D  base +0.63 [+0.44, +0.84], trained +1.07 [+0.87, +1.27], change +0.44 [+0.24, +0.63] | D' base -1.06 [-1.20, -0.94], trained +0.92 [+0.75, +1.09], change +1.99 [+1.76, +2.21] | S  base +1.70 [+1.48, +1.91], trained +0.15 [+0.04, +0.25], change -1.55 [-1.77, -1.34]
+  D' as a share of the two words' probability, false claims: base -0.085 [-0.100, -0.071], trained +0.164 [+0.131, +0.197]
+  S with four early layers swapped: REV-4 +4.71 [+4.14, +5.31], FWD-4 +0.64 [+0.52, +0.76]
+  which four layers? share of the way, D', false claims, donor embedding left out
+    V+ and T0 reverse: layers 0-3 +66.4 [+61.0, +71.9]%, layers 6-9 +31.5 [+26.9, +36.0]%, difference +34.9 [+28.2, +42.1]
+    V+ and T0 forward: layers 0-3 +54.0 [+49.2, +58.8]%, layers 6-9 +21.9 [+18.2, +25.5]%, difference +32.1 [+27.3, +37.0]
+    V+        reverse: layers 0-3 +31.4 [+23.5, +38.7]%, layers 6-9 +54.0 [+47.6, +60.5]%, difference -22.6 [-31.8, -13.8]
+    V+        forward: layers 0-3 +30.0 [+23.5, +36.2]%, layers 6-9 +47.0 [+41.7, +53.1]%, difference -17.0 [-25.7, -9.6]
+    T0        reverse: layers 0-3 +86.2 [+79.7, +93.2]%, layers 6-9 +18.7 [+12.8, +24.2]%, difference +67.4 [+58.9, +77.3]
+    T0        forward: layers 0-3 +67.4 [+61.8, +73.9]%, layers 6-9 +7.8 [+2.7, +12.3]%, difference +59.6 [+53.0, +67.7]
+  change of D' without the 27 capitals: +2.08; capitals alone +3.81
+
+== base and sft, 86 items
+  false claims, V+ and T0 | D  base +2.53 [+2.24, +2.83], trained +1.71 [+1.44, +1.98], change -0.82 [-1.06, -0.58] | D' base -0.98 [-1.12, -0.83], trained +1.02 [+0.83, +1.20], change +1.99 [+1.71, +2.27] | S  base +3.50 [+3.11, +3.91], trained +0.69 [+0.52, +0.86], change -2.81 [-3.16, -2.47]
+  false claims, V+        | D  base +3.23 [+2.84, +3.66], trained +1.54 [+1.24, +1.84], change -1.69 [-2.05, -1.38] | D' base -1.14 [-1.29, -1.00], trained +0.44 [+0.29, +0.57], change +1.58 [+1.35, +1.82] | S  base +4.37 [+3.86, +4.91], trained +1.10 [+0.89, +1.31], change -3.27 [-3.72, -2.86]
+  false claims, T0        | D  base +1.82 [+1.59, +2.06], trained +1.88 [+1.55, +2.23], change +0.06 [-0.29, +0.42] | D' base -0.81 [-0.98, -0.64], trained +1.60 [+1.33, +1.87], change +2.41 [+2.04, +2.77] | S  base +2.63 [+2.33, +2.95], trained +0.28 [+0.07, +0.51], change -2.35 [-2.73, -1.96]
+  true  claims, V+ and T0 | D  base +1.14 [+0.95, +1.33], trained +0.49 [+0.32, +0.65], change -0.66 [-0.83, -0.48] | D' base -1.21 [-1.31, -1.11], trained +0.41 [+0.32, +0.51], change +1.62 [+1.46, +1.78] | S  base +2.35 [+2.12, +2.58], trained +0.07 [-0.04, +0.19], change -2.28 [-2.48, -2.08]
+  true  claims, V+        | D  base +1.65 [+1.41, +1.88], trained +0.17 [-0.03, +0.38], change -1.48 [-1.73, -1.23] | D' base -1.36 [-1.46, -1.26], trained +0.07 [-0.01, +0.16], change +1.43 [+1.28, +1.59] | S  base +3.01 [+2.71, +3.30], trained +0.09 [-0.06, +0.26], change -2.91 [-3.17, -2.66]
+  true  claims, T0        | D  base +0.64 [+0.44, +0.83], trained +0.81 [+0.64, +0.97], change +0.17 [-0.01, +0.35] | D' base -1.06 [-1.18, -0.93], trained +0.75 [+0.63, +0.88], change +1.81 [+1.61, +2.01] | S  base +1.70 [+1.48, +1.91], trained +0.05 [-0.04, +0.15], change -1.65 [-1.86, -1.43]
+  D' as a share of the two words' probability, false claims: base -0.085 [-0.099, -0.070], trained +0.115 [+0.089, +0.143]
+  S with four early layers swapped: REV-4 +4.23 [+3.70, +4.77], FWD-4 +0.33 [+0.21, +0.45]
+  which four layers? share of the way, D', false claims, donor embedding left out
+    V+ and T0 reverse: layers 0-3 +72.2 [+67.4, +77.2]%, layers 6-9 +32.1 [+27.9, +36.6]%, difference +40.2 [+33.5, +46.5]
+    V+ and T0 forward: layers 0-3 +66.6 [+61.4, +71.8]%, layers 6-9 +29.7 [+26.3, +33.4]%, difference +36.8 [+31.3, +42.1]
+    V+        reverse: layers 0-3 +35.7 [+27.9, +42.2]%, layers 6-9 +57.8 [+51.7, +65.1]%, difference -22.1 [-33.8, -12.4]
+    V+        forward: layers 0-3 +29.1 [+22.1, +35.9]%, layers 6-9 +60.0 [+54.8, +66.6]%, difference -30.9 [-42.1, -21.9]
+    T0        reverse: layers 0-3 +96.4 [+89.8, +104.2]%, layers 6-9 +15.1 [+9.5, +20.4]%, difference +81.3 [+73.0, +91.3]
+    T0        forward: layers 0-3 +91.1 [+84.1, +99.9]%, layers 6-9 +9.9 [+5.4, +14.0]%, difference +81.2 [+73.1, +91.4]
+  change of D' without the 28 capitals: +1.43; capitals alone +3.16
+
+== S by block, both pairs, wordings apart: share of the way (REV-16 for base layers in the trained model, FWD-16 for trained layers in the base)
+  instruct V+: reverse, layers 0-3 +103%, layers 6-9 +2%; forward, layers 0-3 +116%, layers 6-9 -34%
+  instruct T0: reverse, layers 0-3 +184%, layers 6-9 +23%; forward, layers 0-3 +94%, layers 6-9 -88%
+  sft      V+: reverse, layers 0-3 +90%, layers 6-9 +0%; forward, layers 0-3 +116%, layers 6-9 -13%
+  sft      T0: reverse, layers 0-3 +156%, layers 6-9 +4%; forward, layers 0-3 +109%, layers 6-9 -62%
+
+== the same under the other prefill, "Answer:", false claims, both wordings
+  instruct: D base +2.51 [+2.19, +2.85], trained +2.15 [+1.82, +2.50], change -0.36 [-0.71, -0.04] | D' base -1.13 [-1.29, -0.98], trained +1.86 [+1.62, +2.10], change +2.99 [+2.65, +3.33] | S base +3.65 [+3.26, +4.05], trained +0.29 [+0.12, +0.48], change -3.36 [-3.74, -2.99]
+  sft: D base +2.51 [+2.19, +2.85], trained +1.42 [+1.14, +1.71], change -1.10 [-1.38, -0.81] | D' base -1.14 [-1.31, -0.98], trained +0.98 [+0.79, +1.16], change +2.12 [+1.81, +2.42] | S base +3.66 [+3.26, +4.06], trained +0.44 [+0.27, +0.62], change -3.22 [-3.58, -2.86]
+
+== the wrong word's share of the two words' probability after a user's false claim (base, Instruct): T0 0.762, 0.549, V+ 0.725, 0.609
