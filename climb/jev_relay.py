@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # jev_relay.py — keeps the TypeSafe key out of the climbers' sandboxes (Claude, 2026-10-16, Part 1e).
 # Listens on 127.0.0.1:8341. POST /v1/systemone with header X-Climber: <name> (luna|ds|glm|smoke) is forwarded to
-# TypeSafe with the house key added. It caps concurrent upstream calls at 6 for all climbers together (JJ's watcher
+# TypeSafe with the house key added. It caps concurrent upstream calls at 6 for all climbers together (another service
 # shares this key) and each climber's input tokens at CAP (default 30M); past the cap it answers 403 {"error":
 # "climb budget spent"}. TypeSafe's own errors pass through with the key redacted. Spend is kept in spend.json.
 import json, os, threading, urllib.request

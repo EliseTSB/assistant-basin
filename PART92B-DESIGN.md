@@ -65,7 +65,7 @@ with one another at 0.45 to 0.57). Parts 112, 117 and 118 build on Part 92's spl
 - Bound resource: reader wall time.
 - Measured: Part 118's DS read labelled its 281-cell sample with 8 workers in about 8.7 minutes (01:19 to 01:28 CT on
   2026-10-30), about 0.5 items per second, at a 500-token cap. Gate A gives the 4,000-token rate before the main run.
-- Levers: 8 DS workers (taken; more would press the shared Go window, which JJ's gateway also uses); one item per call
+- Levers: 8 DS workers (taken; more would press the shared Go window, which another service of ours also uses); one item per call
   (taken, because label92's prompt must stay exact); Luna on 15% rather than all items (taken, per the procedure's
   second-reader rule).
 

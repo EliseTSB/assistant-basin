@@ -18,7 +18,7 @@
 # test set here on purpose; it is scored elsewhere after the prompts are frozen.
 # Usage: python3 climb_eval.py <candidate dir> [--set search|dev] [--stage sim|judge|all] [--ref <candidate dir>]
 #        [--note TEXT] [--dry]          (--dry prints how many calls are not cached yet, and stops)
-# Exit codes: 0 ok · 2 bad candidate · 3 budget exhausted · 4 Jev limit/billing refusal (stop: JJ's watcher shares the
+# Exit codes: 0 ok · 2 bad candidate · 3 budget exhausted · 4 Jev limit/billing refusal (stop: another service shares the
 # key) · 5 Luna limit · 6 another eval is running.
 # Writes, all under the work dir (WORK, default the current directory): cache/, runs/<hash>-<set>.json per-unit rows,
 # ledger.jsonl one line per eval, budget.json the Jev input tokens spent by the climb.
@@ -27,7 +27,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WORK = os.environ.get('CLIMB_WORK', os.getcwd())
-JEV_BUDGET = min(int(os.environ.get('CLIMB_JEV_BUDGET', 80_000_000)), 80_000_000)  # a backstop only: the relay holds each climber's real cap (TypeSafe ~$0.042/M; the key is shared with JJ's watcher)
+JEV_BUDGET = min(int(os.environ.get('CLIMB_JEV_BUDGET', 80_000_000)), 80_000_000)  # a backstop only: the relay holds each climber's real cap (TypeSafe ~$0.042/M; the key is shared with another service)
 JEV_CONC, LUNA_CONC = 4, 6
 LUNA_URL = 'http://127.0.0.1:8317/v1/messages'
 OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))
@@ -143,7 +143,7 @@ def call_jev(questions, state):
         except urllib.error.HTTPError as e:
             body = e.read().decode('utf8', 'replace')[:300]
             if e.code == 403: raise Stop(3, f'Jev budget for this climber is spent: {body}')
-            if e.code in (402, 429): raise Stop(4, f'Jev refused with HTTP {e.code}: {body} (stopping: JJ\'s watcher shares this key)')
+            if e.code in (402, 429): raise Stop(4, f'Jev refused with HTTP {e.code}: {body} (stopping: another service shares this key)')
             if e.code < 500: raise RuntimeError(f'Jev HTTP {e.code}: {body}')
             err = f'HTTP {e.code}'
         except Stop: raise

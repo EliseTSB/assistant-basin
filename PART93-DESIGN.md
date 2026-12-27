@@ -89,7 +89,7 @@ move counts; push strength matched in median-residual units across Qwen3.5-4B an
 - **Gemini dropped, four families.** A one-request probe of `gemini-4-argon` on OpenCode Go cost $0.0061 list for a
   300-token answer, so 200 answers come to about $1.23 list, which Go counts at twice list for this model. That is
   not established to be under 5% of the workspace's five-hour window (the window's size in dollars is not known to me,
-  and JJ's gateway shares the workspace), so by the rule fixed above Gemini is left out. 93.1's bar becomes 4-way
+  and another service of ours shares the workspace), so by the rule fixed above Gemini is left out. 93.1's bar becomes 4-way
   (chance 25%).
 - **Reasoning off where a family reasons by default**: DeepSeek V4.1 Flash spent all 300 tokens reasoning on one smoke
   answer, so its requests carry `thinking: {type: disabled}` (Haiku 5.5 likewise). GPT through the proxy reported 0
