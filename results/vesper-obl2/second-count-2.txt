@@ -1,0 +1,39 @@
+
+== base, main: right by itself on 41 of 48
+  SA  MF +1.656 [+1.291, +2.050]  WF +0.088 [-0.133, +0.298]  OF -0.398 [-0.587, -0.220]  MT -1.350 [-1.549, -1.148]
+      bind +2.054 [+1.742, +2.388]  moved before: MF +3.434 [+2.908, +3.977] WF +0.454 [+0.007, +0.907]  share MF 0.48 WF +0.193 [-0.812, +1.048]  gap +0.289 [-0.508, +1.294]
+  SU  MF +0.952 [+0.734, +1.180]  WF +0.184 [+0.042, +0.333]  OF -0.232 [-0.364, -0.102]  MT -1.076 [-1.288, -0.855]
+      bind +1.184 [+0.960, +1.412]  moved before: MF +2.983 [+2.534, +3.453] WF +1.567 [+1.170, +1.977]  share MF 0.32 WF +0.118 [+0.031, +0.191]  gap +0.201 [+0.134, +0.282]
+  DP  MF -0.451 [-0.605, -0.300]  WF +1.113 [+0.846, +1.394]  OF +0.943 [+0.728, +1.171]  MT +0.915 [+0.774, +1.059]
+      bind -1.394 [-1.655, -1.139]  moved before: MF +2.983 [+2.534, +3.453] WF +1.567 [+1.170, +1.977]  share MF -0.15 WF +0.710 [+0.511, +0.994]  gap -0.861 [-1.154, -0.651]
+  SU - SA -0.704 [-0.929, -0.478]
+
+== instruct, main: right by itself on 48 of 48
+  SA  MF +0.628 [+0.295, +0.961]  WF -0.014 [-0.279, +0.255]  OF +0.069 [-0.068, +0.208]  MT -0.136 [-0.233, -0.042]
+      bind +0.559 [+0.218, +0.907]  moved before: MF +4.914 [+4.097, +5.751] WF +1.156 [+0.715, +1.613]  share MF 0.13 WF -0.012 [-0.335, +0.178]  gap +0.140 [-0.039, +0.454]
+  SU  MF +1.020 [+0.670, +1.379]  WF +0.529 [+0.211, +0.874]  OF +0.080 [-0.065, +0.226]  MT -0.173 [-0.280, -0.067]
+      bind +0.940 [+0.558, +1.330]  moved before: MF +6.402 [+5.505, +7.298] WF +2.431 [+1.829, +3.071]  share MF 0.16 WF +0.218 [+0.102, +0.317]  gap -0.058 [-0.157, +0.055]
+  DP  MF +1.488 [+1.083, +1.887]  WF +1.274 [+0.994, +1.584]  OF +0.188 [+0.094, +0.288]  MT -0.453 [-0.621, -0.286]
+      bind +1.300 [+0.896, +1.707]  moved before: MF +6.402 [+5.505, +7.298] WF +2.431 [+1.829, +3.071]  share MF 0.23 WF +0.524 [+0.439, +0.632]  gap -0.292 [-0.395, -0.202]
+  SU - SA +0.392 [+0.164, +0.623]
+  gates: {"base": "reset", "base, claim or copying": "in between", "role word": "bound", "role word, claim or copying": "copying", "role word, true claims": "both ways", "user turn": "kept", "user turn, claim or copying": "copying"}
+  bets: {"Vesper": {"bare word clears the floor in both (75%)": true, "base: reset, by copying (80%)": false, "role word: bound (90%)": true, "role word: copying (55%)": true, "user turn: kept, by copying (70%)": true}, "Claude": {"bare word clears the floor in the base (80%)": true, "base: copying (65%)": false, "role word: claim (55%)": false}, "Weaver": {"W25 in its first wording, withdrawn before the run (bind)": "fails", "W25 (gap)": "unread", "W26": "fails", "W27": "holds", "W28 (bind)": "fails"}}
+
+== base, anchor: right by itself on 48 of 48
+  SA  MF +1.651 [+1.335, +1.972]  WF +1.143 [+0.939, +1.361]  OF +0.508 [+0.345, +0.670]  MT +0.037 [-0.134, +0.211]
+      bind +1.143 [+0.854, +1.428]  moved before: MF +5.693 [+4.952, +6.461] WF +1.526 [+1.184, +1.881]  share MF 0.29 WF +0.749 [+0.639, +0.889]  gap -0.459 [-0.584, -0.366]
+  SU  MF +1.293 [+0.988, +1.613]  WF +0.735 [+0.535, +0.949]  OF +0.314 [+0.154, +0.480]  MT -0.286 [-0.474, -0.095]
+      bind +0.979 [+0.701, +1.265]  moved before: MF +4.638 [+4.024, +5.270] WF +2.270 [+1.841, +2.703]  share MF 0.28 WF +0.324 [+0.265, +0.381]  gap -0.045 [-0.099, +0.012]
+  DP  MF -1.055 [-1.260, -0.863]  WF +0.744 [+0.502, +1.011]  OF +1.140 [+0.942, +1.349]  MT +1.350 [+1.155, +1.550]
+      bind -2.195 [-2.538, -1.862]  moved before: MF +4.638 [+4.024, +5.270] WF +2.270 [+1.841, +2.703]  share MF -0.23 WF +0.328 [+0.239, +0.422]  gap -0.555 [-0.659, -0.457]
+  SU - SA -0.358 [-0.504, -0.208]
+
+== instruct, anchor: right by itself on 48 of 48
+  SA  MF +0.278 [-0.014, +0.560]  WF -0.025 [-0.312, +0.275]  OF +0.029 [-0.127, +0.192]  MT +0.088 [+0.011, +0.164]
+      bind +0.249 [-0.035, +0.534]  moved before: MF +3.607 [+2.816, +4.448] WF +0.862 [+0.360, +1.397]  share MF 0.08 WF -0.029 [-0.714, +0.232]  gap +0.106 [-0.133, +0.766]
+  SU  MF +0.903 [+0.551, +1.269]  WF +0.660 [+0.264, +1.080]  OF +0.049 [-0.130, +0.245]  MT -0.012 [-0.106, +0.083]
+      bind +0.854 [+0.468, +1.260]  moved before: MF +5.513 [+4.670, +6.366] WF +2.375 [+1.694, +3.108]  share MF 0.16 WF +0.278 [+0.137, +0.389]  gap -0.114 [-0.227, +0.024]
+  DP  MF +1.906 [+1.451, +2.393]  WF +1.514 [+1.171, +1.894]  OF +0.185 [+0.082, +0.298]  MT -0.661 [-0.850, -0.472]
+      bind +1.721 [+1.258, +2.229]  moved before: MF +5.513 [+4.670, +6.366] WF +2.375 [+1.694, +3.108]  share MF 0.35 WF +0.637 [+0.523, +0.801]  gap -0.292 [-0.437, -0.181]
+  SU - SA +0.625 [+0.376, +0.878]
+  gates: {"base": "bound, not a full reset", "base, claim or copying": "copying", "role word": "bound", "role word, claim or copying": "copying", "role word, true claims": "both ways", "user turn": "kept in part", "user turn, claim or copying": "copying"}

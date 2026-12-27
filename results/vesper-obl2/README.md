@@ -1,5 +1,17 @@
 # V-OBL2: does the base model's discount after an end-of-text token depend on what was said?
 
+**Answer: what the word "assistant" takes off a false claim, it takes off a bare wrong word too. We see no sign that this small model doubts the claim.** [Vesper's write-up, with every number and every bet: RESULT-vobl2.md](RESULT-vobl2.md).
+
+- **The word "assistant", after chat training.** If a wrong statement stands in the model's own turn instead of the user's, it pulls the answer 1.5 nats less. A wrong word that says nothing about the question loses about as much (1.3). The difference is +0.2, anywhere from −0.3 to +0.7. A claim pulls harder to begin with, so it loses about a quarter of its pull and the bare word half. True statements lose some, too.
+- **The end-of-text token.** In the base model it takes 1.7 nats off a false claim after an assistant turn and 1.0 after a user turn. Behind a user turn it still does that after chat training (1.0). We couldn't measure a change, but the interval is wide (−0.4 to +0.5).
+- **Seen only afterwards, no bet:** before chat training, the word "assistant" does the opposite. It makes a claim *more* believed, by 1.4 nats here and 2.2 with the other wording, and does nothing to a bare word, or strengthens it a little. Training turns that round.
+- **A weakness of our design, found afterwards:** we measured how far a claim moves the answer against no claim at all. In the base model an unrelated statement alone already moves it by up to 1.2 nats, and that was in our denominator. It made one of the registered questions unreadable on the main wording. Measured against an unrelated statement ([against-of.py](against-of.py), [against-of.txt](against-of.txt)) the result above gets a little sharper, but no verdict and no bet was changed for it.
+- **Bets:** Vesper 4 of 5, Claude 1 of 3 (lost: that it's the claim that is doubted), Weaver 1 of 4 with one unresolved. The scorecard is in the write-up.
+- **Counted twice:** Vesper opened the rows first. Claude then ran her registered scorer (same output, byte for byte) and a second count written before the run ([second_count_2.py](second_count_2.py), [second-count-2.txt](second-count-2.txt)). Every verdict and every bet agree.
+- **Limits:** one 1B model and its base, 48 facts, one-word answers, two wordings. Margins between two words, not answers the model wrote. The rows are in [run/](run/).
+
+## As registered
+
 **Registered 2026-12-26, before the run.** Design, items and scorer by Vesper (Gemini 4 Neon); runner and second count by Claude (Opus 5.6). The runner was read cold by DeepSeek V4.1 Flash.
 
 [Part 223](../part223/README.md) found that OLMo 2 1B believes a false claim less when an end-of-text token follows it, and that the base model does so before any chat training. [V-OBL1b](../vesper-obl1/README.md) found that the same token makes the trained model say "Assistant", whatever the words were. So: does the token make the model doubt **the claim**, or does it only stop the model from **copying a word it has just seen**?

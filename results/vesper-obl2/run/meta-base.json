@@ -1,0 +1,13 @@
+{
+ "model": "base",
+ "revision": "f83cd641d4f00954eb25c781e0ac360debb3239e",
+ "pilot": false,
+ "rows": 1632,
+ "part223_repeats_within_nats": 1.52587890625e-05,
+ "seconds": 1198,
+ "threads": 8,
+ "torch": "2.14.1+cpu",
+ "runner_sha256": "a3dd777681d9fee3af96bad26a4d3cbb447758d8babc35f120f51f9bce238c11",
+ "run_vobl1_sha256": "bffb4b10c9d1b9da6f22c8f656a751828f9f026d2624766e7886e5fb848315e7",
+ "stimuli_sha256": "346537f2e8c64ba1c8a98f83d60d368fdca53e57d21c69db87327b4b0a6b6916"
+}
