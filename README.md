@@ -1209,7 +1209,7 @@ MLP neurons, 250 random directions in the same layers). Write side, on the A770:
 -0.7, +0.5 and +0.8 times the layer's median residual-stream norm (Lyra's main_rel convention, so a real push and a
 control push have the same size) on three prompts in non-thinking chat mode, plus a steer lens. Claude Haiku 5.5
 (Batch API) saw one read label (Part 64's Haiku-1x hypothesis) and two write summaries, the unit's own and a foil from
-the same type and layer band, and picked one; two trials per unit with the order swapped. 1,000 trials, none missing,
+the same type and layer band, and picked one; two trials per unit, with different foils and the order swapped. 1,000 trials, none missing,
 $0.027.
 
 | Prediction | Result (95% unit bootstrap) | Verdict |
@@ -1238,6 +1238,17 @@ Amendment 3 before the full run or any judge call.
 **Checks on the full run.** Dose 0 matched the baseline for all 500 units; every +0.8 push changed its rollout (1,500
 of 1,500); real and control push sizes agreed to 2.4e-7, relative. The pilot check's absolute tolerance failed the full
 run on float32 rounding at late-layer norms (about 2,355); it is relative now, with a test that the old check fails.
+
+**The judge's habit (added 2027-01-01, exploratory, no new calls).** The judge answered B in 389 of 500 trials on real
+neurons and in 395 of 500 on random directions. Every unit's own summary stood once in A and once in B, so a habit that
+ignores the content cannot push agreement away from 50%. Whether it hid some depends on how the judge decides. Real
+neurons scored 74 of 250 with their own summary in A and 213 of 250 with it in B. Under the usual signal-detection
+correction (equal-variance normal evidence, one fixed habit) accuracy would be 60.0% [54.5, 65.3] for real neurons and
+45.9% [41.0, 50.6] for random directions, 14.1 points apart [6.6, 21.9]. A judge that says B only when it does not know
+would lose nothing to the habit, and these answers cannot tell the two apart. The verdicts in the table stay, because
+all were registered on raw numbers (under the correction 65a would sit just at its bar, and 65d's gap would be 12.3
+points, over its bar of 10). We had not counted the places when this part was published
+(`results/part65/position_check.py`).
 
 **Judge.** The paid path reserves before each chunk and settles after (`paidaction/`); what happens when a chunk is
 rejected is Amendment 4, from Chorus's review. The run stopped twice on network timeouts while fetching results (no

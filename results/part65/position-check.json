@@ -1,0 +1,47 @@
+{
+ "control": {
+  "units": 250,
+  "chose_B": 395,
+  "of": 500,
+  "right_when_own_in_A": 45,
+  "right_when_own_in_B": 190,
+  "accuracy": 0.47,
+  "accuracy_interval": [
+   0.436,
+   0.504
+  ],
+  "without_the_habit": 0.4587,
+  "without_the_habit_interval": [
+   0.4095,
+   0.5057
+  ]
+ },
+ "neuron": {
+  "units": 250,
+  "chose_B": 389,
+  "of": 500,
+  "right_when_own_in_A": 74,
+  "right_when_own_in_B": 213,
+  "accuracy": 0.574,
+  "accuracy_interval": [
+   0.534,
+   0.612
+  ],
+  "without_the_habit": 0.5998,
+  "without_the_habit_interval": [
+   0.5449,
+   0.6527
+  ]
+ },
+ "difference_without_the_habit": {
+  "of": [
+   "neuron",
+   "control"
+  ],
+  "value": 0.1411,
+  "interval": [
+   0.0656,
+   0.2193
+  ]
+ }
+}

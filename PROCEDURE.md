@@ -378,3 +378,8 @@ beyond one part.
   the draft's overclaims; the rewrite then added a new false sentence (that no prediction mixes the two GPUs, when the
   headline one does), and only a second reader caught it. Check which card ran each arm in the run logs, not in the
   design.
+- 2027-01-01 (Part 65, found while testing something else). Count the places a judge takes. Where a model chooses between
+  things laid side by side, report how often it took the first and the second. DeepSeek V4.1 Flash and Qwen 4 took the
+  first of three long texts nearly every time in a small test, with a fluent reason each time; Haiku 5.5 took the
+  second of two in 78% of Part 65's trials. Rolled or balanced order keeps that from inventing a result and can still let it
+  hide one; whether it did depends on how the judge decides, which two-choice answers alone do not show. Ask about one thing at a time where that is possible (a number per text, compared afterwards).
